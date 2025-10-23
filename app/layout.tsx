@@ -1,12 +1,13 @@
-import type { Metadata } from "next";
-import { manrope } from "@/fonts/manrope";
-import { Toaster } from "sonner";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import Sidebar from "@/components/ui/Sidebar/Sidebar";
+import Topbar from "@/components/ui/Topbar/Topbar";
+import { Manrope } from "next/font/google";
 import "./globals.css";
 
-export const metadata: Metadata = {
-  title: "RemoAsset Admin",
-  description: "Admin panel for RemoAsset device management platform",
-};
+export const manrope = Manrope({
+  subsets: ["latin"],
+  weight: ["200", "300", "400", "500", "600", "700", "800"],
+});
 
 export default function RootLayout({
   children,
@@ -16,8 +17,16 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${manrope.className} antialiased`}>
-        {children}
-        <Toaster />
+        <main className="flex overflow-hidden h-screen bg-primary-light">
+          <Sidebar />
+
+          <div className="w-full">
+            <Topbar />
+            <ScrollArea className="h-[calc(100dvh-64px)] w-full">
+              {children}
+            </ScrollArea>
+          </div>
+        </main>
       </body>
     </html>
   );

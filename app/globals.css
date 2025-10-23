@@ -6,57 +6,58 @@
 @theme {
   /* --- Light Theme Colors --- */
   /* Primary */
-  --color-primary-light: #fafbff;
-  --color-primary-orange: #ea6e35;
-  --color-primary-dark: #302b2b;
-  --color-primary-peach: #f09a72;
-  --color-primary-border: #e5e7eb;
+  --color-primary-light: #FAFBFF;
+  --color-primary-orange: #EA6E35;
+  --color-primary-dark: #302B2B;
+  --color-primary-peach: #F09A72;
+  --color-primary-border: #E5E7EB;
 
   /* Grayscale colors */
-  --color-gray-cloud: #edeff7;
-  --color-gray-smoke: #d3d6e0;
-  --color-gray-steel: #bcbfcc;
-  --color-gray-space: #9da2b3;
-  --color-gray-graphite: #6e7180;
-  --color-gray-arsenic: #40424d;
-  --color-gray-phantom: #1e1e24;
+  --color-gray-cloud: #EDEFF7;
+  --color-gray-smoke: #D3D6E0;
+  --color-gray-steel: #BCBFCC;
+  --color-gray-space: #9DA2B3;
+  --color-gray-graphite: #6E7180;
+  --color-gray-arsenic: #40424D;
+  --color-gray-phantom: #1E1E24;
   --color-gray-black: #000000;
 
   /* Action Colors */
-  --color-action-hover: #d85d25;
-  --color-action-focused: #3b82f6;
+  --color-action-hover: #D85D25;
+  --color-action-focused: #3B82F6;
 
   /* Feedback Colors */
-  --color-feedback-success: #22c55e;
-  --color-feedback-warning: #f59e0b;
-  --color-feedback-error: #dc2626;
+  --color-feedback-success: #22C55E;
+  --color-feedback-warning: #F59E0B;
+  --color-feedback-error: #DC2626;
 
   /* Chart Colors */
-  --color-chart-chart5: #8b5cf6;
+  --color-chart-chart5: #8B5CF6;
 
   /* --- Dark Theme Colors --- */
   /* BG Colors */
-  --color-dark-bg-surface: #23232a;
-  --color-dark-bg-muted: #2b2b34;
-  --color-dark-bg-elevated: #2f2f39;
+  --color-dark-bg-surface: #23232A;
+  --color-dark-bg-muted: #2B2B34;
+  --color-dark-bg-elevated: #2F2F39;
 
   /* Text Colors */
-  --color-dark-text-secondary: #d3d6d0;
-  --color-dark-text-inverse: #30282b;
+  --color-dark-text-secondary: #D3D6D0;
+  --color-dark-text-inverse: #30282B;
 
   /* Action Colors */
-  --color-dark-action-hover: #f07a43;
-  --color-dark-action-focused: #60a5fa;
+  --color-dark-action-hover: #F07A43;
+  --color-dark-action-focused: #60A5FA;
 
   /* Feedback Colors */
-  --color-dark-feedback-warning: #fbbf24;
-  --color-dark-feedback-error: #ef4444;
+  --color-dark-feedback-warning: #FBBF24;
+  --color-dark-feedback-error: #EF4444;
 
   /* Chart Colors */
-  --color-dark-chart-chart1: #f08b5f;
-  --color-dark-chart-chart3: #34d399;
-  --color-dark-chart-chart4: #fbbf24;
-  --color-dark-chart-chart5: #a78bfa;
+  --color-dark-chart-chart1: #F08B5F;
+  --color-dark-chart-chart3: #34D399;
+  --color-dark-chart-chart4: #FBBF24;
+  --color-dark-chart-chart5: #A78BFA;
+
 
   /* --- Breakpoints --- */
   --breakpoint-sm: 0px;
@@ -71,6 +72,7 @@
   --breakpoint-laptop-l: 1440px;
   --breakpoint-mac-16inch: 1728px;
   --breakpoint-desktop: 2560px;
+
 }
 
 @theme inline {
@@ -80,35 +82,41 @@
   --radius-xl: calc(var(--radius) + 4px);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
 }
 
 :root {
@@ -189,38 +197,3 @@
   }
 }
 
-section {
-  @apply p-6;
-}
-
-.p-15 {
-  padding: 60px;
-}
-
-::selection {
-  @apply bg-primary-orange text-white;
-}
-
-[aria-label*="Notifications"] {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 9999;
-}
-
-::-webkit-scrollbar {
-  width: 0px;
-}
-
-html {
-  scrollbar-width: 0px;
-}
-
-img {
-  pointer-events: none;
-}
-
-img,
-iframe {
-  user-select: none;
-}
