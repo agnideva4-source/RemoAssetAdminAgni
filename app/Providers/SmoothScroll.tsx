@@ -18,6 +18,5 @@ export default function SmoothScroll({
     >
       {children}
     </ReactLenis>
-    
   );
 }

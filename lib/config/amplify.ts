@@ -7,13 +7,15 @@ const userPoolId =
   process.env.NEXT_PUBLIC_COGNITO_USER_POOL_ID || "us-east-1_2Q6sf693Y";
 const userPoolClientId =
   process.env.NEXT_PUBLIC_COGNITO_USER_POOL_CLIENT_ID ||
-  "18d26gogpndqfuakri36q56d5b";
+  "6a8qotvntm3kjnsuogmuncrgh1";
+const userPoolClientSecret = process.env.COGNITO_CLIENT_SECRET;
 const region = process.env.NEXT_PUBLIC_AWS_REGION || "us-east-1";
 
 // Check if we have valid Cognito configuration
 const hasValidCognitoConfig =
   userPoolId &&
   userPoolClientId &&
+  userPoolClientSecret &&
   userPoolClientId !== "your-app-client-id-here";
 
 const amplifyConfig = {
@@ -21,6 +23,9 @@ const amplifyConfig = {
     Cognito: {
       userPoolId: hasValidCognitoConfig ? userPoolId : "",
       userPoolClientId: hasValidCognitoConfig ? userPoolClientId || "" : "",
+      userPoolClientSecret: hasValidCognitoConfig
+        ? userPoolClientSecret
+        : undefined,
       region,
     },
   },
@@ -35,6 +40,7 @@ if (typeof window !== "undefined") {
       console.log("🔧 Using real AWS Cognito configuration:");
       console.log("   - User Pool:", userPoolId);
       console.log("   - Client ID:", userPoolClientId);
+      console.log("   - Client Secret: [configured]");
       console.log("   - Region:", region);
       console.log(
         "✅ Admin portal is ready for authentication with AWS Cognito!",
@@ -45,6 +51,9 @@ if (typeof window !== "undefined") {
       );
       console.log("   - NEXT_PUBLIC_COGNITO_USER_POOL_ID");
       console.log("   - NEXT_PUBLIC_COGNITO_USER_POOL_CLIENT_ID");
+      console.log(
+        "   - COGNITO_CLIENT_SECRET (required when client has secret)",
+      );
       console.log("   - NEXT_PUBLIC_AWS_REGION");
       console.log("   See README.md for setup instructions.");
     }

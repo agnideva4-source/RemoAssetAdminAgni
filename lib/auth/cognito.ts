@@ -20,6 +20,7 @@ export type { CognitoSignUpData } from "@/lib/interface/auth";
 const hasRealCognitoConfig =
   process.env.NEXT_PUBLIC_COGNITO_USER_POOL_ID &&
   process.env.NEXT_PUBLIC_COGNITO_USER_POOL_CLIENT_ID &&
+  process.env.COGNITO_CLIENT_SECRET &&
   process.env.NEXT_PUBLIC_COGNITO_USER_POOL_CLIENT_ID !==
     "your-app-client-id-here";
 
@@ -135,7 +136,7 @@ export const cognitoSignIn = async (email: string, password: string) => {
   try {
     if (!hasRealCognitoConfig) {
       throw new Error(
-        "AWS Cognito configuration not available. Please configure NEXT_PUBLIC_COGNITO_USER_POOL_ID and NEXT_PUBLIC_COGNITO_USER_POOL_CLIENT_ID in your environment variables.",
+        "AWS Cognito configuration not available. Please configure NEXT_PUBLIC_COGNITO_USER_POOL_ID, NEXT_PUBLIC_COGNITO_USER_POOL_CLIENT_ID, and COGNITO_CLIENT_SECRET in your environment variables.",
       );
     }
 
@@ -204,7 +205,7 @@ export const cognitoRespondToNewPasswordRequired = async (
   try {
     if (!hasRealCognitoConfig) {
       throw new Error(
-        "AWS Cognito configuration not available. Please configure NEXT_PUBLIC_COGNITO_USER_POOL_ID and NEXT_PUBLIC_COGNITO_USER_POOL_CLIENT_ID in your environment variables.",
+        "AWS Cognito configuration not available. Please configure NEXT_PUBLIC_COGNITO_USER_POOL_ID, NEXT_PUBLIC_COGNITO_USER_POOL_CLIENT_ID, and COGNITO_CLIENT_SECRET in your environment variables.",
       );
     }
 
@@ -229,7 +230,7 @@ export const cognitoSignOut = async () => {
   try {
     if (!hasRealCognitoConfig) {
       throw new Error(
-        "AWS Cognito configuration not available. Please configure NEXT_PUBLIC_COGNITO_USER_POOL_ID and NEXT_PUBLIC_COGNITO_USER_POOL_CLIENT_ID in your environment variables.",
+        "AWS Cognito configuration not available. Please configure NEXT_PUBLIC_COGNITO_USER_POOL_ID, NEXT_PUBLIC_COGNITO_USER_POOL_CLIENT_ID, and COGNITO_CLIENT_SECRET in your environment variables.",
       );
     }
 
