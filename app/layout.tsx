@@ -1,13 +1,15 @@
-import { ScrollArea } from "@/components/ui/scroll-area";
-import Sidebar from "@/components/ui/Sidebar/Sidebar";
-import Topbar from "@/components/ui/Topbar/Topbar";
-import { Manrope } from "next/font/google";
 import "./globals.css";
+import { Toaster } from "sonner";
+import { AuthProvider } from "./Providers/AuthProvider";
 
-export const manrope = Manrope({
-  subsets: ["latin"],
-  weight: ["200", "300", "400", "500", "600", "700", "800"],
-});
+// Using system fonts as fallback to avoid Google Fonts connectivity issues
+export const manrope = {
+  className: "font-sans",
+  style: {
+    fontFamily:
+      "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif",
+  },
+};
 
 export default function RootLayout({
   children,
@@ -17,16 +19,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${manrope.className} antialiased`}>
-        <main className="flex overflow-hidden h-screen bg-primary-light">
-          <Sidebar />
-
-          <div className="w-full">
-            <Topbar />
-            <ScrollArea className="h-[calc(100dvh-64px)] w-full">
-              {children}
-            </ScrollArea>
-          </div>
-        </main>
+        <AuthProvider>
+          {children}
+          <Toaster />
+        </AuthProvider>
       </body>
     </html>
   );

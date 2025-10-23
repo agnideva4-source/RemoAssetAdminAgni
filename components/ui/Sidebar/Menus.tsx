@@ -1,7 +1,7 @@
 "use client";
-import { Menus as MenusData } from "@/lib/menus";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Menus as MenusData } from "@/lib/menus";
 
 interface MenusProps {
   isExpanded: boolean;

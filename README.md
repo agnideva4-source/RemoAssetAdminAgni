@@ -20,6 +20,68 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## AWS Cognito Configuration (Admin Access)
+
+This project uses AWS Cognito for **admin-only** authentication. This is a restricted admin portal.
+
+### Setting up Admin Authentication
+
+1. **Create a Cognito User Pool** in the AWS Console:
+   - Go to AWS Cognito Console
+   - Create a new User Pool
+   - Enable email authentication
+   - Configure password policies as needed
+
+2. **Create a User Pool Client**:
+   - In your User Pool, create a new App Client
+   - Enable authentication flows (Authorization code flow, etc.)
+   - Note the Client ID
+
+3. **Create an Admin User**:
+   - In your User Pool, create a new user
+   - Set the email and temporary password
+   - **Important**: This user will be your admin user for the portal
+
+4. **Configure Environment Variables**:
+   Create a `.env.local` file in the project root with the following content:
+
+```env
+# AWS Cognito Configuration (Your Configured Values)
+NEXT_PUBLIC_COGNITO_USER_POOL_ID=us-east-1_2Q6sf693Y
+NEXT_PUBLIC_COGNITO_USER_POOL_CLIENT_ID=18d26gogpndqfuakri36q56d5b
+NEXT_PUBLIC_AWS_REGION=us-east-1
+
+# Encryption Key (generate a secure 64-character hex key)
+# Use: openssl rand -hex 32 (on macOS/Linux) or generate online
+ENCRYPTION_KEY=your-64-character-hex-key-here
+```
+
+**Your Cognito Configuration is Ready!**
+- ✅ User Pool ID: `us-east-1_2Q6sf693Y`
+- ✅ Client ID: `18d26gogpndqfuakri36q56d5b`
+- ✅ Region: `us-east-1`
+
+**Note**: Your Cognito credentials are already configured in the project! The application is ready to use with your AWS Cognito User Pool.
+
+5. **Create Admin User in AWS Cognito** (Required Next Step):
+   - Go to: https://console.aws.amazon.com/cognito/v2/idp/user-pools?region=us-east-1
+   - Select your User Pool: `us-east-1_2Q6sf693Y`
+   - Create a new user with admin email and password
+   - Verify the user via email
+
+6. **Test Admin Login**:
+   - Use the admin email and password you created in Cognito
+   - The application will authenticate against your real AWS Cognito User Pool
+   - The portal will redirect to admin-only sections
+
+### Admin Portal Features
+- ✅ Restricted admin access only
+- ✅ Secure AWS Cognito authentication
+- ✅ Admin-specific UI indicators
+- ✅ Protected routes with middleware validation
+
+**Note**: This portal is designed exclusively for authorized administrators. Regular users should not have access to this system.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
