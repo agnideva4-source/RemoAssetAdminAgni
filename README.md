@@ -82,6 +82,56 @@ ENCRYPTION_KEY=your-64-character-hex-key-here
 
 **Note**: This portal is designed exclusively for authorized administrators. Regular users should not have access to this system.
 
+## AWS Amplify Deployment (Dev Branch Auto-Deployment)
+
+This project is configured for automatic deployment to AWS Amplify when commits are pushed to the `dev` branch.
+
+### Setting up Auto-Deployment
+
+1. **Create an AWS Amplify Application**:
+   - Go to the AWS Amplify Console
+   - Click "New app" > "Host web app"
+   - Connect your GitHub repository
+   - Select the `dev` branch for auto-deployment
+
+2. **Configure Repository Secrets**:
+   Add the following secrets to your GitHub repository (Settings > Secrets and variables > Actions):
+
+   ```bash
+   # AWS Credentials
+   AWS_ACCESS_KEY_ID=your-access-key-id
+   AWS_SECRET_ACCESS_KEY=your-secret-access-key
+   AWS_REGION=us-east-1
+
+   # Amplify Configuration
+   AMPLIFY_APP_ID=your-amplify-app-id
+
+   # Environment Variables (same as your .env.local)
+   NEXT_PUBLIC_COGNITO_USER_POOL_ID=your-user-pool-id
+   NEXT_PUBLIC_COGNITO_USER_POOL_CLIENT_ID=your-client-id
+   NEXT_PUBLIC_AWS_REGION=us-east-1
+   ENCRYPTION_KEY=your-64-character-hex-key
+   ```
+
+3. **Configure Build Settings in Amplify**:
+   - Build command: `npm run build`
+   - Base directory: `/` (root)
+   - Environment variables: Copy from your repository secrets
+
+### Deployment Process
+
+- **Trigger**: Pushes to the `dev` branch automatically trigger deployment
+- **Build**: Amplify runs `npm ci` and `npm run build` using the configuration in `amplify.yml`
+- **Deploy**: The built application is deployed to the development environment
+- **URL**: Access your app at `https://dev.{app-id}.amplifyapp.com`
+
+### Manual Deployment
+
+You can also trigger deployment manually:
+- Go to the Actions tab in GitHub
+- Select the "Deploy to AWS Amplify (Dev Branch)" workflow
+- Click "Run workflow"
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
