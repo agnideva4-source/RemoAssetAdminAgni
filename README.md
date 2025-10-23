@@ -98,25 +98,25 @@ This project is configured for automatic deployment to AWS Amplify when commits 
    Add the following secrets to your GitHub repository (Settings > Secrets and variables > Actions):
 
    ```bash
-   # AWS Credentials (required for deployment)
+   # AWS Credentials
    AWS_ACCESS_KEY_ID=your-access-key-id
    AWS_SECRET_ACCESS_KEY=your-secret-access-key
    AWS_REGION=us-east-1
 
-   # Amplify Configuration (required)
+   # Amplify Configuration
    AMPLIFY_APP_ID=your-amplify-app-id
-   ```
 
-   **Note**: Environment variables (Cognito settings, encryption key) are configured directly in the AWS Amplify console, not as repository secrets.
+   # Environment Variables (same as your .env.local)
+   NEXT_PUBLIC_COGNITO_USER_POOL_ID=your-user-pool-id
+   NEXT_PUBLIC_COGNITO_USER_POOL_CLIENT_ID=your-client-id
+   NEXT_PUBLIC_AWS_REGION=us-east-1
+   ENCRYPTION_KEY=your-64-character-hex-key
+   ```
 
 3. **Configure Build Settings in Amplify**:
    - Build command: `npm run build`
    - Base directory: `/` (root)
-   - Environment variables: Set the following in the Amplify console:
-     - `NEXT_PUBLIC_COGNITO_USER_POOL_ID`
-     - `NEXT_PUBLIC_COGNITO_USER_POOL_CLIENT_ID`
-     - `NEXT_PUBLIC_AWS_REGION`
-     - `ENCRYPTION_KEY` (for sensitive data encryption)
+   - Environment variables: Copy from your repository secrets
 
 ### Deployment Process
 
