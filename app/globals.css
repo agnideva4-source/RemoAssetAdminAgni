@@ -6,58 +6,57 @@
 @theme {
   /* --- Light Theme Colors --- */
   /* Primary */
-  --color-primary-light: #FAFBFF;
-  --color-primary-orange: #EA6E35;
-  --color-primary-dark: #302B2B;
-  --color-primary-peach: #F09A72;
-  --color-primary-border: #E5E7EB;
+  --color-primary-light: #fafbff;
+  --color-primary-orange: #ea6e35;
+  --color-primary-dark: #302b2b;
+  --color-primary-peach: #f09a72;
+  --color-primary-border: #e5e7eb;
 
   /* Grayscale colors */
-  --color-gray-cloud: #EDEFF7;
-  --color-gray-smoke: #D3D6E0;
-  --color-gray-steel: #BCBFCC;
-  --color-gray-space: #9DA2B3;
-  --color-gray-graphite: #6E7180;
-  --color-gray-arsenic: #40424D;
-  --color-gray-phantom: #1E1E24;
+  --color-gray-cloud: #edeff7;
+  --color-gray-smoke: #d3d6e0;
+  --color-gray-steel: #bcbfcc;
+  --color-gray-space: #9da2b3;
+  --color-gray-graphite: #6e7180;
+  --color-gray-arsenic: #40424d;
+  --color-gray-phantom: #1e1e24;
   --color-gray-black: #000000;
 
   /* Action Colors */
-  --color-action-hover: #D85D25;
-  --color-action-focused: #3B82F6;
+  --color-action-hover: #d85d25;
+  --color-action-focused: #3b82f6;
 
   /* Feedback Colors */
-  --color-feedback-success: #22C55E;
-  --color-feedback-warning: #F59E0B;
-  --color-feedback-error: #DC2626;
+  --color-feedback-success: #22c55e;
+  --color-feedback-warning: #f59e0b;
+  --color-feedback-error: #dc2626;
 
   /* Chart Colors */
-  --color-chart-chart5: #8B5CF6;
+  --color-chart-chart5: #8b5cf6;
 
   /* --- Dark Theme Colors --- */
   /* BG Colors */
-  --color-dark-bg-surface: #23232A;
-  --color-dark-bg-muted: #2B2B34;
-  --color-dark-bg-elevated: #2F2F39;
+  --color-dark-bg-surface: #23232a;
+  --color-dark-bg-muted: #2b2b34;
+  --color-dark-bg-elevated: #2f2f39;
 
   /* Text Colors */
-  --color-dark-text-secondary: #D3D6D0;
-  --color-dark-text-inverse: #30282B;
+  --color-dark-text-secondary: #d3d6d0;
+  --color-dark-text-inverse: #30282b;
 
   /* Action Colors */
-  --color-dark-action-hover: #F07A43;
-  --color-dark-action-focused: #60A5FA;
+  --color-dark-action-hover: #f07a43;
+  --color-dark-action-focused: #60a5fa;
 
   /* Feedback Colors */
-  --color-dark-feedback-warning: #FBBF24;
-  --color-dark-feedback-error: #EF4444;
+  --color-dark-feedback-warning: #fbbf24;
+  --color-dark-feedback-error: #ef4444;
 
   /* Chart Colors */
-  --color-dark-chart-chart1: #F08B5F;
-  --color-dark-chart-chart3: #34D399;
-  --color-dark-chart-chart4: #FBBF24;
-  --color-dark-chart-chart5: #A78BFA;
-
+  --color-dark-chart-chart1: #f08b5f;
+  --color-dark-chart-chart3: #34d399;
+  --color-dark-chart-chart4: #fbbf24;
+  --color-dark-chart-chart5: #a78bfa;
 
   /* --- Breakpoints --- */
   --breakpoint-sm: 0px;
@@ -72,7 +71,6 @@
   --breakpoint-laptop-l: 1440px;
   --breakpoint-mac-16inch: 1728px;
   --breakpoint-desktop: 2560px;
-
 }
 
 @theme inline {
@@ -192,4 +190,3 @@
     @apply bg-background text-foreground;
   }
 }
-
