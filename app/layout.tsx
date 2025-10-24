@@ -1,15 +1,15 @@
 import "./globals.css";
 import { Toaster } from "sonner";
 import { AuthProvider } from "./Providers/AuthProvider";
+import { Manrope } from "next/font/google";
 
-// Using system fonts as fallback to avoid Google Fonts connectivity issues
-export const manrope = {
-  className: "font-sans",
-  style: {
-    fontFamily:
-      "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif",
-  },
-};
+// Configure Manrope font
+export const manrope = Manrope({
+  subsets: ["latin"],
+  weight: ["200", "300", "400", "500", "600", "700", "800"],
+  variable: "--font-manrope",
+  display: "swap",
+});
 
 export default function RootLayout({
   children,
