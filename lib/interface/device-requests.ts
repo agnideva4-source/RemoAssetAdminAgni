@@ -32,6 +32,8 @@ export interface DeviceRequest {
   userId: string;
   requestedBy: string;
   requestedByName: string;
+  organizationId?: string;
+  organizationName?: string;
   deviceName: string;
   category: (typeof CATEGORIES)[number];
   brand: string;
@@ -50,6 +52,18 @@ export interface DeviceRequest {
   reviewNotes?: string;
   createdAt: string;
   updatedAt: string;
+  // Custom device fields
+  custom?: boolean;
+  modelName?: string;
+  deviceType?: string;
+  additionalNotes?: string;
+  specifications?: {
+    processor?: string;
+    ram?: string;
+    storage?: string;
+  };
+  // Original request ID (for composite IDs created from order requests)
+  originalRequestId?: string;
 }
 
 export interface DeviceRequestListResponse {
@@ -65,6 +79,7 @@ export interface DeviceRequestListResponse {
 
 export interface DeviceRequestQueryParams {
   status?: (typeof REQUEST_STATUSES)[number];
+  organizationId?: string;
   limit?: number;
   offset?: number;
   sortBy?: "createdAt" | "updatedAt" | "urgency";

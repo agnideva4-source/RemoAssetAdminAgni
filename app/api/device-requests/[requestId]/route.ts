@@ -7,7 +7,7 @@ export async function PATCH(
 ) {
   try {
     const body = await request.json();
-    const { status, reviewNotes } = body;
+    const { status, reviewNotes, reviewedAt } = body;
 
     if (!status) {
       return NextResponse.json(
@@ -22,6 +22,7 @@ export async function PATCH(
       requestId,
       status,
       reviewNotes,
+      reviewedAt,
     );
 
     return NextResponse.json(data);

@@ -56,15 +56,14 @@ export async function getAllDeviceRequests(
     const token = await getAuthToken();
 
     if (!token) {
-      console.error("❌ Authentication failed: No token found");
       throw new Error("Not authenticated");
     }
-
-    console.log("✅ Auth token retrieved successfully");
 
     // Build query parameters
     const queryParams = new URLSearchParams();
     if (params.status) queryParams.append("status", params.status);
+    if (params.organizationId)
+      queryParams.append("organizationId", params.organizationId);
     if (params.limit !== undefined)
       queryParams.append("limit", params.limit.toString());
     if (params.offset !== undefined)
@@ -75,9 +74,6 @@ export async function getAllDeviceRequests(
     const queryString = queryParams.toString();
     const url = `${API_BASE_URL}/api/devices/request/admin/all${queryString ? `?${queryString}` : ""}`;
 
-    console.log("🌐 Calling API:", url);
-    console.log("📦 Query params:", params);
-
     const response = await fetch(url, {
       method: "GET",
       headers: {
@@ -87,27 +83,18 @@ export async function getAllDeviceRequests(
       cache: "no-store",
     });
 
-    console.log("📡 Response status:", response.status, response.statusText);
-
     if (!response.ok) {
       const errorText = await response.text();
-      console.error("❌ API Error Response:", errorText);
+      console.error("Failed to fetch device requests:", errorText);
       throw new Error(
-        `Failed to fetch device requests: ${response.status} ${response.statusText} - ${errorText}`,
+        `Failed to fetch device requests: ${response.status} ${response.statusText}`,
       );
     }
 
     const data = await response.json();
-    console.log("✅ API Response received:", {
-      success: data.success,
-      dataLength: data.data?.length || 0,
-      total: data.pagination?.total || 0,
-    });
-
     return data;
   } catch (error) {
-    console.error("❌ Error fetching device requests:", error);
-    console.error("Stack trace:", error instanceof Error ? error.stack : "N/A");
+    console.error("Error fetching device requests:", error);
     return {
       success: false,
       data: [],
@@ -125,6 +112,7 @@ export async function updateDeviceRequestStatus(
   requestId: string,
   status: "pending" | "approved" | "rejected" | "fulfilled",
   reviewNotes?: string,
+  reviewedAt?: string,
 ) {
   try {
     const token = await getAuthToken();
@@ -133,25 +121,41 @@ export async function updateDeviceRequestStatus(
       throw new Error("Not authenticated");
     }
 
-    const response = await fetch(
-      `${API_BASE_URL}/api/devices/request/${requestId}/status`,
-      {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ status, reviewNotes }),
+    const url = `${API_BASE_URL}/api/devices/request/${requestId}/status`;
+    const body = {
+      status,
+      ...(reviewNotes && { reviewNotes }),
+      ...(reviewedAt && { reviewedAt }),
+    };
+
+    const response = await fetch(url, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
       },
-    );
+      body: JSON.stringify(body),
+    });
 
     if (!response.ok) {
+      const errorText = await response.text();
+
+      let errorData: { error?: string; message?: string };
+      try {
+        errorData = JSON.parse(errorText);
+      } catch (_e) {
+        errorData = { error: errorText };
+      }
+
       throw new Error(
-        `Failed to update device request: ${response.statusText}`,
+        errorData.error ||
+          errorData.message ||
+          `Failed to update device request: ${response.statusText}`,
       );
     }
 
-    return await response.json();
+    const data = await response.json();
+    return data;
   } catch (error) {
     console.error("Error updating device request:", error);
     throw error;

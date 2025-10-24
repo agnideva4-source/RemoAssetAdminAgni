@@ -35,30 +35,9 @@ if (typeof window !== "undefined") {
     if (hasValidCognitoConfig) {
       Amplify.configure(amplifyConfig);
       cognitoUserPoolsTokenProvider.setKeyValueStorage(cookieStorage);
-      console.log("🔧 Using real AWS Cognito configuration:");
-      console.log("   - User Pool:", userPoolId);
-      console.log("   - Client ID:", userPoolClientId);
-      console.log("   - Region:", region);
-      console.log(
-        "✅ Admin portal is ready for authentication with AWS Cognito!",
-      );
-    } else {
-      console.log(
-        "⚠️  AWS Cognito not configured. Please set up your environment variables:",
-      );
-      console.log("   - NEXT_PUBLIC_COGNITO_USER_POOL_ID");
-      console.log("   - NEXT_PUBLIC_COGNITO_USER_POOL_CLIENT_ID");
-      console.log(
-        "   - COGNITO_CLIENT_SECRET (required when client has secret)",
-      );
-      console.log("   - NEXT_PUBLIC_AWS_REGION");
-      console.log("   See README.md for setup instructions.");
     }
   } catch (error) {
     console.error("Error configuring Amplify:", error);
-    console.log(
-      "⚠️  AWS Cognito configuration failed. Please check your environment variables.",
-    );
   }
 }
 

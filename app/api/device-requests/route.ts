@@ -12,6 +12,7 @@ export async function GET(request: NextRequest) {
       | "rejected"
       | "fulfilled"
       | null;
+    const organizationId = searchParams.get("organizationId");
     const limit = searchParams.get("limit");
     const offset = searchParams.get("offset");
     const sortBy = searchParams.get("sortBy") as
@@ -24,6 +25,7 @@ export async function GET(request: NextRequest) {
     // Build params object
     const params: {
       status?: "pending" | "approved" | "rejected" | "fulfilled";
+      organizationId?: string;
       limit?: number;
       offset?: number;
       sortBy?: "createdAt" | "updatedAt" | "urgency";
@@ -31,6 +33,7 @@ export async function GET(request: NextRequest) {
     } = {};
 
     if (status) params.status = status;
+    if (organizationId) params.organizationId = organizationId;
     if (limit) params.limit = Number.parseInt(limit, 10);
     if (offset) params.offset = Number.parseInt(offset, 10);
     if (sortBy) params.sortBy = sortBy;

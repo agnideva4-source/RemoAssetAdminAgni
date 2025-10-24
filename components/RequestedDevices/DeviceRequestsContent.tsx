@@ -1,6 +1,6 @@
 "use client";
 
-import { Filter, Loader2, RefreshCw } from "lucide-react";
+import { ArrowLeft, Filter, Loader2, RefreshCw } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { DeviceRequest } from "@/lib/interface/device-requests";
@@ -10,10 +10,23 @@ import Pagination from "./Pagination";
 
 const ITEMS_PER_PAGE = 12;
 
-export default function DeviceRequestsContent() {
+interface DeviceRequestsContentProps {
+  organizationId?: string;
+  organizationName?: string;
+  onBack?: () => void;
+}
+
+export default function DeviceRequestsContent({
+  organizationId,
+  organizationName,
+  onBack,
+}: DeviceRequestsContentProps) {
   const [requests, setRequests] = useState<Partial<DeviceRequest>[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [updatingRequestId, setUpdatingRequestId] = useState<string | null>(
+    null,
+  );
 
   // Filter and pagination state
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -39,6 +52,7 @@ export default function DeviceRequestsContent() {
       // Build query parameters
       const params = new URLSearchParams();
       if (statusFilter !== "all") params.append("status", statusFilter);
+      if (organizationId) params.append("organizationId", organizationId);
       params.append("limit", ITEMS_PER_PAGE.toString());
       params.append("offset", currentOffset.toString());
       params.append("sortBy", sortBy);
@@ -70,7 +84,7 @@ export default function DeviceRequestsContent() {
     } finally {
       setLoading(false);
     }
-  }, [statusFilter, sortBy, sortOrder, currentOffset]);
+  }, [statusFilter, sortBy, sortOrder, currentOffset, organizationId]);
 
   useEffect(() => {
     fetchDeviceRequests();
@@ -78,23 +92,64 @@ export default function DeviceRequestsContent() {
 
   const handleStatusUpdate = async (requestId: string, status: string) => {
     try {
+      setUpdatingRequestId(requestId);
+
       const response = await fetch(`/api/device-requests/${requestId}`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ status }),
+        body: JSON.stringify({
+          status,
+          reviewedAt: new Date().toISOString(),
+        }),
       });
 
       if (!response.ok) {
-        throw new Error("Failed to update status");
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(
+          errorData.error || errorData.message || "Failed to update status",
+        );
       }
 
-      // Refresh the list
-      fetchDeviceRequests();
+      const result = await response.json();
+
+      if (result.success) {
+        // Immediately update the local state for better UX
+        // Update all requests with matching originalRequestId OR matching id
+        setRequests((prev) =>
+          prev.map((req) => {
+            // Match by exact ID or by originalRequestId
+            const matches =
+              req.id === requestId || req.originalRequestId === requestId;
+            return matches
+              ? { ...req, status: status as typeof req.status }
+              : req;
+          }),
+        );
+
+        // Show success message
+        alert(
+          `Device request ${status === "approved" ? "approved" : "rejected"} successfully!`,
+        );
+
+        // Refresh the list to get latest data
+        await fetchDeviceRequests();
+      } else {
+        // Backend returned success: false
+        throw new Error(
+          result.error || result.message || "Failed to update status",
+        );
+      }
     } catch (err) {
       console.error("Error updating status:", err);
-      alert("Failed to update device request status");
+      alert(
+        err instanceof Error
+          ? err.message
+          : "Failed to update device request status",
+      );
+    } finally {
+      setUpdatingRequestId(null);
     }
   };
 
@@ -147,10 +202,27 @@ export default function DeviceRequestsContent() {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Device Requests</h1>
+        <div className="flex-1">
+          {onBack && (
+            <Button
+              onClick={onBack}
+              variant="ghost"
+              size="sm"
+              className="gap-2 mb-2"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Back to Organizations
+            </Button>
+          )}
+          <h1 className="text-2xl font-bold text-gray-900">
+            {organizationName
+              ? `${organizationName} - Device Requests`
+              : "Device Requests"}
+          </h1>
           <p className="text-gray-600 mt-1">
-            Manage and review employee device requests
+            {organizationName
+              ? `Manage device requests from ${organizationName}`
+              : "Manage and review employee device requests"}
           </p>
         </div>
         <Button
@@ -175,6 +247,11 @@ export default function DeviceRequestsContent() {
               <Button
                 size="sm"
                 variant={statusFilter === "all" ? "default" : "outline"}
+                className={
+                  statusFilter === "all"
+                    ? "bg-primary-orange hover:bg-action-hover"
+                    : ""
+                }
                 onClick={() => handleStatusFilterChange("all")}
               >
                 All
@@ -184,6 +261,11 @@ export default function DeviceRequestsContent() {
                   key={status}
                   size="sm"
                   variant={statusFilter === status ? "default" : "outline"}
+                  className={
+                    statusFilter === status
+                      ? "bg-primary-orange hover:bg-action-hover"
+                      : ""
+                  }
                   onClick={() => handleStatusFilterChange(status)}
                 >
                   {status.charAt(0).toUpperCase() + status.slice(1)}
@@ -199,6 +281,11 @@ export default function DeviceRequestsContent() {
               <Button
                 size="sm"
                 variant={sortBy === "createdAt" ? "default" : "outline"}
+                className={
+                  sortBy === "createdAt"
+                    ? "bg-primary-orange hover:bg-action-hover"
+                    : ""
+                }
                 onClick={() => handleSortChange("createdAt")}
               >
                 Created{" "}
@@ -207,6 +294,11 @@ export default function DeviceRequestsContent() {
               <Button
                 size="sm"
                 variant={sortBy === "urgency" ? "default" : "outline"}
+                className={
+                  sortBy === "urgency"
+                    ? "bg-primary-orange hover:bg-action-hover"
+                    : ""
+                }
                 onClick={() => handleSortChange("urgency")}
               >
                 Urgency{" "}
@@ -226,7 +318,7 @@ export default function DeviceRequestsContent() {
       {/* Content */}
       {requests.length === 0 ? (
         <div className="text-center py-12 bg-white rounded-lg border border-gray-200">
-          <p className="text-gray-500 text-lg">
+          <p className="text-gray-500 text-lg mb-4">
             {statusFilter === "all"
               ? "No device requests found"
               : `No ${statusFilter} requests found`}
@@ -240,6 +332,10 @@ export default function DeviceRequestsContent() {
                 key={request.id}
                 request={request}
                 onStatusUpdate={handleStatusUpdate}
+                isUpdating={
+                  updatingRequestId === request.id ||
+                  updatingRequestId === request.originalRequestId
+                }
               />
             ))}
           </div>

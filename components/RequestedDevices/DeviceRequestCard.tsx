@@ -15,6 +15,7 @@ import type { DeviceRequest } from "@/lib/interface/device-requests";
 interface DeviceRequestCardProps {
   request: Partial<DeviceRequest>;
   onStatusUpdate?: (requestId: string, status: string) => void;
+  isUpdating?: boolean;
 }
 
 const statusColors = {
@@ -35,6 +36,7 @@ const urgencyColors = {
 export default function DeviceRequestCard({
   request,
   onStatusUpdate,
+  isUpdating = false,
 }: DeviceRequestCardProps) {
   const formatDate = (dateString?: string) => {
     if (!dateString) return "N/A";
@@ -46,17 +48,56 @@ export default function DeviceRequestCard({
     });
   };
 
+  const getDeviceDisplayName = () => {
+    // For custom devices, prioritize brand and model name
+    if (request.custom) {
+      if (request.brand && request.modelName) {
+        return `${request.brand} ${request.modelName}`;
+      }
+      if (request.brand) {
+        return request.brand;
+      }
+      if (request.modelName) {
+        return request.modelName;
+      }
+    }
+
+    // Check if deviceName is "Custom Device" and we have brand/model info
+    if (
+      request.deviceName === "Custom Device" &&
+      (request.brand || request.modelName)
+    ) {
+      if (request.brand && request.modelName) {
+        return `${request.brand} ${request.modelName}`;
+      }
+      return request.brand || request.modelName || "Custom Device";
+    }
+
+    // For non-custom devices, show the device name
+    return request.deviceName || "Unknown Device";
+  };
+
   return (
     <Card className="hover:shadow-lg transition-shadow duration-200">
       <CardHeader>
         <div className="flex items-start justify-between">
           <div className="flex-1">
             <CardTitle className="text-lg font-semibold text-gray-900">
-              {request.deviceName || "Unknown Device"}
+              {getDeviceDisplayName()}
             </CardTitle>
-            <CardDescription className="mt-1 flex items-center gap-2">
+            <CardDescription className="mt-1 flex items-center gap-2 flex-wrap">
               <Laptop className="h-4 w-4" />
-              {request.category || "N/A"}
+              {request.custom && request.deviceType
+                ? request.deviceType
+                : request.category || "N/A"}
+              {request.custom && (
+                <Badge
+                  variant="secondary"
+                  className="bg-purple-100 text-purple-700 text-xs"
+                >
+                  Custom
+                </Badge>
+              )}
             </CardDescription>
           </div>
           <Badge
@@ -107,6 +148,18 @@ export default function DeviceRequestCard({
           </div>
         )}
 
+        {request.custom && request.specifications && (
+          <div className="mt-4 pt-3 border-t border-gray-100">
+            <p className="text-sm text-gray-700">
+              <span className="font-medium">Specs: </span>
+              {request.specifications.processor &&
+                `${request.specifications.processor}, `}
+              {request.specifications.ram && `${request.specifications.ram}, `}
+              {request.specifications.storage && request.specifications.storage}
+            </p>
+          </div>
+        )}
+
         {request.justification && (
           <div className="mt-4 pt-3 border-t border-gray-100">
             <p className="text-sm text-gray-700 line-clamp-2">
@@ -116,23 +169,43 @@ export default function DeviceRequestCard({
           </div>
         )}
 
+        {request.custom && request.additionalNotes && (
+          <div className="mt-4 pt-3 border-t border-gray-100">
+            <p className="text-sm text-gray-700 line-clamp-2">
+              <span className="font-medium">Notes: </span>
+              {request.additionalNotes}
+            </p>
+          </div>
+        )}
+
         {request.status === "pending" && onStatusUpdate && request.id && (
           <div className="mt-4 pt-3 border-t border-gray-100 flex gap-2">
             <Button
               size="sm"
-              variant="default"
-              className="flex-1"
-              onClick={() => onStatusUpdate(request.id as string, "approved")}
+              className="flex-1 bg-primary-orange hover:bg-action-hover text-white"
+              onClick={() =>
+                onStatusUpdate(
+                  request.originalRequestId || (request.id as string),
+                  "approved",
+                )
+              }
+              disabled={isUpdating}
             >
-              Approve
+              {isUpdating ? "Updating..." : "Approve"}
             </Button>
             <Button
               size="sm"
               variant="destructive"
               className="flex-1"
-              onClick={() => onStatusUpdate(request.id as string, "rejected")}
+              onClick={() =>
+                onStatusUpdate(
+                  request.originalRequestId || (request.id as string),
+                  "rejected",
+                )
+              }
+              disabled={isUpdating}
             >
-              Reject
+              {isUpdating ? "Updating..." : "Reject"}
             </Button>
           </div>
         )}
