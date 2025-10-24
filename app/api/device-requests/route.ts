@@ -1,9 +1,42 @@
-import { NextResponse } from "next/server";
+import { type NextRequest, NextResponse } from "next/server";
 import { getAllDeviceRequests } from "@/lib/services/deviceRequests";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
-    const data = await getAllDeviceRequests();
+    const searchParams = request.nextUrl.searchParams;
+
+    // Parse query parameters
+    const status = searchParams.get("status") as
+      | "pending"
+      | "approved"
+      | "rejected"
+      | "fulfilled"
+      | null;
+    const limit = searchParams.get("limit");
+    const offset = searchParams.get("offset");
+    const sortBy = searchParams.get("sortBy") as
+      | "createdAt"
+      | "updatedAt"
+      | "urgency"
+      | null;
+    const order = searchParams.get("order") as "asc" | "desc" | null;
+
+    // Build params object
+    const params: {
+      status?: "pending" | "approved" | "rejected" | "fulfilled";
+      limit?: number;
+      offset?: number;
+      sortBy?: "createdAt" | "updatedAt" | "urgency";
+      order?: "asc" | "desc";
+    } = {};
+
+    if (status) params.status = status;
+    if (limit) params.limit = Number.parseInt(limit, 10);
+    if (offset) params.offset = Number.parseInt(offset, 10);
+    if (sortBy) params.sortBy = sortBy;
+    if (order) params.order = order;
+
+    const data = await getAllDeviceRequests(params);
     return NextResponse.json(data);
   } catch (error) {
     console.error("Error in device-requests API route:", error);

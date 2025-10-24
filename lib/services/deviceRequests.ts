@@ -1,7 +1,10 @@
 "use server";
 
 import { cookies } from "next/headers";
-import type { DeviceRequestListResponse } from "@/lib/interface/device-requests";
+import type {
+  DeviceRequestListResponse,
+  DeviceRequestQueryParams,
+} from "@/lib/interface/device-requests";
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3001";
@@ -46,15 +49,36 @@ async function getAuthToken(): Promise<string | null> {
   }
 }
 
-export async function getAllDeviceRequests(): Promise<DeviceRequestListResponse> {
+export async function getAllDeviceRequests(
+  params: DeviceRequestQueryParams = {},
+): Promise<DeviceRequestListResponse> {
   try {
     const token = await getAuthToken();
 
     if (!token) {
+      console.error("❌ Authentication failed: No token found");
       throw new Error("Not authenticated");
     }
 
-    const response = await fetch(`${API_BASE_URL}/devices/request/admin/all`, {
+    console.log("✅ Auth token retrieved successfully");
+
+    // Build query parameters
+    const queryParams = new URLSearchParams();
+    if (params.status) queryParams.append("status", params.status);
+    if (params.limit !== undefined)
+      queryParams.append("limit", params.limit.toString());
+    if (params.offset !== undefined)
+      queryParams.append("offset", params.offset.toString());
+    if (params.sortBy) queryParams.append("sortBy", params.sortBy);
+    if (params.order) queryParams.append("order", params.order);
+
+    const queryString = queryParams.toString();
+    const url = `${API_BASE_URL}/api/devices/request/admin/all${queryString ? `?${queryString}` : ""}`;
+
+    console.log("🌐 Calling API:", url);
+    console.log("📦 Query params:", params);
+
+    const response = await fetch(url, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
@@ -63,23 +87,34 @@ export async function getAllDeviceRequests(): Promise<DeviceRequestListResponse>
       cache: "no-store",
     });
 
+    console.log("📡 Response status:", response.status, response.statusText);
+
     if (!response.ok) {
+      const errorText = await response.text();
+      console.error("❌ API Error Response:", errorText);
       throw new Error(
-        `Failed to fetch device requests: ${response.statusText}`,
+        `Failed to fetch device requests: ${response.status} ${response.statusText} - ${errorText}`,
       );
     }
 
     const data = await response.json();
+    console.log("✅ API Response received:", {
+      success: data.success,
+      dataLength: data.data?.length || 0,
+      total: data.pagination?.total || 0,
+    });
+
     return data;
   } catch (error) {
-    console.error("Error fetching device requests:", error);
+    console.error("❌ Error fetching device requests:", error);
+    console.error("Stack trace:", error instanceof Error ? error.stack : "N/A");
     return {
       success: false,
       data: [],
       pagination: {
         total: 0,
-        limit: 20,
-        offset: 0,
+        limit: params.limit || 20,
+        offset: params.offset || 0,
         hasMore: false,
       },
     };
@@ -99,7 +134,7 @@ export async function updateDeviceRequestStatus(
     }
 
     const response = await fetch(
-      `${API_BASE_URL}/devices/request/${requestId}/status`,
+      `${API_BASE_URL}/api/devices/request/${requestId}/status`,
       {
         method: "PATCH",
         headers: {

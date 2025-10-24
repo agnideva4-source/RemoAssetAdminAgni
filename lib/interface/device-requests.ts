@@ -62,3 +62,11 @@ export interface DeviceRequestListResponse {
     hasMore: boolean;
   };
 }
+
+export interface DeviceRequestQueryParams {
+  status?: (typeof REQUEST_STATUSES)[number];
+  limit?: number;
+  offset?: number;
+  sortBy?: "createdAt" | "updatedAt" | "urgency";
+  order?: "asc" | "desc";
+}
