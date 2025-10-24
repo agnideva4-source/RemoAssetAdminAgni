@@ -1,14 +1,20 @@
 import "./globals.css";
+import type { Metadata } from "next";
+import { Manrope } from "next/font/google";
 import { Toaster } from "sonner";
 import { AuthProvider } from "./Providers/AuthProvider";
 
-// Using system fonts as fallback to avoid Google Fonts connectivity issues
-export const manrope = {
-  className: "font-sans",
-  style: {
-    fontFamily:
-      "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif",
-  },
+// Configure Manrope font
+export const manrope = Manrope({
+  subsets: ["latin"],
+  weight: ["200", "300", "400", "500", "600", "700", "800"],
+  variable: "--font-manrope",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: "Remo Asset Admin",
+  description: "Remo Asset Admin Panel",
 };
 
 export default function RootLayout({
