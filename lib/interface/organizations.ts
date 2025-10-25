@@ -15,17 +15,6 @@ export interface Organization {
 export interface OrganizationListResponse {
   success: boolean;
   data: Organization[];
-  pagination: {
-    total: number;
-    limit: number;
-    offset: number;
-    hasMore: boolean;
-  };
 }
 
-export interface OrganizationQueryParams {
-  limit?: number;
-  offset?: number;
-  sortBy?: "name" | "totalRequests" | "pendingRequests" | "createdAt";
-  order?: "asc" | "desc";
-}
+export interface OrganizationQueryParams {}

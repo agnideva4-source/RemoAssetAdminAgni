@@ -69,19 +69,6 @@ export interface DeviceRequest {
 export interface DeviceRequestListResponse {
   success: boolean;
   data: Partial<DeviceRequest>[];
-  pagination: {
-    total: number;
-    limit: number;
-    offset: number;
-    hasMore: boolean;
-  };
 }
 
-export interface DeviceRequestQueryParams {
-  status?: (typeof REQUEST_STATUSES)[number];
-  organizationId?: string;
-  limit?: number;
-  offset?: number;
-  sortBy?: "createdAt" | "updatedAt" | "urgency";
-  order?: "asc" | "desc";
-}
+export interface DeviceRequestQueryParams {}

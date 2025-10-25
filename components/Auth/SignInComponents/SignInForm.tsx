@@ -19,7 +19,7 @@ export default function SignInForm() {
   };
 
   return (
-    <div className="w-1/2 px-12">
+    <div className="w-screen h-screen px-12 flex justify-center items-center">
       <div className="bg-white rounded-2xl border p-8">
         {showSuccess ? (
           <SignInSuccess email={getUserEmail()} />

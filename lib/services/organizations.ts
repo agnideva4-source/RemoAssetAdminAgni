@@ -1,6 +1,7 @@
 "use server";
 
 import { cookies } from "next/headers";
+import axios from "axios";
 import type {
   OrganizationListResponse,
   OrganizationQueryParams,
@@ -17,7 +18,7 @@ async function getAuthToken(): Promise<string | null> {
 
     // Find the LastAuthUser cookie to get the user pool ID
     const lastAuthUserCookie = cookieNames.find((name) =>
-      name.includes("LastAuthUser"),
+      name.includes("LastAuthUser")
     );
 
     if (!lastAuthUserCookie) {
@@ -34,7 +35,7 @@ async function getAuthToken(): Promise<string | null> {
       (name) =>
         name.includes("CognitoIdentityServiceProvider") &&
         name.includes(userPoolId) &&
-        name.includes("accessToken"),
+        name.includes("accessToken")
     );
 
     if (!accessTokenCookie) {
@@ -50,7 +51,7 @@ async function getAuthToken(): Promise<string | null> {
 }
 
 export async function getAllOrganizations(
-  params: OrganizationQueryParams = {},
+  params: OrganizationQueryParams = {}
 ): Promise<OrganizationListResponse> {
   try {
     const token = await getAuthToken();
@@ -59,48 +60,19 @@ export async function getAllOrganizations(
       throw new Error("Not authenticated");
     }
 
-    // Build query parameters
-    const queryParams = new URLSearchParams();
-    if (params.limit !== undefined)
-      queryParams.append("limit", params.limit.toString());
-    if (params.offset !== undefined)
-      queryParams.append("offset", params.offset.toString());
-    if (params.sortBy) queryParams.append("sortBy", params.sortBy);
-    if (params.order) queryParams.append("order", params.order);
-
-    const queryString = queryParams.toString();
-    const url = `${API_BASE_URL}/api/devices/request/admin/organizations${queryString ? `?${queryString}` : ""}`;
-
-    const response = await fetch(url, {
-      method: "GET",
+    const response = await axios.get(`${API_BASE_URL}/api/devices/admin/raw`, {
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
       },
-      cache: "no-store",
     });
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error("Failed to fetch organizations:", errorText);
-      throw new Error(
-        `Failed to fetch organizations: ${response.status} ${response.statusText}`,
-      );
-    }
-
-    const data = await response.json();
-    return data;
+    return response.data;
   } catch (error) {
     console.error("Error fetching organizations:", error);
     return {
       success: false,
       data: [],
-      pagination: {
-        total: 0,
-        limit: params.limit || 20,
-        offset: params.offset || 0,
-        hasMore: false,
-      },
     };
   }
 }

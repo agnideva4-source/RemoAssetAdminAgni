@@ -1,6 +1,7 @@
 "use server";
 
 import { cookies } from "next/headers";
+import axios from "axios";
 import type {
   DeviceRequestListResponse,
   DeviceRequestQueryParams,
@@ -17,7 +18,7 @@ async function getAuthToken(): Promise<string | null> {
 
     // Find the LastAuthUser cookie to get the user pool ID
     const lastAuthUserCookie = cookieNames.find((name) =>
-      name.includes("LastAuthUser"),
+      name.includes("LastAuthUser")
     );
 
     if (!lastAuthUserCookie) {
@@ -34,7 +35,7 @@ async function getAuthToken(): Promise<string | null> {
       (name) =>
         name.includes("CognitoIdentityServiceProvider") &&
         name.includes(userPoolId) &&
-        name.includes("accessToken"),
+        name.includes("accessToken")
     );
 
     if (!accessTokenCookie) {
@@ -50,7 +51,7 @@ async function getAuthToken(): Promise<string | null> {
 }
 
 export async function getAllDeviceRequests(
-  params: DeviceRequestQueryParams = {},
+  params: DeviceRequestQueryParams = {}
 ): Promise<DeviceRequestListResponse> {
   try {
     const token = await getAuthToken();
@@ -59,51 +60,19 @@ export async function getAllDeviceRequests(
       throw new Error("Not authenticated");
     }
 
-    // Build query parameters
-    const queryParams = new URLSearchParams();
-    if (params.status) queryParams.append("status", params.status);
-    if (params.organizationId)
-      queryParams.append("organizationId", params.organizationId);
-    if (params.limit !== undefined)
-      queryParams.append("limit", params.limit.toString());
-    if (params.offset !== undefined)
-      queryParams.append("offset", params.offset.toString());
-    if (params.sortBy) queryParams.append("sortBy", params.sortBy);
-    if (params.order) queryParams.append("order", params.order);
-
-    const queryString = queryParams.toString();
-    const url = `${API_BASE_URL}/api/devices/request/admin/all${queryString ? `?${queryString}` : ""}`;
-
-    const response = await fetch(url, {
-      method: "GET",
+    const response = await axios.get(`${API_BASE_URL}/api/devices/admin/raw`, {
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
       },
-      cache: "no-store",
     });
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error("Failed to fetch device requests:", errorText);
-      throw new Error(
-        `Failed to fetch device requests: ${response.status} ${response.statusText}`,
-      );
-    }
-
-    const data = await response.json();
-    return data;
+    return response.data;
   } catch (error) {
     console.error("Error fetching device requests:", error);
     return {
       success: false,
       data: [],
-      pagination: {
-        total: 0,
-        limit: params.limit || 20,
-        offset: params.offset || 0,
-        hasMore: false,
-      },
     };
   }
 }
@@ -112,7 +81,7 @@ export async function updateDeviceRequestStatus(
   requestId: string,
   status: "pending" | "approved" | "rejected" | "fulfilled",
   reviewNotes?: string,
-  reviewedAt?: string,
+  reviewedAt?: string
 ) {
   try {
     const token = await getAuthToken();
@@ -121,43 +90,33 @@ export async function updateDeviceRequestStatus(
       throw new Error("Not authenticated");
     }
 
-    const url = `${API_BASE_URL}/api/devices/request/${requestId}/status`;
     const body = {
       status,
       ...(reviewNotes && { reviewNotes }),
       ...(reviewedAt && { reviewedAt }),
     };
 
-    const response = await fetch(url, {
-      method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify(body),
-    });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-
-      let errorData: { error?: string; message?: string };
-      try {
-        errorData = JSON.parse(errorText);
-      } catch (_e) {
-        errorData = { error: errorText };
+    const response = await axios.patch(
+      `${API_BASE_URL}/api/devices/request/${requestId}/status`,
+      body,
+      {
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
       }
+    );
 
-      throw new Error(
-        errorData.error ||
-          errorData.message ||
-          `Failed to update device request: ${response.statusText}`,
-      );
-    }
-
-    const data = await response.json();
-    return data;
+    return response.data;
   } catch (error) {
     console.error("Error updating device request:", error);
+    if (axios.isAxiosError(error) && error.response) {
+      throw new Error(
+        error.response.data?.error ||
+          error.response.data?.message ||
+          `Failed to update device request: ${error.response.statusText}`
+      );
+    }
     throw error;
   }
 }
