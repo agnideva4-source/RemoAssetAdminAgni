@@ -7,7 +7,6 @@ import type {
   DeviceRequestListResponse,
   DeviceRequestQueryParams,
 } from "@/lib/interface/device-requests";
-import type { User } from "@/lib/interface/users";
 
 // Query keys for consistent caching
 export const deviceRequestKeys = {
@@ -48,17 +47,23 @@ export function useDeviceRequests(params?: DeviceRequestQueryParams) {
       }
 
       // Create a map of users by cognitoUserId for quick lookup
-      const users = Array.isArray(usersResponse.data) ? usersResponse.data : usersResponse.data.data || [];
-      const usersById = new Map(users.map((user: User) => [user.cognitoUserId, user]));
+      const users = Array.isArray(usersResponse.data)
+        ? usersResponse.data
+        : usersResponse.data?.data || [];
+      const usersById = new Map(
+        users.map((user: any) => [user.cognitoUserId, user])
+      );
 
       // Populate organization data in the groups
       const groupsWithOrgs = deviceResponse.data.data.map((group) => {
-        const user = usersById.get(group.userId);
+        const user = usersById.get(group.userId) as any;
         return {
           ...group,
           organizationName: user?.company || "Unassigned",
           organizationId: user?.company || "unassigned",
-          requestedByName: user ? `${user.firstName} ${user.lastName}` : "Unknown User",
+          requestedByName: user
+            ? `${user.firstName} ${user.lastName}`
+            : "Unknown User",
         };
       });
 

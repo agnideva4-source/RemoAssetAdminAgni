@@ -30,7 +30,8 @@ export function useOrganizations() {
         });
       }
 
-      const org = orgMap.get(orgId)!;
+      const org = orgMap.get(orgId);
+      if (!org) return;
       org.totalRequestsCount++;
 
       if (request.status === "pending") {
@@ -38,12 +39,18 @@ export function useOrganizations() {
       }
 
       // Update creation date to earliest request
-      if (request.createdAt && new Date(request.createdAt) < new Date(org.createdAt)) {
+      if (
+        request.createdAt &&
+        new Date(request.createdAt) < new Date(org.createdAt)
+      ) {
         org.createdAt = request.createdAt;
       }
 
       // Update modification date to latest request
-      if (request.updatedAt && new Date(request.updatedAt) > new Date(org.updatedAt)) {
+      if (
+        request.updatedAt &&
+        new Date(request.updatedAt) > new Date(org.updatedAt)
+      ) {
         org.updatedAt = request.updatedAt;
       }
     });
