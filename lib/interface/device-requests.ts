@@ -71,4 +71,4 @@ export interface DeviceRequestListResponse {
   data: Partial<DeviceRequest>[];
 }
 
-export interface DeviceRequestQueryParams {}
+export type DeviceRequestQueryParams = Record<string, unknown>;

@@ -1,10 +1,11 @@
 "use client";
 
 import { ArrowLeft, Loader2, RefreshCw } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
-import axios from "axios";
 import { Button } from "@/components/ui/button";
-import type { DeviceRequest } from "@/lib/interface/device-requests";
+import {
+  useDeviceRequests,
+  useUpdateDeviceRequestStatus,
+} from "@/lib/hooks/useDeviceRequests";
 import DeviceRequestCard from "./DeviceRequestCard";
 
 interface DeviceRequestsContentProps {
@@ -14,111 +15,31 @@ interface DeviceRequestsContentProps {
 }
 
 export default function DeviceRequestsContent({
-  organizationId,
-  organizationName,
-  onBack,
+  organizationId: _organizationId,
+  organizationName: _organizationName,
+  onBack: _onBack,
 }: DeviceRequestsContentProps) {
-  const [requests, setRequests] = useState<Partial<DeviceRequest>[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [updatingRequestId, setUpdatingRequestId] = useState<string | null>(
-    null
-  );
+  const {
+    data: requests = [],
+    isLoading,
+    error,
+    refetch,
+  } = useDeviceRequests();
+  const updateStatusMutation = useUpdateDeviceRequestStatus();
 
-  const fetchDeviceRequests = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
-
-      const response = await axios.get(
-        `${process.env.NEXT_PUBLIC_API_BASE_URL}/devices/admin/raw`,
-        {
-          headers: {
-            "Content-Type": "application/json",
-          },
-        }
-      );
-
-      const data = response.data;
-
-      if (data.success && data.data) {
-        setRequests(data.data);
-      } else {
-        setRequests([]);
-      }
-    } catch (err) {
-      console.error("Error fetching device requests:", err);
-      setError("Failed to load device requests. Please try again later.");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchDeviceRequests();
-  }, [fetchDeviceRequests]);
-
-  const handleStatusUpdate = async (requestId: string, status: string) => {
-    try {
-      setUpdatingRequestId(requestId);
-
-      const response = await axios.patch(
-        `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/devices/request/${requestId}/status`,
-        {
-          status,
-          reviewedAt: new Date().toISOString(),
-        },
-        {
-          headers: {
-            "Content-Type": "application/json",
-          },
-        }
-      );
-
-      const result = response.data;
-
-      if (result.success) {
-        // Immediately update the local state for better UX
-        // Update all requests with matching originalRequestId OR matching id
-        setRequests((prev) =>
-          prev.map((req) => {
-            // Match by exact ID or by originalRequestId
-            const matches =
-              req.id === requestId || req.originalRequestId === requestId;
-            return matches
-              ? { ...req, status: status as typeof req.status }
-              : req;
-          })
-        );
-
-        // Show success message
-        alert(
-          `Device request ${
-            status === "approved" ? "approved" : "rejected"
-          } successfully!`
-        );
-
-        // Refresh the list to get latest data
-        await fetchDeviceRequests();
-      } else {
-        // Backend returned success: false
-        throw new Error(
-          result.error || result.message || "Failed to update status"
-        );
-      }
-    } catch (err) {
-      console.error("Error updating status:", err);
-      const errorMessage =
-        err instanceof Error
-          ? err.message
-          : "Failed to update device request status";
-      alert(errorMessage);
-    } finally {
-      setUpdatingRequestId(null);
-    }
+  const handleStatusUpdate = (requestId: string, status: string) => {
+    updateStatusMutation.mutate({
+      requestId,
+      status: status as "pending" | "approved" | "rejected" | "fulfilled",
+      reviewedAt: new Date().toISOString(),
+    });
   };
 
-  if (loading) {
+  const handleRefresh = () => {
+    refetch();
+  };
+
+  if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
         <Loader2 className="h-8 w-8 animate-spin text-gray-500" />
@@ -129,12 +50,12 @@ export default function DeviceRequestsContent({
   if (error) {
     return (
       <div className="text-center py-12">
-        <p className="text-red-600">{error}</p>
-        <Button
-          onClick={fetchDeviceRequests}
-          variant="outline"
-          className="mt-4"
-        >
+        <p className="text-red-600">
+          {error instanceof Error
+            ? error.message
+            : "Failed to load device requests. Please try again later."}
+        </p>
+        <Button onClick={handleRefresh} variant="outline" className="mt-4">
           Try Again
         </Button>
       </div>
@@ -146,9 +67,9 @@ export default function DeviceRequestsContent({
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex-1">
-          {onBack && (
+          {_onBack && (
             <Button
-              onClick={onBack}
+              onClick={_onBack}
               variant="ghost"
               size="sm"
               className="gap-2 mb-2"
@@ -158,21 +79,22 @@ export default function DeviceRequestsContent({
             </Button>
           )}
           <h1 className="text-2xl font-bold text-gray-900">
-            {organizationName
-              ? `${organizationName} - Device Requests`
+            {_organizationName
+              ? `${_organizationName} - Device Requests`
               : "Device Requests"}
           </h1>
           <p className="text-gray-600 mt-1">
-            {organizationName
-              ? `Manage device requests from ${organizationName}`
+            {_organizationName
+              ? `Manage device requests from ${_organizationName}`
               : "Manage and review employee device requests"}
           </p>
         </div>
         <Button
-          onClick={fetchDeviceRequests}
+          onClick={handleRefresh}
           variant="outline"
           size="sm"
           className="gap-2"
+          disabled={isLoading}
         >
           <RefreshCw className="h-4 w-4" />
           Refresh
@@ -191,10 +113,7 @@ export default function DeviceRequestsContent({
               key={request.id}
               request={request}
               onStatusUpdate={handleStatusUpdate}
-              isUpdating={
-                updatingRequestId === request.id ||
-                updatingRequestId === request.originalRequestId
-              }
+              isUpdating={updateStatusMutation.isPending}
             />
           ))}
         </div>

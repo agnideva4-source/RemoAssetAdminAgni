@@ -1,58 +1,27 @@
 "use client";
 
 import { Loader2, RefreshCw } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
-import axios from "axios";
 import { Button } from "@/components/ui/button";
-import type { Organization } from "@/lib/interface/organizations";
+import { useOrganizations } from "@/lib/hooks/useOrganizations";
 import OrganizationCard from "./OrganizationCard";
 
 interface OrganizationsContentProps {
   onOrganizationSelect?: (
     organizationId: string,
-    organizationName: string
+    organizationName: string,
   ) => void;
 }
 
 export default function OrganizationsContent({
   onOrganizationSelect,
 }: OrganizationsContentProps) {
-  const [organizations, setOrganizations] = useState<Organization[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const fetchOrganizations = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
-
-      const response = await axios.get(
-        `${process.env.NEXT_PUBLIC_API_BASE_URL}/devices/admin/raw`,
-        {
-          headers: {
-            "Content-Type": "application/json",
-          },
-        }
-      );
-
-      const data = response.data;
-
-      if (data.success && data.data) {
-        setOrganizations(data.data);
-      } else {
-        setOrganizations([]);
-      }
-    } catch (err) {
-      console.error("Error fetching organizations:", err);
-      setError("Failed to load organizations. Please try again later.");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchOrganizations();
-  }, [fetchOrganizations]);
+  // Use TanStack Query hook
+  const {
+    data: organizations = [],
+    isLoading,
+    error,
+    refetch,
+  } = useOrganizations();
 
   const handleOrganizationSelect = (organizationId: string) => {
     const selectedOrg = organizations.find((org) => org.id === organizationId);
@@ -61,7 +30,7 @@ export default function OrganizationsContent({
     }
   };
 
-  if (loading) {
+  if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
         <Loader2 className="h-8 w-8 animate-spin text-gray-500" />
@@ -72,8 +41,12 @@ export default function OrganizationsContent({
   if (error) {
     return (
       <div className="text-center py-12">
-        <p className="text-red-600">{error}</p>
-        <Button onClick={fetchOrganizations} variant="outline" className="mt-4">
+        <p className="text-red-600">
+          {error instanceof Error
+            ? error.message
+            : "Failed to load organizations. Please try again later."}
+        </p>
+        <Button onClick={() => refetch()} variant="outline" className="mt-4">
           Try Again
         </Button>
       </div>
@@ -91,10 +64,11 @@ export default function OrganizationsContent({
           </p>
         </div>
         <Button
-          onClick={fetchOrganizations}
+          onClick={() => refetch()}
           variant="outline"
           size="sm"
           className="gap-2"
+          disabled={isLoading}
         >
           <RefreshCw className="h-4 w-4" />
           Refresh

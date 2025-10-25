@@ -186,7 +186,7 @@ export default function DeviceRequestCard({
               onClick={() =>
                 onStatusUpdate(
                   request.originalRequestId || (request.id as string),
-                  "approved",
+                  "approved"
                 )
               }
               disabled={isUpdating}
@@ -200,7 +200,7 @@ export default function DeviceRequestCard({
               onClick={() =>
                 onStatusUpdate(
                   request.originalRequestId || (request.id as string),
-                  "rejected",
+                  "rejected"
                 )
               }
               disabled={isUpdating}

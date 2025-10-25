@@ -17,4 +17,4 @@ export interface OrganizationListResponse {
   data: Organization[];
 }
 
-export interface OrganizationQueryParams {}
+export type OrganizationQueryParams = Record<string, unknown>;
