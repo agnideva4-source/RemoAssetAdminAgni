@@ -3,6 +3,8 @@ import { toast } from "sonner";
 import { apiClient } from "@/lib/api/client";
 import type {
   DeviceRequest,
+  DeviceRequestGroup,
+  DeviceRequestWithUser,
   DeviceRequestListResponse,
   DeviceRequestQueryParams,
 } from "@/lib/interface/device-requests";
@@ -15,17 +17,29 @@ export const deviceRequestKeys = {
     [...deviceRequestKeys.lists(), params] as const,
 };
 
+// Helper function to flatten grouped device requests
+function flattenDeviceRequests(
+  groups: DeviceRequestGroup[]
+): DeviceRequestWithUser[] {
+  return groups.flatMap((group) =>
+    group.requests.map((request) => ({
+      ...request,
+      userId: group.userId,
+    }))
+  );
+}
+
 // Hook to fetch all device requests
 export function useDeviceRequests(params?: DeviceRequestQueryParams) {
   return useQuery({
     queryKey: deviceRequestKeys.list(params),
-    queryFn: async (): Promise<Partial<DeviceRequest>[]> => {
+    queryFn: async (): Promise<DeviceRequestWithUser[]> => {
       const response = await apiClient.get<DeviceRequestListResponse>(
         "/devices/admin/raw"
       );
 
       if (response.data.success) {
-        return response.data.data;
+        return flattenDeviceRequests(response.data.data);
       }
 
       throw new Error("Failed to fetch device requests");
@@ -76,18 +90,17 @@ export function useUpdateDeviceRequestStatus() {
 
       // Snapshot the previous value
       const previousRequests = queryClient.getQueryData<
-        Partial<DeviceRequest>[]
+        DeviceRequestWithUser[]
       >(deviceRequestKeys.lists());
 
       // Optimistically update to the new value
       if (previousRequests) {
-        queryClient.setQueryData<Partial<DeviceRequest>[]>(
+        queryClient.setQueryData<DeviceRequestWithUser[]>(
           deviceRequestKeys.lists(),
           (old) =>
             old?.map((req) => {
-              // Match by exact ID or by originalRequestId
-              const matches =
-                req.id === requestId || req.originalRequestId === requestId;
+              // Match by exact ID only
+              const matches = req.id === requestId;
               return matches
                 ? { ...req, status: status as typeof req.status }
                 : req;

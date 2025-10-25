@@ -27,7 +27,58 @@ export const URGENCY_LEVELS = [
   "Other",
 ] as const;
 
+// Actual API response structure for individual device requests
 export interface DeviceRequest {
+  id: string;
+  extractWindowsHash: boolean;
+  enrollInAppleBusinessManager: boolean;
+  custom: boolean;
+  deliveryDate: string;
+  additionalNotes: string;
+  selectedDevices: Array<{
+    deviceId: string;
+    quantity: number;
+  }>;
+  status: (typeof REQUEST_STATUSES)[number];
+  createdAt: string;
+  updatedAt: string;
+  // Optional fields from API
+  deviceType?: string;
+  specifications?: Record<string, unknown>;
+  employeeCountry?: string;
+  employeeId?: string;
+}
+
+export interface DeviceRequestWithUser extends DeviceRequest {
+  userId: string;
+  requestedByName?: string;
+  organizationName?: string;
+  organizationId?: string;
+  // Review fields (may be added by admin actions)
+  reviewedBy?: string;
+  reviewedAt?: string;
+  reviewNotes?: string;
+}
+
+// API response structure - requests grouped by user
+export interface DeviceRequestGroup {
+  id: string; // This is the userId (cognitoUserId)
+  userId: string;
+  requests: DeviceRequest[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface DeviceRequestListResponse {
+  success: boolean;
+  message: string;
+  data: DeviceRequestGroup[];
+  totalCount: number;
+  returnedCount: number;
+}
+
+// Legacy interface for backward compatibility (flattened structure)
+export interface LegacyDeviceRequest {
   id: string;
   userId: string;
   requestedBy: string;
@@ -66,9 +117,9 @@ export interface DeviceRequest {
   originalRequestId?: string;
 }
 
-export interface DeviceRequestListResponse {
+export interface LegacyDeviceRequestListResponse {
   success: boolean;
-  data: Partial<DeviceRequest>[];
+  data: Partial<LegacyDeviceRequest>[];
 }
 
 export type DeviceRequestQueryParams = Record<string, unknown>;

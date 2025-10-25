@@ -1,97 +1,90 @@
-"use client";
-
-import { Building2, Calendar, FileText, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import type { DeviceRequest } from "@/lib/interface/device-requests";
 import type { Organization } from "@/lib/interface/organizations";
 
 interface OrganizationCardProps {
   organization: Organization;
-  onSelect?: (organizationId: string) => void;
+  deviceRequests: Partial<DeviceRequest>[];
+  onViewRequests?: (organizationId: string) => void;
 }
 
 export default function OrganizationCard({
   organization,
-  onSelect,
+  deviceRequests,
+  onViewRequests,
 }: OrganizationCardProps) {
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
-  };
-
-  const handleClick = () => {
-    if (onSelect && organization.id) {
-      onSelect(organization.id);
-    }
-  };
+  const pendingRequests = deviceRequests.filter(
+    (request) => request.status === "pending"
+  );
+  const approvedRequests = deviceRequests.filter(
+    (request) => request.status === "approved"
+  );
+  const rejectedRequests = deviceRequests.filter(
+    (request) => request.status === "rejected"
+  );
+  const fulfilledRequests = deviceRequests.filter(
+    (request) => request.status === "fulfilled"
+  );
 
   return (
-    <Card
-      className="hover:shadow-lg transition-all duration-200 cursor-pointer hover:border-primary"
-      onClick={handleClick}
-    >
+    <Card className="h-full">
       <CardHeader>
-        <div className="flex items-start justify-between">
-          <div className="flex-1">
-            <CardTitle className="text-xl font-bold text-gray-900 flex items-center gap-2">
-              <Building2 className="h-5 w-5 text-primary" />
-              {organization.name}
-            </CardTitle>
-            {organization.domain && (
-              <CardDescription className="mt-2 flex items-center gap-2">
-                <span className="text-gray-500">{organization.domain}</span>
-              </CardDescription>
-            )}
-          </div>
-          {organization.pendingRequestsCount > 0 && (
-            <Badge
-              variant="default"
-              className="bg-yellow-500 hover:bg-yellow-600"
-            >
-              {organization.pendingRequestsCount} Pending
-            </Badge>
-          )}
-        </div>
+        <CardTitle className="flex items-center justify-between">
+          <span className="text-lg font-semibold">{organization.name}</span>
+          <Badge variant="secondary">{deviceRequests.length} requests</Badge>
+        </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-3">
-        {organization.totalEmployees !== null && (
-          <div className="flex items-center gap-2 text-sm text-gray-600">
-            <Users className="h-4 w-4 shrink-0" />
-            <span className="font-medium">
-              {organization.totalEmployees} Employee
-              {organization.totalEmployees !== 1 ? "s" : ""}
-            </span>
+      <CardContent className="space-y-4">
+        {/* Statistics */}
+        <div className="grid grid-cols-2 gap-2 text-sm">
+          <div className="flex justify-between">
+            <span className="text-muted-foreground">Pending:</span>
+            <Badge variant="outline" className="text-yellow-600">
+              {pendingRequests.length}
+            </Badge>
           </div>
+          <div className="flex justify-between">
+            <span className="text-muted-foreground">Approved:</span>
+            <Badge variant="outline" className="text-green-600">
+              {approvedRequests.length}
+            </Badge>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-muted-foreground">Rejected:</span>
+            <Badge variant="outline" className="text-red-600">
+              {rejectedRequests.length}
+            </Badge>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-muted-foreground">Fulfilled:</span>
+            <Badge variant="outline" className="text-blue-600">
+              {fulfilledRequests.length}
+            </Badge>
+          </div>
+        </div>
+
+        {/* Organization Info */}
+        <div className="text-sm text-muted-foreground space-y-1">
+          {organization.domain && <div>Domain: {organization.domain}</div>}
+          {organization.totalEmployees && (
+            <div>Employees: {organization.totalEmployees}</div>
+          )}
+          <div className="text-xs">
+            Created: {new Date(organization.createdAt).toLocaleDateString()}
+          </div>
+        </div>
+
+        {/* Action Button */}
+        {onViewRequests && (
+          <button
+            type="button"
+            onClick={() => onViewRequests(organization.id)}
+            className="w-full mt-4 px-3 py-2 text-sm bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-colors"
+          >
+            View All Requests
+          </button>
         )}
-
-        <div className="flex items-center gap-2 text-sm text-gray-600">
-          <FileText className="h-4 w-4 shrink-0" />
-          <span>
-            {organization.totalRequestsCount} Total Request
-            {organization.totalRequestsCount !== 1 ? "s" : ""}
-          </span>
-        </div>
-
-        <div className="flex items-center gap-2 text-sm text-gray-600">
-          <Calendar className="h-4 w-4 shrink-0" />
-          <span>Joined: {formatDate(organization.createdAt)}</span>
-        </div>
-
-        <div className="mt-4 pt-3 border-t border-gray-100">
-          <p className="text-sm text-primary font-medium">
-            Click to view device requests →
-          </p>
-        </div>
       </CardContent>
     </Card>
   );

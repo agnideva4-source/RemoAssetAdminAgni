@@ -1,214 +1,221 @@
-"use client";
-
-import { Calendar, Clock, DollarSign, Laptop, User } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import type { DeviceRequest } from "@/lib/interface/device-requests";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import type { DeviceRequestWithUser } from "@/lib/interface/device-requests";
 
 interface DeviceRequestCardProps {
-  request: Partial<DeviceRequest>;
-  onStatusUpdate?: (requestId: string, status: string) => void;
-  isUpdating?: boolean;
+  request: DeviceRequestWithUser;
+  onUpdateStatus?: (
+    requestId: string,
+    status: "approved" | "rejected",
+    reviewNotes?: string
+  ) => void;
+  showActions?: boolean;
 }
 
-const statusColors = {
-  pending: "bg-yellow-100 text-yellow-800 border-yellow-300",
-  approved: "bg-green-100 text-green-800 border-green-300",
-  rejected: "bg-red-100 text-red-800 border-red-300",
-  fulfilled: "bg-blue-100 text-blue-800 border-blue-300",
-};
-
-const urgencyColors = {
-  "Low - Within 2 weeks": "bg-gray-100 text-gray-700",
-  "Medium - Within 1 week": "bg-blue-100 text-blue-700",
-  "High - Within 3 days": "bg-orange-100 text-orange-700",
-  "Critical - Within 24 hours": "bg-red-100 text-red-700",
-  Other: "bg-gray-100 text-gray-700",
+const getStatusBadgeVariant = (status: string) => {
+  switch (status) {
+    case "pending":
+      return "secondary";
+    case "approved":
+      return "default";
+    case "rejected":
+      return "destructive";
+    case "fulfilled":
+      return "outline";
+    default:
+      return "outline";
+  }
 };
 
 export default function DeviceRequestCard({
   request,
-  onStatusUpdate,
-  isUpdating = false,
+  onUpdateStatus,
+  showActions = false,
 }: DeviceRequestCardProps) {
-  const formatDate = (dateString?: string) => {
-    if (!dateString) return "N/A";
-    const date = new Date(dateString);
-    return date.toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
+  const handleStatusUpdate = (status: "approved" | "rejected") => {
+    if (onUpdateStatus) {
+      onUpdateStatus(request.id || "", status);
+    }
   };
 
-  const getDeviceDisplayName = () => {
-    // For custom devices, prioritize brand and model name
-    if (request.custom) {
-      if (request.brand && request.modelName) {
-        return `${request.brand} ${request.modelName}`;
-      }
-      if (request.brand) {
-        return request.brand;
-      }
-      if (request.modelName) {
-        return request.modelName;
-      }
+  // Format device information for display
+  const getDeviceDisplayInfo = () => {
+    if (request.custom && request.deviceType) {
+      return {
+        title: request.deviceType,
+        subtitle: "Custom Device",
+        details: request.specifications
+          ? Object.entries(request.specifications)
+              .map(([key, value]) => `${key}: ${value}`)
+              .join(", ")
+          : "",
+      };
     }
 
-    // Check if deviceName is "Custom Device" and we have brand/model info
-    if (
-      request.deviceName === "Custom Device" &&
-      (request.brand || request.modelName)
-    ) {
-      if (request.brand && request.modelName) {
-        return `${request.brand} ${request.modelName}`;
-      }
-      return request.brand || request.modelName || "Custom Device";
+    if (request.selectedDevices && request.selectedDevices.length > 0) {
+      const firstDevice = request.selectedDevices[0];
+      return {
+        title: `Device ID: ${firstDevice.deviceId}`,
+        subtitle: `Quantity: ${firstDevice.quantity}`,
+        details:
+          request.selectedDevices.length > 1
+            ? `+ ${request.selectedDevices.length - 1} more device(s)`
+            : "",
+      };
     }
 
-    // For non-custom devices, show the device name
-    return request.deviceName || "Unknown Device";
+    return {
+      title: "Device Request",
+      subtitle: "No device specified",
+      details: "",
+    };
   };
+
+  const deviceInfo = getDeviceDisplayInfo();
 
   return (
-    <Card className="hover:shadow-lg transition-shadow duration-200">
-      <CardHeader>
-        <div className="flex items-start justify-between">
+    <Card className="h-full">
+      <CardHeader className="pb-3">
+        <CardTitle className="flex items-start justify-between text-base">
           <div className="flex-1">
-            <CardTitle className="text-lg font-semibold text-gray-900">
-              {getDeviceDisplayName()}
-            </CardTitle>
-            <CardDescription className="mt-1 flex items-center gap-2 flex-wrap">
-              <Laptop className="h-4 w-4" />
-              {request.custom && request.deviceType
-                ? request.deviceType
-                : request.category || "N/A"}
-              {request.custom && (
-                <Badge
-                  variant="secondary"
-                  className="bg-purple-100 text-purple-700 text-xs"
-                >
-                  Custom
-                </Badge>
-              )}
-            </CardDescription>
+            <div className="font-semibold">{deviceInfo.title}</div>
+            <div className="text-sm text-muted-foreground">
+              {deviceInfo.subtitle}
+            </div>
+            {deviceInfo.details && (
+              <div className="text-xs text-muted-foreground mt-1">
+                {deviceInfo.details}
+              </div>
+            )}
           </div>
-          <Badge
-            className={`${
-              statusColors[request.status as keyof typeof statusColors] ||
-              statusColors.pending
-            }`}
-            variant="outline"
-          >
-            {request.status || "pending"}
+          <Badge variant={getStatusBadgeVariant(request.status || "")}>
+            {request.status}
           </Badge>
-        </div>
+        </CardTitle>
       </CardHeader>
+
       <CardContent className="space-y-3">
-        <div className="flex items-center gap-2 text-sm text-gray-600">
-          <User className="h-4 w-4 shrink-0" />
-          <span className="font-medium">
-            {request.requestedByName || "Unknown"}
-          </span>
-          <span className="text-gray-400">•</span>
-          <span className="truncate">{request.requestedBy || "No email"}</span>
+        {/* Request Details */}
+        <div className="grid grid-cols-2 gap-2 text-sm">
+          <div>
+            <span className="text-muted-foreground">Request ID:</span>
+            <div className="font-medium font-mono text-xs">{request.id}</div>
+          </div>
+          {request.organizationName && (
+            <div>
+              <span className="text-muted-foreground">Organization:</span>
+              <div className="font-medium">{request.organizationName}</div>
+            </div>
+          )}
         </div>
 
-        <div className="flex items-center gap-2 text-sm text-gray-600">
-          <Calendar className="h-4 w-4 shrink-0" />
-          <span>Requested: {formatDate(request.createdAt)}</span>
-        </div>
-
-        {request.urgency && (
-          <div className="flex items-center gap-2 text-sm">
-            <Clock className="h-4 w-4 shrink-0 text-gray-600" />
-            <Badge
-              className={
-                urgencyColors[request.urgency as keyof typeof urgencyColors] ||
-                urgencyColors.Other
-              }
-              variant="secondary"
-            >
-              {request.urgency}
-            </Badge>
+        {/* Device Selection Details */}
+        {request.selectedDevices && request.selectedDevices.length > 0 && (
+          <div className="text-sm">
+            <span className="text-muted-foreground">Selected Devices:</span>
+            <div className="text-xs mt-1 space-y-1">
+              {request.selectedDevices.map((device, index) => (
+                <div
+                  key={`${device.deviceId}-${index}`}
+                  className="flex justify-between"
+                >
+                  <span>Device ID: {device.deviceId}</span>
+                  <span>Qty: {device.quantity}</span>
+                </div>
+              ))}
+            </div>
           </div>
         )}
 
-        {request.budget && (
-          <div className="flex items-center gap-2 text-sm text-gray-600">
-            <DollarSign className="h-4 w-4 shrink-0" />
-            <span>{request.budget}</span>
-          </div>
-        )}
+        {/* Custom Device Specifications */}
+        {request.custom &&
+          request.specifications &&
+          Object.keys(request.specifications).length > 0 && (
+            <div className="text-sm">
+              <span className="text-muted-foreground">Specifications:</span>
+              <div className="text-xs mt-1 space-y-1">
+                {Object.entries(request.specifications).map(([key, value]) => (
+                  <div key={key}>
+                    <span className="capitalize">{key}:</span> {String(value)}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
-        {request.custom && request.specifications && (
-          <div className="mt-4 pt-3 border-t border-gray-100">
-            <p className="text-sm text-gray-700">
-              <span className="font-medium">Specs: </span>
-              {request.specifications.processor &&
-                `${request.specifications.processor}, `}
-              {request.specifications.ram && `${request.specifications.ram}, `}
-              {request.specifications.storage && request.specifications.storage}
-            </p>
-          </div>
-        )}
-
-        {request.justification && (
-          <div className="mt-4 pt-3 border-t border-gray-100">
-            <p className="text-sm text-gray-700 line-clamp-2">
-              <span className="font-medium">Justification: </span>
-              {request.justification}
-            </p>
-          </div>
-        )}
-
-        {request.custom && request.additionalNotes && (
-          <div className="mt-4 pt-3 border-t border-gray-100">
-            <p className="text-sm text-gray-700 line-clamp-2">
-              <span className="font-medium">Notes: </span>
+        {/* Additional Notes */}
+        {request.additionalNotes && (
+          <div className="text-sm">
+            <span className="text-muted-foreground">Notes:</span>
+            <div className="text-xs mt-1 line-clamp-2">
               {request.additionalNotes}
-            </p>
+            </div>
           </div>
         )}
 
-        {request.status === "pending" && onStatusUpdate && request.id && (
-          <div className="mt-4 pt-3 border-t border-gray-100 flex gap-2">
+        {/* Delivery Date */}
+        {request.deliveryDate && (
+          <div className="text-sm">
+            <span className="text-muted-foreground">Delivery Date:</span>
+            <div className="font-medium">
+              {new Date(request.deliveryDate).toLocaleDateString()}
+            </div>
+          </div>
+        )}
+
+        {/* Configuration Options */}
+        <div className="text-xs text-muted-foreground space-y-1">
+          {request.extractWindowsHash && <div>✓ Extract Windows Hash</div>}
+          {request.enrollInAppleBusinessManager && (
+            <div>✓ Enroll in Apple Business Manager</div>
+          )}
+        </div>
+
+        {/* Review Information */}
+        {request.reviewedBy && request.reviewedAt && (
+          <div className="text-xs text-muted-foreground border-t pt-2">
+            <div>Reviewed by: {request.reviewedBy}</div>
+            <div>
+              Reviewed on: {new Date(request.reviewedAt).toLocaleDateString()}
+            </div>
+          </div>
+        )}
+
+        {/* Review Notes */}
+        {request.reviewNotes && (
+          <div className="text-xs text-muted-foreground border-t pt-2">
+            <div className="font-medium">Review Notes:</div>
+            <div>{request.reviewNotes}</div>
+          </div>
+        )}
+
+        {/* Action Buttons */}
+        {showActions && request.status === "pending" && onUpdateStatus && (
+          <div className="flex gap-2 pt-2">
             <Button
               size="sm"
-              className="flex-1 bg-primary-orange hover:bg-action-hover text-white"
-              onClick={() =>
-                onStatusUpdate(
-                  request.originalRequestId || (request.id as string),
-                  "approved"
-                )
-              }
-              disabled={isUpdating}
+              variant="outline"
+              className="flex-1 text-green-600 hover:text-green-700"
+              onClick={() => handleStatusUpdate("approved")}
             >
-              {isUpdating ? "Updating..." : "Approve"}
+              Approve
             </Button>
             <Button
               size="sm"
-              variant="destructive"
-              className="flex-1"
-              onClick={() =>
-                onStatusUpdate(
-                  request.originalRequestId || (request.id as string),
-                  "rejected"
-                )
-              }
-              disabled={isUpdating}
+              variant="outline"
+              className="flex-1 text-red-600 hover:text-red-700"
+              onClick={() => handleStatusUpdate("rejected")}
             >
-              {isUpdating ? "Updating..." : "Reject"}
+              Reject
             </Button>
           </div>
         )}
+
+        {/* Request Date */}
+        <div className="text-xs text-muted-foreground pt-2 border-t">
+          Requested: {new Date(request.createdAt || "").toLocaleDateString()}
+        </div>
       </CardContent>
     </Card>
   );
