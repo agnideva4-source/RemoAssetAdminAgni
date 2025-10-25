@@ -2,31 +2,20 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
 import type { Organization } from "@/lib/interface/organizations";
 import { useDeviceRequests } from "./useDeviceRequests";
-import { useUsers } from "./useUsers";
-import type { User } from "@/lib/interface/users";
 
-// Hook to extract organizations from device requests and users data
+// Hook to extract organizations from device requests (organization data is already populated)
 export function useOrganizations() {
   const { data: deviceRequests, ...deviceQueryState } = useDeviceRequests();
-  const { data: users, ...userQueryState } = useUsers();
 
-  // Create a map of users by cognitoUserId for quick lookup
-  const usersById = useMemo(() => {
-    if (!users) return new Map<string, User>();
-    return new Map(users.map((user) => [user.cognitoUserId, user]));
-  }, [users]);
-
-  // Extract and aggregate organization data from device requests and users
+  // Extract and aggregate organization data from device requests
   const organizations = useMemo(() => {
     if (!deviceRequests) return [];
 
     const orgMap = new Map<string, Organization>();
 
     deviceRequests.forEach((request) => {
-      // Get user data to find the organization name
-      const user = usersById.get(request.userId);
-      const orgName = user?.company || "Unassigned";
-      const orgId = user?.company || "unassigned"; // Use company name as org ID
+      const orgName = request.organizationName || "Unassigned";
+      const orgId = request.organizationId || "unassigned";
 
       if (!orgMap.has(orgId)) {
         orgMap.set(orgId, {
@@ -41,8 +30,7 @@ export function useOrganizations() {
         });
       }
 
-      const org = orgMap.get(orgId);
-      if (!org) return;
+      const org = orgMap.get(orgId)!;
       org.totalRequestsCount++;
 
       if (request.status === "pending") {
@@ -50,33 +38,22 @@ export function useOrganizations() {
       }
 
       // Update creation date to earliest request
-      if (
-        request.createdAt &&
-        new Date(request.createdAt) < new Date(org.createdAt)
-      ) {
+      if (request.createdAt && new Date(request.createdAt) < new Date(org.createdAt)) {
         org.createdAt = request.createdAt;
       }
 
       // Update modification date to latest request
-      if (
-        request.updatedAt &&
-        new Date(request.updatedAt) > new Date(org.updatedAt)
-      ) {
+      if (request.updatedAt && new Date(request.updatedAt) > new Date(org.updatedAt)) {
         org.updatedAt = request.updatedAt;
       }
     });
 
     return Array.from(orgMap.values());
-  }, [deviceRequests, usersById]);
-
-  // Loading state is true if either query is loading
-  const isLoading = deviceQueryState.isLoading || userQueryState.isLoading;
-  const error = deviceQueryState.error || userQueryState.error;
+  }, [deviceRequests]);
 
   return {
     data: organizations,
-    isLoading,
-    error,
+    ...deviceQueryState,
   };
 }
 
@@ -85,8 +62,7 @@ export function useRefreshOrganizations() {
   const queryClient = useQueryClient();
 
   return () => {
-    // Since organizations are derived from device requests and users, invalidate both
+    // Since organizations are derived from device requests, invalidate device requests
     queryClient.invalidateQueries({ queryKey: ["device-requests", "list"] });
-    queryClient.invalidateQueries({ queryKey: ["users", "list"] });
   };
 }

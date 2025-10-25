@@ -2,12 +2,12 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { apiClient } from "@/lib/api/client";
 import type {
-  DeviceRequest,
   DeviceRequestGroup,
   DeviceRequestWithUser,
   DeviceRequestListResponse,
   DeviceRequestQueryParams,
 } from "@/lib/interface/device-requests";
+import type { User } from "@/lib/interface/users";
 
 // Query keys for consistent caching
 export const deviceRequestKeys = {
@@ -25,6 +25,9 @@ function flattenDeviceRequests(
     group.requests.map((request) => ({
       ...request,
       userId: group.userId,
+      organizationName: group.organizationName,
+      organizationId: group.organizationId,
+      requestedByName: group.requestedByName || "Unknown User",
     }))
   );
 }
@@ -34,15 +37,32 @@ export function useDeviceRequests(params?: DeviceRequestQueryParams) {
   return useQuery({
     queryKey: deviceRequestKeys.list(params),
     queryFn: async (): Promise<DeviceRequestWithUser[]> => {
-      const response = await apiClient.get<DeviceRequestListResponse>(
-        "/devices/admin/raw"
-      );
+      // Fetch both device requests and users in parallel
+      const [deviceResponse, usersResponse] = await Promise.all([
+        apiClient.get<DeviceRequestListResponse>("/devices/admin/raw"),
+        apiClient.get("/users"),
+      ]);
 
-      if (response.data.success) {
-        return flattenDeviceRequests(response.data.data);
+      if (!deviceResponse.data.success) {
+        throw new Error("Failed to fetch device requests");
       }
 
-      throw new Error("Failed to fetch device requests");
+      // Create a map of users by cognitoUserId for quick lookup
+      const users = Array.isArray(usersResponse.data) ? usersResponse.data : usersResponse.data.data || [];
+      const usersById = new Map(users.map((user: User) => [user.cognitoUserId, user]));
+
+      // Populate organization data in the groups
+      const groupsWithOrgs = deviceResponse.data.data.map((group) => {
+        const user = usersById.get(group.userId);
+        return {
+          ...group,
+          organizationName: user?.company || "Unassigned",
+          organizationId: user?.company || "unassigned",
+          requestedByName: user ? `${user.firstName} ${user.lastName}` : "Unknown User",
+        };
+      });
+
+      return flattenDeviceRequests(groupsWithOrgs);
     },
     staleTime: 2 * 60 * 1000, // 2 minutes
     retry: (failureCount, error) => {

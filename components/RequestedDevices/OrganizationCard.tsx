@@ -79,7 +79,10 @@ export default function OrganizationCard({
         {onViewRequests && (
           <button
             type="button"
-            onClick={() => onViewRequests(organization.id)}
+            onClick={(e) => {
+              e.stopPropagation();
+              onViewRequests(organization.name);
+            }}
             className="w-full mt-4 px-3 py-2 text-sm bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-colors"
           >
             View All Requests

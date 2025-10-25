@@ -67,6 +67,9 @@ export interface DeviceRequestGroup {
   requests: DeviceRequest[];
   createdAt: string;
   updatedAt: string;
+  // Organization fields (populated from user data)
+  organizationName?: string;
+  organizationId?: string;
 }
 
 export interface DeviceRequestListResponse {

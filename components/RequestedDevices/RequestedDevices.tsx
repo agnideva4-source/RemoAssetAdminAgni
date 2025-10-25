@@ -196,9 +196,11 @@ export default function RequestedDevices() {
               ) || [];
 
             return (
-              <button
-                type="button"
+              // Using div with role="button" to avoid nested button elements
+              <div
                 key={org.id}
+                role="button"
+                tabIndex={0}
                 onClick={() => toggleOrgExpansion(org.name)}
                 onKeyUp={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
@@ -206,14 +208,14 @@ export default function RequestedDevices() {
                     toggleOrgExpansion(org.name);
                   }
                 }}
-                className="w-full text-left"
+                className="w-full text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-lg"
               >
                 <OrganizationCard
                   organization={org}
                   deviceRequests={orgRequests}
                   onViewRequests={toggleOrgExpansion}
                 />
-              </button>
+              </div>
             );
           })}
         </div>
