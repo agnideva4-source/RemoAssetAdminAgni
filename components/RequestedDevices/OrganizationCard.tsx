@@ -2,6 +2,16 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { DeviceRequest } from "@/lib/interface/device-requests";
 import type { Organization } from "@/lib/interface/organizations";
+import {
+  Building2,
+  Users,
+  Calendar,
+  Clock,
+  CheckCircle,
+  AlertCircle,
+  DollarSign,
+  XCircle,
+} from "lucide-react";
 
 interface OrganizationCardProps {
   organization: Organization;
@@ -26,62 +36,135 @@ export default function OrganizationCard({
   const rejectedRequests = deviceRequests.filter(
     (request) => request.status === "rejected"
   );
-  const _fulfilledRequests = deviceRequests.filter(
+  const fulfilledRequests = deviceRequests.filter(
     (request) => request.status === "fulfilled"
   );
 
+  // Calculate completion rate
+  const completedRequests = approvedRequests.length + fulfilledRequests.length;
+  const totalProcessedRequests = completedRequests + rejectedRequests.length;
+  const completionRate =
+    totalProcessedRequests > 0
+      ? Math.round((completedRequests / totalProcessedRequests) * 100)
+      : 0;
+
+  const statusData = [
+    {
+      label: "Pending",
+      count: pendingRequests.length,
+      icon: Clock,
+      color: "text-yellow-600",
+      bgColor: "bg-yellow-50",
+      borderColor: "border-yellow-200",
+    },
+    {
+      label: "Quoted",
+      count: quotedRequests.length,
+      icon: DollarSign,
+      color: "text-blue-600",
+      bgColor: "bg-blue-50",
+      borderColor: "border-blue-200",
+    },
+    {
+      label: "Approved",
+      count: approvedRequests.length,
+      icon: CheckCircle,
+      color: "text-green-600",
+      bgColor: "bg-green-50",
+      borderColor: "border-green-200",
+    },
+    {
+      label: "Rejected",
+      count: rejectedRequests.length,
+      icon: XCircle,
+      color: "text-red-600",
+      bgColor: "bg-red-50",
+      borderColor: "border-red-200",
+    },
+  ];
+
   return (
-    <Card className="h-full">
-      <CardHeader>
-        <CardTitle className="flex items-center justify-between">
-          <span className="text-lg font-semibold">{organization.name}</span>
-          <Badge variant="secondary">{deviceRequests.length} requests</Badge>
-        </CardTitle>
+    <Card className="h-full group border-0 shadow-lg bg-gradient-to-br from-white to-gray-50/30 hover:shadow-xl transition-all duration-300 hover:scale-[1.02] backdrop-blur-sm">
+      <CardHeader className="pb-4">
+        <div className="flex items-start justify-between">
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-xl bg-primary/10 border border-primary/20 group-hover:bg-primary/20 transition-all duration-200">
+              <Building2 className="h-5 w-5 text-primary" />
+            </div>
+            <div>
+              <CardTitle className="text-lg font-bold group-hover:text-primary transition-colors duration-200">
+                {organization.name}
+              </CardTitle>
+              <div className="flex items-center gap-2 mt-1">
+                <Badge
+                  variant="secondary"
+                  className="bg-primary/10 text-primary border-primary/20"
+                >
+                  {deviceRequests.length} requests
+                </Badge>
+                {completionRate > 0 && (
+                  <Badge
+                    variant="outline"
+                    className="text-green-600 border-green-200"
+                  >
+                    {completionRate}% success
+                  </Badge>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
       </CardHeader>
-      <CardContent className="space-y-4">
-        {/* Statistics */}
-        <div className="grid grid-cols-2 gap-2 text-sm">
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">Pending:</span>
-            <Badge variant="outline" className="text-yellow-600">
-              {pendingRequests.length}
-            </Badge>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">Quoted:</span>
-            <Badge
-              variant="outline"
-              className="bg-primary text-primary-foreground"
-            >
-              {quotedRequests.length}
-            </Badge>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">Approved:</span>
-            <Badge variant="outline" className="text-green-600">
-              {approvedRequests.length}
-            </Badge>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">Rejected:</span>
-            <Badge variant="outline" className="text-red-600">
-              {rejectedRequests.length}
-            </Badge>
-          </div>
+
+      <CardContent className="space-y-6">
+        {/* Enhanced Statistics */}
+        <div className="grid grid-cols-2 gap-3">
+          {statusData.map((status) => {
+            const Icon = status.icon;
+            return (
+              <div
+                key={status.label}
+                className={`p-3 rounded-lg border ${status.bgColor} ${status.borderColor} transition-all duration-200 hover:scale-105`}
+              >
+                <div className="flex items-center gap-2">
+                  <Icon className={`h-4 w-4 ${status.color}`} />
+                  <div className="flex-1">
+                    <div className={`text-lg font-bold ${status.color}`}>
+                      {status.count}
+                    </div>
+                    <div className="text-xs text-muted-foreground">
+                      {status.label}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
         </div>
 
         {/* Organization Info */}
-        <div className="text-sm text-muted-foreground space-y-1">
-          {organization.domain && <div>Domain: {organization.domain}</div>}
-          {organization.totalEmployees && (
-            <div>Employees: {organization.totalEmployees}</div>
+        <div className="space-y-2 text-sm">
+          {organization.domain && (
+            <div className="flex items-center gap-2 text-muted-foreground">
+              <div className="w-1 h-1 rounded-full bg-muted-foreground"></div>
+              <span>{organization.domain}</span>
+            </div>
           )}
-          <div className="text-xs">
-            Created: {new Date(organization.createdAt).toLocaleDateString()}
+          {organization.totalEmployees && (
+            <div className="flex items-center gap-2 text-muted-foreground">
+              <Users className="h-3 w-3" />
+              <span>{organization.totalEmployees} employees</span>
+            </div>
+          )}
+          <div className="flex items-center gap-2 text-muted-foreground">
+            <Calendar className="h-3 w-3" />
+            <span className="text-xs">
+              Created {new Date(organization.createdAt).toLocaleDateString()}
+            </span>
           </div>
         </div>
 
-        {/* Action Button */}
+        {/* Enhanced Action Button */}
         {onViewRequests && (
           <button
             type="button"
@@ -89,7 +172,7 @@ export default function OrganizationCard({
               e.stopPropagation();
               onViewRequests(organization.name);
             }}
-            className="w-full mt-4 px-3 py-2 text-sm bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-colors"
+            className="w-full mt-6 px-4 py-3 text-sm font-medium bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 transition-all duration-200 hover:shadow-lg hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
           >
             View All Requests
           </button>

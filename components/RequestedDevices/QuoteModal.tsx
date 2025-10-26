@@ -8,6 +8,20 @@ import { Label } from "@/components/ui/label";
 import { Image } from "@/components/ui/image";
 import type { DeviceRequestWithUser } from "@/lib/interface/device-requests";
 import { useDevices } from "@/lib/hooks/useDevices";
+import {
+  DollarSign,
+  X,
+  Package,
+  Building2,
+  User,
+  Calendar,
+  FileText,
+  CheckCircle,
+  AlertCircle,
+  Monitor,
+  HardDrive,
+  Loader2,
+} from "lucide-react";
 
 interface QuoteModalProps {
   request: DeviceRequestWithUser;
@@ -28,6 +42,7 @@ export default function QuoteModal({
 }: QuoteModalProps) {
   const [quotedPrice, setQuotedPrice] = useState("");
   const [quoteNotes, setQuoteNotes] = useState("");
+  const [errors, setErrors] = useState<{ price?: string; notes?: string }>({});
 
   // Get all devices for lookup
   const { data: allDevices } = useDevices();
@@ -35,18 +50,38 @@ export default function QuoteModal({
     allDevices?.map((device) => [device.id, device]) || []
   );
 
+  const validateForm = () => {
+    const newErrors: { price?: string; notes?: string } = {};
+
+    const price = parseFloat(quotedPrice);
+    if (!quotedPrice.trim()) {
+      newErrors.price = "Price is required";
+    } else if (Number.isNaN(price) || price <= 0) {
+      newErrors.price = "Please enter a valid price greater than 0";
+    } else if (price > 1000000) {
+      newErrors.price = "Price seems too high. Please verify.";
+    }
+
+    if (quoteNotes.length > 1000) {
+      newErrors.notes = "Notes must be less than 1000 characters";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    const price = parseFloat(quotedPrice);
-    if (Number.isNaN(price) || price <= 0) {
-      return; // TODO: Add error handling
+    if (!validateForm()) {
+      return;
     }
 
+    const price = parseFloat(quotedPrice);
     onSendQuote({
       requestId: request.id,
       quotedPrice: price,
-      quoteNotes: quoteNotes || undefined,
+      quoteNotes: quoteNotes.trim() || undefined,
     });
 
     onClose();
@@ -100,118 +135,214 @@ export default function QuoteModal({
   const deviceInfo = getDeviceDisplayInfo();
 
   return (
-    <div className="fixed inset-0 bg-white/10 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-      <Card className="w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-        <CardHeader>
-          <CardTitle className="flex items-center justify-between">
-            <span>Quote Request</span>
-            <Button variant="outline" size="sm" onClick={onClose}>
-              ✕
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-in fade-in duration-200">
+      <Card className="w-full max-w-3xl max-h-[90vh] overflow-y-auto border-0 shadow-2xl bg-gradient-to-br from-white to-gray-50/50">
+        <CardHeader className="pb-6 bg-gradient-to-r from-primary/5 to-primary/10 border-b">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-xl bg-primary/20 border border-primary/30">
+                <DollarSign className="h-6 w-6 text-primary" />
+              </div>
+              <div>
+                <CardTitle className="text-xl font-bold">
+                  Quote Request
+                </CardTitle>
+                <p className="text-sm text-muted-foreground">
+                  Provide a price quote for this device request
+                </p>
+              </div>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={onClose}
+              className="hover:bg-white/80 transition-all duration-200"
+            >
+              <X className="h-4 w-4" />
             </Button>
-          </CardTitle>
+          </div>
         </CardHeader>
 
-        <CardContent className="space-y-6">
-          {/* Request Details */}
-          <div className="space-y-4">
-            <div className="flex items-start justify-between">
-              <div className="flex items-start gap-3 flex-1">
-                {deviceInfo.image && (
-                  <Image
-                    src={deviceInfo.image}
-                    alt={deviceInfo.title}
-                    width={64}
-                    height={64}
-                    className="flex-shrink-0"
-                  />
-                )}
-                <div className="flex-1">
-                  <h3 className="font-semibold text-lg">{deviceInfo.title}</h3>
-                  <p className="text-muted-foreground">{deviceInfo.subtitle}</p>
+        <CardContent className="space-y-8 p-8">
+          {/* Enhanced Request Overview */}
+          <div className="space-y-6">
+            <div className="flex items-start justify-between gap-6 p-6 bg-gradient-to-r from-gray-50 to-white rounded-xl border border-gray-100">
+              <div className="flex items-start gap-4 flex-1">
+                {/* Enhanced Device Image */}
+                <div className="relative">
+                  {deviceInfo.image ? (
+                    <div className="relative">
+                      <Image
+                        src={deviceInfo.image}
+                        alt={deviceInfo.title}
+                        width={80}
+                        height={80}
+                        className="rounded-xl object-cover shadow-lg"
+                      />
+                      <div className="absolute -top-1 -right-1 w-5 h-5 bg-primary/20 rounded-full border-2 border-white"></div>
+                    </div>
+                  ) : (
+                    <div className="w-20 h-20 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
+                      <Monitor className="h-10 w-10 text-primary" />
+                    </div>
+                  )}
+                </div>
+
+                {/* Device Information */}
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-3 mb-2">
+                    <h3 className="font-bold text-xl text-gray-900 truncate">
+                      {deviceInfo.title}
+                    </h3>
+                    {request.custom && (
+                      <Badge
+                        variant="outline"
+                        className="text-xs bg-orange-50 text-orange-600 border-orange-200"
+                      >
+                        Custom
+                      </Badge>
+                    )}
+                  </div>
+                  <p className="text-muted-foreground mb-3 line-clamp-2">
+                    {deviceInfo.subtitle}
+                  </p>
                   {deviceInfo.details && (
-                    <p className="text-sm text-muted-foreground mt-1">
+                    <div className="text-sm text-muted-foreground bg-gray-100 px-3 py-2 rounded-lg border">
                       {deviceInfo.details}
-                    </p>
+                    </div>
                   )}
                 </div>
               </div>
-              <Badge
-                variant={request.status === "quoted" ? "default" : "secondary"}
-                className={
-                  request.status === "quoted"
-                    ? "bg-primary text-primary-foreground"
-                    : ""
-                }
-              >
-                {request.status}
-              </Badge>
-            </div>
 
-            {/* Request Information */}
-            <div className="grid grid-cols-2 gap-4 text-sm">
-              <div>
-                <span className="text-muted-foreground">Request ID:</span>
-                <div className="font-medium font-mono text-xs">
-                  {request.id}
+              {/* Status Badge */}
+              <div className="flex flex-col items-end gap-2">
+                <Badge
+                  variant={
+                    request.status === "quoted" ? "default" : "secondary"
+                  }
+                  className={`capitalize font-medium px-3 py-1 ${
+                    request.status === "quoted"
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-gray-100 text-gray-700"
+                  }`}
+                >
+                  {request.status}
+                </Badge>
+                <div className="text-xs text-muted-foreground">
+                  ID: {request.id.slice(0, 8)}...
                 </div>
               </div>
-              <div>
-                <span className="text-muted-foreground">Organization:</span>
-                <div className="font-medium">{request.organizationName}</div>
+            </div>
+
+            {/* Enhanced Request Information */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="p-4 bg-white border border-gray-200 rounded-lg hover:border-primary/30 transition-all duration-200">
+                <div className="flex items-center gap-2 mb-2">
+                  <Building2 className="h-4 w-4 text-primary" />
+                  <span className="text-xs font-medium text-muted-foreground">
+                    Organization
+                  </span>
+                </div>
+                <div className="font-semibold text-sm">
+                  {request.organizationName}
+                </div>
               </div>
-              <div>
-                <span className="text-muted-foreground">Requested by:</span>
-                <div className="font-medium">{request.requestedByName}</div>
+
+              <div className="p-4 bg-white border border-gray-200 rounded-lg hover:border-primary/30 transition-all duration-200">
+                <div className="flex items-center gap-2 mb-2">
+                  <User className="h-4 w-4 text-primary" />
+                  <span className="text-xs font-medium text-muted-foreground">
+                    Requested by
+                  </span>
+                </div>
+                <div className="font-semibold text-sm">
+                  {request.requestedByName}
+                </div>
               </div>
-              <div>
-                <span className="text-muted-foreground">Delivery Date:</span>
-                <div className="font-medium">
+
+              <div className="p-4 bg-white border border-gray-200 rounded-lg hover:border-primary/30 transition-all duration-200">
+                <div className="flex items-center gap-2 mb-2">
+                  <Calendar className="h-4 w-4 text-primary" />
+                  <span className="text-xs font-medium text-muted-foreground">
+                    Delivery Date
+                  </span>
+                </div>
+                <div className="font-semibold text-sm">
                   {new Date(request.deliveryDate || "").toLocaleDateString()}
                 </div>
               </div>
+
+              <div className="p-4 bg-white border border-gray-200 rounded-lg hover:border-primary/30 transition-all duration-200">
+                <div className="flex items-center gap-2 mb-2">
+                  <Package className="h-4 w-4 text-primary" />
+                  <span className="text-xs font-medium text-muted-foreground">
+                    Devices
+                  </span>
+                </div>
+                <div className="font-semibold text-sm">
+                  {request.selectedDevices?.length || 1} device(s)
+                </div>
+              </div>
             </div>
 
-            {/* Device Selection Details */}
+            {/* Enhanced Device Selection Details */}
             {request.selectedDevices && request.selectedDevices.length > 0 && (
-              <div className="text-sm">
-                <span className="text-muted-foreground font-medium">
-                  Selected Devices:
-                </span>
-                <div className="mt-2 space-y-2">
+              <div className="space-y-4">
+                <div className="flex items-center gap-2">
+                  <Package className="h-5 w-5 text-primary" />
+                  <span className="text-lg font-semibold text-gray-900">
+                    Selected Devices ({request.selectedDevices.length})
+                  </span>
+                </div>
+                <div className="grid gap-3">
                   {request.selectedDevices.map((selectedDevice, index) => {
                     const device = devicesById.get(selectedDevice.deviceId);
                     return device ? (
                       <div
                         key={device.id}
-                        className="flex items-center gap-3 p-3 bg-muted rounded"
+                        className="flex items-center gap-4 p-4 bg-white border border-gray-200 rounded-xl hover:border-primary/30 transition-all duration-200 hover:shadow-sm"
                       >
-                        <Image
-                          src={device.image}
-                          alt={device.name}
-                          width={40}
-                          height={40}
-                          className="flex-shrink-0"
-                        />
-                        <div className="flex-1">
-                          <div className="font-medium">{device.name}</div>
-                          <div className="text-xs text-muted-foreground">
+                        <div className="relative">
+                          <Image
+                            src={device.image}
+                            alt={device.name}
+                            width={48}
+                            height={48}
+                            className="rounded-lg object-cover"
+                          />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="font-bold text-gray-900 truncate">
+                            {device.name}
+                          </div>
+                          <div className="text-sm text-muted-foreground truncate">
                             {device.brand} • {device.processor} • {device.ram} •{" "}
                             {device.diskSpace}
                           </div>
                         </div>
-                        <span className="text-sm font-medium">
-                          Qty: {selectedDevice.quantity}
-                        </span>
+                        <div className="text-right">
+                          <Badge
+                            variant="outline"
+                            className="text-sm font-semibold"
+                          >
+                            Qty: {selectedDevice.quantity}
+                          </Badge>
+                        </div>
                       </div>
                     ) : (
                       <div
                         key={`${selectedDevice.deviceId}-${index}`}
-                        className="flex justify-between p-3 bg-muted rounded"
+                        className="flex items-center justify-between p-4 bg-gray-50 border border-gray-200 rounded-xl"
                       >
-                        <span>Device ID: {selectedDevice.deviceId}</span>
                         <span className="font-medium">
-                          Qty: {selectedDevice.quantity}
+                          Device ID: {selectedDevice.deviceId}
                         </span>
+                        <Badge
+                          variant="outline"
+                          className="text-sm font-semibold"
+                        >
+                          Qty: {selectedDevice.quantity}
+                        </Badge>
                       </div>
                     );
                   })}
@@ -219,20 +350,30 @@ export default function QuoteModal({
               </div>
             )}
 
-            {/* Custom Device Specifications */}
+            {/* Enhanced Custom Device Specifications */}
             {request.custom &&
               request.specifications &&
               Object.keys(request.specifications).length > 0 && (
-                <div className="text-sm">
-                  <span className="text-muted-foreground font-medium">
-                    Specifications:
-                  </span>
-                  <div className="mt-2 space-y-1">
+                <div className="space-y-4">
+                  <div className="flex items-center gap-2">
+                    <HardDrive className="h-5 w-5 text-primary" />
+                    <span className="text-lg font-semibold text-gray-900">
+                      Custom Specifications
+                    </span>
+                  </div>
+                  <div className="grid gap-3">
                     {Object.entries(request.specifications).map(
                       ([key, value]) => (
-                        <div key={key} className="flex justify-between">
-                          <span className="capitalize">{key}:</span>
-                          <span className="font-medium">{String(value)}</span>
+                        <div
+                          key={key}
+                          className="flex items-center justify-between p-3 bg-blue-50 border border-blue-200 rounded-xl"
+                        >
+                          <span className="font-medium text-blue-700 capitalize">
+                            {key.replace(/([A-Z])/g, " $1").trim()}:
+                          </span>
+                          <span className="font-bold text-blue-900">
+                            {String(value)}
+                          </span>
                         </div>
                       )
                     )}
@@ -240,88 +381,167 @@ export default function QuoteModal({
                 </div>
               )}
 
-            {/* Additional Notes */}
+            {/* Enhanced Additional Notes */}
             {request.additionalNotes && (
-              <div className="text-sm">
-                <span className="text-muted-foreground font-medium">
-                  Additional Notes:
-                </span>
-                <div className="mt-1 p-2 bg-muted rounded text-sm">
-                  {request.additionalNotes}
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <FileText className="h-5 w-5 text-primary" />
+                  <span className="text-lg font-semibold text-gray-900">
+                    Additional Notes
+                  </span>
+                </div>
+                <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-xl">
+                  <p className="text-yellow-800">{request.additionalNotes}</p>
                 </div>
               </div>
             )}
 
-            {/* Configuration Options */}
+            {/* Enhanced Configuration Options */}
             {(request.extractWindowsHash ||
               request.enrollInAppleBusinessManager) && (
-              <div className="text-sm">
-                <span className="text-muted-foreground font-medium">
-                  Configuration:
-                </span>
-                <div className="mt-2 space-y-1">
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <CheckCircle className="h-5 w-5 text-primary" />
+                  <span className="text-lg font-semibold text-gray-900">
+                    Configuration Requirements
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-3">
                   {request.extractWindowsHash && (
-                    <div className="flex items-center gap-2">
-                      <span className="text-green-600">✓</span>
-                      <span>Extract Windows Hash</span>
-                    </div>
+                    <Badge
+                      variant="outline"
+                      className="text-sm bg-green-50 text-green-700 border-green-200 px-3 py-2"
+                    >
+                      ✓ Windows Hash Extraction
+                    </Badge>
                   )}
                   {request.enrollInAppleBusinessManager && (
-                    <div className="flex items-center gap-2">
-                      <span className="text-green-600">✓</span>
-                      <span>Enroll in Apple Business Manager</span>
-                    </div>
+                    <Badge
+                      variant="outline"
+                      className="text-sm bg-blue-50 text-blue-700 border-blue-200 px-3 py-2"
+                    >
+                      ✓ Apple Business Manager Enrollment
+                    </Badge>
                   )}
                 </div>
               </div>
             )}
           </div>
 
-          {/* Quote Form */}
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="quotedPrice">Quoted Price ($)</Label>
-              <Input
-                id="quotedPrice"
-                type="number"
-                step="0.01"
-                min="0"
-                value={quotedPrice}
-                onChange={(e) => setQuotedPrice(e.target.value)}
-                placeholder="Enter quoted price"
-                required
-              />
+          {/* Enhanced Quote Form */}
+          <div className="space-y-6">
+            <div className="flex items-center gap-2 pb-2 border-b">
+              <div className="p-2 rounded-lg bg-green-50 border border-green-200">
+                <DollarSign className="h-5 w-5 text-green-600" />
+              </div>
+              <span className="text-lg font-semibold text-gray-900">
+                Provide Quote
+              </span>
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="quoteNotes">Quote Notes (Optional)</Label>
-              <Textarea
-                id="quoteNotes"
-                value={quoteNotes}
-                onChange={(e) => setQuoteNotes(e.target.value)}
-                placeholder="Add any notes about this quote..."
-                rows={3}
-              />
-            </div>
+            <form onSubmit={handleSubmit} className="space-y-6">
+              {/* Price Input */}
+              <div className="space-y-3">
+                <Label
+                  htmlFor="quotedPrice"
+                  className="text-base font-semibold"
+                >
+                  Quoted Price (USD)
+                </Label>
+                <div className="relative">
+                  <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                  <Input
+                    id="quotedPrice"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    value={quotedPrice}
+                    onChange={(e) => {
+                      setQuotedPrice(e.target.value);
+                      if (errors.price) {
+                        setErrors({ ...errors, price: undefined });
+                      }
+                    }}
+                    placeholder="0.00"
+                    className={`pl-11 h-12 text-lg font-medium ${
+                      errors.price ? "border-red-500 focus:border-red-500" : ""
+                    }`}
+                    required
+                  />
+                </div>
+                {errors.price && (
+                  <div className="flex items-center gap-2 text-sm text-red-600">
+                    <AlertCircle className="h-4 w-4" />
+                    {errors.price}
+                  </div>
+                )}
+                <div className="text-xs text-muted-foreground">
+                  Enter the total price for this device request
+                </div>
+              </div>
 
-            <div className="flex gap-3 pt-4">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={onClose}
-                className="flex-1"
-              >
-                Cancel
-              </Button>
-              <Button
-                type="submit"
-                disabled={isLoading || !quotedPrice}
-                className="flex-1"
-              >
-                {isLoading ? "Sending..." : "Send Quote"}
-              </Button>
-            </div>
-          </form>
+              {/* Notes Input */}
+              <div className="space-y-3">
+                <Label htmlFor="quoteNotes" className="text-base font-semibold">
+                  Quote Notes (Optional)
+                </Label>
+                <Textarea
+                  id="quoteNotes"
+                  value={quoteNotes}
+                  onChange={(e) => {
+                    setQuoteNotes(e.target.value);
+                    if (errors.notes) {
+                      setErrors({ ...errors, notes: undefined });
+                    }
+                  }}
+                  placeholder="Add any additional notes, terms, or conditions for this quote..."
+                  rows={4}
+                  className={`resize-none ${
+                    errors.notes ? "border-red-500 focus:border-red-500" : ""
+                  }`}
+                />
+                {errors.notes && (
+                  <div className="flex items-center gap-2 text-sm text-red-600">
+                    <AlertCircle className="h-4 w-4" />
+                    {errors.notes}
+                  </div>
+                )}
+                <div className="text-xs text-muted-foreground">
+                  {quoteNotes.length}/1000 characters
+                </div>
+              </div>
+
+              {/* Form Actions */}
+              <div className="flex gap-4 pt-6 border-t">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={onClose}
+                  className="flex-1 h-12 hover:bg-gray-50 transition-all duration-200"
+                  disabled={isLoading}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={isLoading || !quotedPrice.trim()}
+                  className="flex-1 h-12 bg-primary hover:bg-primary/90 transition-all duration-200 hover:shadow-lg"
+                >
+                  {isLoading ? (
+                    <div className="flex items-center gap-2">
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Sending Quote...
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-2">
+                      <CheckCircle className="h-4 w-4" />
+                      Send Quote
+                    </div>
+                  )}
+                </Button>
+              </div>
+            </form>
+          </div>
         </CardContent>
       </Card>
     </div>

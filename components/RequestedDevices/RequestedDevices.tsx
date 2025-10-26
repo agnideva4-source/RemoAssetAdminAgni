@@ -12,6 +12,14 @@ import DeviceRequestCard from "./DeviceRequestCard";
 import OrganizationCard from "./OrganizationCard";
 import QuoteModal from "./QuoteModal";
 import type { DeviceRequestWithUser } from "@/lib/interface/device-requests";
+import {
+  Search,
+  Filter,
+  Building2,
+  FileText,
+  Users,
+  TrendingUp,
+} from "lucide-react";
 
 type ViewMode = "organizations" | "requests";
 type FilterStatus =
@@ -118,9 +126,61 @@ export default function RequestedDevices() {
 
   if (isLoading) {
     return (
-      <div className="container mx-auto p-6">
-        <div className="flex items-center justify-center h-64">
-          <div className="text-lg">Loading...</div>
+      <div className="container mx-auto p-6 space-y-6">
+        {/* Header Skeleton */}
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div className="space-y-2">
+            <div className="h-8 bg-gray-200 rounded-lg w-64 animate-pulse"></div>
+            <div className="h-4 bg-gray-100 rounded w-96 animate-pulse"></div>
+          </div>
+          <div className="flex gap-2">
+            <div className="h-10 bg-gray-200 rounded-lg w-32 animate-pulse"></div>
+            <div className="h-10 bg-gray-200 rounded-lg w-32 animate-pulse"></div>
+          </div>
+        </div>
+
+        {/* Search and Filter Skeleton */}
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex flex-col gap-4 md:flex-row md:items-center">
+              <div className="flex-1 h-10 bg-gray-100 rounded-lg animate-pulse"></div>
+              <div className="flex gap-2 flex-wrap">
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="h-8 bg-gray-200 rounded-lg w-20 animate-pulse"
+                  ></div>
+                ))}
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Content Skeleton */}
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <Card key={i} className="h-64">
+              <CardHeader>
+                <div className="h-5 bg-gray-200 rounded w-3/4 animate-pulse"></div>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div className="grid grid-cols-2 gap-2">
+                  {Array.from({ length: 4 }).map((_, j) => (
+                    <div key={j} className="space-y-1">
+                      <div className="h-3 bg-gray-100 rounded w-full animate-pulse"></div>
+                      <div className="h-4 bg-gray-200 rounded w-12 animate-pulse"></div>
+                    </div>
+                  ))}
+                </div>
+                <div className="space-y-1">
+                  <div className="h-3 bg-gray-100 rounded w-1/2 animate-pulse"></div>
+                  <div className="h-3 bg-gray-100 rounded w-3/4 animate-pulse"></div>
+                  <div className="h-3 bg-gray-100 rounded w-1/3 animate-pulse"></div>
+                </div>
+                <div className="h-8 bg-gray-200 rounded w-full animate-pulse"></div>
+              </CardContent>
+            </Card>
+          ))}
         </div>
       </div>
     );
@@ -128,46 +188,97 @@ export default function RequestedDevices() {
 
   return (
     <div className="container mx-auto p-6 space-y-6">
-      {/* Header */}
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div>
-          <h1 className="text-3xl font-bold">Device Requests</h1>
-          <p className="text-muted-foreground">
-            Manage device requests from different organizations
-          </p>
-        </div>
+      {/* Enhanced Header */}
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/5 via-primary/10 to-primary/5 border border-primary/20 p-8">
+        <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full -translate-y-16 translate-x-16"></div>
+        <div className="absolute bottom-0 left-0 w-24 h-24 bg-primary/5 rounded-full translate-y-12 -translate-x-12"></div>
 
-        {/* View Mode Toggle */}
-        <div className="flex gap-2">
-          <Button
-            variant={viewMode === "organizations" ? "default" : "outline"}
-            onClick={() => setViewMode("organizations")}
-          >
-            By Organizations
-          </Button>
-          <Button
-            variant={viewMode === "requests" ? "default" : "outline"}
-            onClick={() => setViewMode("requests")}
-          >
-            All Requests
-          </Button>
+        <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+          <div className="space-y-3">
+            <div className="flex items-center gap-3">
+              <div className="p-3 rounded-xl bg-primary/20 border border-primary/30">
+                <FileText className="h-6 w-6 text-primary" />
+              </div>
+              <div>
+                <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
+                  Device Requests
+                </h1>
+                <p className="text-muted-foreground text-lg">
+                  Manage and track device requests across all organizations
+                </p>
+              </div>
+            </div>
+
+            {/* Quick Stats */}
+            <div className="flex gap-6">
+              <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/50 border border-primary/20">
+                <Users className="h-4 w-4 text-primary" />
+                <span className="text-sm font-medium">
+                  {filteredOrganizations.length} Organizations
+                </span>
+              </div>
+              <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/50 border border-primary/20">
+                <TrendingUp className="h-4 w-4 text-primary" />
+                <span className="text-sm font-medium">
+                  {deviceRequests?.length || 0} Total Requests
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Enhanced View Mode Toggle */}
+          <div className="flex gap-3 p-1 bg-white/80 rounded-xl border border-primary/20 backdrop-blur-sm">
+            <Button
+              variant={viewMode === "organizations" ? "default" : "ghost"}
+              onClick={() => setViewMode("organizations")}
+              className={`flex items-center gap-2 transition-all duration-200 ${
+                viewMode === "organizations"
+                  ? "bg-primary text-primary-foreground shadow-lg"
+                  : "hover:bg-primary/10"
+              }`}
+            >
+              <Building2 className="h-4 w-4" />
+              By Organizations
+            </Button>
+            <Button
+              variant={viewMode === "requests" ? "default" : "ghost"}
+              onClick={() => setViewMode("requests")}
+              className={`flex items-center gap-2 transition-all duration-200 ${
+                viewMode === "requests"
+                  ? "bg-primary text-primary-foreground shadow-lg"
+                  : "hover:bg-primary/10"
+              }`}
+            >
+              <FileText className="h-4 w-4" />
+              All Requests
+            </Button>
+          </div>
         </div>
       </div>
 
-      {/* Search and Filter */}
-      <Card>
-        <CardContent className="p-4">
-          <div className="flex flex-col gap-4 md:flex-row md:items-center">
-            <div className="flex-1">
+      {/* Enhanced Search and Filter */}
+      <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
+        <CardContent className="p-6">
+          <div className="flex flex-col gap-6 md:flex-row md:items-center">
+            {/* Enhanced Search */}
+            <div className="flex-1 relative">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
               <Input
                 placeholder="Search by request ID, organization, notes, or device type..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full"
+                className="pl-11 h-12 text-base border-2 border-gray-200 focus:border-primary transition-all duration-200 bg-white/50"
               />
             </div>
 
+            {/* Enhanced Status Filters */}
             <div className="flex gap-2 flex-wrap">
+              <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20">
+                <Filter className="h-4 w-4 text-primary" />
+                <span className="text-sm font-medium text-primary">
+                  Filter by Status
+                </span>
+              </div>
               {(
                 [
                   "all",
@@ -177,33 +288,44 @@ export default function RequestedDevices() {
                   "rejected",
                   "fulfilled",
                 ] as FilterStatus[]
-              ).map((status) => (
-                <Button
-                  key={status}
-                  variant={filterStatus === status ? "default" : "outline"}
-                  size="sm"
-                  onClick={() => setFilterStatus(status)}
-                  className="capitalize"
-                >
-                  {status}
-                  {status !== "all" && viewMode === "requests" && (
-                    <Badge variant="secondary" className="ml-2">
-                      {
-                        filteredRequests.filter((r) => r.status === status)
-                          .length
-                      }
-                    </Badge>
-                  )}
-                </Button>
-              ))}
+              ).map((status) => {
+                const count =
+                  status !== "all" && viewMode === "requests"
+                    ? filteredRequests.filter((r) => r.status === status).length
+                    : 0;
+
+                return (
+                  <Button
+                    key={status}
+                    variant={filterStatus === status ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setFilterStatus(status)}
+                    className={`capitalize transition-all duration-200 ${
+                      filterStatus === status
+                        ? "bg-primary text-primary-foreground shadow-lg scale-105"
+                        : "hover:bg-primary/10 hover:border-primary/30 hover:scale-102"
+                    }`}
+                  >
+                    {status}
+                    {count > 0 && (
+                      <Badge
+                        variant="secondary"
+                        className="ml-2 bg-white/20 text-current border-0"
+                      >
+                        {count}
+                      </Badge>
+                    )}
+                  </Button>
+                );
+              })}
             </div>
           </div>
         </CardContent>
       </Card>
 
-      {/* Content */}
+      {/* Enhanced Content */}
       {viewMode === "organizations" ? (
-        /* Organizations Grid View */
+        /* Enhanced Organizations Grid View */
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {filteredOrganizations.map((org) => {
             const orgRequests =
@@ -212,7 +334,7 @@ export default function RequestedDevices() {
               ) || [];
 
             return (
-              // Using div with role="button" to avoid nested button elements
+              // Enhanced clickable card wrapper
               <div
                 key={org.id}
                 role="button"
@@ -224,7 +346,7 @@ export default function RequestedDevices() {
                     toggleOrgExpansion(org.name);
                   }
                 }}
-                className="w-full text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-lg"
+                className="group w-full text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-xl transition-all duration-200 hover:scale-[1.02] hover:shadow-xl"
               >
                 <OrganizationCard
                   organization={org}
@@ -236,71 +358,138 @@ export default function RequestedDevices() {
           })}
         </div>
       ) : (
-        /* All Requests Grid View */
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        /* Enhanced All Requests Grid View */
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {filteredRequests.map((request) => (
-            <DeviceRequestCard
+            <div
               key={request.id}
-              request={request}
-              onQuote={handleQuoteClick}
-              showActions={true}
-            />
+              className="group transition-all duration-200 hover:scale-[1.01]"
+            >
+              <DeviceRequestCard
+                request={request}
+                onQuote={handleQuoteClick}
+                showActions={true}
+              />
+            </div>
           ))}
         </div>
       )}
 
-      {/* Expanded Organization View */}
+      {/* Enhanced Expanded Organization View */}
       {expandedOrg && viewMode === "organizations" && (
-        <Card className="mt-6">
-          <CardHeader>
-            <CardTitle className="flex items-center justify-between">
-              <span>
-                {requestsByOrganization[expandedOrg]?.name || "Organization"} -
-                All Requests
-              </span>
+        <Card className="mt-6 border-0 shadow-xl bg-gradient-to-br from-white to-gray-50/50">
+          <CardHeader className="pb-6">
+            <div className="flex items-center justify-between">
+              <CardTitle className="flex items-center gap-3">
+                <div className="p-2 rounded-lg bg-primary/20">
+                  <Building2 className="h-5 w-5 text-primary" />
+                </div>
+                <span className="text-xl">
+                  {requestsByOrganization[expandedOrg]?.name || "Organization"}{" "}
+                  - All Requests
+                </span>
+              </CardTitle>
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => setExpandedOrg(null)}
+                className="hover:bg-primary/10 hover:border-primary/30 transition-all duration-200"
               >
                 Close
               </Button>
-            </CardTitle>
+            </div>
           </CardHeader>
           <CardContent>
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {requestsByOrganization[expandedOrg]?.requests.map((request) => (
-                <DeviceRequestCard
+                <div
                   key={request.id}
-                  request={request}
-                  onQuote={handleQuoteClick}
-                  showActions={true}
-                />
+                  className="group transition-all duration-200 hover:scale-[1.01]"
+                >
+                  <DeviceRequestCard
+                    request={request}
+                    onQuote={handleQuoteClick}
+                    showActions={true}
+                  />
+                </div>
               ))}
             </div>
           </CardContent>
         </Card>
       )}
 
-      {/* Empty State */}
+      {/* Enhanced Empty States */}
       {!isLoading && (
         <>
           {viewMode === "organizations" &&
             filteredOrganizations.length === 0 && (
-              <Card>
-                <CardContent className="p-8 text-center">
-                  <div className="text-muted-foreground">
-                    No organizations found matching your search criteria.
+              <Card className="border-0 shadow-lg bg-gradient-to-br from-gray-50 to-white">
+                <CardContent className="p-12 text-center">
+                  <div className="max-w-md mx-auto space-y-4">
+                    <div className="w-16 h-16 mx-auto rounded-full bg-primary/10 flex items-center justify-center">
+                      <Building2 className="h-8 w-8 text-primary" />
+                    </div>
+                    <div className="space-y-2">
+                      <h3 className="text-lg font-semibold text-gray-900">
+                        No organizations found
+                      </h3>
+                      <p className="text-muted-foreground">
+                        {searchTerm
+                          ? `No organizations match "${searchTerm}". Try adjusting your search criteria.`
+                          : "No organizations have submitted device requests yet."}
+                      </p>
+                    </div>
+                    {searchTerm && (
+                      <Button
+                        variant="outline"
+                        onClick={() => setSearchTerm("")}
+                        className="mt-4"
+                      >
+                        Clear Search
+                      </Button>
+                    )}
                   </div>
                 </CardContent>
               </Card>
             )}
 
           {viewMode === "requests" && filteredRequests.length === 0 && (
-            <Card>
-              <CardContent className="p-8 text-center">
-                <div className="text-muted-foreground">
-                  No device requests found matching your search criteria.
+            <Card className="border-0 shadow-lg bg-gradient-to-br from-gray-50 to-white">
+              <CardContent className="p-12 text-center">
+                <div className="max-w-md mx-auto space-y-4">
+                  <div className="w-16 h-16 mx-auto rounded-full bg-primary/10 flex items-center justify-center">
+                    <FileText className="h-8 w-8 text-primary" />
+                  </div>
+                  <div className="space-y-2">
+                    <h3 className="text-lg font-semibold text-gray-900">
+                      No device requests found
+                    </h3>
+                    <p className="text-muted-foreground">
+                      {searchTerm || filterStatus !== "all"
+                        ? "Try adjusting your search or filter criteria to find more requests."
+                        : "No device requests have been submitted yet."}
+                    </p>
+                  </div>
+                  {(searchTerm || filterStatus !== "all") && (
+                    <div className="flex gap-2 justify-center">
+                      {searchTerm && (
+                        <Button
+                          variant="outline"
+                          onClick={() => setSearchTerm("")}
+                        >
+                          Clear Search
+                        </Button>
+                      )}
+                      {filterStatus !== "all" && (
+                        <Button
+                          variant="outline"
+                          onClick={() => setFilterStatus("all")}
+                        >
+                          Show All
+                        </Button>
+                      )}
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>
