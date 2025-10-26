@@ -5,6 +5,17 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Separator } from "@/components/ui/separator";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useDeviceRequests, useSendQuote } from "@/lib/hooks/useDeviceRequests";
 import { useOrganizations } from "@/lib/hooks/useOrganizations";
 import { useDevices } from "@/lib/hooks/useDevices";
@@ -19,6 +30,7 @@ import {
   FileText,
   Users,
   TrendingUp,
+  AlertCircle,
 } from "lucide-react";
 
 type ViewMode = "organizations" | "requests";
@@ -35,7 +47,6 @@ export default function RequestedDevices() {
   const [filterStatus, setFilterStatus] = useState<FilterStatus>("all");
   const [searchTerm, setSearchTerm] = useState("");
   const [expandedOrg, setExpandedOrg] = useState<string | null>(null);
-  const [quoteModalOpen, setQuoteModalOpen] = useState(false);
   const [selectedRequest, setSelectedRequest] =
     useState<DeviceRequestWithUser | null>(null);
 
@@ -104,7 +115,6 @@ export default function RequestedDevices() {
 
   const handleQuoteClick = (request: DeviceRequestWithUser) => {
     setSelectedRequest(request);
-    setQuoteModalOpen(true);
   };
 
   const handleSendQuote = (quoteData: {
@@ -116,7 +126,6 @@ export default function RequestedDevices() {
   };
 
   const handleCloseQuoteModal = () => {
-    setQuoteModalOpen(false);
     setSelectedRequest(null);
   };
 
@@ -130,12 +139,12 @@ export default function RequestedDevices() {
         {/* Header Skeleton */}
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div className="space-y-2">
-            <div className="h-8 bg-gray-200 rounded-lg w-64 animate-pulse"></div>
-            <div className="h-4 bg-gray-100 rounded w-96 animate-pulse"></div>
+            <Skeleton className="h-8 w-64" />
+            <Skeleton className="h-4 w-96" />
           </div>
           <div className="flex gap-2">
-            <div className="h-10 bg-gray-200 rounded-lg w-32 animate-pulse"></div>
-            <div className="h-10 bg-gray-200 rounded-lg w-32 animate-pulse"></div>
+            <Skeleton className="h-10 w-32" />
+            <Skeleton className="h-10 w-32" />
           </div>
         </div>
 
@@ -143,13 +152,10 @@ export default function RequestedDevices() {
         <Card>
           <CardContent className="p-4">
             <div className="flex flex-col gap-4 md:flex-row md:items-center">
-              <div className="flex-1 h-10 bg-gray-100 rounded-lg animate-pulse"></div>
+              <Skeleton className="flex-1 h-10" />
               <div className="flex gap-2 flex-wrap">
                 {Array.from({ length: 6 }).map((_, i) => (
-                  <div
-                    key={i}
-                    className="h-8 bg-gray-200 rounded-lg w-20 animate-pulse"
-                  ></div>
+                  <Skeleton key={i} className="h-8 w-20" />
                 ))}
               </div>
             </div>
@@ -161,23 +167,23 @@ export default function RequestedDevices() {
           {Array.from({ length: 8 }).map((_, i) => (
             <Card key={i} className="h-64">
               <CardHeader>
-                <div className="h-5 bg-gray-200 rounded w-3/4 animate-pulse"></div>
+                <Skeleton className="h-5 w-3/4" />
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="grid grid-cols-2 gap-2">
                   {Array.from({ length: 4 }).map((_, j) => (
                     <div key={j} className="space-y-1">
-                      <div className="h-3 bg-gray-100 rounded w-full animate-pulse"></div>
-                      <div className="h-4 bg-gray-200 rounded w-12 animate-pulse"></div>
+                      <Skeleton className="h-3 w-full" />
+                      <Skeleton className="h-4 w-12" />
                     </div>
                   ))}
                 </div>
                 <div className="space-y-1">
-                  <div className="h-3 bg-gray-100 rounded w-1/2 animate-pulse"></div>
-                  <div className="h-3 bg-gray-100 rounded w-3/4 animate-pulse"></div>
-                  <div className="h-3 bg-gray-100 rounded w-1/3 animate-pulse"></div>
+                  <Skeleton className="h-3 w-1/2" />
+                  <Skeleton className="h-3 w-3/4" />
+                  <Skeleton className="h-3 w-1/3" />
                 </div>
-                <div className="h-8 bg-gray-200 rounded w-full animate-pulse"></div>
+                <Skeleton className="h-8 w-full" />
               </CardContent>
             </Card>
           ))}
@@ -324,56 +330,64 @@ export default function RequestedDevices() {
       </Card>
 
       {/* Enhanced Content */}
-      {viewMode === "organizations" ? (
-        /* Enhanced Organizations Grid View */
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {filteredOrganizations.map((org) => {
-            const orgRequests =
-              deviceRequests?.filter(
-                (request) => request.organizationName === org.name
-              ) || [];
+      <Tabs
+        value={viewMode}
+        onValueChange={(value) => setViewMode(value as ViewMode)}
+        className="w-full"
+      >
+        <TabsContent value="organizations" className="mt-0">
+          {/* Enhanced Organizations Grid View */}
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {filteredOrganizations.map((org) => {
+              const orgRequests =
+                deviceRequests?.filter(
+                  (request) => request.organizationName === org.name
+                ) || [];
 
-            return (
-              // Enhanced clickable card wrapper
+              return (
+                // Enhanced clickable card wrapper
+                <div
+                  key={org.id}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => toggleOrgExpansion(org.name)}
+                  onKeyUp={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      toggleOrgExpansion(org.name);
+                    }
+                  }}
+                  className="group w-full text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-xl transition-all duration-200 hover:scale-[1.02] hover:shadow-xl"
+                >
+                  <OrganizationCard
+                    organization={org}
+                    deviceRequests={orgRequests}
+                    onViewRequests={toggleOrgExpansion}
+                  />
+                </div>
+              );
+            })}
+          </div>
+        </TabsContent>
+
+        <TabsContent value="requests" className="mt-0">
+          {/* Enhanced All Requests Grid View */}
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {filteredRequests.map((request) => (
               <div
-                key={org.id}
-                role="button"
-                tabIndex={0}
-                onClick={() => toggleOrgExpansion(org.name)}
-                onKeyUp={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    toggleOrgExpansion(org.name);
-                  }
-                }}
-                className="group w-full text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-xl transition-all duration-200 hover:scale-[1.02] hover:shadow-xl"
+                key={request.id}
+                className="group transition-all duration-200 hover:scale-[1.01]"
               >
-                <OrganizationCard
-                  organization={org}
-                  deviceRequests={orgRequests}
-                  onViewRequests={toggleOrgExpansion}
+                <DeviceRequestCard
+                  request={request}
+                  onQuote={handleQuoteClick}
+                  showActions={true}
                 />
               </div>
-            );
-          })}
-        </div>
-      ) : (
-        /* Enhanced All Requests Grid View */
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {filteredRequests.map((request) => (
-            <div
-              key={request.id}
-              className="group transition-all duration-200 hover:scale-[1.01]"
-            >
-              <DeviceRequestCard
-                request={request}
-                onQuote={handleQuoteClick}
-                showActions={true}
-              />
-            </div>
-          ))}
-        </div>
-      )}
+            ))}
+          </div>
+        </TabsContent>
+      </Tabs>
 
       {/* Enhanced Expanded Organization View */}
       {expandedOrg && viewMode === "organizations" && (
@@ -423,9 +437,10 @@ export default function RequestedDevices() {
         <>
           {viewMode === "organizations" &&
             filteredOrganizations.length === 0 && (
-              <Card className="border-0 shadow-lg bg-gradient-to-br from-gray-50 to-white">
-                <CardContent className="p-12 text-center">
-                  <div className="max-w-md mx-auto space-y-4">
+              <Alert className="border-0 shadow-lg bg-gradient-to-br from-gray-50 to-white">
+                <AlertCircle className="h-4 w-4" />
+                <AlertDescription>
+                  <div className="text-center space-y-4">
                     <div className="w-16 h-16 mx-auto rounded-full bg-primary/10 flex items-center justify-center">
                       <Building2 className="h-8 w-8 text-primary" />
                     </div>
@@ -449,14 +464,15 @@ export default function RequestedDevices() {
                       </Button>
                     )}
                   </div>
-                </CardContent>
-              </Card>
+                </AlertDescription>
+              </Alert>
             )}
 
           {viewMode === "requests" && filteredRequests.length === 0 && (
-            <Card className="border-0 shadow-lg bg-gradient-to-br from-gray-50 to-white">
-              <CardContent className="p-12 text-center">
-                <div className="max-w-md mx-auto space-y-4">
+            <Alert className="border-0 shadow-lg bg-gradient-to-br from-gray-50 to-white">
+              <AlertCircle className="h-4 w-4" />
+              <AlertDescription>
+                <div className="text-center space-y-4">
                   <div className="w-16 h-16 mx-auto rounded-full bg-primary/10 flex items-center justify-center">
                     <FileText className="h-8 w-8 text-primary" />
                   </div>
@@ -491,21 +507,34 @@ export default function RequestedDevices() {
                     </div>
                   )}
                 </div>
-              </CardContent>
-            </Card>
+              </AlertDescription>
+            </Alert>
           )}
         </>
       )}
 
       {/* Quote Modal */}
-      {quoteModalOpen && selectedRequest && (
-        <QuoteModal
-          request={selectedRequest}
-          onSendQuote={handleSendQuote}
-          onClose={handleCloseQuoteModal}
-          isLoading={sendQuote.isPending}
-        />
-      )}
+      <Dialog
+        open={!!selectedRequest}
+        onOpenChange={() => setSelectedRequest(null)}
+      >
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="sr-only">Quote Request</DialogTitle>
+            <DialogDescription className="sr-only">
+              Provide a price quote for this device request
+            </DialogDescription>
+          </DialogHeader>
+          {selectedRequest && (
+            <QuoteModal
+              request={selectedRequest}
+              onSendQuote={handleSendQuote}
+              onClose={() => setSelectedRequest(null)}
+              isLoading={sendQuote.isPending}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

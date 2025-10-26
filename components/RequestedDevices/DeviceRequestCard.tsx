@@ -2,6 +2,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Image } from "@/components/ui/image";
+import { Separator } from "@/components/ui/separator";
 import type { DeviceRequestWithUser } from "@/lib/interface/device-requests";
 import { useDevices } from "@/lib/hooks/useDevices";
 import {
@@ -270,189 +271,213 @@ export default function DeviceRequestCard({
 
         {/* Enhanced Device Selection Details */}
         {request.selectedDevices && request.selectedDevices.length > 0 && (
-          <div className="space-y-3">
-            <div className="flex items-center gap-2">
-              <Package className="h-4 w-4 text-primary" />
-              <span className="text-sm font-medium text-gray-900">
-                Selected Devices ({request.selectedDevices.length})
-              </span>
-            </div>
-            <div className="space-y-2">
-              {request.selectedDevices.map((selectedDevice, index) => {
-                const device = devicesById.get(selectedDevice.deviceId);
-                return device ? (
-                  <div
-                    key={device.id}
-                    className="flex items-center gap-3 p-3 bg-white border border-gray-100 rounded-lg hover:border-primary/30 transition-all duration-200 hover:shadow-sm"
-                  >
-                    <div className="relative">
-                      <Image
-                        src={device.image}
-                        alt={device.name}
-                        width={40}
-                        height={40}
-                        className="rounded-lg object-cover"
-                      />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="font-semibold text-sm text-gray-900 truncate">
-                        {device.name}
+          <>
+            <Separator />
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <Package className="h-4 w-4 text-primary" />
+                <span className="text-sm font-medium text-gray-900">
+                  Selected Devices ({request.selectedDevices.length})
+                </span>
+              </div>
+              <div className="space-y-2">
+                {request.selectedDevices.map((selectedDevice, index) => {
+                  const device = devicesById.get(selectedDevice.deviceId);
+                  return device ? (
+                    <div
+                      key={device.id}
+                      className="flex items-center gap-3 p-3 bg-white border border-gray-100 rounded-lg hover:border-primary/30 transition-all duration-200 hover:shadow-sm"
+                    >
+                      <div className="relative">
+                        <Image
+                          src={device.image}
+                          alt={device.name}
+                          width={40}
+                          height={40}
+                          className="rounded-lg object-cover"
+                        />
                       </div>
-                      <div className="text-xs text-muted-foreground truncate">
-                        {device.brand} • {device.processor} • {device.ram} •{" "}
-                        {device.diskSpace}
+                      <div className="flex-1 min-w-0">
+                        <div className="font-semibold text-sm text-gray-900 truncate">
+                          {device.name}
+                        </div>
+                        <div className="text-xs text-muted-foreground truncate">
+                          {device.brand} • {device.processor} • {device.ram} •{" "}
+                          {device.diskSpace}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Badge variant="outline" className="text-xs">
+                          Qty: {selectedDevice.quantity}
+                        </Badge>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2">
+                  ) : (
+                    <div
+                      key={`${selectedDevice.deviceId}-${index}`}
+                      className="flex items-center justify-between p-3 bg-gray-50 border border-gray-200 rounded-lg"
+                    >
+                      <span className="text-sm font-medium">
+                        Device ID: {selectedDevice.deviceId}
+                      </span>
                       <Badge variant="outline" className="text-xs">
                         Qty: {selectedDevice.quantity}
                       </Badge>
                     </div>
-                  </div>
-                ) : (
-                  <div
-                    key={`${selectedDevice.deviceId}-${index}`}
-                    className="flex items-center justify-between p-3 bg-gray-50 border border-gray-200 rounded-lg"
-                  >
-                    <span className="text-sm font-medium">
-                      Device ID: {selectedDevice.deviceId}
-                    </span>
-                    <Badge variant="outline" className="text-xs">
-                      Qty: {selectedDevice.quantity}
-                    </Badge>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          </>
         )}
 
         {/* Enhanced Custom Device Specifications */}
         {request.custom &&
           request.specifications &&
           Object.keys(request.specifications).length > 0 && (
-            <div className="space-y-3">
-              <div className="flex items-center gap-2">
-                <HardDrive className="h-4 w-4 text-primary" />
-                <span className="text-sm font-medium text-gray-900">
-                  Custom Specifications
-                </span>
+            <>
+              <Separator />
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <HardDrive className="h-4 w-4 text-primary" />
+                  <span className="text-sm font-medium text-gray-900">
+                    Custom Specifications
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 gap-2">
+                  {Object.entries(request.specifications).map(
+                    ([key, value]) => (
+                      <div
+                        key={key}
+                        className="flex items-center justify-between p-2 bg-blue-50 border border-blue-200 rounded-lg"
+                      >
+                        <span className="text-xs font-medium text-blue-700 capitalize">
+                          {key.replace(/([A-Z])/g, " $1").trim()}:
+                        </span>
+                        <span className="text-xs font-semibold text-blue-900">
+                          {String(value)}
+                        </span>
+                      </div>
+                    )
+                  )}
+                </div>
               </div>
-              <div className="grid grid-cols-1 gap-2">
-                {Object.entries(request.specifications).map(([key, value]) => (
-                  <div
-                    key={key}
-                    className="flex items-center justify-between p-2 bg-blue-50 border border-blue-200 rounded-lg"
-                  >
-                    <span className="text-xs font-medium text-blue-700 capitalize">
-                      {key.replace(/([A-Z])/g, " $1").trim()}:
-                    </span>
-                    <span className="text-xs font-semibold text-blue-900">
-                      {String(value)}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
+            </>
           )}
 
         {/* Enhanced Additional Notes */}
         {request.additionalNotes && (
-          <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              <FileText className="h-4 w-4 text-primary" />
-              <span className="text-sm font-medium text-gray-900">Notes</span>
+          <>
+            <Separator />
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <FileText className="h-4 w-4 text-primary" />
+                <span className="text-sm font-medium text-gray-900">Notes</span>
+              </div>
+              <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+                <p className="text-xs text-yellow-800 line-clamp-3">
+                  {request.additionalNotes}
+                </p>
+              </div>
             </div>
-            <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
-              <p className="text-xs text-yellow-800 line-clamp-3">
-                {request.additionalNotes}
-              </p>
-            </div>
-          </div>
+          </>
         )}
 
         {/* Enhanced Configuration Options */}
         {(request.extractWindowsHash ||
           request.enrollInAppleBusinessManager) && (
-          <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              <CheckCircle className="h-4 w-4 text-primary" />
-              <span className="text-sm font-medium text-gray-900">
-                Configuration
-              </span>
+          <>
+            <Separator />
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <CheckCircle className="h-4 w-4 text-primary" />
+                <span className="text-sm font-medium text-gray-900">
+                  Configuration
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {request.extractWindowsHash && (
+                  <Badge
+                    variant="outline"
+                    className="text-xs bg-green-50 text-green-700 border-green-200"
+                  >
+                    ✓ Windows Hash Extraction
+                  </Badge>
+                )}
+                {request.enrollInAppleBusinessManager && (
+                  <Badge
+                    variant="outline"
+                    className="text-xs bg-blue-50 text-blue-700 border-blue-200"
+                  >
+                    ✓ Apple Business Manager
+                  </Badge>
+                )}
+              </div>
             </div>
-            <div className="flex flex-wrap gap-2">
-              {request.extractWindowsHash && (
-                <Badge
-                  variant="outline"
-                  className="text-xs bg-green-50 text-green-700 border-green-200"
-                >
-                  ✓ Windows Hash Extraction
-                </Badge>
-              )}
-              {request.enrollInAppleBusinessManager && (
-                <Badge
-                  variant="outline"
-                  className="text-xs bg-blue-50 text-blue-700 border-blue-200"
-                >
-                  ✓ Apple Business Manager
-                </Badge>
-              )}
-            </div>
-          </div>
+          </>
         )}
 
         {/* Enhanced Review Information */}
         {(request.reviewedBy || request.reviewNotes) && (
-          <div className="space-y-2 border-t pt-3">
-            {(request.reviewedBy || request.reviewedAt) && (
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <User className="h-3 w-3" />
-                <span>
-                  Reviewed by{" "}
-                  <span className="font-medium">{request.reviewedBy}</span>
-                  {request.reviewedAt && (
-                    <> on {new Date(request.reviewedAt).toLocaleDateString()}</>
-                  )}
-                </span>
-              </div>
-            )}
-            {request.reviewNotes && (
-              <div className="p-2 bg-gray-50 border border-gray-200 rounded-lg">
-                <div className="text-xs font-medium text-gray-700 mb-1">
-                  Review Notes:
+          <>
+            <Separator />
+            <div className="space-y-2 border-t pt-3">
+              {(request.reviewedBy || request.reviewedAt) && (
+                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <User className="h-3 w-3" />
+                  <span>
+                    Reviewed by{" "}
+                    <span className="font-medium">{request.reviewedBy}</span>
+                    {request.reviewedAt && (
+                      <>
+                        {" "}
+                        on {new Date(request.reviewedAt).toLocaleDateString()}
+                      </>
+                    )}
+                  </span>
                 </div>
-                <p className="text-xs text-gray-600">{request.reviewNotes}</p>
-              </div>
-            )}
-          </div>
+              )}
+              {request.reviewNotes && (
+                <div className="p-2 bg-gray-50 border border-gray-200 rounded-lg">
+                  <div className="text-xs font-medium text-gray-700 mb-1">
+                    Review Notes:
+                  </div>
+                  <p className="text-xs text-gray-600">{request.reviewNotes}</p>
+                </div>
+              )}
+            </div>
+          </>
         )}
 
         {/* Enhanced Quote Information */}
         {request.status === "quoted" && request.quotedPrice && (
-          <div className="space-y-2 border-t pt-3 bg-green-50 border-green-200 rounded-lg p-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <DollarSign className="h-4 w-4 text-green-600" />
-                <span className="text-sm font-medium text-green-800">
-                  Quoted Price
+          <>
+            <Separator />
+            <div className="space-y-2 border-t pt-3 bg-green-50 border-green-200 rounded-lg p-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <DollarSign className="h-4 w-4 text-green-600" />
+                  <span className="text-sm font-medium text-green-800">
+                    Quoted Price
+                  </span>
+                </div>
+                <span className="text-lg font-bold text-green-700">
+                  ${request.quotedPrice.toLocaleString()}
                 </span>
               </div>
-              <span className="text-lg font-bold text-green-700">
-                ${request.quotedPrice.toLocaleString()}
-              </span>
+              {request.quotedAt && (
+                <div className="text-xs text-green-600">
+                  Quoted on {new Date(request.quotedAt).toLocaleDateString()}
+                </div>
+              )}
+              {request.quoteNotes && (
+                <div className="text-xs text-green-700 bg-green-100 p-2 rounded border border-green-200">
+                  <span className="font-medium">Notes:</span>{" "}
+                  {request.quoteNotes}
+                </div>
+              )}
             </div>
-            {request.quotedAt && (
-              <div className="text-xs text-green-600">
-                Quoted on {new Date(request.quotedAt).toLocaleDateString()}
-              </div>
-            )}
-            {request.quoteNotes && (
-              <div className="text-xs text-green-700 bg-green-100 p-2 rounded border border-green-200">
-                <span className="font-medium">Notes:</span> {request.quoteNotes}
-              </div>
-            )}
-          </div>
+          </>
         )}
 
         {/* Enhanced Action Button */}
