@@ -1,15 +1,13 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Image } from "@/components/ui/image";
 import type { DeviceRequestWithUser } from "@/lib/interface/device-requests";
+import { useDevices } from "@/lib/hooks/useDevices";
 
 interface DeviceRequestCardProps {
   request: DeviceRequestWithUser;
-  onUpdateStatus?: (
-    requestId: string,
-    status: "approved" | "rejected",
-    reviewNotes?: string
-  ) => void;
+  onQuote?: (request: DeviceRequestWithUser) => void;
   showActions?: boolean;
 }
 
@@ -17,6 +15,8 @@ const getStatusBadgeVariant = (status: string) => {
   switch (status) {
     case "pending":
       return "secondary";
+    case "quoted":
+      return "default";
     case "approved":
       return "default";
     case "rejected":
@@ -28,16 +28,35 @@ const getStatusBadgeVariant = (status: string) => {
   }
 };
 
+const getStatusBadgeColor = (status: string) => {
+  switch (status) {
+    case "quoted":
+      return "bg-primary text-primary-foreground";
+    default:
+      return "";
+  }
+};
+
 export default function DeviceRequestCard({
   request,
-  onUpdateStatus,
+  onQuote,
   showActions = false,
 }: DeviceRequestCardProps) {
-  const handleStatusUpdate = (status: "approved" | "rejected") => {
-    if (onUpdateStatus) {
-      onUpdateStatus(request.id || "", status);
+  const handleQuoteClick = () => {
+    if (onQuote) {
+      onQuote(request);
     }
   };
+
+  // Get all devices for lookup
+  const { data: allDevices } = useDevices();
+  const devicesById = new Map(
+    allDevices?.map((device) => [device.id, device]) || []
+  );
+
+  // Get device data for the first selected device (if any)
+  const firstDevice = request.selectedDevices?.[0];
+  const deviceData = firstDevice ? devicesById.get(firstDevice.deviceId) : null;
 
   // Format device information for display
   const getDeviceDisplayInfo = () => {
@@ -53,11 +72,24 @@ export default function DeviceRequestCard({
       };
     }
 
-    if (request.selectedDevices && request.selectedDevices.length > 0) {
-      const firstDevice = request.selectedDevices[0];
+    if (
+      request.selectedDevices &&
+      request.selectedDevices.length > 0 &&
+      deviceData
+    ) {
       return {
-        title: `Device ID: ${firstDevice.deviceId}`,
-        subtitle: `Quantity: ${firstDevice.quantity}`,
+        title: deviceData.name,
+        subtitle: `${deviceData.brand} • ${deviceData.processor} • ${deviceData.ram} • ${deviceData.diskSpace}`,
+        details: `Display: ${deviceData.displaySize}`,
+        image: deviceData.image,
+        brand: deviceData.brand,
+      };
+    }
+
+    if (request.selectedDevices && request.selectedDevices.length > 0) {
+      return {
+        title: `Device ID: ${firstDevice!.deviceId}`,
+        subtitle: `Quantity: ${firstDevice!.quantity}`,
         details:
           request.selectedDevices.length > 1
             ? `+ ${request.selectedDevices.length - 1} more device(s)`
@@ -79,17 +111,33 @@ export default function DeviceRequestCard({
       <CardHeader className="pb-3">
         <CardTitle className="flex items-start justify-between text-base">
           <div className="flex-1">
-            <div className="font-semibold">{deviceInfo.title}</div>
-            <div className="text-sm text-muted-foreground">
-              {deviceInfo.subtitle}
-            </div>
-            {deviceInfo.details && (
-              <div className="text-xs text-muted-foreground mt-1">
-                {deviceInfo.details}
+            <div className="flex items-start gap-3">
+              {deviceInfo.image && (
+                <Image
+                  src={deviceInfo.image}
+                  alt={deviceInfo.title}
+                  width={48}
+                  height={48}
+                  className="shrink-0"
+                />
+              )}
+              <div className="flex-1">
+                <div className="font-semibold">{deviceInfo.title}</div>
+                <div className="text-sm text-muted-foreground">
+                  {deviceInfo.subtitle}
+                </div>
+                {deviceInfo.details && (
+                  <div className="text-xs text-muted-foreground mt-1">
+                    {deviceInfo.details}
+                  </div>
+                )}
               </div>
-            )}
+            </div>
           </div>
-          <Badge variant={getStatusBadgeVariant(request.status || "")}>
+          <Badge
+            variant={getStatusBadgeVariant(request.status || "")}
+            className={getStatusBadgeColor(request.status || "")}
+          >
             {request.status}
           </Badge>
         </CardTitle>
@@ -113,17 +161,46 @@ export default function DeviceRequestCard({
         {/* Device Selection Details */}
         {request.selectedDevices && request.selectedDevices.length > 0 && (
           <div className="text-sm">
-            <span className="text-muted-foreground">Selected Devices:</span>
-            <div className="text-xs mt-1 space-y-1">
-              {request.selectedDevices.map((device, index) => (
-                <div
-                  key={`${device.deviceId}-${index}`}
-                  className="flex justify-between"
-                >
-                  <span>Device ID: {device.deviceId}</span>
-                  <span>Qty: {device.quantity}</span>
-                </div>
-              ))}
+            <span className="text-muted-foreground font-medium">
+              Selected Devices:
+            </span>
+            <div className="mt-2 space-y-2">
+              {request.selectedDevices.map((selectedDevice, index) => {
+                const device = devicesById.get(selectedDevice.deviceId);
+                return device ? (
+                  <div
+                    key={device.id}
+                    className="flex items-center gap-3 p-2 bg-muted rounded"
+                  >
+                    <Image
+                      src={device.image}
+                      alt={device.name}
+                      width={32}
+                      height={32}
+                      className="flex-shrink-0"
+                    />
+                    <div className="flex-1">
+                      <div className="font-medium text-sm">{device.name}</div>
+                      <div className="text-xs text-muted-foreground">
+                        {device.brand} • {device.processor} • {device.ram}
+                      </div>
+                    </div>
+                    <span className="text-xs font-medium">
+                      Qty: {selectedDevice.quantity}
+                    </span>
+                  </div>
+                ) : (
+                  <div
+                    key={`${selectedDevice.deviceId}-${index}`}
+                    className="flex justify-between p-2 bg-muted rounded"
+                  >
+                    <span>Device ID: {selectedDevice.deviceId}</span>
+                    <span className="font-medium">
+                      Qty: {selectedDevice.quantity}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}
@@ -190,24 +267,33 @@ export default function DeviceRequestCard({
           </div>
         )}
 
-        {/* Action Buttons */}
-        {showActions && request.status === "pending" && onUpdateStatus && (
-          <div className="flex gap-2 pt-2">
-            <Button
-              size="sm"
-              variant="outline"
-              className="flex-1 text-green-600 hover:text-green-700"
-              onClick={() => handleStatusUpdate("approved")}
-            >
-              Approve
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              className="flex-1 text-red-600 hover:text-red-700"
-              onClick={() => handleStatusUpdate("rejected")}
-            >
-              Reject
+        {/* Quote Information */}
+        {request.status === "quoted" && request.quotedPrice && (
+          <div className="text-sm border-t pt-3">
+            <div className="flex justify-between items-center mb-2">
+              <span className="text-muted-foreground">Quoted Price:</span>
+              <span className="font-semibold text-green-600">
+                ${request.quotedPrice}
+              </span>
+            </div>
+            {request.quotedAt && (
+              <div className="text-xs text-muted-foreground mb-2">
+                Quoted on: {new Date(request.quotedAt).toLocaleDateString()}
+              </div>
+            )}
+            {request.quoteNotes && (
+              <div className="text-xs text-muted-foreground">
+                <span className="font-medium">Notes:</span> {request.quoteNotes}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Action Button */}
+        {showActions && request.status === "pending" && onQuote && (
+          <div className="pt-2 border-t">
+            <Button size="sm" className="w-full" onClick={handleQuoteClick}>
+              Quote Price
             </Button>
           </div>
         )}

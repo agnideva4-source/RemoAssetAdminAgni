@@ -5,29 +5,39 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import {
-  useDeviceRequests,
-  useUpdateDeviceRequestStatus,
-} from "@/lib/hooks/useDeviceRequests";
+import { useDeviceRequests, useSendQuote } from "@/lib/hooks/useDeviceRequests";
 import { useOrganizations } from "@/lib/hooks/useOrganizations";
+import { useDevices } from "@/lib/hooks/useDevices";
 import DeviceRequestCard from "./DeviceRequestCard";
 import OrganizationCard from "./OrganizationCard";
+import QuoteModal from "./QuoteModal";
+import type { DeviceRequestWithUser } from "@/lib/interface/device-requests";
 
 type ViewMode = "organizations" | "requests";
-type FilterStatus = "all" | "pending" | "approved" | "rejected" | "fulfilled";
+type FilterStatus =
+  | "all"
+  | "pending"
+  | "quoted"
+  | "approved"
+  | "rejected"
+  | "fulfilled";
 
 export default function RequestedDevices() {
   const [viewMode, setViewMode] = useState<ViewMode>("organizations");
   const [filterStatus, setFilterStatus] = useState<FilterStatus>("all");
   const [searchTerm, setSearchTerm] = useState("");
   const [expandedOrg, setExpandedOrg] = useState<string | null>(null);
+  const [quoteModalOpen, setQuoteModalOpen] = useState(false);
+  const [selectedRequest, setSelectedRequest] =
+    useState<DeviceRequestWithUser | null>(null);
 
   const { data: deviceRequests, isLoading: requestsLoading } =
     useDeviceRequests();
   const { data: organizations, isLoading: orgsLoading } = useOrganizations();
-  const updateRequestStatus = useUpdateDeviceRequestStatus();
+  const { isLoading: devicesLoading } = useDevices();
+  const sendQuote = useSendQuote();
 
-  const isLoading = requestsLoading || orgsLoading;
+  const isLoading = requestsLoading || orgsLoading || devicesLoading;
 
   // Group device requests by organization
   const requestsByOrganization = useMemo(() => {
@@ -84,17 +94,22 @@ export default function RequestedDevices() {
     });
   }, [organizations, searchTerm]);
 
-  const handleUpdateStatus = (
-    requestId: string,
-    status: "approved" | "rejected",
-    reviewNotes?: string
-  ) => {
-    updateRequestStatus.mutate({
-      requestId,
-      status,
-      reviewNotes,
-      reviewedAt: new Date().toISOString(),
-    });
+  const handleQuoteClick = (request: DeviceRequestWithUser) => {
+    setSelectedRequest(request);
+    setQuoteModalOpen(true);
+  };
+
+  const handleSendQuote = (quoteData: {
+    requestId: string;
+    quotedPrice: number;
+    quoteNotes?: string;
+  }) => {
+    sendQuote.mutate(quoteData);
+  };
+
+  const handleCloseQuoteModal = () => {
+    setQuoteModalOpen(false);
+    setSelectedRequest(null);
   };
 
   const toggleOrgExpansion = (orgId: string) => {
@@ -157,6 +172,7 @@ export default function RequestedDevices() {
                 [
                   "all",
                   "pending",
+                  "quoted",
                   "approved",
                   "rejected",
                   "fulfilled",
@@ -226,7 +242,7 @@ export default function RequestedDevices() {
             <DeviceRequestCard
               key={request.id}
               request={request}
-              onUpdateStatus={handleUpdateStatus}
+              onQuote={handleQuoteClick}
               showActions={true}
             />
           ))}
@@ -257,7 +273,7 @@ export default function RequestedDevices() {
                 <DeviceRequestCard
                   key={request.id}
                   request={request}
-                  onUpdateStatus={handleUpdateStatus}
+                  onQuote={handleQuoteClick}
                   showActions={true}
                 />
               ))}
@@ -290,6 +306,16 @@ export default function RequestedDevices() {
             </Card>
           )}
         </>
+      )}
+
+      {/* Quote Modal */}
+      {quoteModalOpen && selectedRequest && (
+        <QuoteModal
+          request={selectedRequest}
+          onSendQuote={handleSendQuote}
+          onClose={handleCloseQuoteModal}
+          isLoading={sendQuote.isPending}
+        />
       )}
     </div>
   );

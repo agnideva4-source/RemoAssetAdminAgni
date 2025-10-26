@@ -14,6 +14,7 @@ export const CATEGORIES = [
 
 export const REQUEST_STATUSES = [
   "pending",
+  "quoted",
   "approved",
   "rejected",
   "fulfilled",
@@ -47,6 +48,11 @@ export interface DeviceRequest {
   specifications?: Record<string, unknown>;
   employeeCountry?: string;
   employeeId?: string;
+  // Quote fields (added by admin)
+  quotedPrice?: number;
+  quotedAt?: string;
+  quoteNotes?: string;
+  quotedBy?: string;
 }
 
 export interface DeviceRequestWithUser extends DeviceRequest {
@@ -58,6 +64,11 @@ export interface DeviceRequestWithUser extends DeviceRequest {
   reviewedBy?: string;
   reviewedAt?: string;
   reviewNotes?: string;
+  // Quote fields (added by admin)
+  quotedPrice?: number;
+  quotedAt?: string;
+  quoteNotes?: string;
+  quotedBy?: string;
 }
 
 // API response structure - requests grouped by user
@@ -124,6 +135,26 @@ export interface LegacyDeviceRequest {
 export interface LegacyDeviceRequestListResponse {
   success: boolean;
   data: Partial<LegacyDeviceRequest>[];
+}
+
+export interface QuoteRequest {
+  requestId: string;
+  quotedPrice: number;
+  quoteNotes?: string;
+  quotedAt?: string;
+  quotedBy?: string;
+}
+
+export interface QuoteResponse {
+  success: boolean;
+  data: {
+    requestId: string;
+    quotedPrice: number;
+    quoteNotes?: string;
+    quotedAt: string;
+    quotedBy: string;
+    status: "quoted";
+  };
 }
 
 export type DeviceRequestQueryParams = Record<string, unknown>;

@@ -6,6 +6,8 @@ import type {
   DeviceRequestWithUser,
   DeviceRequestListResponse,
   DeviceRequestQueryParams,
+  QuoteRequest,
+  QuoteResponse,
 } from "@/lib/interface/device-requests";
 
 // Query keys for consistent caching
@@ -157,6 +159,86 @@ export function useUpdateDeviceRequestStatus() {
           variables.status === "approved" ? "approved" : "rejected"
         } successfully!`
       );
+
+      // Invalidate and refetch to ensure we have the latest data
+      queryClient.invalidateQueries({ queryKey: deviceRequestKeys.lists() });
+    },
+    onSettled: () => {
+      // Always refetch after error or success to ensure server state is consistent
+      queryClient.invalidateQueries({ queryKey: deviceRequestKeys.lists() });
+    },
+  });
+}
+
+// Hook to send quote for device request
+export function useSendQuote() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (quoteData: QuoteRequest) => {
+      const body = {
+        quotedPrice: quoteData.quotedPrice,
+        quoteNotes: quoteData.quoteNotes,
+        quotedAt: quoteData.quotedAt || new Date().toISOString(),
+        quotedBy: quoteData.quotedBy || "Admin", // TODO: Get from auth context
+        status: "quoted",
+      };
+
+      const response = await apiClient.patch<QuoteResponse>(
+        `/devices/request/${quoteData.requestId}/quote`,
+        body
+      );
+
+      return response.data;
+    },
+    onMutate: async (quoteData) => {
+      // Cancel outgoing refetches
+      await queryClient.cancelQueries({ queryKey: deviceRequestKeys.lists() });
+
+      // Snapshot the previous value
+      const previousRequests = queryClient.getQueryData<
+        DeviceRequestWithUser[]
+      >(deviceRequestKeys.lists());
+
+      // Optimistically update to the new value
+      if (previousRequests) {
+        queryClient.setQueryData<DeviceRequestWithUser[]>(
+          deviceRequestKeys.lists(),
+          (old) =>
+            old?.map((req) => {
+              const matches = req.id === quoteData.requestId;
+              return matches
+                ? {
+                    ...req,
+                    status: "quoted" as typeof req.status,
+                    quotedPrice: quoteData.quotedPrice,
+                    quotedAt: quoteData.quotedAt || new Date().toISOString(),
+                    quoteNotes: quoteData.quoteNotes,
+                    quotedBy: quoteData.quotedBy || "Admin",
+                  }
+                : req;
+            }) || []
+        );
+      }
+
+      return { previousRequests };
+    },
+    onError: (error, _variables, context) => {
+      // If the mutation fails, use the context returned from onMutate to roll back
+      if (context?.previousRequests) {
+        queryClient.setQueryData(
+          deviceRequestKeys.lists(),
+          context.previousRequests
+        );
+      }
+
+      const errorMessage =
+        error instanceof Error ? error.message : "Failed to send quote";
+
+      toast.error(errorMessage);
+    },
+    onSuccess: (_data, variables) => {
+      toast.success(`Quote of $${variables.quotedPrice} sent successfully!`);
 
       // Invalidate and refetch to ensure we have the latest data
       queryClient.invalidateQueries({ queryKey: deviceRequestKeys.lists() });

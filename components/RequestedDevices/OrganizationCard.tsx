@@ -17,13 +17,16 @@ export default function OrganizationCard({
   const pendingRequests = deviceRequests.filter(
     (request) => request.status === "pending"
   );
+  const quotedRequests = deviceRequests.filter(
+    (request) => request.status === "quoted"
+  );
   const approvedRequests = deviceRequests.filter(
     (request) => request.status === "approved"
   );
   const rejectedRequests = deviceRequests.filter(
     (request) => request.status === "rejected"
   );
-  const fulfilledRequests = deviceRequests.filter(
+  const _fulfilledRequests = deviceRequests.filter(
     (request) => request.status === "fulfilled"
   );
 
@@ -45,6 +48,15 @@ export default function OrganizationCard({
             </Badge>
           </div>
           <div className="flex justify-between">
+            <span className="text-muted-foreground">Quoted:</span>
+            <Badge
+              variant="outline"
+              className="bg-primary text-primary-foreground"
+            >
+              {quotedRequests.length}
+            </Badge>
+          </div>
+          <div className="flex justify-between">
             <span className="text-muted-foreground">Approved:</span>
             <Badge variant="outline" className="text-green-600">
               {approvedRequests.length}
@@ -54,12 +66,6 @@ export default function OrganizationCard({
             <span className="text-muted-foreground">Rejected:</span>
             <Badge variant="outline" className="text-red-600">
               {rejectedRequests.length}
-            </Badge>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">Fulfilled:</span>
-            <Badge variant="outline" className="text-blue-600">
-              {fulfilledRequests.length}
             </Badge>
           </div>
         </div>
