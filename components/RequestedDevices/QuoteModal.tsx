@@ -212,7 +212,7 @@ export default function QuoteModal({
               {request.status}
             </Badge>
             <div className="text-xs text-muted-foreground">
-              ID: {request.id.slice(0, 8)}...
+              ID: {request.id}
             </div>
           </div>
         </div>

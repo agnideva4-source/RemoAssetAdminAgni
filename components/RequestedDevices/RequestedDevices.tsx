@@ -19,7 +19,6 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   useDeviceRequests,
-  useSendQuote,
   useUpdateDeviceRequestStatus,
 } from "@/lib/hooks/useDeviceRequests";
 import { useOrganizations } from "@/lib/hooks/useOrganizations";
@@ -63,7 +62,6 @@ export default function RequestedDevices() {
     useDeviceRequests();
   const { data: organizations, isLoading: orgsLoading } = useOrganizations();
   const { isLoading: devicesLoading } = useDevices();
-  const sendQuote = useSendQuote();
   const updateStatus = useUpdateDeviceRequestStatus();
 
   const isLoading = requestsLoading || orgsLoading || devicesLoading;
@@ -132,7 +130,13 @@ export default function RequestedDevices() {
     quotedPrice: number;
     quoteNotes?: string;
   }) => {
-    sendQuote.mutate(quoteData);
+    updateStatus.mutate({
+      requestId: quoteData.requestId,
+      status: "quoted",
+      quotedPrice: quoteData.quotedPrice,
+      quoteNotes: quoteData.quoteNotes,
+      quotedBy: "Admin",
+    });
   };
 
   const handleRejectClick = (request: DeviceRequestWithUser) => {
@@ -163,7 +167,7 @@ export default function RequestedDevices() {
 
   if (isLoading) {
     return (
-      <div className="container mx-auto p-6 space-y-6">
+      <div className="space-y-6">
         {/* Header Skeleton */}
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div className="space-y-2">
@@ -221,9 +225,9 @@ export default function RequestedDevices() {
   }
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
+    <div className="space-y-6">
       {/* Enhanced Header */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/5 via-primary/10 to-primary/5 border border-primary/20 p-8">
+      <div className="relative overflow-hidden rounded-2xl bg-linear-to-br from-primary/5 via-primary/10 to-primary/5 border border-primary/20 p-8">
         <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full -translate-y-16 translate-x-16"></div>
         <div className="absolute bottom-0 left-0 w-24 h-24 bg-primary/5 rounded-full translate-y-12 -translate-x-12"></div>
 
@@ -234,7 +238,7 @@ export default function RequestedDevices() {
                 <FileText className="h-6 w-6 text-primary" />
               </div>
               <div>
-                <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">
+                <h1 className="text-3xl font-bold bg-linear-to-r from-primary to-primary/70 bg-clip-text text-transparent">
                   Device Requests
                 </h1>
                 <p className="text-muted-foreground text-lg">
@@ -560,7 +564,7 @@ export default function RequestedDevices() {
               request={selectedRequest}
               onSendQuote={handleSendQuote}
               onClose={() => setSelectedRequest(null)}
-              isLoading={sendQuote.isPending}
+              isLoading={updateStatus.isPending}
             />
           )}
         </DialogContent>
@@ -637,7 +641,7 @@ export default function RequestedDevices() {
                   {updateStatus.isPending ? (
                     <div className="flex items-center gap-2">
                       <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                      Rejecting...
+                      Processing...
                     </div>
                   ) : (
                     <div className="flex items-center gap-2">

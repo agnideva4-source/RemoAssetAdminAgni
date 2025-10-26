@@ -92,16 +92,30 @@ export function useUpdateDeviceRequestStatus() {
       status,
       reviewNotes,
       reviewedAt,
+      quotedPrice,
+      quoteNotes,
+      quotedAt,
+      quotedBy,
     }: {
       requestId: string;
-      status: "pending" | "approved" | "rejected" | "fulfilled";
+      status: "pending" | "approved" | "rejected" | "fulfilled" | "quoted";
       reviewNotes?: string;
       reviewedAt?: string;
+      quotedPrice?: number;
+      quoteNotes?: string;
+      quotedAt?: string;
+      quotedBy?: string;
     }) => {
       const body = {
         status,
         ...(reviewNotes && { reviewNotes }),
         ...(reviewedAt && { reviewedAt }),
+        ...(status === "quoted" && {
+          quotedPrice,
+          quoteNotes,
+          quotedAt: quotedAt || new Date().toISOString(),
+          quotedBy: quotedBy || "Admin",
+        }),
       };
 
       const response = await apiClient.patch(
@@ -111,7 +125,14 @@ export function useUpdateDeviceRequestStatus() {
 
       return response.data;
     },
-    onMutate: async ({ requestId, status }) => {
+    onMutate: async ({
+      requestId,
+      status,
+      quotedPrice,
+      quoteNotes,
+      quotedAt,
+      quotedBy,
+    }) => {
       // Cancel outgoing refetches
       await queryClient.cancelQueries({ queryKey: deviceRequestKeys.lists() });
 
@@ -129,7 +150,16 @@ export function useUpdateDeviceRequestStatus() {
               // Match by exact ID only
               const matches = req.id === requestId;
               return matches
-                ? { ...req, status: status as typeof req.status }
+                ? {
+                    ...req,
+                    status: status as typeof req.status,
+                    ...(status === "quoted" && {
+                      quotedPrice,
+                      quoteNotes,
+                      quotedAt: quotedAt || new Date().toISOString(),
+                      quotedBy: quotedBy || "Admin",
+                    }),
+                  }
                 : req;
             }) || []
         );
@@ -156,7 +186,13 @@ export function useUpdateDeviceRequestStatus() {
     onSuccess: (_data, variables) => {
       toast.success(
         `Device request ${
-          variables.status === "approved" ? "approved" : "rejected"
+          variables.status === "approved"
+            ? "approved"
+            : variables.status === "rejected"
+            ? "rejected"
+            : variables.status === "quoted"
+            ? "quoted"
+            : "updated"
         } successfully!`
       );
 
