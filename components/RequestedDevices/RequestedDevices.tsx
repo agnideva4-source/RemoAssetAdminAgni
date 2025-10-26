@@ -469,8 +469,7 @@ export default function RequestedDevices() {
         <>
           {viewMode === "organizations" &&
             filteredOrganizations.length === 0 && (
-              <Alert className="border-0 shadow-lg bg-linear-to-br from-gray-50 to-white">
-                <AlertCircle className="h-4 w-4" />
+              <Alert className="flex flex-col justify-center items-center py-8">
                 <AlertDescription>
                   <div className="text-center space-y-4">
                     <div className="w-16 h-16 mx-auto rounded-full bg-primary/10 flex items-center justify-center">
