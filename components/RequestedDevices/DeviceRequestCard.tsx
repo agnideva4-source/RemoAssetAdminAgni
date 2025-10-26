@@ -1,30 +1,29 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Image } from "@/components/ui/image";
 import { Separator } from "@/components/ui/separator";
-import type { DeviceRequestWithUser } from "@/lib/interface/device-requests";
 import { useDevices } from "@/lib/hooks/useDevices";
+import type { DeviceRequestWithUser } from "@/lib/interface/device-requests";
 import {
-  Clock,
-  CheckCircle,
-  DollarSign,
-  XCircle,
-  Package,
-  Calendar,
-  User,
-  Building2,
-  FileText,
   AlertCircle,
-  Monitor,
-  Laptop,
-  Smartphone,
+  Building2,
+  Calendar,
+  CheckCircle,
+  Clock,
+  DollarSign,
+  FileText,
   HardDrive,
+  Monitor,
+  Package,
+  User,
+  XCircle,
 } from "lucide-react";
 
 interface DeviceRequestCardProps {
   request: DeviceRequestWithUser;
   onQuote?: (request: DeviceRequestWithUser) => void;
+  onReject?: (request: DeviceRequestWithUser) => void;
   showActions?: boolean;
 }
 
@@ -84,11 +83,18 @@ const getStatusConfig = (status: string) => {
 export default function DeviceRequestCard({
   request,
   onQuote,
+  onReject,
   showActions = false,
 }: DeviceRequestCardProps) {
   const handleQuoteClick = () => {
     if (onQuote) {
       onQuote(request);
+    }
+  };
+
+  const handleRejectClick = () => {
+    if (onReject) {
+      onReject(request);
     }
   };
 
@@ -152,7 +158,7 @@ export default function DeviceRequestCard({
   const statusConfig = getStatusConfig(request.status || "");
 
   return (
-    <Card className="h-full group border-0 shadow-lg bg-gradient-to-br from-white to-gray-50/30 hover:shadow-xl transition-all duration-300 hover:scale-[1.01] backdrop-blur-sm">
+    <Card className="h-full group border-0 shadow-lg bg-linear-to-br from-white to-gray-50/30 hover:shadow-xl transition-all duration-300 hover:scale-[1.01] backdrop-blur-sm">
       <CardHeader className="pb-4">
         {/* Enhanced Header with Status */}
         <div className="flex items-start justify-between gap-4">
@@ -215,14 +221,14 @@ export default function DeviceRequestCard({
         <div className="flex items-center justify-between">
           <Badge
             variant={statusConfig.variant}
-            className={`capitalize font-medium ${statusConfig.color} border-0`}
+            className={`capitalize font-medium ${statusConfig.color} border-0 text-white`}
           >
             {request.status}
           </Badge>
 
           {/* Quick Actions Indicator */}
           <div className="text-xs text-muted-foreground flex items-center gap-1">
-            <span>{request.id?.slice(0, 8)}...</span>
+            <span>{request.id}</span>
           </div>
         </div>
       </CardHeader>
@@ -230,25 +236,14 @@ export default function DeviceRequestCard({
       <CardContent className="space-y-4">
         {/* Enhanced Request Details */}
         <div className="grid grid-cols-1 gap-3 text-sm">
-          {/* Request ID and Organization */}
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-gray-50 border">
-              <span className="text-xs font-medium text-muted-foreground">
-                ID
-              </span>
-              <span className="font-mono text-sm font-semibold">
-                {request.id}
+          {request.organizationName && (
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-primary/5 border border-primary/20">
+              <Building2 className="h-3 w-3 text-primary" />
+              <span className="text-sm font-medium">
+                {request.organizationName}
               </span>
             </div>
-            {request.organizationName && (
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-primary/5 border border-primary/20">
-                <Building2 className="h-3 w-3 text-primary" />
-                <span className="text-sm font-medium">
-                  {request.organizationName}
-                </span>
-              </div>
-            )}
-          </div>
+          )}
 
           {/* Requested By and Delivery Date */}
           <div className="flex items-center gap-4">
@@ -480,20 +475,6 @@ export default function DeviceRequestCard({
           </>
         )}
 
-        {/* Enhanced Action Button */}
-        {showActions && request.status === "pending" && onQuote && (
-          <div className="pt-3 border-t">
-            <Button
-              size="sm"
-              className="w-full bg-primary hover:bg-primary/90 transition-all duration-200 hover:shadow-lg"
-              onClick={handleQuoteClick}
-            >
-              <DollarSign className="h-4 w-4 mr-2" />
-              Quote Price
-            </Button>
-          </div>
-        )}
-
         {/* Enhanced Footer */}
         <div className="flex items-center justify-between pt-2 border-t text-xs text-muted-foreground">
           <span>
@@ -511,6 +492,37 @@ export default function DeviceRequestCard({
             </span>
           </div>
         </div>
+
+        {/* Enhanced Action Buttons in Footer */}
+        {showActions &&
+          request.status === "pending" &&
+          (onQuote || onReject) && (
+            <div className="pt-3 border-t">
+              <div className="flex gap-2">
+                {onQuote && (
+                  <Button
+                    size="sm"
+                    className="flex-1 bg-primary hover:bg-primary/90 transition-all duration-200 hover:shadow-lg"
+                    onClick={handleQuoteClick}
+                  >
+                    <DollarSign className="h-4 w-4 mr-2" />
+                    Quote Price
+                  </Button>
+                )}
+                {onReject && (
+                  <Button
+                    size="sm"
+                    variant="destructive"
+                    className="flex-1 hover:bg-red-600 transition-all duration-200 hover:shadow-lg"
+                    onClick={handleRejectClick}
+                  >
+                    <XCircle className="h-4 w-4 mr-2" />
+                    Reject
+                  </Button>
+                )}
+              </div>
+            </div>
+          )}
       </CardContent>
     </Card>
   );

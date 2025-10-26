@@ -151,7 +151,7 @@ export default function QuoteModal({
 
       {/* Enhanced Request Overview */}
       <div className="space-y-6">
-        <div className="flex items-start justify-between gap-6 p-6 bg-gradient-to-r from-gray-50 to-white rounded-xl border border-gray-100">
+        <div className="flex items-start justify-between gap-6 p-6 bg-linear-to-r from-gray-50 to-white rounded-xl border border-gray-100">
           <div className="flex items-start gap-4 flex-1">
             {/* Enhanced Device Image */}
             <div className="relative">

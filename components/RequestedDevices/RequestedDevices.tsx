@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Separator } from "@/components/ui/separator";
+import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   Dialog,
@@ -16,7 +17,11 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useDeviceRequests, useSendQuote } from "@/lib/hooks/useDeviceRequests";
+import {
+  useDeviceRequests,
+  useSendQuote,
+  useUpdateDeviceRequestStatus,
+} from "@/lib/hooks/useDeviceRequests";
 import { useOrganizations } from "@/lib/hooks/useOrganizations";
 import { useDevices } from "@/lib/hooks/useDevices";
 import DeviceRequestCard from "./DeviceRequestCard";
@@ -31,6 +36,7 @@ import {
   Users,
   TrendingUp,
   AlertCircle,
+  XCircle,
 } from "lucide-react";
 
 type ViewMode = "organizations" | "requests";
@@ -49,12 +55,16 @@ export default function RequestedDevices() {
   const [expandedOrg, setExpandedOrg] = useState<string | null>(null);
   const [selectedRequest, setSelectedRequest] =
     useState<DeviceRequestWithUser | null>(null);
+  const [selectedRequestForReject, setSelectedRequestForReject] =
+    useState<DeviceRequestWithUser | null>(null);
+  const [rejectionReason, setRejectionReason] = useState("");
 
   const { data: deviceRequests, isLoading: requestsLoading } =
     useDeviceRequests();
   const { data: organizations, isLoading: orgsLoading } = useOrganizations();
   const { isLoading: devicesLoading } = useDevices();
   const sendQuote = useSendQuote();
+  const updateStatus = useUpdateDeviceRequestStatus();
 
   const isLoading = requestsLoading || orgsLoading || devicesLoading;
 
@@ -125,8 +135,26 @@ export default function RequestedDevices() {
     sendQuote.mutate(quoteData);
   };
 
-  const handleCloseQuoteModal = () => {
-    setSelectedRequest(null);
+  const handleRejectClick = (request: DeviceRequestWithUser) => {
+    setSelectedRequestForReject(request);
+    setRejectionReason("");
+  };
+
+  const handleSendReject = () => {
+    if (selectedRequestForReject) {
+      updateStatus.mutate({
+        requestId: selectedRequestForReject.id,
+        status: "rejected",
+        reviewNotes: rejectionReason.trim() || "Request rejected by admin",
+      });
+      setSelectedRequestForReject(null);
+      setRejectionReason("");
+    }
+  };
+
+  const handleCloseRejectDialog = () => {
+    setSelectedRequestForReject(null);
+    setRejectionReason("");
   };
 
   const toggleOrgExpansion = (orgId: string) => {
@@ -381,6 +409,7 @@ export default function RequestedDevices() {
                 <DeviceRequestCard
                   request={request}
                   onQuote={handleQuoteClick}
+                  onReject={handleRejectClick}
                   showActions={true}
                 />
               </div>
@@ -391,8 +420,8 @@ export default function RequestedDevices() {
 
       {/* Enhanced Expanded Organization View */}
       {expandedOrg && viewMode === "organizations" && (
-        <Card className="mt-6 border-0 shadow-xl bg-gradient-to-br from-white to-gray-50/50">
-          <CardHeader className="pb-6">
+        <Card className="bg-transparent border-0 shadow-none p-0 mt-6">
+          <CardHeader className="pb-6 p-0 px-0">
             <div className="flex items-center justify-between">
               <CardTitle className="flex items-center gap-3">
                 <div className="p-2 rounded-lg bg-primary/20">
@@ -413,8 +442,8 @@ export default function RequestedDevices() {
               </Button>
             </div>
           </CardHeader>
-          <CardContent>
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <CardContent className="p-0 px-0">
+            <div className="grid gap-4 md:grid-cols-3">
               {requestsByOrganization[expandedOrg]?.requests.map((request) => (
                 <div
                   key={request.id}
@@ -423,6 +452,7 @@ export default function RequestedDevices() {
                   <DeviceRequestCard
                     request={request}
                     onQuote={handleQuoteClick}
+                    onReject={handleRejectClick}
                     showActions={true}
                   />
                 </div>
@@ -437,7 +467,7 @@ export default function RequestedDevices() {
         <>
           {viewMode === "organizations" &&
             filteredOrganizations.length === 0 && (
-              <Alert className="border-0 shadow-lg bg-gradient-to-br from-gray-50 to-white">
+              <Alert className="border-0 shadow-lg bg-linear-to-br from-gray-50 to-white">
                 <AlertCircle className="h-4 w-4" />
                 <AlertDescription>
                   <div className="text-center space-y-4">
@@ -469,7 +499,7 @@ export default function RequestedDevices() {
             )}
 
           {viewMode === "requests" && filteredRequests.length === 0 && (
-            <Alert className="border-0 shadow-lg bg-gradient-to-br from-gray-50 to-white">
+            <Alert className="border-0 shadow-lg bg-transparent">
               <AlertCircle className="h-4 w-4" />
               <AlertDescription>
                 <div className="text-center space-y-4">
@@ -518,7 +548,7 @@ export default function RequestedDevices() {
         open={!!selectedRequest}
         onOpenChange={() => setSelectedRequest(null)}
       >
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-240! max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="sr-only">Quote Request</DialogTitle>
             <DialogDescription className="sr-only">
@@ -532,6 +562,92 @@ export default function RequestedDevices() {
               onClose={() => setSelectedRequest(null)}
               isLoading={sendQuote.isPending}
             />
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Reject Dialog */}
+      <Dialog
+        open={!!selectedRequestForReject}
+        onOpenChange={() => setSelectedRequestForReject(null)}
+      >
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <div className="p-2 rounded-lg bg-red-50 border border-red-200">
+                <XCircle className="h-5 w-5 text-red-600" />
+              </div>
+              Reject Request
+            </DialogTitle>
+            <DialogDescription>
+              Provide a reason for rejecting this device request. This will be
+              visible to the requester.
+            </DialogDescription>
+          </DialogHeader>
+
+          {selectedRequestForReject && (
+            <div className="space-y-4">
+              {/* Request Summary */}
+              <div className="p-3 bg-gray-50 border border-gray-200 rounded-lg">
+                <div className="text-sm font-medium text-gray-900">
+                  {selectedRequestForReject.organizationName}
+                </div>
+                <div className="text-xs text-muted-foreground">
+                  ID: {selectedRequestForReject.id.slice(0, 8)}...
+                </div>
+              </div>
+
+              {/* Rejection Reason Input */}
+              <div className="space-y-2">
+                <label
+                  htmlFor="rejectionReason"
+                  className="text-sm font-medium"
+                >
+                  Rejection Reason (Optional)
+                </label>
+                <Textarea
+                  id="rejectionReason"
+                  value={rejectionReason}
+                  onChange={(e) => setRejectionReason(e.target.value)}
+                  placeholder="Please provide a reason for rejecting this request..."
+                  rows={4}
+                  className="resize-none"
+                />
+                <div className="text-xs text-muted-foreground">
+                  {rejectionReason.length}/500 characters
+                </div>
+              </div>
+
+              {/* Dialog Actions */}
+              <div className="flex gap-3 pt-4">
+                <Button
+                  variant="outline"
+                  onClick={handleCloseRejectDialog}
+                  className="flex-1"
+                  disabled={updateStatus.isPending}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  variant="destructive"
+                  onClick={handleSendReject}
+                  disabled={updateStatus.isPending}
+                  className="flex-1"
+                >
+                  {updateStatus.isPending ? (
+                    <div className="flex items-center gap-2">
+                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      Rejecting...
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-2">
+                      <XCircle className="h-4 w-4" />
+                      Reject Request
+                    </div>
+                  )}
+                </Button>
+              </div>
+            </div>
           )}
         </DialogContent>
       </Dialog>
