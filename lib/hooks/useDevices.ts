@@ -2,8 +2,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "@/lib/api/client";
 import type {
   Device,
-  DevicesListResponse,
   DeviceQueryParams,
+  DevicesListResponse,
 } from "@/lib/interface/devices";
 
 // Query keys for consistent caching

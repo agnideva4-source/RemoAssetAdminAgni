@@ -1,10 +1,3 @@
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Image } from "@/components/ui/image";
-import { Separator } from "@/components/ui/separator";
-import { useDevices } from "@/lib/hooks/useDevices";
-import type { DeviceRequestWithUser } from "@/lib/interface/device-requests";
 import {
   AlertCircle,
   Building2,
@@ -19,6 +12,13 @@ import {
   User,
   XCircle,
 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Image } from "@/components/ui/image";
+import { Separator } from "@/components/ui/separator";
+import { useDevices } from "@/lib/hooks/useDevices";
+import type { DeviceRequestWithUser } from "@/lib/interface/device-requests";
 
 interface DeviceRequestCardProps {
   request: DeviceRequestWithUser;
@@ -93,7 +93,7 @@ export default function DeviceRequestCard({
   // Get all devices for lookup
   const { data: allDevices } = useDevices();
   const devicesById = new Map(
-    allDevices?.map((device) => [device.id, device]) || []
+    allDevices?.map((device) => [device.id, device]) || [],
   );
 
   // Get device data for the first selected device (if any)
@@ -130,8 +130,8 @@ export default function DeviceRequestCard({
 
     if (request.selectedDevices && request.selectedDevices.length > 0) {
       return {
-        title: `Device ID: ${firstDevice!.deviceId}`,
-        subtitle: `Quantity: ${firstDevice!.quantity}`,
+        title: `Device ID: ${firstDevice?.deviceId}`,
+        subtitle: `Quantity: ${firstDevice?.quantity}`,
         details:
           request.selectedDevices.length > 1
             ? `+ ${request.selectedDevices.length - 1} more device(s)`
@@ -345,7 +345,7 @@ export default function DeviceRequestCard({
                           {String(value)}
                         </span>
                       </div>
-                    )
+                    ),
                   )}
                 </div>
               </div>
@@ -476,9 +476,8 @@ export default function DeviceRequestCard({
             <Clock className="h-3 w-3" />
             <span>
               {Math.ceil(
-                (new Date().getTime() -
-                  new Date(request.createdAt || "").getTime()) /
-                  (1000 * 60 * 60 * 24)
+                (Date.now() - new Date(request.createdAt || "").getTime()) /
+                  (1000 * 60 * 60 * 24),
               )}{" "}
               days ago
             </span>

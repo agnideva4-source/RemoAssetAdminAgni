@@ -1,27 +1,25 @@
-import { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
-import { Label } from "@/components/ui/label";
-import { Image } from "@/components/ui/image";
-import { Separator } from "@/components/ui/separator";
-import type { DeviceRequestWithUser } from "@/lib/interface/device-requests";
-import { useDevices } from "@/lib/hooks/useDevices";
 import {
-  DollarSign,
-  Package,
-  Building2,
-  User,
-  Calendar,
-  FileText,
-  CheckCircle,
   AlertCircle,
-  Monitor,
+  Building2,
+  Calendar,
+  CheckCircle,
+  DollarSign,
+  FileText,
   HardDrive,
   Loader2,
+  Monitor,
+  Package,
+  User,
 } from "lucide-react";
+import { useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Image } from "@/components/ui/image";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useDevices } from "@/lib/hooks/useDevices";
+import type { DeviceRequestWithUser } from "@/lib/interface/device-requests";
 
 interface QuoteModalProps {
   request: DeviceRequestWithUser;
@@ -47,7 +45,7 @@ export default function QuoteModal({
   // Get all devices for lookup
   const { data: allDevices } = useDevices();
   const devicesById = new Map(
-    allDevices?.map((device) => [device.id, device]) || []
+    allDevices?.map((device) => [device.id, device]) || [],
   );
 
   const validateForm = () => {

@@ -1,14 +1,20 @@
 "use client";
 
+import {
+  AlertCircle,
+  Building2,
+  FileText,
+  Filter,
+  Search,
+  TrendingUp,
+  Users,
+  XCircle,
+} from "lucide-react";
 import { useMemo, useState } from "react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Separator } from "@/components/ui/separator";
-import { Textarea } from "@/components/ui/textarea";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   Dialog,
   DialogContent,
@@ -16,35 +22,23 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
 import {
   useDeviceRequests,
   useUpdateDeviceRequestStatus,
 } from "@/lib/hooks/useDeviceRequests";
-import { useOrganizations } from "@/lib/hooks/useOrganizations";
 import { useDevices } from "@/lib/hooks/useDevices";
+import { useOrganizations } from "@/lib/hooks/useOrganizations";
+import type { DeviceRequestWithUser } from "@/lib/interface/device-requests";
 import DeviceRequestCard from "./DeviceRequestCard";
 import OrganizationCard from "./OrganizationCard";
 import QuoteModal from "./QuoteModal";
-import type { DeviceRequestWithUser } from "@/lib/interface/device-requests";
-import {
-  Search,
-  Filter,
-  Building2,
-  FileText,
-  Users,
-  TrendingUp,
-  AlertCircle,
-  XCircle,
-} from "lucide-react";
 
 type ViewMode = "organizations" | "requests";
-type FilterStatus =
-  | "all"
-  | "pending"
-  | "quoted"
-  | "rejected"
-  | "fulfilled";
+type FilterStatus = "all" | "pending" | "quoted" | "rejected" | "fulfilled";
 
 export default function RequestedDevices() {
   const [viewMode, setViewMode] = useState<ViewMode>("organizations");
@@ -69,19 +63,22 @@ export default function RequestedDevices() {
   const requestsByOrganization = useMemo(() => {
     if (!deviceRequests) return {};
 
-    return deviceRequests.reduce((acc, request) => {
-      const orgName = request.organizationName || "Unassigned";
-      const orgId = orgName; // Use organization name as the key
+    return deviceRequests.reduce(
+      (acc, request) => {
+        const orgName = request.organizationName || "Unassigned";
+        const orgId = orgName; // Use organization name as the key
 
-      if (!acc[orgId]) {
-        acc[orgId] = {
-          name: orgName,
-          requests: [],
-        };
-      }
-      acc[orgId].requests.push(request);
-      return acc;
-    }, {} as Record<string, { name: string; requests: typeof deviceRequests }>);
+        if (!acc[orgId]) {
+          acc[orgId] = {
+            name: orgName,
+            requests: [],
+          };
+        }
+        acc[orgId].requests.push(request);
+        return acc;
+      },
+      {} as Record<string, { name: string; requests: typeof deviceRequests }>,
+    );
   }, [deviceRequests]);
 
   // Filter requests based on status and search term
@@ -186,7 +183,10 @@ export default function RequestedDevices() {
               <Skeleton className="flex-1 h-10" />
               <div className="flex gap-2 flex-wrap">
                 {Array.from({ length: 6 }).map((_, i) => (
-                  <Skeleton key={i} className="h-8 w-20" />
+                  <Skeleton
+                    key={`filter-button-${i + 1}`}
+                    className="h-8 w-20"
+                  />
                 ))}
               </div>
             </div>
@@ -196,14 +196,14 @@ export default function RequestedDevices() {
         {/* Content Skeleton */}
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {Array.from({ length: 8 }).map((_, i) => (
-            <Card key={i} className="h-64">
+            <Card key={`request-card-${i + 1}`} className="h-64">
               <CardHeader>
                 <Skeleton className="h-5 w-3/4" />
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="grid grid-cols-2 gap-2">
                   {Array.from({ length: 4 }).map((_, j) => (
-                    <div key={j} className="space-y-1">
+                    <div key={`card-field-${j + 1}`} className="space-y-1">
                       <Skeleton className="h-3 w-full" />
                       <Skeleton className="h-4 w-12" />
                     </div>
@@ -371,30 +371,23 @@ export default function RequestedDevices() {
             {filteredOrganizations.map((org) => {
               const orgRequests =
                 deviceRequests?.filter(
-                  (request) => request.organizationName === org.name
+                  (request) => request.organizationName === org.name,
                 ) || [];
 
               return (
                 // Enhanced clickable card wrapper
-                <div
+                <button
                   key={org.id}
-                  role="button"
-                  tabIndex={0}
+                  type="button"
                   onClick={() => toggleOrgExpansion(org.name)}
-                  onKeyUp={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      toggleOrgExpansion(org.name);
-                    }
-                  }}
-                  className="group w-full text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-xl transition-all duration-200 hover:scale-[1.02] hover:shadow-xl"
+                  className="group w-full text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-xl transition-all duration-200 hover:scale-[1.02] hover:shadow-xl p-0 border-0 bg-transparent"
                 >
                   <OrganizationCard
                     organization={org}
                     deviceRequests={orgRequests}
                     onViewRequests={toggleOrgExpansion}
                   />
-                </div>
+                </button>
               );
             })}
           </div>

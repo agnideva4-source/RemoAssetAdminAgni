@@ -43,7 +43,7 @@ const CustomImage = React.forwardRef<HTMLDivElement, CustomImageProps>(
         />
       </div>
     );
-  }
+  },
 );
 CustomImage.displayName = "Image";
 

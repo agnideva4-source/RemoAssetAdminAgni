@@ -3,12 +3,13 @@ import { toast } from "sonner";
 import { apiClient } from "@/lib/api/client";
 import type {
   DeviceRequestGroup,
-  DeviceRequestWithUser,
   DeviceRequestListResponse,
   DeviceRequestQueryParams,
+  DeviceRequestWithUser,
   QuoteRequest,
   QuoteResponse,
 } from "@/lib/interface/device-requests";
+import type { User } from "@/lib/interface/users";
 
 // Query keys for consistent caching
 export const deviceRequestKeys = {
@@ -20,7 +21,7 @@ export const deviceRequestKeys = {
 
 // Helper function to flatten grouped device requests
 function flattenDeviceRequests(
-  groups: DeviceRequestGroup[]
+  groups: DeviceRequestGroup[],
 ): DeviceRequestWithUser[] {
   return groups.flatMap((group) =>
     group.requests.map((request) => ({
@@ -29,7 +30,7 @@ function flattenDeviceRequests(
       organizationName: group.organizationName,
       organizationId: group.organizationId,
       requestedByName: group.requestedByName || "Unknown User",
-    }))
+    })),
   );
 }
 
@@ -53,12 +54,12 @@ export function useDeviceRequests(params?: DeviceRequestQueryParams) {
         ? usersResponse.data
         : usersResponse.data?.data || [];
       const usersById = new Map(
-        users.map((user: any) => [user.cognitoUserId, user])
+        users.map((user: User) => [user.cognitoUserId, user]),
       );
 
       // Populate organization data in the groups
       const groupsWithOrgs = deviceResponse.data.data.map((group) => {
-        const user = usersById.get(group.userId) as any;
+        const user = usersById.get(group.userId) as User | undefined;
         return {
           ...group,
           organizationName: user?.company || "Unassigned",
@@ -120,7 +121,7 @@ export function useUpdateDeviceRequestStatus() {
 
       const response = await apiClient.patch(
         `/devices/request/${requestId}/status`,
-        body
+        body,
       );
 
       return response.data;
@@ -161,7 +162,7 @@ export function useUpdateDeviceRequestStatus() {
                     }),
                   }
                 : req;
-            }) || []
+            }) || [],
         );
       }
 
@@ -172,7 +173,7 @@ export function useUpdateDeviceRequestStatus() {
       if (context?.previousRequests) {
         queryClient.setQueryData(
           deviceRequestKeys.lists(),
-          context.previousRequests
+          context.previousRequests,
         );
       }
 
@@ -189,9 +190,9 @@ export function useUpdateDeviceRequestStatus() {
           variables.status === "rejected"
             ? "rejected"
             : variables.status === "quoted"
-            ? "quoted"
-            : "updated"
-        } successfully!`
+              ? "quoted"
+              : "updated"
+        } successfully!`,
       );
 
       // Invalidate and refetch to ensure we have the latest data
@@ -220,7 +221,7 @@ export function useSendQuote() {
 
       const response = await apiClient.patch<QuoteResponse>(
         `/devices/request/${quoteData.requestId}/quote`,
-        body
+        body,
       );
 
       return response.data;
@@ -251,7 +252,7 @@ export function useSendQuote() {
                     quotedBy: quoteData.quotedBy || "Admin",
                   }
                 : req;
-            }) || []
+            }) || [],
         );
       }
 
@@ -262,7 +263,7 @@ export function useSendQuote() {
       if (context?.previousRequests) {
         queryClient.setQueryData(
           deviceRequestKeys.lists(),
-          context.previousRequests
+          context.previousRequests,
         );
       }
 

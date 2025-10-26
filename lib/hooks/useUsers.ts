@@ -2,8 +2,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "@/lib/api/client";
 import type {
   User,
-  UsersListResponse,
   UserQueryParams,
+  UsersListResponse,
 } from "@/lib/interface/users";
 
 // Query keys for consistent caching
