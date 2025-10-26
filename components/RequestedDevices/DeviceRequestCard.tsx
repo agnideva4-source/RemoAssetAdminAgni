@@ -45,14 +45,6 @@ const getStatusConfig = (status: string) => {
         bgColor: "bg-blue-50",
         borderColor: "border-blue-200",
       };
-    case "approved":
-      return {
-        variant: "default" as const,
-        icon: CheckCircle,
-        color: "text-green-600",
-        bgColor: "bg-green-50",
-        borderColor: "border-green-200",
-      };
     case "rejected":
       return {
         variant: "destructive" as const,

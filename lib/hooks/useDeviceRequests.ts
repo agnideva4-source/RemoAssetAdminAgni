@@ -98,7 +98,7 @@ export function useUpdateDeviceRequestStatus() {
       quotedBy,
     }: {
       requestId: string;
-      status: "pending" | "approved" | "rejected" | "fulfilled" | "quoted";
+      status: "pending" | "rejected" | "fulfilled" | "quoted";
       reviewNotes?: string;
       reviewedAt?: string;
       quotedPrice?: number;
@@ -186,9 +186,7 @@ export function useUpdateDeviceRequestStatus() {
     onSuccess: (_data, variables) => {
       toast.success(
         `Device request ${
-          variables.status === "approved"
-            ? "approved"
-            : variables.status === "rejected"
+          variables.status === "rejected"
             ? "rejected"
             : variables.status === "quoted"
             ? "quoted"

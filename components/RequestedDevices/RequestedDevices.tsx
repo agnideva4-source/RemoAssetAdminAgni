@@ -43,7 +43,6 @@ type FilterStatus =
   | "all"
   | "pending"
   | "quoted"
-  | "approved"
   | "rejected"
   | "fulfilled";
 
@@ -322,7 +321,6 @@ export default function RequestedDevices() {
                   "all",
                   "pending",
                   "quoted",
-                  "approved",
                   "rejected",
                   "fulfilled",
                 ] as FilterStatus[]

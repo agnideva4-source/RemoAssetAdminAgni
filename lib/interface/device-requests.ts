@@ -15,7 +15,6 @@ export const CATEGORIES = [
 export const REQUEST_STATUSES = [
   "pending",
   "quoted",
-  "approved",
   "rejected",
   "fulfilled",
 ] as const;
