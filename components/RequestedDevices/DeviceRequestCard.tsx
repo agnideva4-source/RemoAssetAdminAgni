@@ -93,7 +93,7 @@ export default function DeviceRequestCard({
   // Get all devices for lookup
   const { data: allDevices } = useDevices();
   const devicesById = new Map(
-    allDevices?.map((device) => [device.id, device]) || [],
+    allDevices?.map((device) => [device.id, device]) || []
   );
 
   // Get device data for the first selected device (if any)
@@ -239,12 +239,13 @@ export default function DeviceRequestCard({
 
           {/* Requested By and Delivery Date */}
           <div className="flex items-center gap-4">
-            {request.requestedByName && (
-              <div className="flex items-center gap-2 text-muted-foreground">
-                <User className="h-3 w-3" />
-                <span className="text-xs">by {request.requestedByName}</span>
-              </div>
-            )}
+            {request.requestedByName &&
+              request.requestedByName !== "Employee Not Yet Assigned" && (
+                <div className="flex items-center gap-2 text-muted-foreground">
+                  <User className="h-3 w-3" />
+                  <span className="text-xs">by {request.requestedByName}</span>
+                </div>
+              )}
             {request.deliveryDate && (
               <div className="flex items-center gap-2 text-muted-foreground">
                 <Calendar className="h-3 w-3" />
@@ -345,7 +346,7 @@ export default function DeviceRequestCard({
                           {String(value)}
                         </span>
                       </div>
-                    ),
+                    )
                   )}
                 </div>
               </div>
@@ -477,7 +478,7 @@ export default function DeviceRequestCard({
             <span>
               {Math.ceil(
                 (Date.now() - new Date(request.createdAt || "").getTime()) /
-                  (1000 * 60 * 60 * 24),
+                  (1000 * 60 * 60 * 24)
               )}{" "}
               days ago
             </span>

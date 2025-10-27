@@ -21,7 +21,7 @@ export const deviceRequestKeys = {
 
 // Helper function to flatten grouped device requests
 function flattenDeviceRequests(
-  groups: DeviceRequestGroup[],
+  groups: DeviceRequestGroup[]
 ): DeviceRequestWithUser[] {
   return groups.flatMap((group) =>
     group.requests.map((request) => ({
@@ -29,8 +29,8 @@ function flattenDeviceRequests(
       userId: group.userId,
       organizationName: group.organizationName,
       organizationId: group.organizationId,
-      requestedByName: group.requestedByName || "Unknown User",
-    })),
+      requestedByName: group.requestedByName || "Employee Not Yet Assigned",
+    }))
   );
 }
 
@@ -54,7 +54,7 @@ export function useDeviceRequests(params?: DeviceRequestQueryParams) {
         ? usersResponse.data
         : usersResponse.data?.data || [];
       const usersById = new Map(
-        users.map((user: User) => [user.cognitoUserId, user]),
+        users.map((user: User) => [user.cognitoUserId, user])
       );
 
       // Populate organization data in the groups
@@ -66,7 +66,7 @@ export function useDeviceRequests(params?: DeviceRequestQueryParams) {
           organizationId: user?.company || "unassigned",
           requestedByName: user
             ? `${user.firstName} ${user.lastName}`
-            : "Unknown User",
+            : "Employee Not Yet Assigned",
         };
       });
 
@@ -121,7 +121,7 @@ export function useUpdateDeviceRequestStatus() {
 
       const response = await apiClient.patch(
         `/devices/request/${requestId}/status`,
-        body,
+        body
       );
 
       return response.data;
@@ -162,7 +162,7 @@ export function useUpdateDeviceRequestStatus() {
                     }),
                   }
                 : req;
-            }) || [],
+            }) || []
         );
       }
 
@@ -173,7 +173,7 @@ export function useUpdateDeviceRequestStatus() {
       if (context?.previousRequests) {
         queryClient.setQueryData(
           deviceRequestKeys.lists(),
-          context.previousRequests,
+          context.previousRequests
         );
       }
 
@@ -190,9 +190,9 @@ export function useUpdateDeviceRequestStatus() {
           variables.status === "rejected"
             ? "rejected"
             : variables.status === "quoted"
-              ? "quoted"
-              : "updated"
-        } successfully!`,
+            ? "quoted"
+            : "updated"
+        } successfully!`
       );
 
       // Invalidate and refetch to ensure we have the latest data
@@ -221,7 +221,7 @@ export function useSendQuote() {
 
       const response = await apiClient.patch<QuoteResponse>(
         `/devices/request/${quoteData.requestId}/quote`,
-        body,
+        body
       );
 
       return response.data;
@@ -252,7 +252,7 @@ export function useSendQuote() {
                     quotedBy: quoteData.quotedBy || "Admin",
                   }
                 : req;
-            }) || [],
+            }) || []
         );
       }
 
@@ -263,7 +263,7 @@ export function useSendQuote() {
       if (context?.previousRequests) {
         queryClient.setQueryData(
           deviceRequestKeys.lists(),
-          context.previousRequests,
+          context.previousRequests
         );
       }
 
