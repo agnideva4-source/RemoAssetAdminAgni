@@ -45,7 +45,7 @@ export default function QuoteModal({
   // Get all devices for lookup
   const { data: allDevices } = useDevices();
   const devicesById = new Map(
-    allDevices?.map((device) => [device.id, device]) || [],
+    allDevices?.map((device) => [device.id, device]) || []
   );
 
   const validateForm = () => {
@@ -229,17 +229,19 @@ export default function QuoteModal({
             </div>
           </div>
 
-          <div className="p-4 bg-white border border-gray-200 rounded-lg hover:border-primary/30 transition-all duration-200">
-            <div className="flex items-center gap-2 mb-2">
-              <User className="h-4 w-4 text-primary" />
-              <span className="text-xs font-medium text-muted-foreground">
-                Requested by
-              </span>
+          {request.requestedByName && (
+            <div className="p-4 bg-white border border-gray-200 rounded-lg hover:border-primary/30 transition-all duration-200">
+              <div className="flex items-center gap-2 mb-2">
+                <User className="h-4 w-4 text-primary" />
+                <span className="text-xs font-medium text-muted-foreground">
+                  Requested For employee
+                </span>
+              </div>
+              <div className="font-semibold text-sm">
+                {request.requestedByName}
+              </div>
             </div>
-            <div className="font-semibold text-sm">
-              {request.requestedByName}
-            </div>
-          </div>
+          )}
 
           <div className="p-4 bg-white border border-gray-200 rounded-lg hover:border-primary/30 transition-all duration-200">
             <div className="flex items-center gap-2 mb-2">
@@ -262,6 +264,17 @@ export default function QuoteModal({
             </div>
             <div className="font-semibold text-sm">
               {request.selectedDevices?.length || 1} device(s)
+            </div>
+          </div>
+          <div className="p-4 bg-white border border-gray-200 rounded-lg hover:border-primary/30 transition-all duration-200">
+            <div className="flex items-center gap-2 mb-2">
+              <Package className="h-4 w-4 text-primary" />
+              <span className="text-xs font-medium text-muted-foreground">
+                Country
+              </span>
+            </div>
+            <div className="font-semibold text-sm">
+              {request.employeeCountry || request.country}
             </div>
           </div>
         </div>

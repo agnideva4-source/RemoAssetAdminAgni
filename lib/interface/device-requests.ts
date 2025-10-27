@@ -68,6 +68,8 @@ export interface DeviceRequestWithUser extends DeviceRequest {
   quotedAt?: string;
   quoteNotes?: string;
   quotedBy?: string;
+  employeeCountry?: string;
+  country?: string;
 }
 
 // API response structure - requests grouped by user
