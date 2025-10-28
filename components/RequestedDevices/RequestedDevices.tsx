@@ -10,7 +10,7 @@ import {
   Users,
   XCircle,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -38,7 +38,13 @@ import OrganizationCard from "./OrganizationCard";
 import QuoteModal from "./QuoteModal";
 
 type ViewMode = "organizations" | "requests";
-type FilterStatus = "all" | "pending" | "quoted" | "rejected" | "fulfilled";
+type FilterStatus =
+  | "all"
+  | "pending"
+  | "quoted"
+  | "rejected"
+  | "fulfilled"
+  | "completed";
 
 export default function RequestedDevices() {
   const [viewMode, setViewMode] = useState<ViewMode>("organizations");
@@ -51,20 +57,32 @@ export default function RequestedDevices() {
     useState<DeviceRequestWithUser | null>(null);
   const [rejectionReason, setRejectionReason] = useState("");
 
+  // Close expanded organization when filters change
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Both filterStatus and searchTerm are needed to close expanded org on any filter change
+  useEffect(() => {
+    setExpandedOrg(null);
+  }, [filterStatus, searchTerm]);
+
   const { data: deviceRequests, isLoading: requestsLoading } =
     useDeviceRequests();
-    console.log("deviceRequests", deviceRequests);
+  console.log("deviceRequests", deviceRequests);
   const { data: organizations, isLoading: orgsLoading } = useOrganizations();
   const { isLoading: devicesLoading } = useDevices();
   const updateStatus = useUpdateDeviceRequestStatus();
 
   const isLoading = requestsLoading || orgsLoading || devicesLoading;
 
+  // Filter to only regular (non-custom) device requests
+  const regularDeviceRequests = useMemo(() => {
+    if (!deviceRequests) return [];
+    return deviceRequests.filter((request) => request.custom !== true);
+  }, [deviceRequests]);
+
   // Group device requests by organization
   const requestsByOrganization = useMemo(() => {
-    if (!deviceRequests) return {};
+    if (!regularDeviceRequests) return {};
 
-    return deviceRequests.reduce(
+    return regularDeviceRequests.reduce(
       (acc, request) => {
         const orgName = request.organizationName || "Unassigned";
         const orgId = orgName; // Use organization name as the key
@@ -78,17 +96,23 @@ export default function RequestedDevices() {
         acc[orgId].requests.push(request);
         return acc;
       },
-      {} as Record<string, { name: string; requests: typeof deviceRequests }>,
+      {} as Record<
+        string,
+        { name: string; requests: typeof regularDeviceRequests }
+      >,
     );
-  }, [deviceRequests]);
+  }, [regularDeviceRequests]);
 
   // Filter requests based on status and search term
   const filteredRequests = useMemo(() => {
-    if (!deviceRequests) return [];
+    if (!regularDeviceRequests) return [];
 
-    return deviceRequests.filter((request) => {
+    return regularDeviceRequests.filter((request) => {
+      // Map completed status to fulfilled for filtering
+      const requestStatus =
+        request.status === "completed" ? "fulfilled" : request.status;
       const matchesStatus =
-        filterStatus === "all" || request.status === filterStatus;
+        filterStatus === "all" || requestStatus === filterStatus;
       const matchesSearch =
         searchTerm === "" ||
         request.id?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -103,9 +127,9 @@ export default function RequestedDevices() {
       console.log("requestsdsd", request);
       return matchesStatus && matchesSearch;
     });
-  }, [deviceRequests, filterStatus, searchTerm]);
+  }, [regularDeviceRequests, filterStatus, searchTerm]);
 
-  // Filter organizations based on search term
+  // Filter organizations based on search term and status filter
   const filteredOrganizations = useMemo(() => {
     if (!organizations) return [];
 
@@ -114,9 +138,36 @@ export default function RequestedDevices() {
         searchTerm === "" ||
         org.name.toLowerCase().includes(searchTerm.toLowerCase());
 
-      return matchesSearch;
+      // Only include organizations that have regular (non-custom) requests matching the filter
+      const matchingRequests = regularDeviceRequests.filter((request) => {
+        if (request.organizationName !== org.name) return false;
+
+        // Map completed status to fulfilled for filtering
+        const requestStatus =
+          request.status === "completed" ? "fulfilled" : request.status;
+        const matchesStatus =
+          filterStatus === "all" || requestStatus === filterStatus;
+
+        const matchesSearchTerm =
+          searchTerm === "" ||
+          request.id?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          request.organizationName
+            ?.toLowerCase()
+            .includes(searchTerm.toLowerCase()) ||
+          request.additionalNotes
+            ?.toLowerCase()
+            .includes(searchTerm.toLowerCase()) ||
+          (request.custom &&
+            request.deviceType
+              ?.toLowerCase()
+              .includes(searchTerm.toLowerCase()));
+
+        return matchesStatus && matchesSearchTerm;
+      });
+
+      return matchesSearch && matchingRequests.length > 0;
     });
-  }, [organizations, searchTerm]);
+  }, [organizations, searchTerm, filterStatus, regularDeviceRequests]);
 
   const handleQuoteClick = (request: DeviceRequestWithUser) => {
     setSelectedRequest(request);
@@ -258,7 +309,7 @@ export default function RequestedDevices() {
               <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/50 border border-primary/20">
                 <TrendingUp className="h-4 w-4 text-primary" />
                 <span className="text-sm font-medium">
-                  {deviceRequests?.length || 0} Total Requests
+                  {regularDeviceRequests?.length || 0} Total Requests
                 </span>
               </div>
             </div>
@@ -324,6 +375,7 @@ export default function RequestedDevices() {
                   "quoted",
                   "rejected",
                   "fulfilled",
+                  "completed",
                 ] as FilterStatus[]
               ).map((status) => {
                 const count =
@@ -371,7 +423,7 @@ export default function RequestedDevices() {
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {filteredOrganizations.map((org) => {
               const orgRequests =
-                deviceRequests?.filter(
+                regularDeviceRequests?.filter(
                   (request) => request.organizationName === org.name,
                 ) || [];
 

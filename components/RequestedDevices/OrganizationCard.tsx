@@ -1,6 +1,7 @@
 import {
   Building2,
   Calendar,
+  CheckCircle,
   Clock,
   DollarSign,
   Users,
@@ -32,7 +33,8 @@ export default function OrganizationCard({
     (request) => request.status === "rejected",
   );
   const fulfilledRequests = deviceRequests.filter(
-    (request) => request.status === "fulfilled",
+    (request) =>
+      request.status === "fulfilled" || request.status === "completed",
   );
 
   // Calculate completion rate
@@ -67,6 +69,14 @@ export default function OrganizationCard({
       color: "text-red-600",
       bgColor: "bg-red-50",
       borderColor: "border-red-200",
+    },
+    {
+      label: "Fulfilled",
+      count: fulfilledRequests.length,
+      icon: CheckCircle,
+      color: "text-green-600",
+      bgColor: "bg-green-50",
+      borderColor: "border-green-200",
     },
   ];
 

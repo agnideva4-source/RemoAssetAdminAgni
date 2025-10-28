@@ -45,7 +45,7 @@ export default function QuoteModal({
   // Get all devices for lookup
   const { data: allDevices } = useDevices();
   const devicesById = new Map(
-    allDevices?.map((device) => [device.id, device]) || []
+    allDevices?.map((device) => [device.id, device]) || [],
   );
 
   const validateForm = () => {

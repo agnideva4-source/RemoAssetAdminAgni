@@ -17,6 +17,7 @@ export const REQUEST_STATUSES = [
   "quoted",
   "rejected",
   "fulfilled",
+  "completed",
 ] as const;
 
 export const URGENCY_LEVELS = [

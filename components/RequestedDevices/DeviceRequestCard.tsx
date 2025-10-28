@@ -54,12 +54,13 @@ const getStatusConfig = (status: string) => {
         borderColor: "border-red-200",
       };
     case "fulfilled":
+    case "completed":
       return {
         variant: "outline" as const,
         icon: Package,
-        color: "text-purple-600",
-        bgColor: "bg-purple-50",
-        borderColor: "border-purple-200",
+        color: "text-green-600",
+        bgColor: "bg-green-50",
+        borderColor: "border-green-200",
       };
     default:
       return {
@@ -93,7 +94,7 @@ export default function DeviceRequestCard({
   // Get all devices for lookup
   const { data: allDevices } = useDevices();
   const devicesById = new Map(
-    allDevices?.map((device) => [device.id, device]) || []
+    allDevices?.map((device) => [device.id, device]) || [],
   );
 
   // Get device data for the first selected device (if any)
@@ -215,7 +216,7 @@ export default function DeviceRequestCard({
             variant={statusConfig.variant}
             className={`capitalize font-medium ${statusConfig.color} border-0 text-white`}
           >
-            {request.status}
+            {request.status === "completed" ? "fulfilled" : request.status}
           </Badge>
 
           {/* Quick Actions Indicator */}
@@ -346,7 +347,7 @@ export default function DeviceRequestCard({
                           {String(value)}
                         </span>
                       </div>
-                    )
+                    ),
                   )}
                 </div>
               </div>
@@ -478,7 +479,7 @@ export default function DeviceRequestCard({
             <span>
               {Math.ceil(
                 (Date.now() - new Date(request.createdAt || "").getTime()) /
-                  (1000 * 60 * 60 * 24)
+                  (1000 * 60 * 60 * 24),
               )}{" "}
               days ago
             </span>
