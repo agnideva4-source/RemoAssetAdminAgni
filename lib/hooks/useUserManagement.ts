@@ -1,14 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
 import { apiClient } from "@/lib/api/client";
 import type {
-  UserWithPermissions,
   InviteUserRequest,
   InviteUserResponse,
+  RemoveUserRequest,
+  ResendInviteRequest,
   UpdateUserPermissionsRequest,
   UpdateUserPermissionsResponse,
-  ResendInviteRequest,
-  RemoveUserRequest,
   UsersManagementListResponse,
+  UserWithPermissions,
 } from "@/lib/interface/settings";
 
 // Query keys for consistent caching
@@ -96,7 +97,9 @@ export function useResendInvite() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (data: ResendInviteRequest): Promise<{ success: boolean }> => {
+    mutationFn: async (
+      data: ResendInviteRequest,
+    ): Promise<{ success: boolean }> => {
       const response = await apiClient.post<{ success: boolean }>(
         `/admin/users/${data.userId}/resend-invite`,
       );
@@ -132,4 +135,3 @@ export function useRemoveUser() {
     },
   });
 }
-

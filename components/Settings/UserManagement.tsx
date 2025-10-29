@@ -1,14 +1,6 @@
 "use client";
 
-import {
-  Mail,
-  MoreVertical,
-  Pencil,
-  Search,
-  Trash2,
-  UserPlus,
-  Users,
-} from "lucide-react";
+import { Mail, Pencil, Search, Trash2, UserPlus, Users } from "lucide-react";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -21,7 +13,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -127,7 +118,10 @@ export default function UserManagement() {
         );
       case "admin":
         return (
-          <Badge variant="outline" className="border-primary-orange text-primary-orange">
+          <Badge
+            variant="outline"
+            className="border-primary-orange text-primary-orange"
+          >
             Admin
           </Badge>
         );
@@ -145,8 +139,8 @@ export default function UserManagement() {
         </div>
         <Skeleton className="h-20 w-full" />
         <div className="space-y-4">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <Skeleton key={i} className="h-24 w-full" />
+          {[1, 2, 3, 4, 5].map((num) => (
+            <Skeleton key={`skeleton-${num}`} className="h-24 w-full" />
           ))}
         </div>
       </div>
@@ -196,7 +190,10 @@ export default function UserManagement() {
                     Complete system control
                   </p>
                 </div>
-                <Badge variant="outline" className="border-primary-orange text-primary-orange">
+                <Badge
+                  variant="outline"
+                  className="border-primary-orange text-primary-orange"
+                >
                   {roleCounts.super_admin} user
                   {roleCounts.super_admin !== 1 ? "s" : ""}
                 </Badge>
@@ -243,7 +240,12 @@ export default function UserManagement() {
 
               {/* Filters */}
               <div className="flex gap-3 flex-wrap">
-                <Select value={statusFilter} onValueChange={(value) => setStatusFilter(value as "all" | UserStatus)}>
+                <Select
+                  value={statusFilter}
+                  onValueChange={(value) =>
+                    setStatusFilter(value as "all" | UserStatus)
+                  }
+                >
                   <SelectTrigger className="w-40">
                     <SelectValue placeholder="All Status" />
                   </SelectTrigger>
@@ -256,7 +258,12 @@ export default function UserManagement() {
                   </SelectContent>
                 </Select>
 
-                <Select value={roleFilter} onValueChange={(value) => setRoleFilter(value as "all" | UserRole)}>
+                <Select
+                  value={roleFilter}
+                  onValueChange={(value) =>
+                    setRoleFilter(value as "all" | UserRole)
+                  }
+                >
                   <SelectTrigger className="w-40">
                     <SelectValue placeholder="All Roles" />
                   </SelectTrigger>
@@ -267,7 +274,10 @@ export default function UserManagement() {
                   </SelectContent>
                 </Select>
 
-                <Select value={locationFilter} onValueChange={setLocationFilter}>
+                <Select
+                  value={locationFilter}
+                  onValueChange={setLocationFilter}
+                >
                   <SelectTrigger className="w-40">
                     <SelectValue placeholder="All Locations" />
                   </SelectTrigger>
@@ -427,7 +437,10 @@ export default function UserManagement() {
       )}
 
       {/* Delete User Dialog */}
-      <Dialog open={!!deleteUser} onOpenChange={(open) => !open && setDeleteUser(null)}>
+      <Dialog
+        open={!!deleteUser}
+        onOpenChange={(open) => !open && setDeleteUser(null)}
+      >
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
@@ -488,4 +501,3 @@ export default function UserManagement() {
     </div>
   );
 }
-

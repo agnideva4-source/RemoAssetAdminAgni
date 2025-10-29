@@ -1,5 +1,5 @@
-import { MdDevices, MdSettings, MdShoppingCart } from "react-icons/md";
 import { LuWrench } from "react-icons/lu";
+import { MdDevices, MdShoppingCart } from "react-icons/md";
 import { RiFileListLine } from "react-icons/ri";
 
 export const Menus = [

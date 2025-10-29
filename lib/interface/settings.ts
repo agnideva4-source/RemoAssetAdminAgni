@@ -73,4 +73,3 @@ export interface UsersManagementListResponse {
   data: UserWithPermissions[];
   total?: number;
 }
-
