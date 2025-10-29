@@ -12,6 +12,7 @@ import {
   User,
   ZoomIn,
 } from "lucide-react";
+import Image from "next/image";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -257,10 +258,11 @@ export default function BuybackQuoteModal({
                   onClick={() => setSelectedPhotoIndex(index)}
                   className="relative aspect-square rounded-lg overflow-hidden border-2 border-gray-200 hover:border-primary transition-all group cursor-pointer"
                 >
-                  <img
+                  <Image
                     src={photo}
                     alt={`Device ${index + 1}`}
-                    className="w-full h-full object-cover"
+                    fill
+                    className="object-cover"
                   />
                   <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                     <ZoomIn className="h-8 w-8 text-white" />
@@ -287,13 +289,16 @@ export default function BuybackQuoteModal({
                 >
                   ✕
                 </button>
-                <img
-                  src={request.devicePhotos[selectedPhotoIndex]}
-                  alt={`Device ${selectedPhotoIndex + 1}`}
-                  className="max-w-full max-h-full object-contain"
-                  onClick={(e) => e.stopPropagation()}
-                  onKeyDown={(e) => e.stopPropagation()}
-                />
+                <div className="relative w-full h-full">
+                  <Image
+                    src={request.devicePhotos[selectedPhotoIndex]}
+                    alt={`Device ${selectedPhotoIndex + 1}`}
+                    fill
+                    className="object-contain"
+                    onClick={(e) => e.stopPropagation()}
+                    onKeyDown={(e) => e.stopPropagation()}
+                  />
+                </div>
                 <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex gap-2">
                   {request.devicePhotos.map((photo, index) => (
                     <button

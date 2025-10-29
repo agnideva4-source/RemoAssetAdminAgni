@@ -1,4 +1,6 @@
-import { MdDevices, MdSettings, MdShoppingCart } from "react-icons/md";
+import { LuWrench } from "react-icons/lu";
+import { MdDevices, MdShoppingCart } from "react-icons/md";
+import { RiFileListLine } from "react-icons/ri";
 
 export const Menus = [
   {
@@ -13,13 +15,17 @@ export const Menus = [
       {
         title: "Custom Requests",
         href: "/custom-requests",
-        icon: MdSettings,
+        icon: RiFileListLine,
       },
       {
         title: "Buy Back",
         href: "/buy-back",
         icon: MdShoppingCart,
-        isNew: true,
+      },
+      {
+        title: "Settings",
+        href: "/settings",
+        icon: LuWrench,
       },
     ],
   },

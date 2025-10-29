@@ -11,6 +11,7 @@ import {
   User,
   XCircle,
 } from "lucide-react";
+import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -325,10 +326,11 @@ export default function BuybackRequestCard({
                     key={photo}
                     className="relative aspect-square rounded-lg overflow-hidden border border-gray-200 hover:border-primary/50 transition-all cursor-pointer group"
                   >
-                    <img
+                    <Image
                       src={photo}
                       alt={`Device ${index + 1}`}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                      fill
+                      className="object-cover group-hover:scale-105 transition-transform duration-200"
                     />
                   </div>
                 ))}
