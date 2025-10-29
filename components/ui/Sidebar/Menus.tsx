@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Badge } from "@/components/ui/badge";
 import { Menus as MenusData } from "@/lib/menus";
 
 interface MenusProps {
@@ -41,20 +40,9 @@ export default function Menus({ isExpanded }: MenusProps) {
                       title={!isExpanded ? menu.title : undefined}
                     >
                       <menu.icon className="text-lg flex-shrink-0" />
-                      {!isExpanded && menu.isNew && (
-                        <div className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full border-2 border-white"></div>
-                      )}
                       {isExpanded && (
                         <div className="flex items-center gap-2 overflow-hidden whitespace-nowrap">
                           <span>{menu.title}</span>
-                          {menu.isNew && (
-                            <Badge
-                              variant="secondary"
-                              className="bg-red-500 text-white text-xs px-1.5 py-0.5 h-4 min-w-0"
-                            >
-                              NEW
-                            </Badge>
-                          )}
                         </div>
                       )}
                       {!isExpanded && (
