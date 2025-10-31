@@ -406,7 +406,7 @@ export default function DeviceRequestCard({
           </>
         )}
 
-        {/* Enhanced Review Information */}
+        {/* Enhanced Review Information - Show prominently for rejected requests */}
         {(request.reviewedBy || request.reviewNotes) && (
           <>
             <Separator />
@@ -427,11 +427,36 @@ export default function DeviceRequestCard({
                 </div>
               )}
               {request.reviewNotes && (
-                <div className="p-2 bg-gray-50 border border-gray-200 rounded-lg">
-                  <div className="text-xs font-medium text-gray-700 mb-1">
-                    Review Notes:
+                <div
+                  className={`p-3 rounded-lg border ${
+                    request.status === "rejected"
+                      ? "bg-red-50 border-red-200"
+                      : "bg-gray-50 border-gray-200"
+                  }`}
+                >
+                  <div
+                    className={`text-xs font-medium mb-1 flex items-center gap-2 ${
+                      request.status === "rejected"
+                        ? "text-red-700"
+                        : "text-gray-700"
+                    }`}
+                  >
+                    {request.status === "rejected" && (
+                      <XCircle className="h-3 w-3" />
+                    )}
+                    {request.status === "rejected"
+                      ? "Rejection Reason:"
+                      : "Review Notes:"}
                   </div>
-                  <p className="text-xs text-gray-600">{request.reviewNotes}</p>
+                  <p
+                    className={`text-xs ${
+                      request.status === "rejected"
+                        ? "text-red-800"
+                        : "text-gray-600"
+                    }`}
+                  >
+                    {request.reviewNotes}
+                  </p>
                 </div>
               )}
             </div>

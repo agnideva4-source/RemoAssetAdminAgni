@@ -109,6 +109,7 @@ export function useUpdateDeviceRequestStatus() {
     }) => {
       const body = {
         status,
+        // Include reviewNotes if provided (required when status is rejected, but backend should validate)
         ...(reviewNotes && { reviewNotes }),
         ...(reviewedAt && { reviewedAt }),
         ...(status === "quoted" && {
@@ -129,6 +130,7 @@ export function useUpdateDeviceRequestStatus() {
     onMutate: async ({
       requestId,
       status,
+      reviewNotes,
       quotedPrice,
       quoteNotes,
       quotedAt,
@@ -154,6 +156,8 @@ export function useUpdateDeviceRequestStatus() {
                 ? {
                     ...req,
                     status: status as typeof req.status,
+                    ...(status === "rejected" &&
+                      reviewNotes && { reviewNotes }),
                     ...(status === "quoted" && {
                       quotedPrice,
                       quoteNotes,
