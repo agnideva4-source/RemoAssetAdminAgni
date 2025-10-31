@@ -82,22 +82,19 @@ export default function BuyBack() {
   const requestsByOrganization = useMemo(() => {
     if (!buybackRequests) return {};
 
-    return buybackRequests.reduce(
-      (acc, request) => {
-        const orgName = request.organizationName || "Unassigned";
-        const orgId = orgName;
+    return buybackRequests.reduce((acc, request) => {
+      const orgName = request.organizationName || "Unassigned";
+      const orgId = orgName;
 
-        if (!acc[orgId]) {
-          acc[orgId] = {
-            name: orgName,
-            requests: [],
-          };
-        }
-        acc[orgId].requests.push(request);
-        return acc;
-      },
-      {} as Record<string, { name: string; requests: typeof buybackRequests }>,
-    );
+      if (!acc[orgId]) {
+        acc[orgId] = {
+          name: orgName,
+          requests: [],
+        };
+      }
+      acc[orgId].requests.push(request);
+      return acc;
+    }, {} as Record<string, { name: string; requests: typeof buybackRequests }>);
   }, [buybackRequests]);
 
   // Filter requests based on status and search term
@@ -196,25 +193,45 @@ export default function BuyBack() {
     schedulePickup.mutate(pickupData);
   };
 
+  const switchToOrganizationsView = () => {
+    setViewMode("organizations");
+  };
+
   const toggleOrgExpansion = (orgId: string) => {
-    setExpandedOrg(expandedOrg === orgId ? null : orgId);
+    const newExpandedOrg = expandedOrg === orgId ? null : orgId;
+    setExpandedOrg(newExpandedOrg);
+
+    // Auto-scroll to requests section when expanding
+    if (newExpandedOrg) {
+      setTimeout(() => {
+        const requestsSection = document.querySelector(
+          "[data-expanded-requests]"
+        );
+        if (requestsSection) {
+          requestsSection.scrollIntoView({
+            behavior: "smooth",
+            block: "start",
+            inline: "center",
+          });
+        }
+      }, 100);
+    }
   };
 
   // Create organization cards for grid view
   const OrganizationCard = ({
     organization,
     buybackRequests,
+    onSwitchToOrganizations,
   }: {
     organization: OrganizationData;
     buybackRequests: BuybackRequestWithOrg[];
+    onSwitchToOrganizations?: () => void;
   }) => {
-    const statusCounts = buybackRequests.reduce(
-      (acc, request) => {
-        acc[request.status] = (acc[request.status] || 0) + 1;
-        return acc;
-      },
-      {} as Record<string, number>,
-    );
+    const statusCounts = buybackRequests.reduce((acc, request) => {
+      acc[request.status] = (acc[request.status] || 0) + 1;
+      return acc;
+    }, {} as Record<string, number>);
 
     const totalValue = buybackRequests.reduce((sum, request) => {
       return sum + (request.quotedPrice || 0);
@@ -279,7 +296,14 @@ export default function BuyBack() {
             className="w-full hover:bg-primary/10 hover:border-primary/30 transition-all duration-200"
             onClick={(e) => {
               e.stopPropagation();
-              toggleOrgExpansion(organization.name);
+              // Switch to organizations view first, then expand
+              if (onSwitchToOrganizations) {
+                onSwitchToOrganizations();
+              }
+              // Small delay to ensure view switch completes before expansion
+              setTimeout(() => {
+                toggleOrgExpansion(organization.name);
+              }, 50);
             }}
           >
             View All Requests
@@ -506,7 +530,7 @@ export default function BuyBack() {
             {filteredOrganizations.map((org) => {
               const orgRequests =
                 buybackRequests?.filter(
-                  (request) => request.organizationName === org.name,
+                  (request) => request.organizationName === org.name
                 ) || [];
 
               return (
@@ -519,6 +543,7 @@ export default function BuyBack() {
                   <OrganizationCard
                     organization={org}
                     buybackRequests={orgRequests}
+                    onSwitchToOrganizations={switchToOrganizationsView}
                   />
                 </button>
               );
@@ -548,7 +573,10 @@ export default function BuyBack() {
 
       {/* Enhanced Expanded Organization View */}
       {expandedOrg && viewMode === "organizations" && (
-        <Card className="bg-transparent border-0 shadow-none p-0 mt-6">
+        <Card
+          className="bg-transparent border-0 shadow-none p-0 mt-6"
+          data-expanded-requests
+        >
           <CardHeader className="pb-6 p-0 px-0">
             <div className="flex items-center justify-between">
               <CardTitle className="flex items-center gap-3">

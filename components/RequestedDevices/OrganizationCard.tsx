@@ -17,12 +17,14 @@ interface OrganizationCardProps {
   organization: Organization;
   deviceRequests: Partial<DeviceRequest>[];
   onViewRequests?: (organizationId: string) => void;
+  onSwitchToOrganizations?: () => void;
 }
 
 export default function OrganizationCard({
   organization,
   deviceRequests,
   onViewRequests,
+  onSwitchToOrganizations,
 }: OrganizationCardProps) {
   const pendingRequests = deviceRequests.filter(
     (request) => request.status === "pending"
@@ -167,7 +169,14 @@ export default function OrganizationCard({
           <Button
             onClick={(e) => {
               e.stopPropagation();
-              onViewRequests(organization.name);
+              // Switch to organizations view first, then expand
+              if (onSwitchToOrganizations) {
+                onSwitchToOrganizations();
+              }
+              // Small delay to ensure view switch completes before expansion
+              setTimeout(() => {
+                onViewRequests(organization.name);
+              }, 50);
             }}
             className="w-full"
           >

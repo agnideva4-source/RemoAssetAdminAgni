@@ -209,6 +209,10 @@ export default function RequestedDevices() {
     setRejectionReason("");
   };
 
+  const switchToOrganizationsView = () => {
+    setViewMode("organizations");
+  };
+
   const toggleOrgExpansion = (orgId: string) => {
     const newExpandedOrg = expandedOrg === orgId ? null : orgId;
     setExpandedOrg(newExpandedOrg);
@@ -216,15 +220,17 @@ export default function RequestedDevices() {
     // Auto-scroll to requests section when expanding
     if (newExpandedOrg) {
       setTimeout(() => {
-        const requestsSection = document.querySelector('[data-expanded-requests]');
+        const requestsSection = document.querySelector(
+          "[data-expanded-requests]",
+        );
         if (requestsSection) {
           requestsSection.scrollIntoView({
-            behavior: 'smooth',
-            block: 'start',
-            inline: 'center',
+            behavior: "smooth",
+            block: "start",
+            inline: "center",
           });
         }
-      }, 100); 
+      }, 100);
     }
   };
 
@@ -454,6 +460,7 @@ export default function RequestedDevices() {
                     organization={org}
                     deviceRequests={orgRequests}
                     onViewRequests={toggleOrgExpansion}
+                    onSwitchToOrganizations={switchToOrganizationsView}
                   />
                 </button>
               );
