@@ -11,6 +11,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -194,10 +195,16 @@ export default function RequestedDevices() {
 
   const handleSendReject = () => {
     if (selectedRequestForReject) {
+      // Validate that review notes are provided
+      if (!rejectionReason.trim()) {
+        toast.error("Please provide a reason for rejection");
+        return;
+      }
+
       updateStatus.mutate({
         requestId: selectedRequestForReject.id,
         status: "rejected",
-        reviewNotes: rejectionReason.trim() || "Request rejected by admin",
+        reviewNotes: rejectionReason.trim(),
       });
       setSelectedRequestForReject(null);
       setRejectionReason("");
@@ -648,9 +655,10 @@ export default function RequestedDevices() {
               <div className="space-y-2">
                 <label
                   htmlFor="rejectionReason"
-                  className="text-sm font-medium"
+                  className="text-sm font-medium flex items-center gap-1"
                 >
-                  Rejection Reason (Optional)
+                  Rejection Reason
+                  <span className="text-red-500">*</span>
                 </label>
                 <Textarea
                   id="rejectionReason"
@@ -659,10 +667,16 @@ export default function RequestedDevices() {
                   placeholder="Please provide a reason for rejecting this request..."
                   rows={4}
                   className="resize-none"
+                  required
                 />
                 <div className="text-xs text-muted-foreground">
                   {rejectionReason.length}/500 characters
                 </div>
+                {!rejectionReason.trim() && (
+                  <p className="text-xs text-red-500">
+                    A rejection reason is required
+                  </p>
+                )}
               </div>
 
               {/* Dialog Actions */}
@@ -678,7 +692,7 @@ export default function RequestedDevices() {
                 <Button
                   variant="destructive"
                   onClick={handleSendReject}
-                  disabled={updateStatus.isPending}
+                  disabled={updateStatus.isPending || !rejectionReason.trim()}
                   className="flex-1"
                 >
                   {updateStatus.isPending ? (
