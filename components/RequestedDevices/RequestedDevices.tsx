@@ -210,7 +210,22 @@ export default function RequestedDevices() {
   };
 
   const toggleOrgExpansion = (orgId: string) => {
-    setExpandedOrg(expandedOrg === orgId ? null : orgId);
+    const newExpandedOrg = expandedOrg === orgId ? null : orgId;
+    setExpandedOrg(newExpandedOrg);
+
+    // Auto-scroll to requests section when expanding
+    if (newExpandedOrg) {
+      setTimeout(() => {
+        const requestsSection = document.querySelector('[data-expanded-requests]');
+        if (requestsSection) {
+          requestsSection.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start',
+            inline: 'center',
+          });
+        }
+      }, 100); 
+    }
   };
 
   if (isLoading) {
@@ -468,8 +483,11 @@ export default function RequestedDevices() {
 
       {/* Enhanced Expanded Organization View */}
       {expandedOrg && viewMode === "organizations" && (
-        <Card className="bg-transparent border-0 shadow-none p-0 mt-6">
-          <CardHeader className="pb-6 p-0 px-0">
+        <Card
+          className="bg-transparent border-0 shadow-none p-0 mt-6"
+          data-expanded-requests
+        >
+          <CardHeader className="pt-6 px-2">
             <div className="flex items-center justify-between">
               <CardTitle className="flex items-center gap-3">
                 <div className="p-2 rounded-lg bg-primary/20">

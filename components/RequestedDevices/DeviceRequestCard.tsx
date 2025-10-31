@@ -1,3 +1,9 @@
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Image } from "@/components/ui/image";
+import { useDevices } from "@/lib/hooks/useDevices";
+import type { DeviceRequestWithUser } from "@/lib/interface/device-requests";
 import {
   AlertCircle,
   Building2,
@@ -12,13 +18,6 @@ import {
   User,
   XCircle,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Image } from "@/components/ui/image";
-import { Separator } from "@/components/ui/separator";
-import { useDevices } from "@/lib/hooks/useDevices";
-import type { DeviceRequestWithUser } from "@/lib/interface/device-requests";
 
 interface DeviceRequestCardProps {
   request: DeviceRequestWithUser;
@@ -94,7 +93,7 @@ export default function DeviceRequestCard({
   // Get all devices for lookup
   const { data: allDevices } = useDevices();
   const devicesById = new Map(
-    allDevices?.map((device) => [device.id, device]) || [],
+    allDevices?.map((device) => [device.id, device]) || []
   );
 
   // Get device data for the first selected device (if any)
@@ -261,7 +260,6 @@ export default function DeviceRequestCard({
         {/* Enhanced Device Selection Details */}
         {request.selectedDevices && request.selectedDevices.length > 0 && (
           <>
-            <Separator />
             <div className="space-y-3">
               <div className="flex items-center gap-2">
                 <Package className="h-4 w-4 text-primary" />
@@ -269,7 +267,8 @@ export default function DeviceRequestCard({
                   Selected Devices ({request.selectedDevices.length})
                 </span>
               </div>
-              <div className="space-y-2">
+
+              <div className="space-y-2 h-[210px] overflow-y-scroll">
                 {request.selectedDevices.map((selectedDevice, index) => {
                   const device = devicesById.get(selectedDevice.deviceId);
                   return device ? (
@@ -325,7 +324,6 @@ export default function DeviceRequestCard({
           request.specifications &&
           Object.keys(request.specifications).length > 0 && (
             <>
-              <Separator />
               <div className="space-y-3">
                 <div className="flex items-center gap-2">
                   <HardDrive className="h-4 w-4 text-primary" />
@@ -347,7 +345,7 @@ export default function DeviceRequestCard({
                           {String(value)}
                         </span>
                       </div>
-                    ),
+                    )
                   )}
                 </div>
               </div>
@@ -357,7 +355,6 @@ export default function DeviceRequestCard({
         {/* Enhanced Additional Notes */}
         {request.additionalNotes && (
           <>
-            <Separator />
             <div className="space-y-2">
               <div className="flex items-center gap-2">
                 <FileText className="h-4 w-4 text-primary" />
@@ -376,7 +373,6 @@ export default function DeviceRequestCard({
         {(request.extractWindowsHash ||
           request.enrollInAppleBusinessManager) && (
           <>
-            <Separator />
             <div className="space-y-2">
               <div className="flex items-center gap-2">
                 <CheckCircle className="h-4 w-4 text-primary" />
@@ -409,7 +405,6 @@ export default function DeviceRequestCard({
         {/* Enhanced Review Information */}
         {(request.reviewedBy || request.reviewNotes) && (
           <>
-            <Separator />
             <div className="space-y-2 border-t pt-3">
               {(request.reviewedBy || request.reviewedAt) && (
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -427,7 +422,7 @@ export default function DeviceRequestCard({
                 </div>
               )}
               {request.reviewNotes && (
-                <div className="p-2 bg-gray-50 border border-gray-200 rounded-lg">
+                <div className="p-2 bg-gray-50 rounded-lg">
                   <div className="text-xs font-medium text-gray-700 mb-1">
                     Review Notes:
                   </div>
@@ -441,7 +436,6 @@ export default function DeviceRequestCard({
         {/* Enhanced Quote Information */}
         {request.status === "quoted" && request.quotedPrice && (
           <>
-            <Separator />
             <div className="space-y-2 border-t pt-3 bg-green-50 border-green-200 rounded-lg p-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -470,7 +464,7 @@ export default function DeviceRequestCard({
         )}
 
         {/* Enhanced Footer */}
-        <div className="flex items-center justify-between pt-2 border-t text-xs text-muted-foreground">
+        <div className="flex items-center justify-between pt-2 text-xs text-muted-foreground">
           <span>
             Requested {new Date(request.createdAt || "").toLocaleDateString()}
           </span>
@@ -479,7 +473,7 @@ export default function DeviceRequestCard({
             <span>
               {Math.ceil(
                 (Date.now() - new Date(request.createdAt || "").getTime()) /
-                  (1000 * 60 * 60 * 24),
+                  (1000 * 60 * 60 * 24)
               )}{" "}
               days ago
             </span>
@@ -490,7 +484,7 @@ export default function DeviceRequestCard({
         {showActions &&
           request.status === "pending" &&
           (onQuote || onReject) && (
-            <div className="pt-3 border-t">
+            <div className="pt-3">
               <div className="flex gap-2">
                 {onQuote && (
                   <Button
