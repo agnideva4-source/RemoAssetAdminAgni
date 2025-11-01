@@ -18,6 +18,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Image } from "@/components/ui/image";
 import { useDevices } from "@/lib/hooks/useDevices";
 import type { DeviceRequestWithUser } from "@/lib/interface/device-requests";
+import { Separator } from "../ui/separator";
 
 interface DeviceRequestCardProps {
   request: DeviceRequestWithUser;
@@ -93,7 +94,7 @@ export default function DeviceRequestCard({
   // Get all devices for lookup
   const { data: allDevices } = useDevices();
   const devicesById = new Map(
-    allDevices?.map((device) => [device.id, device]) || [],
+    allDevices?.map((device) => [device.id, device]) || []
   );
 
   // Get device data for the first selected device (if any)
@@ -486,7 +487,7 @@ export default function DeviceRequestCard({
             <span>
               {Math.ceil(
                 (Date.now() - new Date(request.createdAt || "").getTime()) /
-                  (1000 * 60 * 60 * 24),
+                  (1000 * 60 * 60 * 24)
               )}{" "}
               days ago
             </span>
