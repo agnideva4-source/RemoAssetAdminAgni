@@ -16,9 +16,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Image } from "@/components/ui/image";
-import { Separator } from "@/components/ui/separator";
 import { useDevices } from "@/lib/hooks/useDevices";
 import type { DeviceRequestWithUser } from "@/lib/interface/device-requests";
+import { Separator } from "../ui/separator";
 
 interface DeviceRequestCardProps {
   request: DeviceRequestWithUser;
@@ -94,7 +94,7 @@ export default function DeviceRequestCard({
   // Get all devices for lookup
   const { data: allDevices } = useDevices();
   const devicesById = new Map(
-    allDevices?.map((device) => [device.id, device]) || [],
+    allDevices?.map((device) => [device.id, device]) || []
   );
 
   // Get device data for the first selected device (if any)
@@ -260,150 +260,137 @@ export default function DeviceRequestCard({
 
         {/* Enhanced Device Selection Details */}
         {request.selectedDevices && request.selectedDevices.length > 0 && (
-          <>
-            <Separator />
-            <div className="space-y-3">
-              <div className="flex items-center gap-2">
-                <Package className="h-4 w-4 text-primary" />
-                <span className="text-sm font-medium text-gray-900">
-                  Selected Devices ({request.selectedDevices.length})
-                </span>
-              </div>
-              <div className="space-y-2">
-                {request.selectedDevices.map((selectedDevice, index) => {
-                  const device = devicesById.get(selectedDevice.deviceId);
-                  return device ? (
-                    <div
-                      key={device.id}
-                      className="flex items-center gap-3 p-3 bg-white border border-gray-100 rounded-lg hover:border-primary/30 transition-all duration-200 hover:shadow-sm"
-                    >
-                      <div className="relative">
-                        <Image
-                          src={device.image}
-                          alt={device.name}
-                          width={40}
-                          height={40}
-                          className="rounded-lg object-cover"
-                        />
+          <div className="space-y-3">
+            <div className="flex items-center gap-2">
+              <Package className="h-4 w-4 text-primary" />
+              <span className="text-sm font-medium text-gray-900">
+                Selected Devices ({request.selectedDevices.length})
+              </span>
+            </div>
+
+            <div className="space-y-2 h-[210px] overflow-y-scroll">
+              {request.selectedDevices.map((selectedDevice, index) => {
+                const device = devicesById.get(selectedDevice.deviceId);
+                return device ? (
+                  <div
+                    key={device.id}
+                    className="flex items-center gap-3 p-3 bg-white border border-gray-100 rounded-lg hover:border-primary/30 transition-all duration-200 hover:shadow-sm"
+                  >
+                    <div className="relative">
+                      <Image
+                        src={device.image}
+                        alt={device.name}
+                        width={40}
+                        height={40}
+                        className="rounded-lg object-cover"
+                      />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="font-semibold text-sm text-gray-900 truncate">
+                        {device.name}
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="font-semibold text-sm text-gray-900 truncate">
-                          {device.name}
-                        </div>
-                        <div className="text-xs text-muted-foreground truncate">
-                          {device.brand} • {device.processor} • {device.ram} •{" "}
-                          {device.diskSpace}
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Badge variant="outline" className="text-xs">
-                          Qty: {selectedDevice.quantity}
-                        </Badge>
+                      <div className="text-xs text-muted-foreground truncate">
+                        {device.brand} • {device.processor} • {device.ram} •{" "}
+                        {device.diskSpace}
                       </div>
                     </div>
-                  ) : (
-                    <div
-                      key={`${selectedDevice.deviceId}-${index}`}
-                      className="flex items-center justify-between p-3 bg-gray-50 border border-gray-200 rounded-lg"
-                    >
-                      <span className="text-sm font-medium">
-                        Device ID: {selectedDevice.deviceId}
-                      </span>
+                    <div className="flex items-center gap-2">
                       <Badge variant="outline" className="text-xs">
                         Qty: {selectedDevice.quantity}
                       </Badge>
                     </div>
-                  );
-                })}
-              </div>
+                  </div>
+                ) : (
+                  <div
+                    key={`${selectedDevice.deviceId}-${index}`}
+                    className="flex items-center justify-between p-3 bg-gray-50 border border-gray-200 rounded-lg"
+                  >
+                    <span className="text-sm font-medium">
+                      Device ID: {selectedDevice.deviceId}
+                    </span>
+                    <Badge variant="outline" className="text-xs">
+                      Qty: {selectedDevice.quantity}
+                    </Badge>
+                  </div>
+                );
+              })}
             </div>
-          </>
+          </div>
         )}
 
         {/* Enhanced Custom Device Specifications */}
         {request.custom &&
           request.specifications &&
           Object.keys(request.specifications).length > 0 && (
-            <>
-              <Separator />
-              <div className="space-y-3">
-                <div className="flex items-center gap-2">
-                  <HardDrive className="h-4 w-4 text-primary" />
-                  <span className="text-sm font-medium text-gray-900">
-                    Custom Specifications
-                  </span>
-                </div>
-                <div className="grid grid-cols-1 gap-2">
-                  {Object.entries(request.specifications).map(
-                    ([key, value]) => (
-                      <div
-                        key={key}
-                        className="flex items-center justify-between p-2 bg-blue-50 border border-blue-200 rounded-lg"
-                      >
-                        <span className="text-xs font-medium text-blue-700 capitalize">
-                          {key.replace(/([A-Z])/g, " $1").trim()}:
-                        </span>
-                        <span className="text-xs font-semibold text-blue-900">
-                          {String(value)}
-                        </span>
-                      </div>
-                    ),
-                  )}
-                </div>
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <HardDrive className="h-4 w-4 text-primary" />
+                <span className="text-sm font-medium text-gray-900">
+                  Custom Specifications
+                </span>
               </div>
-            </>
+              <div className="grid grid-cols-1 gap-2">
+                {Object.entries(request.specifications).map(([key, value]) => (
+                  <div
+                    key={key}
+                    className="flex items-center justify-between p-2 bg-blue-50 border border-blue-200 rounded-lg"
+                  >
+                    <span className="text-xs font-medium text-blue-700 capitalize">
+                      {key.replace(/([A-Z])/g, " $1").trim()}:
+                    </span>
+                    <span className="text-xs font-semibold text-blue-900">
+                      {String(value)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
           )}
 
         {/* Enhanced Additional Notes */}
         {request.additionalNotes && (
-          <>
-            <Separator />
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <FileText className="h-4 w-4 text-primary" />
-                <span className="text-sm font-medium text-gray-900">Notes</span>
-              </div>
-              <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
-                <p className="text-xs text-yellow-800 line-clamp-3">
-                  {request.additionalNotes}
-                </p>
-              </div>
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <FileText className="h-4 w-4 text-primary" />
+              <span className="text-sm font-medium text-gray-900">Notes</span>
             </div>
-          </>
+            <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+              <p className="text-xs text-yellow-800 line-clamp-3">
+                {request.additionalNotes}
+              </p>
+            </div>
+          </div>
         )}
 
         {/* Enhanced Configuration Options */}
         {(request.extractWindowsHash ||
           request.enrollInAppleBusinessManager) && (
-          <>
-            <Separator />
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <CheckCircle className="h-4 w-4 text-primary" />
-                <span className="text-sm font-medium text-gray-900">
-                  Configuration
-                </span>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {request.extractWindowsHash && (
-                  <Badge
-                    variant="outline"
-                    className="text-xs bg-green-50 text-green-700 border-green-200"
-                  >
-                    ✓ Windows Hash Extraction
-                  </Badge>
-                )}
-                {request.enrollInAppleBusinessManager && (
-                  <Badge
-                    variant="outline"
-                    className="text-xs bg-blue-50 text-blue-700 border-blue-200"
-                  >
-                    ✓ Apple Business Manager
-                  </Badge>
-                )}
-              </div>
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <CheckCircle className="h-4 w-4 text-primary" />
+              <span className="text-sm font-medium text-gray-900">
+                Configuration
+              </span>
             </div>
-          </>
+            <div className="flex flex-wrap gap-2">
+              {request.extractWindowsHash && (
+                <Badge
+                  variant="outline"
+                  className="text-xs bg-green-50 text-green-700 border-green-200"
+                >
+                  ✓ Windows Hash Extraction
+                </Badge>
+              )}
+              {request.enrollInAppleBusinessManager && (
+                <Badge
+                  variant="outline"
+                  className="text-xs bg-blue-50 text-blue-700 border-blue-200"
+                >
+                  ✓ Apple Business Manager
+                </Badge>
+              )}
+            </div>
+          </div>
         )}
 
         {/* Enhanced Review Information - Show prominently for rejected requests */}
@@ -465,37 +452,33 @@ export default function DeviceRequestCard({
 
         {/* Enhanced Quote Information */}
         {request.status === "quoted" && request.quotedPrice && (
-          <>
-            <Separator />
-            <div className="space-y-2 border-t pt-3 bg-green-50 border-green-200 rounded-lg p-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <DollarSign className="h-4 w-4 text-green-600" />
-                  <span className="text-sm font-medium text-green-800">
-                    Quoted Price
-                  </span>
-                </div>
-                <span className="text-lg font-bold text-green-700">
-                  ${request.quotedPrice.toLocaleString()}
+          <div className="space-y-2 border-t pt-3 bg-green-50 border-green-200 rounded-lg p-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <DollarSign className="h-4 w-4 text-green-600" />
+                <span className="text-sm font-medium text-green-800">
+                  Quoted Price
                 </span>
               </div>
-              {request.quotedAt && (
-                <div className="text-xs text-green-600">
-                  Quoted on {new Date(request.quotedAt).toLocaleDateString()}
-                </div>
-              )}
-              {request.quoteNotes && (
-                <div className="text-xs text-green-700 bg-green-100 p-2 rounded border border-green-200">
-                  <span className="font-medium">Notes:</span>{" "}
-                  {request.quoteNotes}
-                </div>
-              )}
+              <span className="text-lg font-bold text-green-700">
+                ${request.quotedPrice.toLocaleString()}
+              </span>
             </div>
-          </>
+            {request.quotedAt && (
+              <div className="text-xs text-green-600">
+                Quoted on {new Date(request.quotedAt).toLocaleDateString()}
+              </div>
+            )}
+            {request.quoteNotes && (
+              <div className="text-xs text-green-700 bg-green-100 p-2 rounded border border-green-200">
+                <span className="font-medium">Notes:</span> {request.quoteNotes}
+              </div>
+            )}
+          </div>
         )}
 
         {/* Enhanced Footer */}
-        <div className="flex items-center justify-between pt-2 border-t text-xs text-muted-foreground">
+        <div className="flex items-center justify-between pt-2 text-xs text-muted-foreground">
           <span>
             Requested {new Date(request.createdAt || "").toLocaleDateString()}
           </span>
@@ -504,7 +487,7 @@ export default function DeviceRequestCard({
             <span>
               {Math.ceil(
                 (Date.now() - new Date(request.createdAt || "").getTime()) /
-                  (1000 * 60 * 60 * 24),
+                  (1000 * 60 * 60 * 24)
               )}{" "}
               days ago
             </span>
@@ -515,7 +498,7 @@ export default function DeviceRequestCard({
         {showActions &&
           request.status === "pending" &&
           (onQuote || onReject) && (
-            <div className="pt-3 border-t">
+            <div className="pt-3">
               <div className="flex gap-2">
                 {onQuote && (
                   <Button

@@ -83,25 +83,19 @@ export default function CustomRequests() {
   const requestsByOrganization = useMemo(() => {
     if (!customDeviceRequests) return {};
 
-    return customDeviceRequests.reduce(
-      (acc, request) => {
-        const orgName = request.organizationName || "Unassigned";
-        const orgId = orgName; // Use organization name as the key
+    return customDeviceRequests.reduce((acc, request) => {
+      const orgName = request.organizationName || "Unassigned";
+      const orgId = orgName; // Use organization name as the key
 
-        if (!acc[orgId]) {
-          acc[orgId] = {
-            name: orgName,
-            requests: [],
-          };
-        }
-        acc[orgId].requests.push(request);
-        return acc;
-      },
-      {} as Record<
-        string,
-        { name: string; requests: typeof customDeviceRequests }
-      >,
-    );
+      if (!acc[orgId]) {
+        acc[orgId] = {
+          name: orgName,
+          requests: [],
+        };
+      }
+      acc[orgId].requests.push(request);
+      return acc;
+    }, {} as Record<string, { name: string; requests: typeof customDeviceRequests }>);
   }, [customDeviceRequests]);
 
   // Filter requests based on status and search term
@@ -210,8 +204,29 @@ export default function CustomRequests() {
     setRejectionReason("");
   };
 
+  const switchToOrganizationsView = () => {
+    setViewMode("organizations");
+  };
+
   const toggleOrgExpansion = (orgId: string) => {
-    setExpandedOrg(expandedOrg === orgId ? null : orgId);
+    const newExpandedOrg = expandedOrg === orgId ? null : orgId;
+    setExpandedOrg(newExpandedOrg);
+
+    // Auto-scroll to requests section when expanding
+    if (newExpandedOrg) {
+      setTimeout(() => {
+        const requestsSection = document.querySelector(
+          "[data-expanded-requests]"
+        );
+        if (requestsSection) {
+          requestsSection.scrollIntoView({
+            behavior: "smooth",
+            block: "start",
+            inline: "center",
+          });
+        }
+      }, 100);
+    }
   };
 
   if (isLoading) {
@@ -425,7 +440,7 @@ export default function CustomRequests() {
             {filteredOrganizations.map((org) => {
               const orgRequests =
                 customDeviceRequests?.filter(
-                  (request) => request.organizationName === org.name,
+                  (request) => request.organizationName === org.name
                 ) || [];
 
               return (
@@ -440,6 +455,7 @@ export default function CustomRequests() {
                     organization={org}
                     deviceRequests={orgRequests}
                     onViewRequests={toggleOrgExpansion}
+                    onSwitchToOrganizations={switchToOrganizationsView}
                   />
                 </button>
               );
@@ -469,7 +485,10 @@ export default function CustomRequests() {
 
       {/* Enhanced Expanded Organization View */}
       {expandedOrg && viewMode === "organizations" && (
-        <Card className="bg-transparent border-0 shadow-none p-0 mt-6">
+        <Card
+          className="bg-transparent border-0 shadow-none p-0 mt-6"
+          data-expanded-requests
+        >
           <CardHeader className="pb-6 p-0 px-0">
             <div className="flex items-center justify-between">
               <CardTitle className="flex items-center gap-3">

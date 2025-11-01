@@ -487,7 +487,7 @@ export default function BuybackRequestCard({
         {request.reviewNotes && (
           <>
             <Separator />
-            <div className="p-2 bg-gray-50 border border-gray-200 rounded-lg">
+            <div className="p-2 bg-gray-50 rounded-lg">
               <div className="text-xs font-medium text-gray-700 mb-1">
                 Review Notes:
               </div>
@@ -497,7 +497,7 @@ export default function BuybackRequestCard({
         )}
 
         {/* Enhanced Footer */}
-        <div className="flex items-center justify-between pt-2 border-t text-xs text-muted-foreground">
+        <div className="flex items-center justify-between pt-2 text-xs text-muted-foreground">
           <span>
             Requested {new Date(request.createdAt || "").toLocaleDateString()}
           </span>

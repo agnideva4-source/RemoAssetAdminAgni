@@ -11,30 +11,33 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { DeviceRequest } from "@/lib/interface/device-requests";
 import type { Organization } from "@/lib/interface/organizations";
+import { Button } from "../ui/button";
 
 interface OrganizationCardProps {
   organization: Organization;
   deviceRequests: Partial<DeviceRequest>[];
   onViewRequests?: (organizationId: string) => void;
+  onSwitchToOrganizations?: () => void;
 }
 
 export default function OrganizationCard({
   organization,
   deviceRequests,
   onViewRequests,
+  onSwitchToOrganizations,
 }: OrganizationCardProps) {
   const pendingRequests = deviceRequests.filter(
-    (request) => request.status === "pending",
+    (request) => request.status === "pending"
   );
   const quotedRequests = deviceRequests.filter(
-    (request) => request.status === "quoted",
+    (request) => request.status === "quoted"
   );
   const rejectedRequests = deviceRequests.filter(
-    (request) => request.status === "rejected",
+    (request) => request.status === "rejected"
   );
   const fulfilledRequests = deviceRequests.filter(
     (request) =>
-      request.status === "fulfilled" || request.status === "completed",
+      request.status === "fulfilled" || request.status === "completed"
   );
 
   // Calculate completion rate
@@ -163,16 +166,22 @@ export default function OrganizationCard({
 
         {/* Enhanced Action Button */}
         {onViewRequests && (
-          <button
-            type="button"
+          <Button
             onClick={(e) => {
               e.stopPropagation();
-              onViewRequests(organization.name);
+              // Switch to organizations view first, then expand
+              if (onSwitchToOrganizations) {
+                onSwitchToOrganizations();
+              }
+              // Small delay to ensure view switch completes before expansion
+              setTimeout(() => {
+                onViewRequests(organization.name);
+              }, 50);
             }}
-            className="w-full mt-6 px-4 py-3 text-sm font-medium bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 transition-all duration-200 hover:shadow-lg hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+            className="w-full"
           >
             View All Requests
-          </button>
+          </Button>
         )}
       </CardContent>
     </Card>
