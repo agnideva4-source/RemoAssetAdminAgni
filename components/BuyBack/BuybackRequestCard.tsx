@@ -366,7 +366,7 @@ export default function BuybackRequestCard({
         {request.status === "quote_provided" && request.quotedPrice && (
           <>
             <Separator />
-            <div className="space-y-2 border-t pt-3 bg-purple-50 border-purple-200 rounded-lg p-3">
+            <div className="space-y-2 pt-3 bg-purple-50 border-purple-200 rounded-lg p-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <DollarSign className="h-4 w-4 text-purple-600" />
@@ -399,7 +399,7 @@ export default function BuybackRequestCard({
         {request.status === "quote_accepted" && request.quotedPrice && (
           <>
             <Separator />
-            <div className="space-y-2 border-t pt-3 bg-green-50 border-green-200 rounded-lg p-3">
+            <div className="space-y-2 pt-3 bg-green-50 border-green-200 rounded-lg p-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <CheckCircle className="h-4 w-4 text-green-600" />
@@ -431,7 +431,7 @@ export default function BuybackRequestCard({
         {request.status === "quote_rejected" && request.quotedPrice && (
           <>
             <Separator />
-            <div className="space-y-2 border-t pt-3 bg-red-50 border-red-200 rounded-lg p-3">
+            <div className="space-y-2 pt-3 bg-red-50 border-red-200 rounded-lg p-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <XCircle className="h-4 w-4 text-red-600" />
@@ -515,7 +515,7 @@ export default function BuybackRequestCard({
 
         {/* Enhanced Action Buttons in Footer */}
         {showActions && request.status === "pending" && onProvideQuote && (
-          <div className="pt-3 border-t">
+          <div className="pt-3">
             <div className="flex gap-2">
               <Button
                 size="sm"
@@ -540,7 +540,7 @@ export default function BuybackRequestCard({
         )}
 
         {showActions && request.status === "under_review" && onProvideQuote && (
-          <div className="pt-3 border-t">
+          <div className="pt-3">
             <Button
               size="sm"
               className="w-full bg-primary hover:bg-primary/90 transition-all duration-200 hover:shadow-lg"
@@ -554,7 +554,7 @@ export default function BuybackRequestCard({
 
         {/* Actions for Quote Provided - Awaiting User Response */}
         {showActions && request.status === "quote_provided" && (
-          <div className="pt-3 border-t">
+          <div className="pt-3">
             <div className="flex items-center justify-center gap-2 p-2 bg-purple-50 rounded-lg border border-purple-200">
               <Clock className="h-4 w-4 text-purple-600 animate-pulse" />
               <span className="text-xs font-medium text-purple-700">
@@ -566,7 +566,7 @@ export default function BuybackRequestCard({
 
         {/* Actions for Quote Accepted - Schedule Pickup */}
         {showActions && request.status === "quote_accepted" && (
-          <div className="pt-3 border-t">
+          <div className="pt-3">
             <Button
               size="sm"
               className="w-full bg-green-600 hover:bg-green-700 transition-all duration-200 hover:shadow-lg"
@@ -582,7 +582,7 @@ export default function BuybackRequestCard({
         {showActions &&
           request.status === "quote_rejected" &&
           onProvideQuote && (
-            <div className="pt-3 border-t">
+            <div className="pt-3">
               <Button
                 size="sm"
                 variant="outline"
