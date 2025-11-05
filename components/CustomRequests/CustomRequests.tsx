@@ -171,12 +171,14 @@ export default function CustomRequests() {
   const handleSendQuote = (quoteData: {
     requestId: string;
     quotedPrice: number;
+    quoteValidUntil?: string;
     quoteNotes?: string;
   }) => {
     updateStatus.mutate({
       requestId: quoteData.requestId,
       status: "quoted",
       quotedPrice: quoteData.quotedPrice,
+      quoteValidUntil: quoteData.quoteValidUntil,
       quoteNotes: quoteData.quoteNotes,
       quotedBy: "Admin",
     });

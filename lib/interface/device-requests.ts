@@ -52,6 +52,7 @@ export interface DeviceRequest {
   quotedPrice?: number;
   quotedAt?: string;
   quoteNotes?: string;
+  quoteValidUntil?: string;
   quotedBy?: string;
 }
 
@@ -68,6 +69,7 @@ export interface DeviceRequestWithUser extends DeviceRequest {
   quotedPrice?: number;
   quotedAt?: string;
   quoteNotes?: string;
+  quoteValidUntil?: string;
   quotedBy?: string;
   employeeCountry?: string;
   country?: string;
@@ -143,6 +145,7 @@ export interface QuoteRequest {
   requestId: string;
   quotedPrice: number;
   quoteNotes?: string;
+  quoteValidUntil?: string;
   quotedAt?: string;
   quotedBy?: string;
 }
