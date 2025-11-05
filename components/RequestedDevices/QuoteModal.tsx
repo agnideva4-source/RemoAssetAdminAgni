@@ -26,6 +26,7 @@ interface QuoteModalProps {
   onSendQuote: (quoteData: {
     requestId: string;
     quotedPrice: number;
+    quoteValidUntil?: string;
     quoteNotes?: string;
   }) => void;
   onClose: () => void;
@@ -39,8 +40,9 @@ export default function QuoteModal({
   isLoading = false,
 }: QuoteModalProps) {
   const [quotedPrice, setQuotedPrice] = useState("");
+  const [quoteValidUntil, setQuoteValidUntil] = useState("");
   const [quoteNotes, setQuoteNotes] = useState("");
-  const [errors, setErrors] = useState<{ price?: string; notes?: string }>({});
+  const [errors, setErrors] = useState<{ price?: string; validUntil?: string; notes?: string }>({});
   console.log("request", request);
   // Get all devices for lookup
   const { data: allDevices } = useDevices();
@@ -49,7 +51,7 @@ export default function QuoteModal({
   );
 
   const validateForm = () => {
-    const newErrors: { price?: string; notes?: string } = {};
+    const newErrors: { price?: string; validUntil?: string; notes?: string } = {};
 
     const price = parseFloat(quotedPrice);
     if (!quotedPrice.trim()) {
@@ -58,6 +60,18 @@ export default function QuoteModal({
       newErrors.price = "Please enter a valid price greater than 0";
     } else if (price > 1000000) {
       newErrors.price = "Price seems too high. Please verify.";
+    }
+
+    if (!quoteValidUntil.trim()) {
+      newErrors.validUntil = "Quote validity date is required";
+    } else {
+      const validUntilDate = new Date(quoteValidUntil);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      if (validUntilDate < today) {
+        newErrors.validUntil = "Validity date must be in the future";
+      }
     }
 
     if (quoteNotes.length > 1000) {
@@ -79,6 +93,7 @@ export default function QuoteModal({
     onSendQuote({
       requestId: request.id,
       quotedPrice: price,
+      quoteValidUntil: quoteValidUntil ? new Date(quoteValidUntil).toISOString() : undefined,
       quoteNotes: quoteNotes.trim() || undefined,
     });
 
@@ -467,6 +482,41 @@ export default function QuoteModal({
             </div>
           </div>
 
+          {/* Quote Valid Until Input */}
+          <div className="space-y-3">
+            <Label htmlFor="quoteValidUntil" className="text-base font-semibold">
+              Quote Valid Until *
+            </Label>
+            <div className="relative">
+              <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+              <Input
+                id="quoteValidUntil"
+                type="date"
+                value={quoteValidUntil}
+                onChange={(e) => {
+                  setQuoteValidUntil(e.target.value);
+                  if (errors.validUntil) {
+                    setErrors({ ...errors, validUntil: undefined });
+                  }
+                }}
+                className={`pl-11 h-12 ${
+                  errors.validUntil ? "border-red-500 focus:border-red-500" : ""
+                }`}
+                min={new Date().toISOString().split("T")[0]}
+                required
+              />
+            </div>
+            {errors.validUntil && (
+              <div className="flex items-center gap-2 text-sm text-red-600">
+                <AlertCircle className="h-4 w-4" />
+                {errors.validUntil}
+              </div>
+            )}
+            <div className="text-xs text-muted-foreground">
+              Set the expiration date for this quote
+            </div>
+          </div>
+
           {/* Notes Input */}
           <div className="space-y-3">
             <Label htmlFor="quoteNotes" className="text-base font-semibold">
@@ -511,7 +561,7 @@ export default function QuoteModal({
             </Button>
             <Button
               type="submit"
-              disabled={isLoading || !quotedPrice.trim()}
+              disabled={isLoading || !quotedPrice.trim() || !quoteValidUntil.trim()}
               className="flex-1 h-12 bg-primary hover:bg-primary/90 transition-all duration-200 hover:shadow-lg"
             >
               {isLoading ? (

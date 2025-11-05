@@ -95,6 +95,7 @@ export function useUpdateDeviceRequestStatus() {
       reviewedAt,
       quotedPrice,
       quoteNotes,
+      quoteValidUntil,
       quotedAt,
       quotedBy,
     }: {
@@ -104,6 +105,7 @@ export function useUpdateDeviceRequestStatus() {
       reviewedAt?: string;
       quotedPrice?: number;
       quoteNotes?: string;
+      quoteValidUntil?: string;
       quotedAt?: string;
       quotedBy?: string;
     }) => {
@@ -115,6 +117,7 @@ export function useUpdateDeviceRequestStatus() {
         ...(status === "quoted" && {
           quotedPrice,
           quoteNotes,
+          quoteValidUntil,
           quotedAt: quotedAt || new Date().toISOString(),
           quotedBy: quotedBy || "Admin",
         }),
@@ -133,6 +136,7 @@ export function useUpdateDeviceRequestStatus() {
       reviewNotes,
       quotedPrice,
       quoteNotes,
+      quoteValidUntil,
       quotedAt,
       quotedBy,
     }) => {
@@ -161,6 +165,7 @@ export function useUpdateDeviceRequestStatus() {
                     ...(status === "quoted" && {
                       quotedPrice,
                       quoteNotes,
+                      quoteValidUntil,
                       quotedAt: quotedAt || new Date().toISOString(),
                       quotedBy: quotedBy || "Admin",
                     }),
@@ -218,6 +223,7 @@ export function useSendQuote() {
       const body = {
         quotedPrice: quoteData.quotedPrice,
         quoteNotes: quoteData.quoteNotes,
+        quoteValidUntil: quoteData.quoteValidUntil,
         quotedAt: quoteData.quotedAt || new Date().toISOString(),
         quotedBy: quoteData.quotedBy || "Admin", // TODO: Get from auth context
         status: "quoted",
@@ -253,6 +259,7 @@ export function useSendQuote() {
                     quotedPrice: quoteData.quotedPrice,
                     quotedAt: quoteData.quotedAt || new Date().toISOString(),
                     quoteNotes: quoteData.quoteNotes,
+                    quoteValidUntil: quoteData.quoteValidUntil,
                     quotedBy: quoteData.quotedBy || "Admin",
                   }
                 : req;
