@@ -2,10 +2,12 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { apiClient } from "@/lib/api/client";
 import type {
+  DeviceRequest,
   DeviceRequestGroup,
   DeviceRequestListResponse,
   DeviceRequestQueryParams,
   DeviceRequestWithUser,
+  LegacyDeviceRequest,
   QuoteRequest,
   QuoteResponse,
 } from "@/lib/interface/device-requests";
@@ -19,6 +21,20 @@ export const deviceRequestKeys = {
     [...deviceRequestKeys.lists(), params] as const,
 };
 
+// Type union for handling both current and legacy request formats
+type RequestWithNotes = DeviceRequest | LegacyDeviceRequest;
+
+// Helper function to safely extract additional notes from either format
+function getAdditionalNotes(request: RequestWithNotes): string {
+  if ('additionalNotes' in request && request.additionalNotes) {
+    return request.additionalNotes;
+  }
+  if ('additionalRequirements' in request && request.additionalRequirements) {
+    return request.additionalRequirements;
+  }
+  return '';
+}
+
 // Helper function to flatten grouped device requests
 function flattenDeviceRequests(
   groups: DeviceRequestGroup[],
@@ -30,6 +46,8 @@ function flattenDeviceRequests(
       organizationName: group.organizationName,
       organizationId: group.organizationId,
       requestedByName: group.requestedByName || "Employee Not Yet Assigned",
+      // Map legacy field to current interface
+      additionalNotes: getAdditionalNotes(request),
     })),
   );
 }
@@ -100,7 +118,7 @@ export function useUpdateDeviceRequestStatus() {
       quotedBy,
     }: {
       requestId: string;
-      status: "pending" | "rejected" | "fulfilled" | "quoted";
+      status: "pending" | "rejected" | "completed" | "quoted";
       reviewNotes?: string;
       reviewedAt?: string;
       quotedPrice?: number;
@@ -156,21 +174,24 @@ export function useUpdateDeviceRequestStatus() {
             old?.map((req) => {
               // Match by exact ID only
               const matches = req.id === requestId;
-              return matches
-                ? {
-                    ...req,
-                    status: status as typeof req.status,
-                    ...(status === "rejected" &&
-                      reviewNotes && { reviewNotes }),
-                    ...(status === "quoted" && {
-                      quotedPrice,
-                      quoteNotes,
-                      quoteValidUntil,
-                      quotedAt: quotedAt || new Date().toISOString(),
-                      quotedBy: quotedBy || "Admin",
-                    }),
-                  }
-                : req;
+              if (matches) {
+                return {
+                  ...req,
+                  status: status as typeof req.status,
+                  ...(status === "rejected" &&
+                    reviewNotes && { reviewNotes }),
+                  ...(status === "quoted" && {
+                    quotedPrice,
+                    quoteNotes,
+                    quoteValidUntil,
+                    quotedAt: quotedAt || new Date().toISOString(),
+                    quotedBy: quotedBy || "Admin",
+                  }),
+                  // Preserve additionalNotes from the existing request
+                  additionalNotes: getAdditionalNotes(req),
+                };
+              }
+              return req;
             }) || [],
         );
       }

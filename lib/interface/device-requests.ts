@@ -16,7 +16,6 @@ export const REQUEST_STATUSES = [
   "pending",
   "quoted",
   "rejected",
-  "fulfilled",
   "completed",
 ] as const;
 

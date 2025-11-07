@@ -52,7 +52,6 @@ const getStatusConfig = (status: string) => {
         bgColor: "bg-red-50",
         borderColor: "border-red-200",
       };
-    case "fulfilled":
     case "completed":
       return {
         variant: "outline" as const,
@@ -215,7 +214,7 @@ export default function DeviceRequestCard({
             variant={statusConfig.variant}
             className={`capitalize font-medium ${statusConfig.color} border-0 text-white`}
           >
-            {request.status === "completed" ? "fulfilled" : request.status}
+            {request.status}
           </Badge>
 
           {/* Quick Actions Indicator */}
@@ -347,17 +346,28 @@ export default function DeviceRequestCard({
           )}
 
         {/* Enhanced Additional Notes */}
-        {request.additionalNotes && (
-          <div className="space-y-2">
+        {((request.quoteNotes && (request.status === "quoted" || request.status === "completed" || request.status === "rejected")) ||
+          (request.additionalNotes && request.status !== "quoted" && request.status !== "completed" && request.status !== "rejected")) && (
+          <div className="space-y-3">
             <div className="flex items-center gap-2">
               <FileText className="h-4 w-4 text-primary" />
               <span className="text-sm font-medium text-gray-900">Notes</span>
             </div>
-            <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
-              <p className="text-xs text-yellow-800 line-clamp-3">
-                {request.additionalNotes}
-              </p>
-            </div>
+
+            {/* Show admin notes if quote exists, otherwise show client notes */}
+            {request.quoteNotes && (request.status === "quoted" || request.status === "completed" || request.status === "rejected") ? (
+              <div className="p-3 bg-green-50 border border-green-200 rounded-lg">
+                <p className="text-xs text-green-800">
+                  {request.quoteNotes}
+                </p>
+              </div>
+            ) : request.additionalNotes ? (
+              <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+                <p className="text-xs text-yellow-800 line-clamp-3">
+                  {request.additionalNotes}
+                </p>
+              </div>
+            ) : null}
           </div>
         )}
 
@@ -396,7 +406,7 @@ export default function DeviceRequestCard({
         {(request.reviewedBy ||
           request.reviewNotes ||
           (request.status === "quoted" && request.quotedPrice) ||
-          ((request.status === "fulfilled" || request.status === "completed") &&
+          (request.status === "completed" &&
             request.quotedPrice)) && (
           <div className="space-y-2 pt-3">
             {(request.reviewedBy || request.reviewedAt) && (
@@ -419,7 +429,6 @@ export default function DeviceRequestCard({
                   request.status === "rejected"
                     ? "bg-red-50 border-red-200"
                     : request.status === "quoted" ||
-                      request.status === "fulfilled" ||
                       request.status === "completed"
                     ? "bg-green-50 border-green-200"
                     : "bg-gray-50 border-gray-200"
@@ -430,7 +439,6 @@ export default function DeviceRequestCard({
                     request.status === "rejected"
                       ? "text-red-700"
                       : request.status === "quoted" ||
-                        request.status === "fulfilled" ||
                         request.status === "completed"
                       ? "text-green-700"
                       : "text-gray-700"
@@ -440,7 +448,6 @@ export default function DeviceRequestCard({
                     <XCircle className="h-3 w-3" />
                   )}
                   {(request.status === "quoted" ||
-                    request.status === "fulfilled" ||
                     request.status === "completed") && (
                     <DollarSign className="h-3 w-3" />
                   )}
@@ -448,8 +455,7 @@ export default function DeviceRequestCard({
                     ? "Rejection Reason:"
                     : request.status === "quoted"
                     ? "Quote Details:"
-                    : request.status === "fulfilled" ||
-                      request.status === "completed"
+                    : request.status === "completed"
                     ? "Fulfillment Details:"
                     : "Review Notes:"}
                 </div>
@@ -458,7 +464,6 @@ export default function DeviceRequestCard({
                     request.status === "rejected"
                       ? "text-red-800"
                       : request.status === "quoted" ||
-                        request.status === "fulfilled" ||
                         request.status === "completed"
                       ? "text-green-800"
                       : "text-gray-600"
@@ -467,9 +472,8 @@ export default function DeviceRequestCard({
                   {request.reviewNotes}
                 </p>
 
-                {/* Show quoted price within review notes section for quoted/fulfilled/completed requests */}
+                {/* Show quoted price within review notes section for quoted/completed requests */}
                 {(request.status === "quoted" ||
-                  request.status === "fulfilled" ||
                   request.status === "completed") &&
                   request.quotedPrice && (
                     <div className="mt-3 pt-3 border-t border-green-200">
@@ -487,7 +491,8 @@ export default function DeviceRequestCard({
                           {new Date(request.quotedAt).toLocaleDateString()}
                         </div>
                       )}
-                      {request.quoteNotes && (
+                      {/* Show admin notes when quote is provided (quoted) or accepted/rejected */}
+                      {request.quoteNotes && (request.status === "quoted" || request.status === "completed" || request.status === "rejected") && (
                         <div className="text-xs text-green-700 bg-green-100 p-2 rounded border border-green-200 mt-2">
                           <span className="font-medium">Quote Notes:</span>{" "}
                           {request.quoteNotes}
@@ -501,7 +506,6 @@ export default function DeviceRequestCard({
             {/* Show quoted price section if there are no review notes but there is a quote */}
             {!request.reviewNotes &&
               (request.status === "quoted" ||
-                request.status === "fulfilled" ||
                 request.status === "completed") &&
               request.quotedPrice && (
                 <div className="bg-green-50 border border-green-200 rounded-lg p-3">
@@ -520,12 +524,6 @@ export default function DeviceRequestCard({
                     <div className="text-xs text-green-600">
                       Quoted on{" "}
                       {new Date(request.quotedAt).toLocaleDateString()}
-                    </div>
-                  )}
-                  {request.quoteNotes && (
-                    <div className="text-xs text-green-700 bg-green-100 p-2 rounded border border-green-200 mt-2">
-                      <span className="font-medium">Notes:</span>{" "}
-                      {request.quoteNotes}
                     </div>
                   )}
                 </div>
