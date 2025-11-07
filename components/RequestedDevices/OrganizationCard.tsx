@@ -35,17 +35,16 @@ export default function OrganizationCard({
   const rejectedRequests = deviceRequests.filter(
     (request) => request.status === "rejected"
   );
-  const fulfilledRequests = deviceRequests.filter(
-    (request) =>
-      request.status === "fulfilled" || request.status === "completed"
+  const completedRequests = deviceRequests.filter(
+    (request) => request.status === "completed"
   );
 
   // Calculate completion rate
-  const completedRequests = quotedRequests.length + fulfilledRequests.length;
-  const totalProcessedRequests = completedRequests + rejectedRequests.length;
+  const totalCompletedRequests = quotedRequests.length + completedRequests.length;
+  const totalProcessedRequests = totalCompletedRequests + rejectedRequests.length;
   const completionRate =
     totalProcessedRequests > 0
-      ? Math.round((completedRequests / totalProcessedRequests) * 100)
+      ? Math.round((totalCompletedRequests / totalProcessedRequests) * 100)
       : 0;
 
   const statusData = [
@@ -74,8 +73,8 @@ export default function OrganizationCard({
       borderColor: "border-red-200",
     },
     {
-      label: "Fulfilled",
-      count: fulfilledRequests.length,
+      label: "Completed",
+      count: completedRequests.length,
       icon: CheckCircle,
       color: "text-green-600",
       bgColor: "bg-green-50",

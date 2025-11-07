@@ -44,7 +44,6 @@ type FilterStatus =
   | "pending"
   | "quoted"
   | "rejected"
-  | "fulfilled"
   | "completed";
 
 export default function RequestedDevices() {
@@ -109,11 +108,8 @@ export default function RequestedDevices() {
     if (!regularDeviceRequests) return [];
 
     return regularDeviceRequests.filter((request) => {
-      // Map completed status to fulfilled for filtering
-      const requestStatus =
-        request.status === "completed" ? "fulfilled" : request.status;
       const matchesStatus =
-        filterStatus === "all" || requestStatus === filterStatus;
+        filterStatus === "all" || request.status === filterStatus;
       const matchesSearch =
         searchTerm === "" ||
         request.id?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -143,11 +139,8 @@ export default function RequestedDevices() {
       const matchingRequests = regularDeviceRequests.filter((request) => {
         if (request.organizationName !== org.name) return false;
 
-        // Map completed status to fulfilled for filtering
-        const requestStatus =
-          request.status === "completed" ? "fulfilled" : request.status;
         const matchesStatus =
-          filterStatus === "all" || requestStatus === filterStatus;
+          filterStatus === "all" || request.status === filterStatus;
 
         const matchesSearchTerm =
           searchTerm === "" ||
@@ -404,7 +397,6 @@ export default function RequestedDevices() {
                   "pending",
                   "quoted",
                   "rejected",
-                  "fulfilled",
                   "completed",
                 ] as FilterStatus[]
               ).map((status) => {
