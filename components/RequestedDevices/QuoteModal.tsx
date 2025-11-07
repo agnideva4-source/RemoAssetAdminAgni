@@ -11,7 +11,7 @@ import {
   Package,
   User,
 } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Image } from "@/components/ui/image";
@@ -43,6 +43,7 @@ export default function QuoteModal({
   const [quoteValidUntil, setQuoteValidUntil] = useState("");
   const [quoteNotes, setQuoteNotes] = useState("");
   const [errors, setErrors] = useState<{ price?: string; validUntil?: string; notes?: string }>({});
+  const dateInputRef = useRef<HTMLInputElement>(null);
   console.log("request", request);
   // Get all devices for lookup
   const { data: allDevices } = useDevices();
@@ -487,9 +488,53 @@ export default function QuoteModal({
             <Label htmlFor="quoteValidUntil" className="text-base font-semibold">
               Quote Valid Until *
             </Label>
-            <div className="relative">
-              <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+            <button
+              type="button"
+              className="relative w-full cursor-pointer border-0 bg-transparent p-0 focus:outline-none"
+              onClick={() => {
+                // Try to open the date picker when clicking anywhere on the container
+                if (dateInputRef.current) {
+                  try {
+                    // Modern browsers support showPicker()
+                    if (typeof dateInputRef.current.showPicker === 'function') {
+                      dateInputRef.current.showPicker();
+                    } else {
+                      // Fallback: focus and click the input
+                      dateInputRef.current.focus();
+                      dateInputRef.current.click();
+                    }
+                  } catch (_error) {
+                    // Final fallback: just focus the input
+                    dateInputRef.current.focus();
+                  }
+                }
+              }}
+              onKeyDown={(e) => {
+                // Handle keyboard activation (Enter or Space)
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  if (dateInputRef.current) {
+                    try {
+                      // Modern browsers support showPicker()
+                      if (typeof dateInputRef.current.showPicker === 'function') {
+                        dateInputRef.current.showPicker();
+                      } else {
+                        // Fallback: focus and click the input
+                        dateInputRef.current.focus();
+                        dateInputRef.current.click();
+                      }
+                    } catch (_error) {
+                      // Final fallback: just focus the input
+                      dateInputRef.current.focus();
+                    }
+                  }
+                }
+              }}
+              aria-label="Open date picker for quote validity"
+            >
+              <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400 z-10" />
               <Input
+                ref={dateInputRef}
                 id="quoteValidUntil"
                 type="date"
                 value={quoteValidUntil}
@@ -505,7 +550,7 @@ export default function QuoteModal({
                 min={new Date().toISOString().split("T")[0]}
                 required
               />
-            </div>
+            </button>
             {errors.validUntil && (
               <div className="flex items-center gap-2 text-sm text-red-600">
                 <AlertCircle className="h-4 w-4" />
