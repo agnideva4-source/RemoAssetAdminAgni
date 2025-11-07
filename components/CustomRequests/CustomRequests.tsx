@@ -72,10 +72,12 @@ export default function CustomRequests() {
 
   const isLoading = requestsLoading || orgsLoading || devicesLoading;
 
-  // Filter to only custom device requests
+  // Filter to only custom device requests and sort by newest first
   const customDeviceRequests = useMemo(() => {
     if (!deviceRequests) return [];
-    return deviceRequests.filter((request) => request.custom === true);
+    return deviceRequests
+      .filter((request) => request.custom === true)
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   }, [deviceRequests]);
 
   // Group custom device requests by organization
