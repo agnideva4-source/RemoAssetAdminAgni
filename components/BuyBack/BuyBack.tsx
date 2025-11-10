@@ -33,6 +33,7 @@ import {
 } from "@/lib/hooks/useBuyback";
 import { useOrganizations } from "@/lib/hooks/useOrganizations";
 import type { BuybackRequestWithOrg } from "@/lib/interface/buyback";
+import BuybackOrganizationCard from "./BuybackOrganizationCard";
 import BuybackQuoteModal from "./BuybackQuoteModal";
 import BuybackRequestCard from "./BuybackRequestCard";
 import SchedulePickupModal from "./SchedulePickupModal";
@@ -49,10 +50,6 @@ type FilterStatus =
   | "completed"
   | "cancelled";
 
-interface OrganizationData {
-  id: string;
-  name: string;
-}
 
 export default function BuyBack() {
   const [viewMode, setViewMode] = useState<ViewMode>("organizations");
@@ -78,23 +75,21 @@ export default function BuyBack() {
 
   const isLoading = requestsLoading || orgsLoading;
 
-  // Group buyback requests by organization
+  // Group buyback requests by organization ID
   const requestsByOrganization = useMemo(() => {
     if (!buybackRequests) return {};
 
     return buybackRequests.reduce((acc, request) => {
-      const orgName = request.organizationName || "Unassigned";
-      const orgId = orgName;
+      const orgId = request.organizationId || request.organizationName || "Unassigned";
 
       if (!acc[orgId]) {
         acc[orgId] = {
-          name: orgName,
           requests: [],
         };
       }
       acc[orgId].requests.push(request);
       return acc;
-    }, {} as Record<string, { name: string; requests: typeof buybackRequests }>);
+    }, {} as Record<string, { requests: typeof buybackRequests }>);
   }, [buybackRequests]);
 
   // Filter requests based on status and search term
@@ -135,7 +130,12 @@ export default function BuyBack() {
 
       // Only include organizations that have buyback requests matching the filter
       const matchingRequests = buybackRequests?.filter((request) => {
-        if (request.organizationName !== org.name) return false;
+        // Match by organization ID or name
+        const matchesOrg = 
+          request.organizationId === org.id || 
+          request.organizationName === org.name;
+        
+        if (!matchesOrg) return false;
 
         const matchesStatus =
           filterStatus === "all" || request.status === filterStatus;
@@ -193,8 +193,8 @@ export default function BuyBack() {
     schedulePickup.mutate(pickupData);
   };
 
-  const switchToOrganizationsView = () => {
-    setViewMode("organizations");
+  const switchToAllRequestsView = () => {
+    setViewMode("requests");
   };
 
   const toggleOrgExpansion = (orgId: string) => {
@@ -218,100 +218,6 @@ export default function BuyBack() {
     }
   };
 
-  // Create organization cards for grid view
-  const OrganizationCard = ({
-    organization,
-    buybackRequests,
-    onSwitchToOrganizations,
-  }: {
-    organization: OrganizationData;
-    buybackRequests: BuybackRequestWithOrg[];
-    onSwitchToOrganizations?: () => void;
-  }) => {
-    const statusCounts = buybackRequests.reduce((acc, request) => {
-      acc[request.status] = (acc[request.status] || 0) + 1;
-      return acc;
-    }, {} as Record<string, number>);
-
-    const totalValue = buybackRequests.reduce((sum, request) => {
-      return sum + (request.quotedPrice || 0);
-    }, 0);
-
-    return (
-      <Card className="h-full group border-0 shadow-lg bg-linear-to-br from-white to-gray-50/30 hover:shadow-xl transition-all duration-300 hover:scale-[1.02] backdrop-blur-sm cursor-pointer">
-        <CardHeader className="pb-4">
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex items-start gap-3 flex-1">
-              <div className="w-14 h-14 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
-                <Building2 className="h-7 w-7 text-primary" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <h3 className="font-bold text-lg group-hover:text-primary transition-colors duration-200 truncate">
-                  {organization.name}
-                </h3>
-                <p className="text-sm text-muted-foreground">
-                  {buybackRequests.length} buyback request
-                  {buybackRequests.length !== 1 ? "s" : ""}
-                </p>
-              </div>
-            </div>
-            <div className="p-2 rounded-lg bg-green-50 border border-green-200">
-              <DollarSign className="h-5 w-5 text-green-600" />
-            </div>
-          </div>
-        </CardHeader>
-
-        <CardContent className="space-y-4">
-          {/* Status Breakdown */}
-          <div className="grid grid-cols-2 gap-2">
-            {Object.entries(statusCounts).map(([status, count]) => (
-              <div
-                key={status}
-                className="flex items-center justify-between p-2 bg-gray-50 rounded-lg border"
-              >
-                <span className="text-xs text-muted-foreground capitalize">
-                  {status.replace(/_/g, " ")}
-                </span>
-                <Badge variant="outline" className="text-xs">
-                  {count}
-                </Badge>
-              </div>
-            ))}
-          </div>
-
-          {/* Total Quoted Value */}
-          {totalValue > 0 && (
-            <div className="flex items-center justify-between p-3 bg-green-50 border border-green-200 rounded-lg">
-              <span className="text-sm font-medium text-green-700">
-                Total Quoted
-              </span>
-              <span className="text-lg font-bold text-green-800">
-                ${totalValue.toLocaleString()}
-              </span>
-            </div>
-          )}
-
-          <Button
-            variant="outline"
-            className="w-full hover:bg-primary/10 hover:border-primary/30 transition-all duration-200"
-            onClick={(e) => {
-              e.stopPropagation();
-              // Switch to organizations view first, then expand
-              if (onSwitchToOrganizations) {
-                onSwitchToOrganizations();
-              }
-              // Small delay to ensure view switch completes before expansion
-              setTimeout(() => {
-                toggleOrgExpansion(organization.name);
-              }, 50);
-            }}
-          >
-            View All Requests
-          </Button>
-        </CardContent>
-      </Card>
-    );
-  };
 
   if (isLoading) {
     return (
@@ -530,20 +436,23 @@ export default function BuyBack() {
             {filteredOrganizations.map((org) => {
               const orgRequests =
                 buybackRequests?.filter(
-                  (request) => request.organizationName === org.name
+                  (request) => 
+                    request.organizationId === org.id || 
+                    request.organizationName === org.name
                 ) || [];
 
               return (
                 <button
                   key={org.id}
                   type="button"
-                  onClick={() => toggleOrgExpansion(org.name)}
+                  onClick={() => toggleOrgExpansion(org.id)}
                   className="group w-full text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-xl transition-all duration-200 hover:scale-[1.02] hover:shadow-xl p-0 border-0 bg-transparent"
                 >
-                  <OrganizationCard
+                  <BuybackOrganizationCard
                     organization={org}
                     buybackRequests={orgRequests}
-                    onSwitchToOrganizations={switchToOrganizationsView}
+                    onViewRequests={toggleOrgExpansion}
+                    onSwitchToAllRequests={switchToAllRequestsView}
                   />
                 </button>
               );
@@ -584,7 +493,7 @@ export default function BuyBack() {
                   <Building2 className="h-5 w-5 text-primary" />
                 </div>
                 <span className="text-xl">
-                  {requestsByOrganization[expandedOrg]?.name || "Organization"}{" "}
+                  {organizations?.find(org => org.id === expandedOrg)?.name || "Organization"}{" "}
                   - Buyback Requests
                 </span>
               </CardTitle>
