@@ -345,29 +345,83 @@ export default function DeviceRequestCard({
             </div>
           )}
 
-        {/* Enhanced Additional Notes */}
-        {((request.quoteNotes && (request.status === "quoted" || request.status === "completed" || request.status === "rejected")) ||
-          (request.additionalNotes && request.status !== "quoted" && request.status !== "completed" && request.status !== "rejected")) && (
+        {/* Admin Project Notes Display */}
+        {/* Pending Status: Show only client additionalNotes */}
+        {request.status === "pending" && request.additionalNotes && (
+          <div className="space-y-3">
+            <div className="flex items-center gap-2">
+              <FileText className="h-4 w-4 text-primary" />
+              <span className="text-sm font-medium text-gray-900">Client Additional Notes</span>
+            </div>
+            <div className="p-3 bg-orange-50 border border-orange-200 rounded-lg">
+              <p className="text-xs text-orange-800">
+                {request.additionalNotes}
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Quoted Status: Show both client additionalNotes and admin quoteNotes */}
+        {request.status === "quoted" && (
           <div className="space-y-3">
             <div className="flex items-center gap-2">
               <FileText className="h-4 w-4 text-primary" />
               <span className="text-sm font-medium text-gray-900">Notes</span>
             </div>
 
-            {/* Show admin notes if quote exists, otherwise show client notes */}
-            {request.quoteNotes && (request.status === "quoted" || request.status === "completed" || request.status === "rejected") ? (
-              <div className="p-3 bg-green-50 border border-green-200 rounded-lg">
-                <p className="text-xs text-green-800">
-                  {request.quoteNotes}
-                </p>
+            {/* Client Additional Notes */}
+            {request.additionalNotes && (
+              <div className="space-y-2">
+                <h4 className="text-sm font-medium text-orange-700">Client Additional Requirements</h4>
+                <div className="p-3 bg-orange-50 border border-orange-200 rounded-lg">
+                  <p className="text-xs text-orange-800">
+                    {request.additionalNotes}
+                  </p>
+                </div>
               </div>
-            ) : request.additionalNotes ? (
-              <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
-                <p className="text-xs text-yellow-800 line-clamp-3">
-                  {request.additionalNotes}
-                </p>
+            )}
+
+            {/* Admin Quote Notes */}
+            {request.quoteNotes && (
+              <div className="space-y-2">
+                <h4 className="text-sm font-medium text-green-700">Admin Notes</h4>
+                <div className="p-3 bg-green-50 border border-green-200 rounded-lg">
+                  <p className="text-xs text-green-800">
+                    {request.quoteNotes}
+                  </p>
+                </div>
               </div>
-            ) : null}
+            )}
+          </div>
+        )}
+
+        {/* Rejected Status: Show only client additionalNotes */}
+        {request.status === "rejected" && request.additionalNotes && (
+          <div className="space-y-3">
+            <div className="flex items-center gap-2">
+              <FileText className="h-4 w-4 text-primary" />
+              <span className="text-sm font-medium text-gray-900">Client Additional Notes</span>
+            </div>
+            <div className="p-3 bg-orange-50 border border-orange-200 rounded-lg">
+              <p className="text-xs text-orange-800">
+                {request.additionalNotes}
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Other Statuses (completed): Show admin quoteNotes */}
+        {request.status === "completed" && request.quoteNotes && (
+          <div className="space-y-3">
+            <div className="flex items-center gap-2">
+              <FileText className="h-4 w-4 text-primary" />
+              <span className="text-sm font-medium text-gray-900">Admin Notes</span>
+            </div>
+            <div className="p-3 bg-green-50 border border-green-200 rounded-lg">
+              <p className="text-xs text-green-800">
+                {request.quoteNotes}
+              </p>
+            </div>
           </div>
         )}
 

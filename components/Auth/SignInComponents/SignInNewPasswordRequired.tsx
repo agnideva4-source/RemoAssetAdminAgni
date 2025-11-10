@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Eye, EyeClosed } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -31,6 +32,8 @@ export default function SignInNewPasswordRequired({
   const router = useRouter();
   const returnUrl = "/requested-devices";
   const [isLoading, setIsLoadingLocal] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const newPasswordForm = useForm<NewPasswordFormData>({
     resolver: zodResolver(newPasswordSchema),
@@ -137,13 +140,29 @@ export default function SignInNewPasswordRequired({
                   New Admin Password
                 </FormLabel>
                 <FormControl>
-                  <Input
-                    {...field}
-                    type="password"
-                    placeholder="Enter a secure admin password"
-                    className="h-12"
-                    disabled={isLoading}
-                  />
+                  <div className="relative">
+                    <Input
+                      {...field}
+                      type={showNewPassword ? "text" : "password"}
+                      placeholder="Enter a secure admin password"
+                      className="h-12 pr-10"
+                      disabled={isLoading}
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                      onClick={() => setShowNewPassword(!showNewPassword)}
+                      disabled={isLoading}
+                    >
+                      {showNewPassword ? (
+                        <EyeClosed className="h-4 w-4 text-gray-500" />
+                      ) : (
+                        <Eye className="h-4 w-4 text-gray-500" />
+                      )}
+                    </Button>
+                  </div>
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -159,13 +178,29 @@ export default function SignInNewPasswordRequired({
                   Confirm New Password
                 </FormLabel>
                 <FormControl>
-                  <Input
-                    {...field}
-                    type="password"
-                    placeholder="Confirm your new admin password"
-                    className="h-12"
-                    disabled={isLoading}
-                  />
+                  <div className="relative">
+                    <Input
+                      {...field}
+                      type={showConfirmPassword ? "text" : "password"}
+                      placeholder="Confirm your new admin password"
+                      className="h-12 pr-10"
+                      disabled={isLoading}
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                      disabled={isLoading}
+                    >
+                      {showConfirmPassword ? (
+                        <EyeClosed className="h-4 w-4 text-gray-500" />
+                      ) : (
+                        <Eye className="h-4 w-4 text-gray-500" />
+                      )}
+                    </Button>
+                  </div>
                 </FormControl>
                 <FormMessage />
               </FormItem>
