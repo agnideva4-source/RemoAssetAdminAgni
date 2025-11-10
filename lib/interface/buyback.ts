@@ -50,6 +50,10 @@ export interface BuybackRequest {
   employeeId?: string;
   ownedDeviceId?: string; // Reference to the owned device
 
+  // Organization Information (from API response)
+  organizationName?: string;
+  organizationId?: string;
+
   // Device Information
   deviceType: string;
   brand: string;

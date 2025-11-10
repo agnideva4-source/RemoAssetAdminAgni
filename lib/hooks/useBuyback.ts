@@ -41,32 +41,40 @@ export function useBuybackRequests(params?: BuybackQueryParams) {
         throw new Error("Failed to fetch buyback requests");
       }
 
-      // Create a map of users by cognitoUserId for quick lookup
+      // Create a map of users by both id and cognitoUserId for quick lookup
       const users = Array.isArray(usersResponse.data)
         ? usersResponse.data
         : usersResponse.data?.data || [];
 
-      const usersById = new Map(
+      // Create two maps for flexible user lookup
+      const usersByCognitoId = new Map(
         users.map((user: User) => [user.cognitoUserId, user]),
       );
+      const usersById = new Map(users.map((user: User) => [user.id, user]));
 
       // Populate organization data in the buyback requests
       const requestsWithOrgs = buybackResponse.data.data.map((request) => {
-        // Try to find user by userId (which is the encrypted userId)
-        const user = usersById.get(request.userId) as User | undefined;
+        // Try to find user by userId - check both id and cognitoUserId
+        const user =
+          (usersById.get(request.userId) as User | undefined) ||
+          (usersByCognitoId.get(request.userId) as User | undefined);
 
-        // Use the user's company field for organization name
-        // If not found, try to use the company field from the request
-        // (Note: company field in request is also an encrypted userId, same as userId)
-        let organizationName = "Unassigned";
+        // Cast request to BuybackRequestWithOrg to access organization fields
+        const requestWithOrg = request as BuybackRequestWithOrg;
 
-        if (user?.company) {
+        // Use the organization data from the request if available
+        // Otherwise, try to use the user's company field for organization name
+        let organizationName = requestWithOrg.organizationName || "Unassigned";
+        let organizationId = requestWithOrg.organizationId || null;
+
+        // Fallback to user's company if organization data is not in the request
+        if (!requestWithOrg.organizationName && user?.company) {
           organizationName = user.company;
-        } else if (request.company && request.company === request.userId) {
-          // If company equals userId, we can try to find any user with that ID
-          const userByCompanyId = usersById.get(request.company) as
-            | User
-            | undefined;
+        } else if (!requestWithOrg.organizationName && request.company) {
+          // Try to find user by company field (check both id types)
+          const userByCompanyId =
+            (usersById.get(request.company) as User | undefined) ||
+            (usersByCognitoId.get(request.company) as User | undefined);
           if (userByCompanyId?.company) {
             organizationName = userByCompanyId.company;
           }
@@ -75,11 +83,11 @@ export function useBuybackRequests(params?: BuybackQueryParams) {
         return {
           ...request,
           organizationName,
-          organizationId: organizationName.toLowerCase().replace(/\s+/g, "-"),
+          organizationId: organizationId || undefined,
           requestedByName:
             request.requestedByName ||
             (user ? `${user.firstName} ${user.lastName}` : "Unknown User"),
-        };
+        } as BuybackRequestWithOrg;
       });
 
       return requestsWithOrgs;
