@@ -147,6 +147,7 @@ export interface QuoteRequest {
   quoteValidUntil?: string;
   quotedAt?: string;
   quotedBy?: string;
+  request?: DeviceRequestWithUser; // Optional: full request data for email sending
 }
 
 export interface QuoteResponse {
