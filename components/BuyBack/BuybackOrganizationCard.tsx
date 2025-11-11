@@ -24,7 +24,7 @@ interface BuybackOrganizationCardProps {
 export default function BuybackOrganizationCard({
   organization,
   buybackRequests,
-  onViewRequests,
+  onViewRequests: _onViewRequests,
   onSwitchToAllRequests,
 }: BuybackOrganizationCardProps) {
   const pendingRequests = buybackRequests.filter(

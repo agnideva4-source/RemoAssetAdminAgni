@@ -65,7 +65,7 @@ export function useBuybackRequests(params?: BuybackQueryParams) {
         // Use the organization data from the request if available
         // Otherwise, try to use the user's company field for organization name
         let organizationName = requestWithOrg.organizationName || "Unassigned";
-        let organizationId = requestWithOrg.organizationId || null;
+        const organizationId = requestWithOrg.organizationId || null;
 
         // Fallback to user's company if organization data is not in the request
         if (!requestWithOrg.organizationName && user?.company) {
