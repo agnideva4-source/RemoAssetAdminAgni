@@ -456,8 +456,45 @@ export default function DeviceRequestCard({
           </div>
         )}
 
-        {/* Enhanced Review Information - Show prominently for rejected requests */}
-        {(request.reviewedBy ||
+        {/* Quote Rejected Information - Show prominently like buyback */}
+        {request.status === "rejected" && request.quotedPrice && (
+          <div className="space-y-2 pt-3">
+            <div className="bg-red-50 border-red-200 rounded-lg p-3 border">
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-2">
+                  <XCircle className="h-4 w-4 text-red-600" />
+                  <span className="text-sm font-medium text-red-800">
+                    Quote Rejected
+                  </span>
+                </div>
+                <span className="text-lg font-bold text-red-700 line-through">
+                  ${request.quotedPrice.toLocaleString()}
+                </span>
+              </div>
+              {request.quoteNotes && (
+                <div className="text-xs text-red-700 bg-red-100 p-2 rounded border border-red-200 mb-2">
+                  <span className="font-medium">Quote Notes:</span>{" "}
+                  {request.quoteNotes}
+                </div>
+              )}
+              {request.reviewNotes && (
+                <div className="text-xs text-red-700 bg-red-100 p-2 rounded border border-red-200">
+                  <span className="font-medium">Rejection Reason:</span>{" "}
+                  {request.reviewNotes}
+                </div>
+              )}
+              {request.quotedAt && (
+                <div className="text-xs text-red-600 mt-2">
+                  Originally quoted on{" "}
+                  {new Date(request.quotedAt).toLocaleDateString()}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Enhanced Review Information - Show prominently for non-rejected statuses */}
+        {request.status !== "rejected" && (request.reviewedBy ||
           request.reviewNotes ||
           (request.status === "quoted" && request.quotedPrice) ||
           (request.status === "completed" &&
@@ -480,34 +517,25 @@ export default function DeviceRequestCard({
             {request.reviewNotes && (
               <div
                 className={`p-3 rounded-lg border ${
-                  request.status === "rejected"
-                    ? "bg-red-50 border-red-200"
-                    : request.status === "quoted" ||
-                      request.status === "completed"
-                    ? "bg-green-50 border-green-200"
-                    : "bg-gray-50 border-gray-200"
+                  request.status === "quoted" ||
+                  request.status === "completed"
+                  ? "bg-green-50 border-green-200"
+                  : "bg-gray-50 border-gray-200"
                 }`}
               >
                 <div
                   className={`text-xs font-medium mb-1 flex items-center gap-2 ${
-                    request.status === "rejected"
-                      ? "text-red-700"
-                      : request.status === "quoted" ||
-                        request.status === "completed"
-                      ? "text-green-700"
-                      : "text-gray-700"
+                    request.status === "quoted" ||
+                    request.status === "completed"
+                    ? "text-green-700"
+                    : "text-gray-700"
                   }`}
                 >
-                  {request.status === "rejected" && (
-                    <XCircle className="h-3 w-3" />
-                  )}
                   {(request.status === "quoted" ||
                     request.status === "completed") && (
                     <DollarSign className="h-3 w-3" />
                   )}
-                  {request.status === "rejected"
-                    ? "Rejection Reason:"
-                    : request.status === "quoted"
+                  {request.status === "quoted"
                     ? "Quote Details:"
                     : request.status === "completed"
                     ? "Fulfillment Details:"
@@ -515,12 +543,10 @@ export default function DeviceRequestCard({
                 </div>
                 <p
                   className={`text-xs ${
-                    request.status === "rejected"
-                      ? "text-red-800"
-                      : request.status === "quoted" ||
-                        request.status === "completed"
-                      ? "text-green-800"
-                      : "text-gray-600"
+                    request.status === "quoted" ||
+                    request.status === "completed"
+                    ? "text-green-800"
+                    : "text-gray-600"
                   }`}
                 >
                   {request.reviewNotes}
@@ -545,8 +571,8 @@ export default function DeviceRequestCard({
                           {new Date(request.quotedAt).toLocaleDateString()}
                         </div>
                       )}
-                      {/* Show admin notes when quote is provided (quoted) or accepted/rejected */}
-                      {request.quoteNotes && (request.status === "quoted" || request.status === "completed" || request.status === "rejected") && (
+                      {/* Show admin notes when quote is provided (quoted) or completed */}
+                      {request.quoteNotes && (request.status === "quoted" || request.status === "completed") && (
                         <div className="text-xs text-green-700 bg-green-100 p-2 rounded border border-green-200 mt-2">
                           <span className="font-medium">Quote Notes:</span>{" "}
                           {request.quoteNotes}
@@ -582,6 +608,35 @@ export default function DeviceRequestCard({
                   )}
                 </div>
               )}
+          </div>
+        )}
+
+        {/* Show review info for rejected requests without quoted price */}
+        {request.status === "rejected" && !request.quotedPrice && (request.reviewedBy || request.reviewNotes) && (
+          <div className="space-y-2 pt-3">
+            {(request.reviewedBy || request.reviewedAt) && (
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <User className="h-3 w-3" />
+                <span>
+                  Reviewed by{" "}
+                  <span className="font-medium">{request.reviewedBy}</span>
+                  {request.reviewedAt && (
+                    <> on {new Date(request.reviewedAt).toLocaleDateString()}</>
+                  )}
+                </span>
+              </div>
+            )}
+            {request.reviewNotes && (
+              <div className="p-3 rounded-lg border bg-red-50 border-red-200">
+                <div className="text-xs font-medium mb-1 flex items-center gap-2 text-red-700">
+                  <XCircle className="h-3 w-3" />
+                  Rejection Reason:
+                </div>
+                <p className="text-xs text-red-800">
+                  {request.reviewNotes}
+                </p>
+              </div>
+            )}
           </div>
         )}
 
@@ -632,6 +687,21 @@ export default function DeviceRequestCard({
               </div>
             </div>
           )}
+
+        {/* Actions for Rejected Requests - Can provide new quote */}
+        {showActions && request.status === "rejected" && onQuote && (
+          <div className="pt-3">
+            <Button
+              size="sm"
+              variant="outline"
+              className="w-full border-primary text-primary hover:bg-primary/10 transition-all duration-200"
+              onClick={handleQuoteClick}
+            >
+              <DollarSign className="h-4 w-4 mr-2" />
+              Provide New Quote
+            </Button>
+          </div>
+        )}
       </CardContent>
     </Card>
   );

@@ -75,21 +75,29 @@ export default function BuyBack() {
 
   const isLoading = requestsLoading || orgsLoading;
 
-  // Group buyback requests by organization ID
+  // Group buyback requests by organization name
   const requestsByOrganization = useMemo(() => {
     if (!buybackRequests) return {};
 
-    return buybackRequests.reduce((acc, request) => {
-      const orgId = request.organizationId || request.organizationName || "Unassigned";
+    return buybackRequests.reduce(
+      (acc, request) => {
+        const orgName = request.organizationName || "Unassigned";
+        const orgId = orgName; // Use organization name as the key
 
-      if (!acc[orgId]) {
-        acc[orgId] = {
-          requests: [],
-        };
-      }
-      acc[orgId].requests.push(request);
-      return acc;
-    }, {} as Record<string, { requests: typeof buybackRequests }>);
+        if (!acc[orgId]) {
+          acc[orgId] = {
+            name: orgName,
+            requests: [],
+          };
+        }
+        acc[orgId].requests.push(request);
+        return acc;
+      },
+      {} as Record<
+        string,
+        { name: string; requests: typeof buybackRequests }
+      >,
+    );
   }, [buybackRequests]);
 
   // Filter requests based on status and search term
@@ -130,12 +138,7 @@ export default function BuyBack() {
 
       // Only include organizations that have buyback requests matching the filter
       const matchingRequests = buybackRequests?.filter((request) => {
-        // Match by organization ID or name
-        const matchesOrg = 
-          request.organizationId === org.id || 
-          request.organizationName === org.name;
-        
-        if (!matchesOrg) return false;
+        if (request.organizationName !== org.name) return false;
 
         const matchesStatus =
           filterStatus === "all" || request.status === filterStatus;
@@ -436,16 +439,14 @@ export default function BuyBack() {
             {filteredOrganizations.map((org) => {
               const orgRequests =
                 buybackRequests?.filter(
-                  (request) => 
-                    request.organizationId === org.id || 
-                    request.organizationName === org.name
+                  (request) => request.organizationName === org.name,
                 ) || [];
 
               return (
                 <button
                   key={org.id}
                   type="button"
-                  onClick={() => toggleOrgExpansion(org.id)}
+                  onClick={() => toggleOrgExpansion(org.name)}
                   className="group w-full text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-xl transition-all duration-200 hover:scale-[1.02] hover:shadow-xl p-0 border-0 bg-transparent"
                 >
                   <BuybackOrganizationCard
@@ -486,14 +487,14 @@ export default function BuyBack() {
           className="bg-transparent border-0 shadow-none p-0 mt-6"
           data-expanded-requests
         >
-          <CardHeader className="pb-6 p-0 px-0">
+          <CardHeader className="pt-6 px-2">
             <div className="flex items-center justify-between">
               <CardTitle className="flex items-center gap-3">
                 <div className="p-2 rounded-lg bg-primary/20">
                   <Building2 className="h-5 w-5 text-primary" />
                 </div>
                 <span className="text-xl">
-                  {organizations?.find(org => org.id === expandedOrg)?.name || "Organization"}{" "}
+                  {requestsByOrganization[expandedOrg]?.name || "Organization"}{" "}
                   - Buyback Requests
                 </span>
               </CardTitle>
