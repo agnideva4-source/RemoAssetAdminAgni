@@ -135,3 +135,12 @@ export function useRemoveUser() {
     },
   });
 }
+
+// Hook to refresh user management data
+export function useRefreshUserManagement() {
+  const queryClient = useQueryClient();
+
+  return () => {
+    queryClient.invalidateQueries({ queryKey: userManagementKeys.lists() });
+  };
+}
