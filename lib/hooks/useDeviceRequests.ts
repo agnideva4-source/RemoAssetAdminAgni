@@ -12,6 +12,12 @@ import type {
   QuoteResponse,
 } from "@/lib/interface/device-requests";
 import type { User } from "@/lib/interface/users";
+import {
+  extractEmailDataFromRequest,
+  getUserEmailFromUserId,
+  sendQuoteEmail,
+  sendRejectionEmail,
+} from "@/lib/services/emailService";
 
 // Query keys for consistent caching
 export const deviceRequestKeys = {
@@ -116,6 +122,7 @@ export function useUpdateDeviceRequestStatus() {
       quoteValidUntil,
       quotedAt,
       quotedBy,
+      request: _request, // Not used in mutationFn but needed in type
     }: {
       requestId: string;
       status: "pending" | "rejected" | "completed" | "quoted";
@@ -126,6 +133,7 @@ export function useUpdateDeviceRequestStatus() {
       quoteValidUntil?: string;
       quotedAt?: string;
       quotedBy?: string;
+      request?: DeviceRequestWithUser; // Optional: full request data for email sending
     }) => {
       const body = {
         status,
@@ -157,6 +165,7 @@ export function useUpdateDeviceRequestStatus() {
       quoteValidUntil,
       quotedAt,
       quotedBy,
+      request: _request, // Not used in onMutate but needed in type
     }) => {
       // Cancel outgoing refetches
       await queryClient.cancelQueries({ queryKey: deviceRequestKeys.lists() });
@@ -214,7 +223,7 @@ export function useUpdateDeviceRequestStatus() {
 
       toast.error(errorMessage);
     },
-    onSuccess: (_data, variables) => {
+    onSuccess: async (_data, variables) => {
       toast.success(
         `Device request ${
           variables.status === "rejected"
@@ -224,6 +233,59 @@ export function useUpdateDeviceRequestStatus() {
               : "updated"
         } successfully!`,
       );
+
+      // Send email notification if request was rejected
+      if (variables.status === "rejected" && variables.request) {
+        const request = variables.request;
+
+        if (!request.userId) {
+          console.error(
+            `Rejection email: userId is missing for requestId: ${variables.requestId}`,
+          );
+        } else {
+          console.log(
+            `Rejection email: Attempting to send email for requestId: ${variables.requestId}, userId: ${request.userId}`,
+          );
+          // Send email asynchronously without blocking
+          getUserEmailFromUserId(request.userId)
+            .then(async (userEmail) => {
+              if (!userEmail) {
+                console.error(
+                  `Rejection email: Could not retrieve user email for userId: ${request.userId}`,
+                );
+                return Promise.resolve({ success: false });
+              }
+              console.log(
+                `Rejection email: Retrieved user email: ${userEmail} for userId: ${request.userId}`,
+              );
+              const emailData = await extractEmailDataFromRequest(
+                request,
+                userEmail,
+              );
+              return sendRejectionEmail({
+                ...emailData,
+                rejectionReason: variables.reviewNotes || "Request rejected",
+                reviewedBy: "Admin",
+                reviewedAt: variables.reviewedAt || new Date().toISOString(),
+              });
+            })
+            .then((result) => {
+              if (result.success) {
+                console.log("Rejection email sent successfully");
+              } else {
+                console.error("Rejection email failed to send");
+              }
+            })
+            .catch((error) => {
+              // Silently handle email errors - don't affect main flow
+              console.error("Failed to send rejection email:", error);
+            });
+        }
+      } else if (variables.status === "rejected" && !variables.request) {
+        console.warn(
+          `Rejection email: Request data not provided for requestId: ${variables.requestId}. Email will not be sent.`,
+        );
+      }
 
       // Invalidate and refetch to ensure we have the latest data
       queryClient.invalidateQueries({ queryKey: deviceRequestKeys.lists() });
@@ -251,7 +313,7 @@ export function useSendQuote() {
       };
 
       const response = await apiClient.patch<QuoteResponse>(
-        `/devices/request/${quoteData.requestId}/quote`,
+        `/devices/request/${quoteData.requestId}/status`,
         body,
       );
 
@@ -304,8 +366,65 @@ export function useSendQuote() {
 
       toast.error(errorMessage);
     },
-    onSuccess: (_data, variables) => {
+    onSuccess: async (_data, variables) => {
       toast.success(`Quote of $${variables.quotedPrice} sent successfully!`);
+
+      // Send email notification for quote
+      if (variables.request) {
+        const request = variables.request;
+
+        if (!request.userId) {
+          console.error(
+            `Quote email: userId is missing for requestId: ${variables.requestId}`,
+          );
+        } else {
+          console.log(
+            `Quote email: Attempting to send email for requestId: ${variables.requestId}, userId: ${request.userId}`,
+          );
+          // Send email asynchronously without blocking
+          getUserEmailFromUserId(request.userId)
+            .then(async (userEmail) => {
+              if (!userEmail) {
+                console.error(
+                  `Quote email: Could not retrieve user email for userId: ${request.userId}`,
+                );
+                return Promise.resolve({ success: false });
+              }
+              console.log(
+                `Quote email: Retrieved user email: ${userEmail} for userId: ${request.userId}`,
+              );
+              const emailData = await extractEmailDataFromRequest(
+                request,
+                userEmail,
+              );
+              return sendQuoteEmail({
+                ...emailData,
+                quotedPrice: variables.quotedPrice,
+                quoteNotes: variables.quoteNotes,
+                quoteValidUntil: variables.quoteValidUntil,
+                quotedBy: variables.quotedBy || "Admin",
+                quotedAt: variables.quotedAt || new Date().toISOString(),
+                isRequoted: request.status === "rejected", // Check if this was previously rejected
+                viewQuoteUrl: `https://dev.d1p57wkvj2uutb.amplifyapp.com/order-requests/${request.id}`,
+              });
+            })
+            .then((result) => {
+              if (result.success) {
+                console.log("Quote email sent successfully");
+              } else {
+                console.error("Quote email failed to send");
+              }
+            })
+            .catch((error) => {
+              // Silently handle email errors - don't affect main flow
+              console.error("Failed to send quote email:", error);
+            });
+        }
+      } else {
+        console.warn(
+          `Quote email: Request data not provided for requestId: ${variables.requestId}. Email will not be sent.`,
+        );
+      }
 
       // Invalidate and refetch to ensure we have the latest data
       queryClient.invalidateQueries({ queryKey: deviceRequestKeys.lists() });

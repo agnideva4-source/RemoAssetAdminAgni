@@ -28,6 +28,7 @@ interface QuoteModalProps {
     quotedPrice: number;
     quoteValidUntil?: string;
     quoteNotes?: string;
+    request?: DeviceRequestWithUser;
   }) => void;
   onClose: () => void;
   isLoading?: boolean;
@@ -96,6 +97,7 @@ export default function QuoteModal({
       quotedPrice: price,
       quoteValidUntil: quoteValidUntil ? new Date(quoteValidUntil).toISOString() : undefined,
       quoteNotes: quoteNotes.trim() || undefined,
+      request: request, // Pass full request data for email
     });
 
     onClose();

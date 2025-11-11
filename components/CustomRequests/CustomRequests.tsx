@@ -29,6 +29,7 @@ import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import {
   useDeviceRequests,
+  useSendQuote,
   useUpdateDeviceRequestStatus,
 } from "@/lib/hooks/useDeviceRequests";
 import { useDevices } from "@/lib/hooks/useDevices";
@@ -69,6 +70,7 @@ export default function CustomRequests() {
   const { data: organizations, isLoading: orgsLoading } = useOrganizations();
   const { isLoading: devicesLoading } = useDevices();
   const updateStatus = useUpdateDeviceRequestStatus();
+  const sendQuote = useSendQuote();
 
   const isLoading = requestsLoading || orgsLoading || devicesLoading;
 
@@ -168,14 +170,18 @@ export default function CustomRequests() {
     quotedPrice: number;
     quoteValidUntil?: string;
     quoteNotes?: string;
+    request?: DeviceRequestWithUser;
   }) => {
-    updateStatus.mutate({
+    // Find the request from selectedRequest or from customDeviceRequests
+    const requestToUse = quoteData.request || selectedRequest || undefined;
+
+    sendQuote.mutate({
       requestId: quoteData.requestId,
-      status: "quoted",
       quotedPrice: quoteData.quotedPrice,
       quoteValidUntil: quoteData.quoteValidUntil,
       quoteNotes: quoteData.quoteNotes,
       quotedBy: "Admin",
+      request: requestToUse, // Pass full request data for email
     });
   };
 
@@ -190,6 +196,7 @@ export default function CustomRequests() {
         requestId: selectedRequestForReject.id,
         status: "rejected",
         reviewNotes: rejectionReason.trim() || "Request rejected by admin",
+        request: selectedRequestForReject, // Pass full request data for email
       });
       setSelectedRequestForReject(null);
       setRejectionReason("");
@@ -623,7 +630,7 @@ export default function CustomRequests() {
               request={selectedRequest}
               onSendQuote={handleSendQuote}
               onClose={() => setSelectedRequest(null)}
-              isLoading={updateStatus.isPending}
+              isLoading={sendQuote.isPending}
             />
           )}
         </DialogContent>
