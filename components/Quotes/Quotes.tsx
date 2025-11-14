@@ -1,5 +1,8 @@
 "use client";
 
+import { Eye, Search } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -13,9 +16,6 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useQuotes } from "@/lib/hooks/useQuotes";
-import { Eye, Search } from "lucide-react";
-import Link from "next/link";
-import { useState } from "react";
 
 const statusColors = {
   draft: "bg-yellow-100 text-yellow-800 border-yellow-300",
@@ -71,7 +71,7 @@ export default function Quotes() {
   // Calculate validity (days remaining or "Expired")
   const getValidity = (quoteDate: string, validity: string) => {
     const quoteDateObj = new Date(quoteDate);
-    const validityDays = parseInt(validity.replace(/\D/g, "")) || 15;
+    const validityDays = parseInt(validity.replace(/\D/g, ""), 10) || 15;
     const expiryDate = new Date(quoteDateObj);
     expiryDate.setDate(expiryDate.getDate() + validityDays);
     const today = new Date();

@@ -3,10 +3,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { FiFilePlus } from "react-icons/fi";
 import { PiInvoice } from "react-icons/pi";
-import { useQuotes } from "@/lib/hooks/useQuotes";
 import Quotes from "@/components/Quotes/Quotes";
 import QuotesHeader from "@/components/Quotes/QuotesHeader";
 import { Button } from "@/components/ui/button";
+import { useQuotes } from "@/lib/hooks/useQuotes";
 
 export default function QuotesPage() {
   const { data: quotes, isLoading } = useQuotes();

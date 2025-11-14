@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
-import { fetchQuoteById } from "@/lib/api/quotes";
 import QuotePreview from "@/components/Quotes/QuotePreview/QuotePreview";
+import { fetchQuoteById } from "@/lib/api/quotes";
 
 interface QuotePreviewPageProps {
   params: Promise<{ id: string }>;
