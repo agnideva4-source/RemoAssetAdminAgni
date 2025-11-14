@@ -1,6 +1,63 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import QuoteForm from "./CreateQuotesComponents/QuoteForm";
+import QuoteInvoice from "./CreateQuotesComponents/QuoteInvoice";
+import {
+  QuoteFormValues,
+  quoteFormSchema,
+} from "./CreateQuotesComponents/quoteFormSchema";
+import { Roboto } from "next/font/google";
+import { Button } from "@/components/ui/button";
+import { FaArrowLeft } from "react-icons/fa6";
+
+const roboto = Roboto({
+  weight: ["400", "500", "700"],
+  subsets: ["latin"],
+});
 
 export default function CreateQuotes() {
+  const form = useForm<QuoteFormValues>({
+    resolver: zodResolver(quoteFormSchema),
+    defaultValues: {
+      clientName: "",
+      emailAddress: "",
+      address: "",
+      cityState: "",
+      organizationName: "",
+      contactNumber: "",
+      country: "",
+      quoteValidity: "",
+      lineItems: [
+        {
+          type: "",
+          description: "",
+          qty: undefined,
+          pricePerUnit: undefined,
+        },
+      ],
+      description: "",
+    },
+  });
+
   return (
-    <div>CreateQuotes</div>
-  )
+    <div>
+      <div className="flex justify-between items-center">
+        <h1 className={`${roboto.className} text-xl font-semibold mb-6`}>
+          Create New Quote
+        </h1>
+
+        <Button>
+          <FaArrowLeft />
+          Back to list
+        </Button>
+      </div>
+
+      <div className="flex justify-between items-start gap-4">
+        <QuoteForm form={form} />
+        <QuoteInvoice form={form} />
+      </div>
+    </div>
+  );
 }
