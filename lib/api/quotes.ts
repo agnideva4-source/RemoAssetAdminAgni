@@ -1,6 +1,40 @@
 import type { QuoteFormValues } from "@/components/Quotes/CreateQuotes/CreateQuotesComponents/quoteFormSchema";
 import apiClient from "./client";
 
+export interface Quote {
+  id: string;
+  quoteId: string;
+  clientName: string;
+  emailAddress: string;
+  address: string;
+  cityState: string;
+  organizationName: string;
+  contactNumber: string;
+  country: string;
+  quoteValidity: string;
+  quoteDate: string;
+  description?: string;
+  lineItems: Array<{
+    type: string;
+    description?: string;
+    qty?: number | null;
+    pricePerUnit?: number | null;
+  }>;
+  subtotal?: number;
+  tax?: number;
+  taxAmount?: number;
+  grandTotal: number;
+  status: "draft" | "sent" | "accepted" | "rejected";
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface QuotesListResponse {
+  success: boolean;
+  data: Quote[];
+  message?: string;
+}
+
 export interface SaveQuotePayload {
   // Client Details
   clientName: string;
@@ -47,38 +81,8 @@ export interface SaveQuoteResponse {
   message?: string;
 }
 
-/**
- * Save a quote to the database
- * 
- * Endpoint: POST /api/quotes
- * 
- * Expected Payload:
- * {
- *   clientName: string,
- *   emailAddress: string,
- *   address: string,
- *   cityState: string,
- *   organizationName: string,
- *   contactNumber: string,
- *   country: string,
- *   quoteValidity: string,
- *   quoteDate?: string (ISO date),
- *   lineItems: Array<{
- *     type: string,
- *     description?: string,
- *     qty?: number | null,
- *     pricePerUnit?: number | null
- *   }>,
- *   description?: string,
- *   subtotal?: number,
- *   tax?: number,
- *   taxAmount?: number,
- *   grandTotal?: number,
- *   status?: "draft" | "sent" | "accepted" | "rejected"
- * }
- */
 export const saveQuote = async (
-  data: QuoteFormValues,
+  data: QuoteFormValues
 ): Promise<SaveQuoteResponse> => {
   // Calculate totals
   const lineItems = data.lineItems || [];
@@ -117,10 +121,25 @@ export const saveQuote = async (
   };
 
   const response = await apiClient.post<SaveQuoteResponse>(
-    "/api/quotes",
-    payload,
+    "/quote-admin",
+    payload
   );
 
   return response.data;
 };
 
+/**
+ * Fetch all quotes from the API
+ *
+ * Endpoint: GET /api/quote-admin
+ * Full URL: http://localhost:4000/api/quote-admin/
+ */
+export const fetchQuotes = async (): Promise<Quote[]> => {
+  const response = await apiClient.get<QuotesListResponse>("/quote-admin");
+
+  if (response.data.success) {
+    return response.data.data;
+  }
+
+  throw new Error(response.data.message || "Failed to fetch quotes");
+};

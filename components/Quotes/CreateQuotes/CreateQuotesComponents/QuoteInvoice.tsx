@@ -3,7 +3,7 @@
 import { Download, Save } from "lucide-react";
 import type { UseFormReturn } from "react-hook-form";
 import { Button } from "@/components/ui/button";
-import { useSaveQuote } from "@/lib/hooks/useSaveQuote";
+import { useSaveQuote } from "@/lib/hooks/useQuotes";
 import type { QuoteFormValues } from "./quoteFormSchema";
 import { useDownloadQuotePDF } from "./useDownloadQuotePDF";
 
