@@ -11,6 +11,7 @@ import {
 import { Roboto } from "next/font/google";
 import { Button } from "@/components/ui/button";
 import { FaArrowLeft } from "react-icons/fa6";
+import { useRouter } from "next/navigation";
 
 const roboto = Roboto({
   weight: ["400", "500", "700"],
@@ -18,6 +19,8 @@ const roboto = Roboto({
 });
 
 export default function CreateQuotes() {
+  const router = useRouter();
+
   const form = useForm<QuoteFormValues>({
     resolver: zodResolver(quoteFormSchema),
     defaultValues: {
@@ -48,7 +51,7 @@ export default function CreateQuotes() {
           Create New Quote
         </h1>
 
-        <Button>
+        <Button onClick={() => router.back()}>
           <FaArrowLeft />
           Back to list
         </Button>
