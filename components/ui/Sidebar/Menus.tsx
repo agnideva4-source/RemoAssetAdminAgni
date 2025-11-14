@@ -39,7 +39,7 @@ export default function Menus({ isExpanded }: MenusProps) {
                       }`}
                       title={!isExpanded ? menu.title : undefined}
                     >
-                      <menu.icon className="text-lg flex-shrink-0" />
+                      <menu.icon className="text-lg shrink-0" />
                       {isExpanded && (
                         <div className="flex items-center gap-2 overflow-hidden whitespace-nowrap">
                           <span>{menu.title}</span>

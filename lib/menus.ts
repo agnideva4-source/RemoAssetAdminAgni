@@ -1,6 +1,7 @@
 import { LuWrench } from "react-icons/lu";
 import { MdDevices, MdShoppingCart } from "react-icons/md";
 import { RiFileListLine } from "react-icons/ri";
+import { TbFileInvoice } from "react-icons/tb";
 
 export const Menus = [
   {
@@ -26,6 +27,11 @@ export const Menus = [
         title: "Settings",
         href: "/settings",
         icon: LuWrench,
+      },
+      {
+        title: "Quotes",
+        href: "/quotes",
+        icon: TbFileInvoice,
       },
     ],
   },
