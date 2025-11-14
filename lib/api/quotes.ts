@@ -131,7 +131,7 @@ export const saveQuote = async (
 /**
  * Fetch all quotes from the API
  *
- * Endpoint: GET /api/quote-admin
+ * Endpoint: GET /quote-admin
  * Full URL: http://localhost:4000/api/quote-admin/
  */
 export const fetchQuotes = async (): Promise<Quote[]> => {
@@ -142,4 +142,32 @@ export const fetchQuotes = async (): Promise<Quote[]> => {
   }
 
   throw new Error(response.data.message || "Failed to fetch quotes");
+};
+
+/**
+ * Fetch a single quote by ID (Server-side compatible)
+ * This function can be used in both client and server components
+ *
+ * Endpoint: GET /quote-admin/:id
+ */
+export const fetchQuoteById = async (id: string): Promise<Quote> => {
+  const API_BASE_URL =
+    process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000";
+
+  // For server-side, use axios directly without interceptors
+  const axios = (await import("axios")).default;
+  const response = await axios.get<{ success: boolean; data: Quote }>(
+    `${API_BASE_URL}/quote-admin/${id}`,
+    {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    }
+  );
+
+  if (response.data.success) {
+    return response.data.data;
+  }
+
+  throw new Error("Failed to fetch quote");
 };

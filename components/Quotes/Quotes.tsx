@@ -1,31 +1,38 @@
 "use client";
 
-import { useState } from "react";
-import { Eye, FileText, Search } from "lucide-react";
-import Link from "next/link";
-import { useQuotes } from "@/lib/hooks/useQuotes";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { useQuotes } from "@/lib/hooks/useQuotes";
+import { Eye, Search } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
 
 const statusColors = {
-  draft: "bg-gray-100 text-gray-800 border-gray-300",
+  draft: "bg-yellow-100 text-yellow-800 border-yellow-300",
   sent: "bg-blue-100 text-blue-800 border-blue-300",
   accepted: "bg-green-100 text-green-800 border-green-300",
   rejected: "bg-red-100 text-red-800 border-red-300",
+  "quote-provided": "bg-green-100 text-green-800 border-green-300",
+  "under-review": "bg-blue-100 text-blue-800 border-blue-300",
 };
 
-const statusLabels = {
+const statusLabels: Record<string, string> = {
   draft: "Draft",
   sent: "Sent",
   accepted: "Accepted",
   rejected: "Rejected",
+  "quote-provided": "Quote Provided",
+  "under-review": "Under Review",
 };
 
 export default function Quotes() {
@@ -36,10 +43,11 @@ export default function Quotes() {
   const filteredQuotes =
     quotes?.filter(
       (quote) =>
-        quote.clientName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        quote.organizationName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        quote.quoteId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        quote.emailAddress.toLowerCase().includes(searchTerm.toLowerCase())
+        quote.organizationName
+          ?.toLowerCase()
+          .includes(searchTerm.toLowerCase()) ||
+        quote.quoteId?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        quote.id?.toLowerCase().includes(searchTerm.toLowerCase())
     ) || [];
 
   // Format currency
@@ -51,13 +59,32 @@ export default function Quotes() {
     }).format(amount);
   };
 
-  // Format date
+  // Format date as "DD MMM YYYY" (e.g., "01 Nov 2025")
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString("en-US", {
+    return new Date(dateString).toLocaleDateString("en-GB", {
+      day: "2-digit",
       month: "short",
-      day: "numeric",
       year: "numeric",
     });
+  };
+
+  // Calculate validity (days remaining or "Expired")
+  const getValidity = (quoteDate: string, validity: string) => {
+    const quoteDateObj = new Date(quoteDate);
+    const validityDays = parseInt(validity.replace(/\D/g, "")) || 15;
+    const expiryDate = new Date(quoteDateObj);
+    expiryDate.setDate(expiryDate.getDate() + validityDays);
+    const today = new Date();
+    const diffTime = expiryDate.getTime() - today.getTime();
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+    if (diffDays < 0) {
+      return "Expired";
+    }
+    if (diffDays === 0) {
+      return "Expires today";
+    }
+    return `${diffDays} ${diffDays === 1 ? "day" : "days"}`;
   };
 
   if (isLoading) {
@@ -89,111 +116,116 @@ export default function Quotes() {
         <div className="relative flex-1 max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Search quotes by client, organization, quote ID, or email..."
+            placeholder="Search quotes by organization or quote ID..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-10"
           />
         </div>
         <div className="text-sm text-muted-foreground">
-          {filteredQuotes.length} {filteredQuotes.length === 1 ? "quote" : "quotes"}
+          {filteredQuotes.length}{" "}
+          {filteredQuotes.length === 1 ? "quote" : "quotes"}
         </div>
       </div>
 
       {/* Quotes Table */}
       {filteredQuotes.length > 0 ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>All Quotes</CardTitle>
-          </CardHeader>
+        <Card className="bg-white rounded-lg">
           <CardContent className="p-0">
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead>
-                  <tr className="border-b bg-gray-50/50">
-                    <th className="text-left p-4 text-sm font-semibold text-gray-900">
-                      Quote ID
-                    </th>
-                    <th className="text-left p-4 text-sm font-semibold text-gray-900">
-                      Client
-                    </th>
-                    <th className="text-left p-4 text-sm font-semibold text-gray-900">
-                      Organization
-                    </th>
-                    <th className="text-left p-4 text-sm font-semibold text-gray-900">
-                      Email
-                    </th>
-                    <th className="text-right p-4 text-sm font-semibold text-gray-900">
-                      Grand Total
-                    </th>
-                    <th className="text-left p-4 text-sm font-semibold text-gray-900">
-                      Status
-                    </th>
-                    <th className="text-left p-4 text-sm font-semibold text-gray-900">
-                      Date
-                    </th>
-                    <th className="text-left p-4 text-sm font-semibold text-gray-900">
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredQuotes.map((quote) => (
-                    <tr
-                      key={quote.id}
-                      className="border-b hover:bg-gray-50/50 transition-colors"
-                    >
-                      <td className="p-4">
-                        <div className="font-medium text-sm">{quote.quoteId}</div>
-                      </td>
-                      <td className="p-4">
-                        <div className="text-sm">{quote.clientName}</div>
-                      </td>
-                      <td className="p-4">
-                        <div className="text-sm">{quote.organizationName}</div>
-                      </td>
-                      <td className="p-4">
-                        <div className="text-sm text-muted-foreground">
-                          {quote.emailAddress}
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="p-4 text-sm font-semibold text-gray-900">
+                    Quote ID
+                  </TableHead>
+                  <TableHead className="p-4 text-sm font-semibold text-gray-900">
+                    Organization
+                  </TableHead>
+                  <TableHead className="p-4 text-right text-sm font-semibold text-gray-900">
+                    Total Value
+                  </TableHead>
+                  <TableHead className="p-4 text-sm font-semibold text-gray-900">
+                    Status
+                  </TableHead>
+                  <TableHead className="p-4 text-sm font-semibold text-gray-900">
+                    Quote Dated
+                  </TableHead>
+                  <TableHead className="p-4 text-sm font-semibold text-gray-900">
+                    Validity
+                  </TableHead>
+                  <TableHead className="p-4 text-sm font-semibold text-gray-900">
+                    Actions
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredQuotes.map((quote) => {
+                  const validity = getValidity(
+                    quote.quoteDate || quote.createdAt,
+                    quote.quoteValidity
+                  );
+                  return (
+                    <TableRow key={quote.id}>
+                      <TableCell className="p-4">
+                        <div className="font-medium text-sm">
+                          #
+                          {quote.quoteId?.replace(/^#/, "") ||
+                            quote.id ||
+                            "N/A"}
                         </div>
-                      </td>
-                      <td className="p-4 text-right">
+                      </TableCell>
+                      <TableCell className="p-4">
+                        <div className="text-sm">{quote.organizationName}</div>
+                      </TableCell>
+                      <TableCell className="p-4 text-right">
                         <div className="font-semibold text-sm">
                           {formatCurrency(quote.grandTotal)}
                         </div>
-                      </td>
-                      <td className="p-4">
+                      </TableCell>
+                      <TableCell className="p-4">
                         <Badge
                           variant="outline"
-                          className={`${statusColors[quote.status]} text-xs`}
+                          className={`${
+                            statusColors[quote.status] || statusColors.draft
+                          } text-xs rounded-full px-3 py-1`}
                         >
-                          {statusLabels[quote.status]}
+                          {statusLabels[quote.status] || quote.status}
                         </Badge>
-                      </td>
-                      <td className="p-4">
-                        <div className="text-sm text-muted-foreground">
+                      </TableCell>
+                      <TableCell className="p-4">
+                        <div className="text-sm text-gray-700">
                           {formatDate(quote.quoteDate || quote.createdAt)}
                         </div>
-                      </td>
-                      <td className="p-4">
-                        <div className="flex items-center gap-2">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            asChild
-                          >
-                            <Link href={`/quotes/${quote.id}`}>
-                              <Eye className="h-4 w-4 mr-1" />
-                              View
-                            </Link>
-                          </Button>
+                      </TableCell>
+                      <TableCell className="p-4">
+                        <div
+                          className={`text-sm ${
+                            validity === "Expired"
+                              ? "text-red-600"
+                              : "text-gray-700"
+                          }`}
+                        >
+                          {validity}
                         </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                      </TableCell>
+                      <TableCell className="p-4">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="text-primary-orange hover:text-primary-orange/90 border-primary-orange/20 hover:border-primary-orange/40"
+                          asChild
+                        >
+                          <Link href={`/quotes/${quote.id}/preview`}>
+                            <Eye className="h-4 w-4 mr-1" />
+                            Preview
+                          </Link>
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
           </CardContent>
         </Card>
       ) : (
