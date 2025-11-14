@@ -1,11 +1,11 @@
 "use client";
-import Quotes from "@/components/Quotes/Quotes";
-import QuotesHeader from "@/components/Quotes/QuotesHeader";
-import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import Link from "next/link";
 import { FiFilePlus } from "react-icons/fi";
 import { PiInvoice } from "react-icons/pi";
+import Quotes from "@/components/Quotes/Quotes";
+import QuotesHeader from "@/components/Quotes/QuotesHeader";
+import { Button } from "@/components/ui/button";
 
 export default function QuotesPage() {
   return (

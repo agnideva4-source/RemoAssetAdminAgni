@@ -1,8 +1,7 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus, Trash2 } from "lucide-react";
-import { useFieldArray, UseFormReturn } from "react-hook-form";
+import { type UseFormReturn, useFieldArray } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -14,7 +13,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { QuoteFormValues, quoteFormSchema } from "./quoteFormSchema";
+import type { QuoteFormValues } from "./quoteFormSchema";
 
 interface QuoteFormProps {
   form: UseFormReturn<QuoteFormValues>;
@@ -237,7 +236,7 @@ export default function QuoteForm({ form }: QuoteFormProps) {
                                   field.onChange(undefined);
                                 } else {
                                   const numValue = Number(value);
-                                  if (!isNaN(numValue)) {
+                                  if (!Number.isNaN(numValue)) {
                                     field.onChange(numValue);
                                   }
                                 }
@@ -273,7 +272,7 @@ export default function QuoteForm({ form }: QuoteFormProps) {
                                   field.onChange(undefined);
                                 } else {
                                   const numValue = Number(value);
-                                  if (!isNaN(numValue)) {
+                                  if (!Number.isNaN(numValue)) {
                                     field.onChange(numValue);
                                   }
                                 }

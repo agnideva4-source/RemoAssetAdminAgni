@@ -1,0 +1,126 @@
+import type { QuoteFormValues } from "@/components/Quotes/CreateQuotes/CreateQuotesComponents/quoteFormSchema";
+import apiClient from "./client";
+
+export interface SaveQuotePayload {
+  // Client Details
+  clientName: string;
+  emailAddress: string;
+  address: string;
+  cityState: string;
+  organizationName: string;
+  contactNumber: string;
+  country: string;
+
+  // Quote Details
+  quoteValidity: string;
+  quoteDate?: string; // ISO date string
+
+  // Line Items
+  lineItems: Array<{
+    type: string;
+    description?: string;
+    qty?: number | null;
+    pricePerUnit?: number | null;
+  }>;
+
+  // Description/Notes
+  description?: string;
+
+  // Calculated fields (optional, can be calculated on backend too)
+  subtotal?: number;
+  tax?: number;
+  taxAmount?: number;
+  grandTotal?: number;
+
+  // Status
+  status?: "draft" | "sent" | "accepted" | "rejected";
+}
+
+export interface SaveQuoteResponse {
+  success: boolean;
+  data: {
+    id: string;
+    quoteId: string;
+    createdAt: string;
+    updatedAt: string;
+  };
+  message?: string;
+}
+
+/**
+ * Save a quote to the database
+ * 
+ * Endpoint: POST /api/quotes
+ * 
+ * Expected Payload:
+ * {
+ *   clientName: string,
+ *   emailAddress: string,
+ *   address: string,
+ *   cityState: string,
+ *   organizationName: string,
+ *   contactNumber: string,
+ *   country: string,
+ *   quoteValidity: string,
+ *   quoteDate?: string (ISO date),
+ *   lineItems: Array<{
+ *     type: string,
+ *     description?: string,
+ *     qty?: number | null,
+ *     pricePerUnit?: number | null
+ *   }>,
+ *   description?: string,
+ *   subtotal?: number,
+ *   tax?: number,
+ *   taxAmount?: number,
+ *   grandTotal?: number,
+ *   status?: "draft" | "sent" | "accepted" | "rejected"
+ * }
+ */
+export const saveQuote = async (
+  data: QuoteFormValues,
+): Promise<SaveQuoteResponse> => {
+  // Calculate totals
+  const lineItems = data.lineItems || [];
+  const subtotal = lineItems.reduce((sum, item) => {
+    const qty = item.qty ?? 0;
+    const price = item.pricePerUnit ?? 0;
+    return sum + qty * price;
+  }, 0);
+  const tax = 0; // Tax percentage (can be made configurable)
+  const taxAmount = (subtotal * tax) / 100;
+  const grandTotal = subtotal + taxAmount;
+
+  // Prepare payload
+  const payload: SaveQuotePayload = {
+    clientName: data.clientName,
+    emailAddress: data.emailAddress,
+    address: data.address,
+    cityState: data.cityState,
+    organizationName: data.organizationName,
+    contactNumber: data.contactNumber,
+    country: data.country,
+    quoteValidity: data.quoteValidity,
+    quoteDate: new Date().toISOString(),
+    lineItems: data.lineItems.map((item) => ({
+      type: item.type,
+      description: item.description,
+      qty: item.qty ?? null,
+      pricePerUnit: item.pricePerUnit ?? null,
+    })),
+    description: data.description,
+    subtotal,
+    tax,
+    taxAmount,
+    grandTotal,
+    status: "draft", // Default status
+  };
+
+  const response = await apiClient.post<SaveQuoteResponse>(
+    "/api/quotes",
+    payload,
+  );
+
+  return response.data;
+};
+

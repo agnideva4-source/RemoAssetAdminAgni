@@ -1,6 +1,6 @@
 import { Document, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
-import React from "react";
-import { QuoteFormValues } from "./quoteFormSchema";
+import type React from "react";
+import type { QuoteFormValues } from "./quoteFormSchema";
 
 const styles = StyleSheet.create({
   page: {
@@ -214,8 +214,9 @@ export const QuotePDFDocument: React.FC<QuotePDFDocumentProps> = ({
               const qty = item.qty ?? 0;
               const price = item.pricePerUnit ?? 0;
               const itemTotal = qty * price;
+              const itemKey = `${item.type}-${index}-${qty}-${price}`;
               return (
-                <View key={index} style={styles.tableRow}>
+                <View key={itemKey} style={styles.tableRow}>
                   <View style={styles.colDescription}>
                     <Text style={styles.itemType}>{item.type || "Item"}</Text>
                     {item.description && (

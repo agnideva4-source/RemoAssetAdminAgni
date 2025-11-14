@@ -1,9 +1,10 @@
 "use client";
 
 import { Download, Save } from "lucide-react";
-import { UseFormReturn } from "react-hook-form";
+import type { UseFormReturn } from "react-hook-form";
 import { Button } from "@/components/ui/button";
-import { QuoteFormValues } from "./quoteFormSchema";
+import { useSaveQuote } from "@/lib/hooks/useSaveQuote";
+import type { QuoteFormValues } from "./quoteFormSchema";
 import { useDownloadQuotePDF } from "./useDownloadQuotePDF";
 
 interface QuoteInvoiceProps {
@@ -14,6 +15,7 @@ export default function QuoteInvoice({ form }: QuoteInvoiceProps) {
   // Watch all form values for real-time updates
   const formValues = form.watch();
   const { downloadPDF } = useDownloadQuotePDF();
+  const saveQuoteMutation = useSaveQuote();
 
   const handleDownloadPDF = async () => {
     try {
@@ -22,6 +24,16 @@ export default function QuoteInvoice({ form }: QuoteInvoiceProps) {
       console.error("Failed to download PDF:", error);
       // You can add a toast notification here if needed
     }
+  };
+
+  const handleSave = async () => {
+    // Validate form before saving
+    const isValid = await form.trigger();
+    if (!isValid) {
+      return;
+    }
+
+    saveQuoteMutation.mutate(formValues);
   };
 
   // Calculate totals
@@ -127,10 +139,14 @@ export default function QuoteInvoice({ form }: QuoteInvoiceProps) {
                 const price = item.pricePerUnit ?? 0;
                 const itemTotal = qty * price;
                 const isLastItem = index === lineItems.length - 1;
+                // Create a unique key from item properties
+                const itemKey = `${item.type}-${index}-${item.qty ?? "null"}-${
+                  item.pricePerUnit ?? "null"
+                }`;
 
                 return (
                   <tr
-                    key={index}
+                    key={itemKey}
                     className={`text-sm ${isLastItem ? "" : "border-b"}`}
                   >
                     <td className="py-3">
@@ -202,9 +218,9 @@ export default function QuoteInvoice({ form }: QuoteInvoiceProps) {
           Download PDF
         </Button>
 
-        <Button>
+        <Button onClick={handleSave} disabled={saveQuoteMutation.isPending}>
           <Save className="h-4 w-4 mr-2" />
-          Save
+          {saveQuoteMutation.isPending ? "Saving..." : "Save"}
         </Button>
       </div>
     </div>

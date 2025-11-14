@@ -1,6 +1,6 @@
 import { pdf } from "@react-pdf/renderer";
-import { QuoteFormValues } from "./quoteFormSchema";
 import { QuotePDFDocument } from "./QuotePDFDocument";
+import type { QuoteFormValues } from "./quoteFormSchema";
 
 export const useDownloadQuotePDF = () => {
   const downloadPDF = async (data: QuoteFormValues, quoteId?: string) => {
