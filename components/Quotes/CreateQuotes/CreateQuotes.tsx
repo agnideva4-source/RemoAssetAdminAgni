@@ -23,6 +23,8 @@ export default function CreateQuotes() {
 
   const form = useForm<QuoteFormValues>({
     resolver: zodResolver(quoteFormSchema),
+    mode: "onChange",
+    reValidateMode: "onChange",
     defaultValues: {
       clientName: "",
       emailAddress: "",
