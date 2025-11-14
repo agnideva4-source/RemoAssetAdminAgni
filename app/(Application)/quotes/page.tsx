@@ -1,6 +1,10 @@
+"use client";
 import Quotes from "@/components/Quotes/Quotes";
 import QuotesHeader from "@/components/Quotes/QuotesHeader";
+import { Button } from "@/components/ui/button";
 import Image from "next/image";
+import Link from "next/link";
+import { FiFilePlus } from "react-icons/fi";
 import { PiInvoice } from "react-icons/pi";
 
 export default function QuotesPage() {
@@ -9,8 +13,9 @@ export default function QuotesPage() {
       <QuotesHeader />
       <Quotes />
 
+      {/* Negative Screen */}
       <div className="flex flex-col justify-center items-center bg-white border rounded-lg p-6">
-        <div className="space-y-2 flex flex-col justify-center items-center">
+        <div className="space-y-1 flex flex-col justify-center items-center">
           <div className="bg-primary-orange/30 rounded-full p-4">
             <PiInvoice className="h-6 w-6 text-primary" />
           </div>
@@ -24,7 +29,20 @@ export default function QuotesPage() {
           </p>
         </div>
 
-        <Image src={"/Quotes/quote.png"} alt="quote" width={100} height={100} />
+        <Image
+          src={"/Quote/quote.png"}
+          alt="quote"
+          width={512}
+          height={512}
+          className="w-[200px] h-[200px] object-contain mt-8"
+        />
+
+        <Link href="/quotes/create-quotes">
+          <Button className="mt-8">
+            <FiFilePlus />
+            Create New Quote
+          </Button>
+        </Link>
       </div>
     </section>
   );

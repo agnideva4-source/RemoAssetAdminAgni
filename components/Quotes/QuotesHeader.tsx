@@ -1,5 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import Link from "next/link";
 import { FiFilePlus, FiMessageSquare } from "react-icons/fi";
 import { PiFileDashed, PiInvoice, PiSealCheck } from "react-icons/pi";
 import { TbFileInvoice } from "react-icons/tb";
@@ -26,10 +27,12 @@ export default function QuotesHeader() {
           </div>
         </div>
 
-        <Button>
-          <FiFilePlus />
-          Create New Quote
-        </Button>
+        <Link href="/quotes/create-quotes">
+          <Button>
+            <FiFilePlus />
+            Create New Quote
+          </Button>
+        </Link>
       </div>
 
       <div className="flex gap-4 font-medium text-[14px] text-[#0A0A0A]">
