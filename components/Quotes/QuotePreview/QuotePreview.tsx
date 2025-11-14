@@ -1,13 +1,11 @@
 "use client";
 
-import { ArrowLeft, Download } from "lucide-react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import type { Quote } from "@/lib/api/quotes";
-import { Button } from "@/components/ui/button";
-import { useDownloadQuotePDF } from "@/components/Quotes/CreateQuotes/CreateQuotesComponents/useDownloadQuotePDF";
-import { QuotePDFDocument } from "@/components/Quotes/CreateQuotes/CreateQuotesComponents/QuotePDFDocument";
 import { pdf } from "@react-pdf/renderer";
+import { ArrowLeft, Download } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { QuotePDFDocument } from "@/components/Quotes/CreateQuotes/CreateQuotesComponents/QuotePDFDocument";
+import { Button } from "@/components/ui/button";
+import type { Quote } from "@/lib/api/quotes";
 
 interface QuotePreviewProps {
   quote: Quote;
@@ -38,7 +36,9 @@ export default function QuotePreview({ quote }: QuotePreviewProps) {
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `Quote-${quoteId}-${new Date().toISOString().split("T")[0]}.pdf`;
+      link.download = `Quote-${quoteId}-${
+        new Date().toISOString().split("T")[0]
+      }.pdf`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -68,11 +68,13 @@ export default function QuotePreview({ quote }: QuotePreviewProps) {
 
   // Calculate totals
   const lineItems = quote.lineItems || [];
-  const subtotal = quote.subtotal ?? lineItems.reduce((sum, item) => {
-    const qty = item.qty ?? 0;
-    const price = item.pricePerUnit ?? 0;
-    return sum + qty * price;
-  }, 0);
+  const subtotal =
+    quote.subtotal ??
+    lineItems.reduce((sum, item) => {
+      const qty = item.qty ?? 0;
+      const price = item.pricePerUnit ?? 0;
+      return sum + qty * price;
+    }, 0);
   const tax = quote.tax ?? 0;
   const taxAmount = quote.taxAmount ?? (subtotal * tax) / 100;
   const grandTotal = quote.grandTotal;
@@ -104,7 +106,9 @@ export default function QuotePreview({ quote }: QuotePreviewProps) {
               <h1 className="text-3xl font-bold">Quote</h1>
               <div className="text-right">
                 <p className="text-sm text-muted-foreground">QUOTE ID:</p>
-                <p className="text-sm font-semibold">#{quote.quoteId?.replace(/^#/, "") || quote.id || "N/A"}</p>
+                <p className="text-sm font-semibold">
+                  #{quote.quoteId?.replace(/^#/, "") || quote.id || "N/A"}
+                </p>
               </div>
             </div>
           </div>
@@ -188,7 +192,10 @@ export default function QuotePreview({ quote }: QuotePreviewProps) {
                   })
                 ) : (
                   <tr>
-                    <td colSpan={4} className="py-8 text-center text-muted-foreground">
+                    <td
+                      colSpan={4}
+                      className="py-8 text-center text-muted-foreground"
+                    >
                       No items added.
                     </td>
                   </tr>
@@ -233,4 +240,3 @@ export default function QuotePreview({ quote }: QuotePreviewProps) {
     </div>
   );
 }
-
