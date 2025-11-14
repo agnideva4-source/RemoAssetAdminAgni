@@ -1,0 +1,228 @@
+"use client";
+
+import { Download, Save } from "lucide-react";
+import type { UseFormReturn } from "react-hook-form";
+import { Button } from "@/components/ui/button";
+import { useSaveQuote } from "@/lib/hooks/useQuotes";
+import type { QuoteFormValues } from "./quoteFormSchema";
+import { useDownloadQuotePDF } from "./useDownloadQuotePDF";
+
+interface QuoteInvoiceProps {
+  form: UseFormReturn<QuoteFormValues>;
+}
+
+export default function QuoteInvoice({ form }: QuoteInvoiceProps) {
+  // Watch all form values for real-time updates
+  const formValues = form.watch();
+  const { downloadPDF } = useDownloadQuotePDF();
+  const saveQuoteMutation = useSaveQuote();
+
+  const handleDownloadPDF = async () => {
+    try {
+      await downloadPDF(formValues, "(Draft)");
+    } catch (error) {
+      console.error("Failed to download PDF:", error);
+      // You can add a toast notification here if needed
+    }
+  };
+
+  const handleSave = async () => {
+    // Validate form before saving
+    const isValid = await form.trigger();
+    if (!isValid) {
+      return;
+    }
+
+    saveQuoteMutation.mutate(formValues);
+  };
+
+  // Calculate totals
+  const lineItems = formValues.lineItems || [];
+  const subtotal = lineItems.reduce((sum, item) => {
+    const qty = item.qty ?? 0;
+    const price = item.pricePerUnit ?? 0;
+    return sum + qty * price;
+  }, 0);
+  const tax = 0; // Tax percentage (can be made configurable)
+  const taxAmount = (subtotal * tax) / 100;
+  const grandTotal = subtotal + taxAmount;
+
+  // Format date
+  const currentDate = new Date().toLocaleDateString("en-US", {
+    month: "2-digit",
+    day: "2-digit",
+    year: "numeric",
+  });
+
+  // Format currency
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+      minimumFractionDigits: 2,
+    }).format(amount);
+  };
+
+  return (
+    <div className="w-1/2 bg-white border rounded-lg p-6 space-y-6">
+      {/* Header */}
+      <div className="border-b pb-4">
+        <div className="flex justify-between items-start mb-2">
+          <h1 className="text-3xl font-bold">Quote</h1>
+          <div className="text-right">
+            <p className="text-sm text-muted-foreground">QUOTE ID:</p>
+            <p className="text-sm font-semibold">(Draft)</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Quote For Section */}
+      <div className="space-y-2">
+        <h2 className="font-semibold text-lg">Quote For:</h2>
+        <div className="space-y-1 text-sm">
+          <p className="font-medium">
+            {formValues.clientName || "Client Name"}
+          </p>
+          <p className="text-muted-foreground">
+            {formValues.organizationName || "Organization Name"}
+          </p>
+          <p className="text-muted-foreground">
+            {formValues.emailAddress || "Email"}
+          </p>
+          {formValues.contactNumber && (
+            <p className="text-muted-foreground">{formValues.contactNumber}</p>
+          )}
+          {(formValues.address ||
+            formValues.cityState ||
+            formValues.country) && (
+            <div className="text-muted-foreground mt-2">
+              {formValues.address && <p>{formValues.address}</p>}
+              {(formValues.cityState || formValues.country) && (
+                <p>
+                  {[formValues.cityState, formValues.country]
+                    .filter(Boolean)
+                    .join(", ")}
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Date and Validity */}
+      <div className="flex gap-6 text-sm">
+        <div>
+          <span className="font-medium">Date: </span>
+          <span>{currentDate}</span>
+        </div>
+        <div>
+          <span className="font-medium">Valid For: </span>
+          <span>{formValues.quoteValidity || "15 Days"}</span>
+        </div>
+      </div>
+
+      {/* Line Items Table */}
+      <div className="border-t border-b ">
+        <table className="w-full">
+          <thead>
+            <tr className="border-b text-sm font-semibold">
+              <th className="text-left py-2">Item Description</th>
+              <th className="text-right py-2">Qty</th>
+              <th className="text-right py-2">Unit Price</th>
+              <th className="text-right py-2">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {lineItems.length > 0 ? (
+              lineItems.map((item, index) => {
+                const qty = item.qty ?? 0;
+                const price = item.pricePerUnit ?? 0;
+                const itemTotal = qty * price;
+                const isLastItem = index === lineItems.length - 1;
+                // Create a unique key from item properties
+                const itemKey = `${item.type}-${index}-${item.qty ?? "null"}-${
+                  item.pricePerUnit ?? "null"
+                }`;
+
+                return (
+                  <tr
+                    key={itemKey}
+                    className={`text-sm ${isLastItem ? "" : "border-b"}`}
+                  >
+                    <td className="py-3">
+                      <div>
+                        <p className="font-medium">{item.type || "Item"}</p>
+                        {item.description && (
+                          <p className="text-muted-foreground text-xs">
+                            {item.description}
+                          </p>
+                        )}
+                      </div>
+                    </td>
+                    <td className="text-right py-3">{qty}</td>
+                    <td className="text-right py-3">{formatCurrency(price)}</td>
+                    <td className="text-right py-3 font-medium">
+                      {formatCurrency(itemTotal)}
+                    </td>
+                  </tr>
+                );
+              })
+            ) : (
+              <tr>
+                <td
+                  colSpan={4}
+                  className="py-8 text-center text-muted-foreground"
+                >
+                  No items added.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Summary Section */}
+      <div className="space-y-2">
+        <div className="flex justify-between text-sm">
+          <span>Subtotal</span>
+          <span>{formatCurrency(subtotal)}</span>
+        </div>
+        <div className="flex justify-between text-sm">
+          <span>Tax ({tax}%)</span>
+          <span>{formatCurrency(taxAmount)}</span>
+        </div>
+        <div className="border-t pt-2 mt-2">
+          <div className="flex justify-between font-bold text-lg">
+            <span>Grand Total</span>
+            <span>{formatCurrency(grandTotal)}</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Terms & Conditions */}
+      <div className="space-y-2 pt-4 border-t">
+        <h3 className="font-semibold">Terms & Conditions</h3>
+        <ol className="list-decimal list-inside space-y-1 text-sm text-muted-foreground">
+          <li>All devices must be in good working and cosmetic condition.</li>
+          <li>Quote is valid for 15 days from the date of issue.</li>
+          <li>
+            Payment will be processed after successful device verification.
+          </li>
+        </ol>
+      </div>
+
+      {/* Footer Actions */}
+      <div className="flex gap-3 justify-end">
+        <Button variant="outline" onClick={handleDownloadPDF}>
+          <Download className="h-4 w-4 mr-2" />
+          Download PDF
+        </Button>
+
+        <Button onClick={handleSave} disabled={saveQuoteMutation.isPending}>
+          <Save className="h-4 w-4 mr-2" />
+          {saveQuoteMutation.isPending ? "Saving..." : "Save"}
+        </Button>
+      </div>
+    </div>
+  );
+}
