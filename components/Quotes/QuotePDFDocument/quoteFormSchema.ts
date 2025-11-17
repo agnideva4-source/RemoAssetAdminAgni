@@ -132,7 +132,47 @@ export const headerStyles = StyleSheet.create({
   },
 });
 
+export const introductionStyles = StyleSheet.create({
+  introductionHeader: {
+    paddingTop: 40,
+    paddingBottom: 40,
+    paddingLeft: 35,
+    paddingRight: 35,
+    backgroundColor: "#fafbff",
+    height: 841.85,
+  },
+
+  introductionHeaderTextDescription: {
+    fontSize: 12,
+    fontFamily: "Manrope-Light",
+    color: "#30282b",
+    marginTop: 10,
+  },
+
+  iconText: {
+    fontFamily: "Manrope-Medium",
+    fontSize: 14,
+    color: "#30282b",
+  },
+
+  iconTextDescription: {
+    fontFamily: "Manrope-Medium",
+    fontSize: 10,
+    color: "#30282b",
+    marginTop: 5,
+    width: "60%",
+  },
+});
+
 export const quoteStyles = StyleSheet.create({
+  header: {
+    paddingTop: 40,
+    paddingBottom: 40,
+    paddingLeft: 35,
+    paddingRight: 35,
+    height: 841.85,
+    backgroundColor: "#fafbff",
+  },
   quote: {
     marginBottom: 30,
     borderBottom: "2 solid #000",
@@ -229,49 +269,5 @@ export const quoteStyles = StyleSheet.create({
     borderTop: "1 solid #000",
     fontWeight: "bold",
     fontSize: 14,
-  },
-  terms: {
-    marginTop: 30,
-    fontSize: 10,
-  },
-  termsTitle: {
-    fontWeight: "bold",
-    marginBottom: 8,
-  },
-  termsList: {
-    marginLeft: 15,
-    lineHeight: 1.5,
-  },
-});
-
-export const introductionStyles = StyleSheet.create({
-  introductionHeader: {
-    paddingTop: 40,
-    paddingBottom: 40,
-    paddingLeft: 35,
-    paddingRight: 35,
-    backgroundColor: "#fafbff",
-    height: 841.85,
-  },
-
-  introductionHeaderTextDescription: {
-    fontSize: 12,
-    fontFamily: "Manrope-Light",
-    color: "#30282b",
-    marginTop: 10,
-  },
-
-  iconText: {
-    fontFamily: "Manrope-Medium",
-    fontSize: 14,
-    color: "#30282b",
-  },
-
-  iconTextDescription: {
-    fontFamily: "Manrope-Medium",
-    fontSize: 10,
-    color: "#30282b",
-    marginTop: 5,
-    width: "60%",
   },
 });
