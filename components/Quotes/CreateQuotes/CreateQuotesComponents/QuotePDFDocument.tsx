@@ -65,15 +65,36 @@ export const QuotePDFDocument: React.FC<QuotePDFDocumentProps> = ({
             </Text>
           </View>
 
-          <View>
-            <View style={{ display: "flex", flexDirection: "row", gap: 10 }}>
-              <Text>DATE: </Text>
-              <Text>VALID FOR: </Text>
+          <View
+            style={{
+              display: "flex",
+              flexDirection: "row",
+              justifyContent: "space-between",
+              alignItems: "center",
+              gap: 10,
+              marginTop: 400,
+            }}
+          >
+            <View>
+              <Text
+                style={[headerStyles.headerBottomText, { color: "#EA6E35" }]}
+              >
+                DATE:
+              </Text>
+              <Text style={[headerStyles.headerBottomText, { color: "#FFF" }]}>
+                DD/MM/YYYY
+              </Text>
             </View>
 
             <View>
-              <Text>PREPARED FOR: </Text>
-              <Text>{data.clientName || "Client Name"}</Text>
+              <Text
+                style={[headerStyles.headerBottomText, { color: "#EA6E35" }]}
+              >
+                PREPARED FOR:
+              </Text>
+              <Text style={[headerStyles.headerBottomText, { color: "#FFF" }]}>
+                {data.clientName || "-"}
+              </Text>
             </View>
           </View>
         </View>

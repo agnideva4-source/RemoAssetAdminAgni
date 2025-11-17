@@ -106,7 +106,7 @@ export const headerStyles = StyleSheet.create({
     paddingLeft: 35,
     paddingRight: 35,
     backgroundColor: "#30282b",
-    height: 842,
+    height: 841.85,
   },
   logo: {
     width: 217,
@@ -116,6 +116,11 @@ export const headerStyles = StyleSheet.create({
     fontSize: 40,
     fontFamily: "Manrope-Bold",
     color: "#fff",
+  },
+  headerBottomText: {
+    fontFamily: "Manrope-Bold",
+    fontSize: 18,
+    color: "#ea6e35",
   },
 });
 
