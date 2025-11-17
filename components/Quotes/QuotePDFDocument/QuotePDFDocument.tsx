@@ -3,6 +3,7 @@ import type React from "react";
 import { globalStyles, type QuoteFormValues } from "./quoteFormSchema";
 import QuotePDFHeader from "./QuotePDFHeader";
 import QuoteTable from "./QuoteTable";
+import QuoteIntroduction from "./QuoteIntroduction";
 
 interface QuotePDFDocumentProps {
   data: QuoteFormValues;
@@ -13,12 +14,11 @@ export const QuotePDFDocument: React.FC<QuotePDFDocumentProps> = ({
   data,
   quoteId = "(Draft)",
 }) => {
-  // Format date
-
   return (
     <Document>
       <Page size="A4" style={globalStyles.page}>
         <QuotePDFHeader data={data} />
+        <QuoteIntroduction />
         <QuoteTable data={data} quoteId={quoteId} />
       </Page>
     </Document>

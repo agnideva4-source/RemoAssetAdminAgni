@@ -98,6 +98,13 @@ export const globalStyles = StyleSheet.create({
     fontSize: 12,
     fontFamily: "Manrope",
   },
+
+  headersText: {
+    fontSize: 25,
+    fontFamily: "Manrope-SemiBold",
+    fontWeight: "bold",
+    color: "#ea6e35",
+  },
 });
 
 export const headerStyles = StyleSheet.create({
@@ -234,5 +241,23 @@ export const quoteStyles = StyleSheet.create({
   termsList: {
     marginLeft: 15,
     lineHeight: 1.5,
+  },
+});
+
+export const introductionStyles = StyleSheet.create({
+  introductionHeader: {
+    paddingTop: 40,
+    paddingBottom: 40,
+    paddingLeft: 35,
+    paddingRight: 35,
+    backgroundColor: "#fafbff",
+    height: 841.85,
+  },
+
+  introductionHeaderTextDescription: {
+    fontSize: 12,
+    fontFamily: "Manrope-Light",
+    color: "#30282b",
+    marginTop: 10,
   },
 });
