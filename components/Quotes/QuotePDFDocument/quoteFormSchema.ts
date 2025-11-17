@@ -274,12 +274,13 @@ export const ourProcessStyles = StyleSheet.create({
     marginTop: 50,
   },
   ourProcessHeaderText: {
-    fontSize: 20,
+    fontSize: 15,
     fontFamily: "Manrope-Bold",
     color: "#f59e0b",
+    textAlign: "center",
   },
   ourProcessHeaderTextDescription: {
-    fontSize: 15,
+    fontSize: 10,
     fontFamily: "Manrope-Medium",
     color: "#30282b",
     marginTop: 2,
