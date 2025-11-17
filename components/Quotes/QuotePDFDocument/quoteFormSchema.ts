@@ -177,7 +177,7 @@ export const quoteStyles = StyleSheet.create({
     paddingBottom: 15,
   },
   title: {
-    fontSize: 32,
+    fontSize: 20,
     fontWeight: "bold",
     marginBottom: 10,
   },
@@ -271,12 +271,6 @@ export const quoteStyles = StyleSheet.create({
 });
 
 export const ourProcessStyles = StyleSheet.create({
-  ourProcessHeader: {
-    paddingTop: 40,
-    paddingBottom: 40,
-    paddingLeft: 35,
-    paddingRight: 35,
-  },
   ourProcessHeaderText: {
     fontSize: 10,
     fontFamily: "Manrope-Bold",

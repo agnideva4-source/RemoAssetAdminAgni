@@ -21,7 +21,7 @@ export const QuotePDFDocument: React.FC<QuotePDFDocumentProps> = ({
         <QuotePDFHeader data={data} />
         <QuoteIntroduction />
         <QuoteTable data={data} quoteId={quoteId} />
-        <QuoteOurProcess />
+    
       </Page>
     </Document>
   );

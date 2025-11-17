@@ -3,7 +3,7 @@ import { globalStyles, ourProcessStyles } from "./quoteFormSchema";
 
 export default function QuoteOurProcess() {
   return (
-    <View style={ourProcessStyles.ourProcessHeader}>
+    <View style={{ marginTop: 30 }}>
       <Text style={globalStyles.headersText}>Our Process</Text>
 
       <View
@@ -12,7 +12,7 @@ export default function QuoteOurProcess() {
           flexDirection: "row",
           justifyContent: "space-between",
           borderBottom: "1px solid #efefef",
-          marginTop: 20,
+          marginTop: 5,
         }}
       >
         <View
