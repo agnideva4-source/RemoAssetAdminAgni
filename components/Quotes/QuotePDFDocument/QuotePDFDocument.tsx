@@ -1,10 +1,10 @@
 import { Document, Page } from "@react-pdf/renderer";
 import type React from "react";
 import { globalStyles, type QuoteFormValues } from "./quoteFormSchema";
+import QuoteIntroduction from "./QuoteIntroduction";
 import QuotePDFHeader from "./QuotePDFHeader";
 import QuoteTable from "./QuoteTable";
-import QuoteIntroduction from "./QuoteIntroduction";
-import QuoteOurProcess from "./QuoteOurProcess";
+import FinalPage from "./FinalPage";
 
 interface QuotePDFDocumentProps {
   data: QuoteFormValues;
@@ -21,7 +21,7 @@ export const QuotePDFDocument: React.FC<QuotePDFDocumentProps> = ({
         <QuotePDFHeader data={data} />
         <QuoteIntroduction />
         <QuoteTable data={data} quoteId={quoteId} />
-    
+        <FinalPage />
       </Page>
     </Document>
   );

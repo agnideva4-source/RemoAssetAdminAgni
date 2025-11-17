@@ -169,7 +169,6 @@ export const quoteStyles = StyleSheet.create({
     paddingBottom: 40,
     paddingLeft: 35,
     paddingRight: 35,
-    minHeight: 814.85,
   },
   quote: {
     marginBottom: 30,
@@ -285,4 +284,60 @@ export const ourProcessStyles = StyleSheet.create({
     textAlign: "center",
     width: "75%",
   },
+});
+
+export const finalPageStyles = StyleSheet.create({
+  finalPageHeader: {
+    paddingBottom: 40,
+    backgroundColor: "#ffff",
+  },
+  headersText: {
+    fontSize: 10,
+    fontFamily: "Manrope-SemiBold",
+    fontWeight: "bold",
+    color: "#ea6e35",
+    marginTop: 30,
+  },
+  headersTextDescription: {
+    fontSize: 10,
+    fontFamily: "Manrope-Light",
+    color: "#30282b",
+    marginTop: 5,
+  },
+  footerText: {
+    fontFamily: "Manrope-Medium",
+    fontSize: 12,
+    color: "#30282b",
+    marginTop: 10,
+    width: "95%",
+  },
+  footer: {
+    backgroundColor: "#30282b",
+    paddingLeft: 35,
+    paddingTop: 20,
+    paddingRight: 35,
+    paddingBottom: 20,
+    marginTop: 50,
+  },
+  footerLogo: {
+    width: 217,
+    height: 38,
+  },
+  footerTextDescription: {
+    fontFamily: "Manrope-Medium",
+    fontSize: 14,
+    color: "#ea6e35",
+    marginTop: 10,
+  },
+  footerTextDescriptionContainer:{
+    color: "#fff",
+    marginTop: 10,
+    fontFamily: "Manrope-Medium",
+    fontSize: 10,
+    textAlign: "center",
+    width: "100%",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    gap: 20,
+  }
 });
