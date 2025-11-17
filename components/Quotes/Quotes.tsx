@@ -185,9 +185,9 @@ export default function Quotes() {
                       <TableCell className="p-4">
                         <Badge
                           variant="outline"
-                          className={`${
+                          className={`h-10 ${
                             statusColors[quote.status] || statusColors.draft
-                          } text-xs rounded-full px-3 py-1`}
+                          } text-xs rounded-md px-3 py-1`}
                         >
                           {statusLabels[quote.status] || quote.status}
                         </Badge>

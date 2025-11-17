@@ -1,5 +1,6 @@
 "use client";
 
+import { DatePicker } from "antd";
 import { Plus, Trash2 } from "lucide-react";
 import { type UseFormReturn, useFieldArray } from "react-hook-form";
 import { Button } from "@/components/ui/button";
@@ -13,7 +14,8 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import type { QuoteFormValues } from "./quoteFormSchema";
+import type { QuoteFormValues } from "../../QuotePDFDocument/quoteFormSchema";
+import dayjs from "dayjs";
 
 interface QuoteFormProps {
   form: UseFormReturn<QuoteFormValues>;
@@ -158,12 +160,66 @@ export default function QuoteForm({ form }: QuoteFormProps) {
             <h2 className="text-xl font-semibold mb-4">Quote Details</h2>
             <FormField
               control={form.control}
+              name="quoteDate"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Quote Date</FormLabel>
+                  <FormControl>
+                    <DatePicker
+                      className="w-full"
+                      format="YYYY-MM-DD"
+                      value={field.value ? dayjs(field.value) : dayjs()}
+                      onChange={(date) => {
+                        field.onChange(date ? date.format("YYYY-MM-DD") : "");
+                      }}
+                      placeholder="Select quote date"
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
               name="quoteValidity"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Quote Validity</FormLabel>
                   <FormControl>
                     <Input placeholder="Quote Validity" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="tax"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Tax (%)</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      placeholder="Tax percentage"
+                      value={
+                        field.value === null || field.value === undefined
+                          ? ""
+                          : field.value
+                      }
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (value === "") {
+                          field.onChange(undefined);
+                        } else {
+                          const numValue = Number(value);
+                          if (!Number.isNaN(numValue)) {
+                            field.onChange(numValue);
+                          }
+                        }
+                      }}
+                      onBlur={field.onBlur}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -178,7 +234,7 @@ export default function QuoteForm({ form }: QuoteFormProps) {
               {fields.map((field, index) => (
                 <div
                   key={field.id}
-                  className="grid grid-cols-12 gap-2 items-end"
+                  className="grid grid-cols-12 gap-2 items-start"
                 >
                   <div className="col-span-3">
                     <FormField
@@ -292,7 +348,7 @@ export default function QuoteForm({ form }: QuoteFormProps) {
                         variant="destructive"
                         size="icon"
                         onClick={() => remove(index)}
-                        className="h-9 w-9"
+                        className="h-9 w-9 mt-6"
                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>
@@ -310,7 +366,7 @@ export default function QuoteForm({ form }: QuoteFormProps) {
                             pricePerUnit: undefined,
                           })
                         }
-                        className="h-9 w-9 bg-green-500 hover:bg-green-600 text-white border-green-600"
+                        className="h-9 w-9 bg-green-500 hover:bg-green-600 text-white border-green-600 mt-6"
                       >
                         <Plus className="h-4 w-4" />
                       </Button>

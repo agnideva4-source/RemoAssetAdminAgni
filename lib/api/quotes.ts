@@ -1,4 +1,4 @@
-import type { QuoteFormValues } from "@/components/Quotes/CreateQuotes/CreateQuotesComponents/quoteFormSchema";
+import type { QuoteFormValues } from "@/components/Quotes/QuotePDFDocument/quoteFormSchema";
 import apiClient from "./client";
 
 export interface Quote {
@@ -91,7 +91,7 @@ export const saveQuote = async (
     const price = item.pricePerUnit ?? 0;
     return sum + qty * price;
   }, 0);
-  const tax = 0; // Tax percentage (can be made configurable)
+  const tax = data.tax ?? 0;
   const taxAmount = (subtotal * tax) / 100;
   const grandTotal = subtotal + taxAmount;
 
@@ -105,7 +105,7 @@ export const saveQuote = async (
     contactNumber: data.contactNumber,
     country: data.country,
     quoteValidity: data.quoteValidity,
-    quoteDate: new Date().toISOString(),
+    quoteDate: new Date(data.quoteDate).toISOString(),
     lineItems: data.lineItems.map((item) => ({
       type: item.type,
       description: item.description,
