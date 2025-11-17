@@ -138,7 +138,6 @@ export const introductionStyles = StyleSheet.create({
     paddingBottom: 40,
     paddingLeft: 35,
     paddingRight: 35,
-    backgroundColor: "#fafbff",
     height: 841.85,
   },
 
@@ -170,8 +169,6 @@ export const quoteStyles = StyleSheet.create({
     paddingBottom: 40,
     paddingLeft: 35,
     paddingRight: 35,
-    height: 841.85,
-    backgroundColor: "#fafbff",
   },
   quote: {
     marginBottom: 30,
@@ -269,5 +266,23 @@ export const quoteStyles = StyleSheet.create({
     borderTop: "1 solid #000",
     fontWeight: "bold",
     fontSize: 14,
+  },
+});
+
+export const ourProcessStyles = StyleSheet.create({
+  ourProcessHeader: {
+    marginTop: 50,
+  },
+  ourProcessHeaderText: {
+    fontSize: 20,
+    fontFamily: "Manrope-Bold",
+    color: "#f59e0b",
+  },
+  ourProcessHeaderTextDescription: {
+    fontSize: 15,
+    fontFamily: "Manrope-Medium",
+    color: "#30282b",
+    marginTop: 2,
+    textAlign: "center",
   },
 });

@@ -5,6 +5,7 @@ import {
   type QuoteFormValues,
   quoteStyles,
 } from "./quoteFormSchema";
+import QuoteOurProcess from "./QuoteOurProcess";
 
 export default function QuoteTable({
   data,
@@ -45,7 +46,14 @@ export default function QuoteTable({
         Sample Device & Leasing Table
       </Text>
 
-      <View style={{ backgroundColor: "#FFF", padding: 20, borderRadius: 20, marginTop: 20 }}>
+      <View
+        style={{
+          backgroundColor: "#fafbff",
+          padding: 20,
+          borderRadius: 20,
+          marginTop: 20,
+        }}
+      >
         <View style={quoteStyles.quote}>
           <Text style={quoteStyles.title}>Quote</Text>
           <View style={quoteStyles.quoteId}>
@@ -149,6 +157,8 @@ export default function QuoteTable({
           </View>
         </View>
       </View>
+
+      <QuoteOurProcess />
     </View>
   );
 }
