@@ -100,7 +100,7 @@ export const globalStyles = StyleSheet.create({
   },
 
   headersText: {
-    fontSize: 25,
+    fontSize: 20,
     fontFamily: "Manrope-SemiBold",
     fontWeight: "bold",
     color: "#ea6e35",
@@ -259,5 +259,19 @@ export const introductionStyles = StyleSheet.create({
     fontFamily: "Manrope-Light",
     color: "#30282b",
     marginTop: 10,
+  },
+
+  iconText: {
+    fontFamily: "Manrope-Medium",
+    fontSize: 14,
+    color: "#30282b",
+  },
+
+  iconTextDescription: {
+    fontFamily: "Manrope-Medium",
+    fontSize: 10,
+    color: "#30282b",
+    marginTop: 5,
+    width: "60%",
   },
 });
