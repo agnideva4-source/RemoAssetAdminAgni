@@ -1,4 +1,4 @@
-import { StyleSheet } from "@react-pdf/renderer";
+import { Font, StyleSheet } from "@react-pdf/renderer";
 import { z } from "zod";
 
 // Zod schema for form validation
@@ -52,12 +52,74 @@ export const quoteFormSchema = z.object({
 
 export type QuoteFormValues = z.infer<typeof quoteFormSchema>;
 
-export const styles = StyleSheet.create({
+Font.register({
+  family: "Manrope",
+  src: "/fonts/manrope/manrope-regular.otf",
+});
+
+Font.register({
+  family: "Manrope-Thin",
+  src: "/fonts/manrope/manrope-thin.otf",
+});
+
+Font.register({
+  family: "Manrope-SemiBold",
+  src: "/fonts/manrope/manrope-semibold.otf",
+});
+
+Font.register({
+  family: "Manrope-Regular",
+  src: "/fonts/manrope/manrope-regular.otf",
+});
+
+Font.register({
+  family: "Manrope-Medium",
+  src: "/fonts/manrope/manrope-medium.otf",
+});
+
+Font.register({
+  family: "Manrope-Light",
+  src: "/fonts/manrope/manrope-light.otf",
+});
+
+Font.register({
+  family: "Manrope-ExtraBold",
+  src: "/fonts/manrope/manrope-extrabold.otf",
+});
+
+Font.register({
+  family: "Manrope-Bold",
+  src: "/fonts/manrope/manrope-bold.otf",
+});
+
+export const globalStyles = StyleSheet.create({
   page: {
-    padding: 40,
     fontSize: 12,
-    fontFamily: "Helvetica",
+    fontFamily: "Manrope",
   },
+});
+
+export const headerStyles = StyleSheet.create({
+  header: {
+    paddingTop: 40,
+    paddingBottom: 40,
+    paddingLeft: 35,
+    paddingRight: 35,
+    backgroundColor: "#30282b",
+    height: 842,
+  },
+  logo: {
+    width: 217,
+    height: 38,
+  },
+  headerText: {
+    fontSize: 40,
+    fontFamily: "Manrope-Bold",
+    color: "#fff",
+  },
+});
+
+export const quoteStyles = StyleSheet.create({
   quote: {
     marginBottom: 30,
     borderBottom: "2 solid #000",
