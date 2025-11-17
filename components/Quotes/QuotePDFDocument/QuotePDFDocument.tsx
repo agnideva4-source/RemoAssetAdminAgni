@@ -4,6 +4,7 @@ import { globalStyles, type QuoteFormValues } from "./quoteFormSchema";
 import QuotePDFHeader from "./QuotePDFHeader";
 import QuoteTable from "./QuoteTable";
 import QuoteIntroduction from "./QuoteIntroduction";
+import QuoteOurProcess from "./QuoteOurProcess";
 
 interface QuotePDFDocumentProps {
   data: QuoteFormValues;
@@ -20,6 +21,7 @@ export const QuotePDFDocument: React.FC<QuotePDFDocumentProps> = ({
         <QuotePDFHeader data={data} />
         <QuoteIntroduction />
         <QuoteTable data={data} quoteId={quoteId} />
+        <QuoteOurProcess />
       </Page>
     </Document>
   );

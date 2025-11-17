@@ -157,8 +157,6 @@ export default function QuoteTable({
           </View>
         </View>
       </View>
-
-      <QuoteOurProcess />
     </View>
   );
 }
