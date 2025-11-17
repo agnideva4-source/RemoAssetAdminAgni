@@ -3,7 +3,7 @@
 import { pdf } from "@react-pdf/renderer";
 import { ArrowLeft, Download } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { QuotePDFDocument } from "@/components/Quotes/CreateQuotes/CreateQuotesComponents/QuotePDFDocument";
+import { QuotePDFDocument } from "@/components/Quotes/QuotePDFDocument/QuotePDFDocument";
 import { Button } from "@/components/ui/button";
 import type { Quote } from "@/lib/api/quotes";
 
@@ -23,6 +23,7 @@ export default function QuotePreview({ quote }: QuotePreviewProps) {
     organizationName: quote.organizationName,
     contactNumber: quote.contactNumber,
     country: quote.country,
+    quoteDate: quote.quoteDate,
     quoteValidity: quote.quoteValidity,
     tax: quote.tax,
     lineItems: quote.lineItems,

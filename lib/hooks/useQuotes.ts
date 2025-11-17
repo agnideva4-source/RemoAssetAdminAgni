@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import type { QuoteFormValues } from "@/components/Quotes/CreateQuotes/CreateQuotesComponents/quoteFormSchema";
+import type { QuoteFormValues } from "@/components/Quotes/QuotePDFDocument/quoteFormSchema";
 import {
   fetchQuotes,
   type Quote,
@@ -26,7 +26,7 @@ export function useSaveQuote() {
     onSuccess: (data) => {
       // Invalidate quotes list to refetch after saving
       queryClient.invalidateQueries({ queryKey: quoteKeys.lists() });
-      
+
       toast.success("Quote saved successfully!", {
         description: `Quote ID: ${data.data.quoteId}`,
       });
@@ -69,4 +69,3 @@ export function useQuote(quoteId: string) {
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 }
-

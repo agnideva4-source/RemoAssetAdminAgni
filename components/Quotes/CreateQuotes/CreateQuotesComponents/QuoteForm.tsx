@@ -1,5 +1,6 @@
 "use client";
 
+import { DatePicker } from "antd";
 import { Plus, Trash2 } from "lucide-react";
 import { type UseFormReturn, useFieldArray } from "react-hook-form";
 import { Button } from "@/components/ui/button";
@@ -13,7 +14,8 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import type { QuoteFormValues } from "./quoteFormSchema";
+import type { QuoteFormValues } from "../../QuotePDFDocument/quoteFormSchema";
+import dayjs from "dayjs";
 
 interface QuoteFormProps {
   form: UseFormReturn<QuoteFormValues>;
@@ -156,6 +158,27 @@ export default function QuoteForm({ form }: QuoteFormProps) {
           {/* Quote Details Section */}
           <div className="space-y-4">
             <h2 className="text-xl font-semibold mb-4">Quote Details</h2>
+            <FormField
+              control={form.control}
+              name="quoteDate"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Quote Date</FormLabel>
+                  <FormControl>
+                    <DatePicker
+                      className="w-full"
+                      format="YYYY-MM-DD"
+                      value={field.value ? dayjs(field.value) : dayjs()}
+                      onChange={(date) => {
+                        field.onChange(date ? date.format("YYYY-MM-DD") : "");
+                      }}
+                      placeholder="Select quote date"
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
             <FormField
               control={form.control}
               name="quoteValidity"

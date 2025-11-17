@@ -13,8 +13,8 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { useSaveQuote } from "@/lib/hooks/useQuotes";
-import type { QuoteFormValues } from "./quoteFormSchema";
-import { QuotePDFDocument } from "./QuotePDFDocument";
+import type { QuoteFormValues } from "../../QuotePDFDocument/quoteFormSchema";
+import { QuotePDFDocument } from "../../QuotePDFDocument/QuotePDFDocument";
 import { useDownloadQuotePDF } from "./useDownloadQuotePDF";
 
 interface QuoteInvoiceProps {
@@ -124,7 +124,15 @@ export default function QuoteInvoice({ form }: QuoteInvoiceProps) {
       <div className="flex gap-6 text-sm">
         <div>
           <span className="font-medium">Date: </span>
-          <span>{currentDate}</span>
+          <span>
+            {formValues.quoteDate
+              ? new Date(formValues.quoteDate).toLocaleDateString("en-GB", {
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric",
+                })
+              : currentDate}
+          </span>
         </div>
         <div>
           <span className="font-medium">Valid For: </span>

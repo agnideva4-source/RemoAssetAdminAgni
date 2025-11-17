@@ -32,6 +32,7 @@ export const quoteFormSchema = z.object({
   country: z.string().min(1, "Country is required"),
 
   // Quote Details
+  quoteDate: z.string().min(1, "Quote date is required"),
   quoteValidity: z.string().min(1, "Quote validity is required"),
   tax: z
     .union([

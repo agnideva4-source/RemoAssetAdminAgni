@@ -1,4 +1,4 @@
-import type { QuoteFormValues } from "@/components/Quotes/CreateQuotes/CreateQuotesComponents/quoteFormSchema";
+import type { QuoteFormValues } from "@/components/Quotes/QuotePDFDocument/quoteFormSchema";
 import apiClient from "./client";
 
 export interface Quote {
@@ -105,7 +105,7 @@ export const saveQuote = async (
     contactNumber: data.contactNumber,
     country: data.country,
     quoteValidity: data.quoteValidity,
-    quoteDate: new Date().toISOString(),
+    quoteDate: new Date(data.quoteDate).toISOString(),
     lineItems: data.lineItems.map((item) => ({
       type: item.type,
       description: item.description,

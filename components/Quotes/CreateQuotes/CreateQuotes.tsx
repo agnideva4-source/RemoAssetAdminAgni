@@ -11,7 +11,7 @@ import QuoteInvoice from "./CreateQuotesComponents/QuoteInvoice";
 import {
   type QuoteFormValues,
   quoteFormSchema,
-} from "./CreateQuotesComponents/quoteFormSchema";
+} from "../QuotePDFDocument/quoteFormSchema";
 
 const roboto = Roboto({
   weight: ["400", "500", "700"],
@@ -33,6 +33,7 @@ export default function CreateQuotes() {
       organizationName: "",
       contactNumber: "",
       country: "",
+      quoteDate: new Date().toISOString().split("T")[0], // Default to today's date
       quoteValidity: "",
       tax: undefined,
       lineItems: [
