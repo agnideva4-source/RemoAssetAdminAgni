@@ -135,7 +135,7 @@ export const QuotePDFDocument: React.FC<QuotePDFDocumentProps> = ({
     const price = item.pricePerUnit ?? 0;
     return sum + qty * price;
   }, 0);
-  const tax = 0;
+  const tax = data.tax ?? 0;
   const taxAmount = (subtotal * tax) / 100;
   const grandTotal = subtotal + taxAmount;
 

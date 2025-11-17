@@ -34,6 +34,7 @@ export default function CreateQuotes() {
       contactNumber: "",
       country: "",
       quoteValidity: "",
+      tax: undefined,
       lineItems: [
         {
           type: "",

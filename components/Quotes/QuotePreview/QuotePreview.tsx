@@ -24,6 +24,7 @@ export default function QuotePreview({ quote }: QuotePreviewProps) {
     contactNumber: quote.contactNumber,
     country: quote.country,
     quoteValidity: quote.quoteValidity,
+    tax: quote.tax,
     lineItems: quote.lineItems,
     description: quote.description,
   };

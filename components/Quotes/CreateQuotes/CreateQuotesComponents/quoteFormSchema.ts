@@ -32,6 +32,13 @@ export const quoteFormSchema = z.object({
 
   // Quote Details
   quoteValidity: z.string().min(1, "Quote validity is required"),
+  tax: z
+    .union([
+      z.number().nonnegative("Tax must be non-negative"),
+      z.undefined(),
+      z.null(),
+    ])
+    .optional(),
 
   // Line Items
   lineItems: z

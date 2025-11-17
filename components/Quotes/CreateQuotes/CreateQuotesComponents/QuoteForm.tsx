@@ -169,6 +169,39 @@ export default function QuoteForm({ form }: QuoteFormProps) {
                 </FormItem>
               )}
             />
+            <FormField
+              control={form.control}
+              name="tax"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Tax (%)</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      placeholder="Tax percentage"
+                      value={
+                        field.value === null || field.value === undefined
+                          ? ""
+                          : field.value
+                      }
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (value === "") {
+                          field.onChange(undefined);
+                        } else {
+                          const numValue = Number(value);
+                          if (!Number.isNaN(numValue)) {
+                            field.onChange(numValue);
+                          }
+                        }
+                      }}
+                      onBlur={field.onBlur}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
           </div>
 
           {/* Line Items Section */}
@@ -178,7 +211,7 @@ export default function QuoteForm({ form }: QuoteFormProps) {
               {fields.map((field, index) => (
                 <div
                   key={field.id}
-                  className="grid grid-cols-12 gap-2 items-end"
+                  className="grid grid-cols-12 gap-2 items-start"
                 >
                   <div className="col-span-3">
                     <FormField
@@ -292,7 +325,7 @@ export default function QuoteForm({ form }: QuoteFormProps) {
                         variant="destructive"
                         size="icon"
                         onClick={() => remove(index)}
-                        className="h-9 w-9"
+                        className="h-9 w-9 mt-6"
                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>
@@ -310,7 +343,7 @@ export default function QuoteForm({ form }: QuoteFormProps) {
                             pricePerUnit: undefined,
                           })
                         }
-                        className="h-9 w-9 bg-green-500 hover:bg-green-600 text-white border-green-600"
+                        className="h-9 w-9 bg-green-500 hover:bg-green-600 text-white border-green-600 mt-6"
                       >
                         <Plus className="h-4 w-4" />
                       </Button>
