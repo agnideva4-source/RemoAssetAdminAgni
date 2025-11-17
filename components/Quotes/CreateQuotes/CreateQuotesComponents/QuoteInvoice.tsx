@@ -1,10 +1,20 @@
 "use client";
 
-import { Download, Save } from "lucide-react";
+import { PDFViewer } from "@react-pdf/renderer";
+import { Download, Eye, Save } from "lucide-react";
+import { useState } from "react";
 import type { UseFormReturn } from "react-hook-form";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { useSaveQuote } from "@/lib/hooks/useQuotes";
-import type { QuoteFormValues } from "./quoteFormSchema";
+import type { QuoteFormValues } from "../../QuotePDFDocument/quoteFormSchema";
+import { QuotePDFDocument } from "../../QuotePDFDocument/QuotePDFDocument";
 import { useDownloadQuotePDF } from "./useDownloadQuotePDF";
 
 interface QuoteInvoiceProps {
@@ -16,6 +26,7 @@ export default function QuoteInvoice({ form }: QuoteInvoiceProps) {
   const formValues = form.watch();
   const { downloadPDF } = useDownloadQuotePDF();
   const saveQuoteMutation = useSaveQuote();
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
   const handleDownloadPDF = async () => {
     try {
@@ -43,7 +54,7 @@ export default function QuoteInvoice({ form }: QuoteInvoiceProps) {
     const price = item.pricePerUnit ?? 0;
     return sum + qty * price;
   }, 0);
-  const tax = 0; // Tax percentage (can be made configurable)
+  const tax = formValues.tax ?? 0;
   const taxAmount = (subtotal * tax) / 100;
   const grandTotal = subtotal + taxAmount;
 
@@ -113,7 +124,15 @@ export default function QuoteInvoice({ form }: QuoteInvoiceProps) {
       <div className="flex gap-6 text-sm">
         <div>
           <span className="font-medium">Date: </span>
-          <span>{currentDate}</span>
+          <span>
+            {formValues.quoteDate
+              ? new Date(formValues.quoteDate).toLocaleDateString("en-GB", {
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric",
+                })
+              : currentDate}
+          </span>
         </div>
         <div>
           <span className="font-medium">Valid For: </span>
@@ -213,6 +232,25 @@ export default function QuoteInvoice({ form }: QuoteInvoiceProps) {
 
       {/* Footer Actions */}
       <div className="flex gap-3 justify-end">
+        <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
+          <DialogTrigger asChild>
+            <Button variant="outline">
+              <Eye className="h-4 w-4 mr-2" />
+              Preview PDF
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-5xl w-full max-h-[95vh] p-0">
+            <DialogHeader className="px-6 pt-6 pb-4">
+              <DialogTitle>PDF Preview</DialogTitle>
+            </DialogHeader>
+            <div className="w-full h-[85vh] border-t">
+              <PDFViewer width="100%" height="100%" showToolbar>
+                <QuotePDFDocument data={formValues} quoteId="(Draft)" />
+              </PDFViewer>
+            </div>
+          </DialogContent>
+        </Dialog>
+
         <Button variant="outline" onClick={handleDownloadPDF}>
           <Download className="h-4 w-4 mr-2" />
           Download PDF
