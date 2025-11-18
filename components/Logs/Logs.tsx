@@ -20,7 +20,6 @@ import EmployeeLogsTab from "./EmployeeLogsTab";
 import ActivityLogsTab from "./ActivityLogsTab";
 import BuybackLogsTab from "./BuybackLogsTab";
 import QuoteLogsTab from "./QuoteLogsTab";
-import { useLogs } from "@/lib/hooks/useLogs";
 
 type LogTabType = "all" | "device" | "employee" | "activity" | "buyback" | "quote";
 
@@ -32,14 +31,6 @@ export default function Logs() {
   const [searchTerm, setSearchTerm] = useState("");
 
   const { data: organizations, isLoading: orgsLoading } = useOrganizations();
-  const { refetch } = useLogs(
-    selectedOrganizationId
-      ? {
-          organizationId: selectedOrganizationId,
-          type: activeTab !== "all" ? activeTab : undefined,
-        }
-      : undefined,
-  );
 
   // Show organization selection message if no organization selected
   if (!selectedOrganizationId) {
