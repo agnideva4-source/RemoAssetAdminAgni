@@ -1,9 +1,8 @@
 import { Text, View } from "@react-pdf/renderer";
 import {
   globalStyles,
-  headerStyles,
   type QuoteFormValues,
-  quoteStyles,
+  quoteStyles
 } from "./quoteFormSchema";
 import QuoteOurProcess from "./QuoteOurProcess";
 
