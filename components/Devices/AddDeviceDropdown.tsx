@@ -67,7 +67,7 @@ export default function AddDeviceDropdown({
               }}
               className="w-full text-left px-4 py-2 text-sm hover:bg-gray-100 transition-colors"
             >
-              Add Normal Devices
+              Add Purchase Devices
             </button>
           </div>
         </div>

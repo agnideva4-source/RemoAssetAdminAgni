@@ -11,7 +11,6 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
 import DeviceFormActions from "./DeviceFormActions";
 import DeviceFormFields from "./DeviceFormFields";
 import PlatformTabs from "./PlatformTabs";
@@ -163,19 +162,31 @@ export default function AddDeviceDialog({
     setErrors({});
   };
 
+  const deviceTypeLabel = deviceType === "rental" ? "Rental" : "Purchase";
+  const deviceTypeColor =
+    deviceType === "rental" ? "bg-blue-500" : "bg-green-500";
+
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-200! max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <div className="p-2 rounded-lg bg-primary-orange/20 border border-primary-orange/30">
-              <Plus className="h-5 w-5 text-primary-orange" />
+          <div className="flex items-center justify-between">
+            <DialogTitle className="flex items-center gap-2">
+              <div className="p-2 rounded-lg bg-primary-orange/20 border border-primary-orange/30">
+                <Plus className="h-5 w-5 text-primary-orange" />
+              </div>
+              Add New {deviceTypeLabel} Device
+            </DialogTitle>
+            <div
+              className={`px-3 py-1 rounded-full text-white text-sm font-semibold ${deviceTypeColor}`}
+            >
+              {deviceTypeLabel}
             </div>
-            Add New {deviceType === "rental" ? "Rental" : "Normal"} Device
-          </DialogTitle>
+          </div>
           <DialogDescription>
-            Add a new {deviceType === "rental" ? "rental" : "normal"} device to
-            your inventory. Select a platform and fill in all required fields.
+            Add a new {deviceType === "rental" ? "rental" : "purchase"} device
+            to your inventory. Select a platform and fill in all required
+            fields.
           </DialogDescription>
         </DialogHeader>
 
@@ -228,38 +239,18 @@ export default function AddDeviceDialog({
             />
           </div>
 
-          {/* Checkboxes */}
-          <div className="flex gap-6">
-            <div className="flex items-center space-x-2">
-              <Checkbox
-                id="visible"
-                checked={formData.visible}
-                onCheckedChange={(checked) =>
-                  handleFieldChange("visible", checked === true)
-                }
-              />
-              <Label
-                htmlFor="visible"
-                className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+          {/* Status */}
+          <div className="space-y-2">
+            <Label htmlFor="status">Status</Label>
+            <div className="flex items-center gap-2">
+              <div
+                className={`px-4 py-2 rounded-md text-white text-sm font-semibold ${deviceTypeColor} w-fit`}
               >
-                Visible
-              </Label>
-            </div>
-
-            <div className="flex items-center space-x-2">
-              <Checkbox
-                id="recommended"
-                checked={formData.recommended}
-                onCheckedChange={(checked) =>
-                  handleFieldChange("recommended", checked === true)
-                }
-              />
-              <Label
-                htmlFor="recommended"
-                className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-              >
-                Recommended
-              </Label>
+                {deviceTypeLabel}
+              </div>
+              <span className="text-sm text-muted-foreground">
+                Device type is set to {deviceTypeLabel.toLowerCase()}
+              </span>
             </div>
           </div>
 
