@@ -1,19 +1,20 @@
 "use client";
 
-import { Plus } from "lucide-react";
 import { MdDevicesFold } from "react-icons/md";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import type { Device } from "@/lib/interface/devices";
+import AddDeviceDropdown from "./AddDeviceDropdown";
 
 interface DevicesInventoryHeaderProps {
   devices?: Device[];
-  onAddDevice: () => void;
+  onAddRentalDevice: () => void;
+  onAddNormalDevice: () => void;
 }
 
 export default function DevicesInventoryHeader({
   devices = [],
-  onAddDevice,
+  onAddRentalDevice,
+  onAddNormalDevice,
 }: DevicesInventoryHeaderProps) {
   return (
     <div className="relative overflow-hidden rounded-2xl bg-linear-to-br from-primary/5 via-primary/10 to-primary/5 border border-primary/20 p-8">
@@ -36,10 +37,10 @@ export default function DevicesInventoryHeader({
           </div>
         </div>
 
-        <Button onClick={onAddDevice}>
-          <Plus className="h-4 w-4 mr-2" />
-          Add Device
-        </Button>
+        <AddDeviceDropdown
+          onAddRentalDevice={onAddRentalDevice}
+          onAddNormalDevice={onAddNormalDevice}
+        />
       </div>
 
       <div className="flex gap-4 font-medium text-[14px] text-[#0A0A0A] mt-6">

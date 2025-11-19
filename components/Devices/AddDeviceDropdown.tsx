@@ -1,0 +1,78 @@
+"use client";
+
+import { ChevronDown, Plus } from "lucide-react";
+import { useState, useRef, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+
+interface AddDeviceDropdownProps {
+  onAddRentalDevice: () => void;
+  onAddNormalDevice: () => void;
+}
+
+export default function AddDeviceDropdown({
+  onAddRentalDevice,
+  onAddNormalDevice,
+}: AddDeviceDropdownProps) {
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
+        setIsDropdownOpen(false);
+      }
+    };
+
+    if (isDropdownOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [isDropdownOpen]);
+
+  return (
+    <div className="relative" ref={dropdownRef}>
+      <Button
+        onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+        className="flex items-center gap-2"
+      >
+        <Plus className="h-4 w-4" />
+        Add Device
+        <ChevronDown className="h-4 w-4" />
+      </Button>
+
+      {isDropdownOpen && (
+        <div className="absolute right-0 mt-2 w-56 rounded-md border bg-white shadow-lg z-50">
+          <div className="py-1">
+            <button
+              type="button"
+              onClick={() => {
+                onAddRentalDevice();
+                setIsDropdownOpen(false);
+              }}
+              className="w-full text-left px-4 py-2 text-sm hover:bg-gray-100 transition-colors"
+            >
+              Add Rental Devices
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                onAddNormalDevice();
+                setIsDropdownOpen(false);
+              }}
+              className="w-full text-left px-4 py-2 text-sm hover:bg-gray-100 transition-colors"
+            >
+              Add Normal Devices
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+

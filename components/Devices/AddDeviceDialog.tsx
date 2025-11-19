@@ -2,7 +2,6 @@
 
 import { Plus } from "lucide-react";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -12,21 +11,12 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
-
-interface AddDeviceDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onAddDevice: (data: AddDeviceFormData) => void;
-  isLoading?: boolean;
-}
+import DeviceFormActions from "./DeviceFormActions";
+import DeviceFormFields from "./DeviceFormFields";
+import PlatformTabs from "./PlatformTabs";
+import TechnicalSpecsFields from "./TechnicalSpecsFields";
+import { HARDWARE_TYPES, PLATFORM_HARDWARE_TYPES } from "./deviceConstants";
 
 export interface AddDeviceFormData {
   name: string;
@@ -40,23 +30,25 @@ export interface AddDeviceFormData {
   visible: boolean;
   recommended: boolean;
   sortOrder: number;
+  platform?: string;
 }
 
-const HARDWARE_TYPES = [
-  { id: "1", name: "Laptop" },
-  { id: "2", name: "Desktop" },
-  { id: "3", name: "Tablet" },
-  { id: "4", name: "Smartphone" },
-  { id: "5", name: "Monitor" },
-  { id: "6", name: "Accessories" },
-];
+interface AddDeviceDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onAddDevice: (data: AddDeviceFormData) => void;
+  deviceType?: "rental" | "normal";
+  isLoading?: boolean;
+}
 
 export default function AddDeviceDialog({
   open,
   onOpenChange,
   onAddDevice,
+  deviceType = "normal",
   isLoading = false,
 }: AddDeviceDialogProps) {
+  const [activeTab, setActiveTab] = useState("apple");
   const [formData, setFormData] = useState<AddDeviceFormData>({
     name: "",
     brand: "",
@@ -69,9 +61,22 @@ export default function AddDeviceDialog({
     visible: true,
     recommended: false,
     sortOrder: 0,
+    platform: "apple",
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const currentHardwareTypes =
+    PLATFORM_HARDWARE_TYPES[activeTab] || HARDWARE_TYPES;
+
+  const requiresTechnicalSpecs = activeTab !== "accessories";
+
+  const handleFieldChange = (
+    field: keyof AddDeviceFormData,
+    value: string | number | boolean
+  ) => {
+    setFormData({ ...formData, [field]: value });
+  };
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
@@ -88,20 +93,22 @@ export default function AddDeviceDialog({
       newErrors.hardwareTypeId = "Hardware type is required";
     }
 
-    if (!formData.displaySize.trim()) {
-      newErrors.displaySize = "Display size is required";
-    }
+    if (requiresTechnicalSpecs) {
+      if (!formData.displaySize.trim()) {
+        newErrors.displaySize = "Display size is required";
+      }
 
-    if (!formData.ram.trim()) {
-      newErrors.ram = "RAM is required";
-    }
+      if (!formData.ram.trim()) {
+        newErrors.ram = "RAM is required";
+      }
 
-    if (!formData.diskSpace.trim()) {
-      newErrors.diskSpace = "Disk space is required";
-    }
+      if (!formData.diskSpace.trim()) {
+        newErrors.diskSpace = "Disk space is required";
+      }
 
-    if (!formData.processor.trim()) {
-      newErrors.processor = "Processor is required";
+      if (!formData.processor.trim()) {
+        newErrors.processor = "Processor is required";
+      }
     }
 
     setErrors(newErrors);
@@ -112,7 +119,7 @@ export default function AddDeviceDialog({
     e.preventDefault();
 
     if (validateForm()) {
-      onAddDevice(formData);
+      onAddDevice({ ...formData, platform: activeTab });
     }
   };
 
@@ -129,9 +136,31 @@ export default function AddDeviceDialog({
       visible: true,
       recommended: false,
       sortOrder: 0,
+      platform: "apple",
     });
+    setActiveTab("apple");
     setErrors({});
     onOpenChange(false);
+  };
+
+  const handleTabChange = (value: string) => {
+    setActiveTab(value);
+    const isAccessories = value === "accessories";
+    setFormData({
+      name: "",
+      brand: "",
+      displaySize: isAccessories ? "" : formData.displaySize,
+      ram: isAccessories ? "" : formData.ram,
+      diskSpace: isAccessories ? "" : formData.diskSpace,
+      processor: isAccessories ? "" : formData.processor,
+      image: "",
+      hardwareTypeId: "",
+      visible: true,
+      recommended: false,
+      sortOrder: 0,
+      platform: value,
+    });
+    setErrors({});
   };
 
   return (
@@ -142,164 +171,33 @@ export default function AddDeviceDialog({
             <div className="p-2 rounded-lg bg-primary-orange/20 border border-primary-orange/30">
               <Plus className="h-5 w-5 text-primary-orange" />
             </div>
-            Add New Device
+            Add New {deviceType === "rental" ? "Rental" : "Normal"} Device
           </DialogTitle>
           <DialogDescription>
-            Add a new device to your inventory. Fill in all required fields.
+            Add a new {deviceType === "rental" ? "rental" : "normal"} device to
+            your inventory. Select a platform and fill in all required fields.
           </DialogDescription>
         </DialogHeader>
 
+        <PlatformTabs activeTab={activeTab} onTabChange={handleTabChange} />
+
         <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Device Name */}
-          <div className="space-y-2">
-            <Label htmlFor="name">
-              Device Name <span className="text-red-500">*</span>
-            </Label>
-            <Input
-              id="name"
-              type="text"
-              placeholder="e.g., MacBook Pro 16"
-              value={formData.name}
-              onChange={(e) =>
-                setFormData({ ...formData, name: e.target.value })
-              }
-              className={errors.name ? "border-red-500" : ""}
+          <DeviceFormFields
+            formData={formData}
+            errors={errors}
+            activeTab={activeTab}
+            hardwareTypes={currentHardwareTypes}
+            onFieldChange={handleFieldChange}
+          />
+
+          {requiresTechnicalSpecs && (
+            <TechnicalSpecsFields
+              formData={formData}
+              errors={errors}
+              activeTab={activeTab}
+              onFieldChange={handleFieldChange}
             />
-            {errors.name && (
-              <p className="text-sm text-red-500">{errors.name}</p>
-            )}
-          </div>
-
-          {/* Brand */}
-          <div className="space-y-2">
-            <Label htmlFor="brand">
-              Brand <span className="text-red-500">*</span>
-            </Label>
-            <Input
-              id="brand"
-              type="text"
-              placeholder="e.g., Apple"
-              value={formData.brand}
-              onChange={(e) =>
-                setFormData({ ...formData, brand: e.target.value })
-              }
-              className={errors.brand ? "border-red-500" : ""}
-            />
-            {errors.brand && (
-              <p className="text-sm text-red-500">{errors.brand}</p>
-            )}
-          </div>
-
-          {/* Hardware Type */}
-          <div className="space-y-2">
-            <Label htmlFor="hardwareTypeId">
-              Hardware Type <span className="text-red-500">*</span>
-            </Label>
-            <Select
-              value={formData.hardwareTypeId}
-              onValueChange={(value) =>
-                setFormData({ ...formData, hardwareTypeId: value })
-              }
-            >
-              <SelectTrigger
-                id="hardwareTypeId"
-                className={errors.hardwareTypeId ? "border-red-500" : ""}
-              >
-                <SelectValue placeholder="Select hardware type" />
-              </SelectTrigger>
-              <SelectContent>
-                {HARDWARE_TYPES.map((type) => (
-                  <SelectItem key={type.id} value={type.id}>
-                    {type.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {errors.hardwareTypeId && (
-              <p className="text-sm text-red-500">{errors.hardwareTypeId}</p>
-            )}
-          </div>
-
-          {/* Display Size */}
-          <div className="space-y-2">
-            <Label htmlFor="displaySize">
-              Display Size <span className="text-red-500">*</span>
-            </Label>
-            <Input
-              id="displaySize"
-              type="text"
-              placeholder="e.g., 16 inches"
-              value={formData.displaySize}
-              onChange={(e) =>
-                setFormData({ ...formData, displaySize: e.target.value })
-              }
-              className={errors.displaySize ? "border-red-500" : ""}
-            />
-            {errors.displaySize && (
-              <p className="text-sm text-red-500">{errors.displaySize}</p>
-            )}
-          </div>
-
-          {/* RAM and Disk Space Row */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="ram">
-                RAM <span className="text-red-500">*</span>
-              </Label>
-              <Input
-                id="ram"
-                type="text"
-                placeholder="e.g., 16GB"
-                value={formData.ram}
-                onChange={(e) =>
-                  setFormData({ ...formData, ram: e.target.value })
-                }
-                className={errors.ram ? "border-red-500" : ""}
-              />
-              {errors.ram && (
-                <p className="text-sm text-red-500">{errors.ram}</p>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="diskSpace">
-                Disk Space <span className="text-red-500">*</span>
-              </Label>
-              <Input
-                id="diskSpace"
-                type="text"
-                placeholder="e.g., 512GB SSD"
-                value={formData.diskSpace}
-                onChange={(e) =>
-                  setFormData({ ...formData, diskSpace: e.target.value })
-                }
-                className={errors.diskSpace ? "border-red-500" : ""}
-              />
-              {errors.diskSpace && (
-                <p className="text-sm text-red-500">{errors.diskSpace}</p>
-              )}
-            </div>
-          </div>
-
-          {/* Processor */}
-          <div className="space-y-2">
-            <Label htmlFor="processor">
-              Processor <span className="text-red-500">*</span>
-            </Label>
-            <Input
-              id="processor"
-              type="text"
-              placeholder="e.g., Apple M2 Pro"
-              value={formData.processor}
-              onChange={(e) =>
-                setFormData({ ...formData, processor: e.target.value })
-              }
-              className={errors.processor ? "border-red-500" : ""}
-            />
-            {errors.processor && (
-              <p className="text-sm text-red-500">{errors.processor}</p>
-            )}
-          </div>
+          )}
 
           {/* Image URL */}
           <div className="space-y-2">
@@ -309,9 +207,7 @@ export default function AddDeviceDialog({
               type="url"
               placeholder="https://example.com/image.jpg"
               value={formData.image}
-              onChange={(e) =>
-                setFormData({ ...formData, image: e.target.value })
-              }
+              onChange={(e) => handleFieldChange("image", e.target.value)}
             />
           </div>
 
@@ -324,10 +220,10 @@ export default function AddDeviceDialog({
               placeholder="0"
               value={formData.sortOrder}
               onChange={(e) =>
-                setFormData({
-                  ...formData,
-                  sortOrder: parseInt(e.target.value, 10) || 0,
-                })
+                handleFieldChange(
+                  "sortOrder",
+                  parseInt(e.target.value, 10) || 0
+                )
               }
             />
           </div>
@@ -339,7 +235,7 @@ export default function AddDeviceDialog({
                 id="visible"
                 checked={formData.visible}
                 onCheckedChange={(checked) =>
-                  setFormData({ ...formData, visible: checked === true })
+                  handleFieldChange("visible", checked === true)
                 }
               />
               <Label
@@ -355,10 +251,7 @@ export default function AddDeviceDialog({
                 id="recommended"
                 checked={formData.recommended}
                 onCheckedChange={(checked) =>
-                  setFormData({
-                    ...formData,
-                    recommended: checked === true,
-                  })
+                  handleFieldChange("recommended", checked === true)
                 }
               />
               <Label
@@ -370,38 +263,9 @@ export default function AddDeviceDialog({
             </div>
           </div>
 
-          {/* Dialog Actions */}
-          <div className="flex gap-3 pt-4">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={handleClose}
-              className="flex-1"
-              disabled={isLoading}
-            >
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              disabled={isLoading}
-              className="flex-1 bg-primary-orange hover:bg-action-hover text-white"
-            >
-              {isLoading ? (
-                <div className="flex items-center gap-2">
-                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  Adding...
-                </div>
-              ) : (
-                <div className="flex items-center gap-2">
-                  <Plus className="h-4 w-4" />
-                  Add Device
-                </div>
-              )}
-            </Button>
-          </div>
+          <DeviceFormActions isLoading={isLoading} onCancel={handleClose} />
         </form>
       </DialogContent>
     </Dialog>
   );
 }
-
