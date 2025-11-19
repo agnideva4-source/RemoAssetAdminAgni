@@ -1,15 +1,33 @@
 "use client";
 
 import { pdf } from "@react-pdf/renderer";
-import { ArrowLeft, Download } from "lucide-react";
+import { ArrowLeft, Download, Edit } from "lucide-react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { QuotePDFDocument } from "@/components/Quotes/QuotePDFDocument/QuotePDFDocument";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { Quote } from "@/lib/api/quotes";
 
 interface QuotePreviewProps {
   quote: Quote;
 }
+
+const statusColors = {
+  draft: "bg-gray-100 text-black border-gray-300",
+  saved: "bg-green-100 text-green-800 border-green-300",
+  sent: "bg-blue-100 text-blue-800 border-blue-300",
+  accepted: "bg-green-100 text-green-800 border-green-300",
+  rejected: "bg-red-100 text-red-800 border-red-300",
+};
+
+const statusLabels: Record<string, string> = {
+  draft: "Draft",
+  saved: "Saved",
+  sent: "Sent",
+  accepted: "Accepted",
+  rejected: "Rejected",
+};
 
 export default function QuotePreview({ quote }: QuotePreviewProps) {
   const router = useRouter();
@@ -97,15 +115,44 @@ export default function QuotePreview({ quote }: QuotePreviewProps) {
           <Button
             variant="outline"
             onClick={() => router.back()}
-            className="flex items-center gap-2"
+            className="flex items-center gap-2 rounded-full"
           >
             <ArrowLeft className="h-4 w-4" />
-            Back
+            Go Back
           </Button>
-          <Button onClick={handleDownloadPDF} variant="outline">
-            <Download className="h-4 w-4 mr-2" />
-            Download PDF
-          </Button>
+
+          <div className="flex items-center gap-2">
+            {quote.status === "draft" && (
+              <Button asChild variant="default" className="rounded-full">
+                <Link href={`/quotes/${quote.id}/edit`} className="px-4">
+                  <Edit className="h-4 w-4 mr-2" />
+                  Edit
+                </Link>
+              </Button>
+            )}
+            <Button
+              onClick={handleDownloadPDF}
+              variant="outline"
+              className="rounded-full"
+            >
+              <Download className="h-4 w-4 mr-2" />
+              Download PDF
+            </Button>
+
+            {quote.status && (
+              <Badge
+                variant="outline"
+                className={`h-10 rounded-full w-32 text-xs px-3 py-1 uppercase ${
+                  statusColors[quote.status as keyof typeof statusColors] ||
+                  statusColors.draft
+                }`}
+              >
+                Status:
+                {statusLabels[quote.status as keyof typeof statusLabels] ||
+                  quote.status}
+              </Badge>
+            )}
+          </div>
         </div>
 
         {/* Quote Preview Card */}
@@ -114,11 +161,13 @@ export default function QuotePreview({ quote }: QuotePreviewProps) {
           <div className="border-b pb-6">
             <div className="flex justify-between items-start mb-4">
               <h1 className="text-3xl font-bold">Quote</h1>
-              <div className="text-right">
-                <p className="text-sm text-muted-foreground">QUOTE ID:</p>
-                <p className="text-sm font-semibold">
-                  #{quote.quoteId?.replace(/^#/, "") || quote.id || "N/A"}
-                </p>
+              <div className="text-right space-y-2">
+                <div>
+                  <p className="text-sm text-muted-foreground">QUOTE ID:</p>
+                  <p className="text-sm font-semibold">
+                    #{quote.quoteId?.replace(/^#/, "") || quote.id || "N/A"}
+                  </p>
+                </div>
               </div>
             </div>
           </div>

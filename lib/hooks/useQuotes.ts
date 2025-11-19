@@ -3,9 +3,11 @@ import { toast } from "sonner";
 import type { QuoteFormValues } from "@/components/Quotes/QuotePDFDocument/quoteFormSchema";
 import {
   fetchQuotes,
+  fetchQuoteById,
   type Quote,
   type SaveQuoteResponse,
   saveQuote,
+  updateQuote,
 } from "@/lib/api/quotes";
 
 // Query keys for consistent caching
@@ -42,6 +44,34 @@ export function useSaveQuote() {
   });
 }
 
+// Hook to update a quote
+export function useUpdateQuote() {
+  const queryClient = useQueryClient();
+
+  return useMutation<
+    SaveQuoteResponse,
+    Error,
+    { id: string; data: QuoteFormValues; status: "draft" | "saved" }
+  >({
+    mutationFn: ({ id, data, status }) => updateQuote(id, data, status),
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: quoteKeys.lists() });
+      queryClient.invalidateQueries({
+        queryKey: quoteKeys.detail(variables.id),
+      });
+
+      const statusMessage =
+        variables.status === "saved" ? "updated" : "updated as draft";
+      toast.success(`Quote ${statusMessage} successfully!`);
+    },
+    onError: (error) => {
+      toast.error("Failed to update quote", {
+        description: error.message || "Please try again later",
+      });
+    },
+  });
+}
+
 // Hook to fetch quotes list
 export function useQuotes(params?: Record<string, unknown>) {
   return useQuery<Quote[], Error>({
@@ -58,17 +88,19 @@ export function useQuotes(params?: Record<string, unknown>) {
   });
 }
 
-// Hook to fetch a single quote by ID (for future use)
+// Hook to fetch a single quote by ID
 export function useQuote(quoteId: string) {
-  return useQuery({
+  return useQuery<Quote, Error>({
     queryKey: quoteKeys.detail(quoteId),
-    queryFn: async () => {
-      // TODO: Implement fetch single quote API call
-      // const response = await apiClient.get(`/quotes/${quoteId}`);
-      // return response.data;
-      throw new Error("Not implemented yet");
-    },
+    queryFn: () => fetchQuoteById(quoteId),
     enabled: !!quoteId,
     staleTime: 5 * 60 * 1000, // 5 minutes
+    retry: (failureCount, error) => {
+      // Don't retry on auth errors
+      if (error instanceof Error && error.message.includes("401")) {
+        return false;
+      }
+      return failureCount < 2;
+    },
   });
 }
