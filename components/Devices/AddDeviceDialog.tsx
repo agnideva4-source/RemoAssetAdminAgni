@@ -30,6 +30,7 @@ export interface AddDeviceFormData {
   image: string;
   hardwareTypeId: string;
   status: "rental" | "purchase";
+  companyName: string;
   platform?: string;
 }
 
@@ -55,6 +56,7 @@ export default function AddDeviceDialog({
     image: "",
     hardwareTypeId: "",
     status: deviceType === "rental" ? "rental" : "purchase",
+    companyName: "apple",
     platform: "apple",
   });
 
@@ -71,11 +73,13 @@ export default function AddDeviceDialog({
 
   const requiresTechnicalSpecs = activeTab !== "accessories";
 
-  // Auto-set brand to "Apple" when Apple tab is selected
+  // Auto-set brand and companyName when tab is selected
   useEffect(() => {
-    if (activeTab === "apple") {
-      setFormData((prev) => ({ ...prev, brand: "Apple" }));
-    }
+    setFormData((prev) => ({
+      ...prev,
+      companyName: activeTab,
+      brand: activeTab === "apple" ? "Apple" : prev.brand,
+    }));
   }, [activeTab]);
 
   // Update status when deviceType changes
@@ -244,6 +248,7 @@ export default function AddDeviceDialog({
       image: "",
       hardwareTypeId: "",
       status: deviceType === "rental" ? "rental" : "purchase",
+      companyName: "apple",
       platform: "apple",
     });
     setImagePreview("");
@@ -269,6 +274,7 @@ export default function AddDeviceDialog({
       image: "",
       hardwareTypeId: "",
       status: deviceType === "rental" ? "rental" : "purchase",
+      companyName: value,
       platform: value,
     });
     setImagePreview("");
@@ -343,8 +349,10 @@ export default function AddDeviceDialog({
             />
             {imagePreview ? (
               <div className="relative w-full">
-                <div
-                  className={`relative w-full h-48 rounded-lg border-2 border-dashed border-gray-300 overflow-hidden group ${
+                <button
+                  type="button"
+                  disabled={isUploadingImage}
+                  className={`relative w-full h-48 rounded-lg border-2 border-dashed border-gray-300 overflow-hidden group p-0 ${
                     isUploadingImage
                       ? "cursor-not-allowed opacity-75"
                       : "cursor-pointer"
@@ -354,26 +362,14 @@ export default function AddDeviceDialog({
                       fileInputRef.current?.click();
                     }
                   }}
-                  onKeyDown={(e) => {
-                    if (
-                      !isUploadingImage &&
-                      (e.key === "Enter" || e.key === " ")
-                    ) {
-                      e.preventDefault();
-                      fileInputRef.current?.click();
-                    }
-                  }}
-                  role="button"
-                  tabIndex={isUploadingImage ? -1 : 0}
                   aria-label="Click to change image"
-                  aria-disabled={isUploadingImage}
                 >
                   <Image
                     src={imagePreview}
                     alt="Preview"
                     width={400}
                     height={192}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-contain"
                     unoptimized
                   />
                   {isUploadingImage ? (
@@ -392,18 +388,18 @@ export default function AddDeviceDialog({
                       </span>
                     </div>
                   )}
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleRemoveImage();
-                    }}
-                    className="absolute top-2 right-2 p-1 bg-red-500 text-white rounded-full hover:bg-red-600 transition-colors z-10"
-                    aria-label="Remove image"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                </div>
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleRemoveImage();
+                  }}
+                  className="absolute top-2 right-2 p-1 bg-red-500 text-white rounded-full hover:bg-red-600 transition-colors z-10"
+                  aria-label="Remove image"
+                >
+                  <X className="h-4 w-4" />
+                </button>
                 {imageFile && (
                   <p className="mt-2 text-sm text-gray-500">
                     {imageFile.name} ({(imageFile.size / 1024).toFixed(2)} KB)

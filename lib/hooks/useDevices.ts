@@ -69,6 +69,7 @@ export interface CreateDevicePayload {
   image: string;
   hardwareTypeId: string;
   status: "rental" | "purchase";
+  companyName: string;
   platform?: string;
 }
 
@@ -86,14 +87,15 @@ export function useCreateDevice() {
     mutationFn: async (payload: CreateDevicePayload) => {
       const response = await apiClient.post<CreateDeviceResponse>(
         "/devices",
-        payload,
+        payload
       );
       return response.data;
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: deviceKeys.lists() });
       toast.success("Device created successfully!", {
-        description: data.message || `${data.data.name} has been added to inventory.`,
+        description:
+          data.message || `${data.data.name} has been added to inventory.`,
       });
     },
     onError: (error) => {
