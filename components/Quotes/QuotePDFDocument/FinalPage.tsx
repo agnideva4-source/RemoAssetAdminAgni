@@ -1,5 +1,5 @@
 import { Image, Text, View } from "@react-pdf/renderer";
-import { finalPageStyles, globalStyles } from "./quoteFormSchema";
+import { finalPageStyles, globalStyles } from "./QuotePDFstyles";
 
 export default function FinalPage() {
   return (

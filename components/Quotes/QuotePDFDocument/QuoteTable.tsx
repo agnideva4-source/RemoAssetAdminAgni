@@ -1,10 +1,7 @@
 import { Text, View } from "@react-pdf/renderer";
-import {
-  globalStyles,
-  type QuoteFormValues,
-  quoteStyles
-} from "./quoteFormSchema";
+import { type QuoteFormValues } from "./quoteFormSchema";
 import QuoteOurProcess from "./QuoteOurProcess";
+import { globalStyles, quoteStyles } from "./QuotePDFstyles";
 
 export default function QuoteTable({
   data,
