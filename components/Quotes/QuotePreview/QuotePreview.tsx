@@ -28,7 +28,9 @@ export default function QuotePreview({ quote }: QuotePreviewProps) {
     tax: quote.tax,
     lineItems: quote.lineItems,
     description: quote.description,
-    termsAndConditions: quote.termsAndConditions,
+    termsAndConditions:
+      quote.termsAndConditions ||
+      "1. All devices must be in good working and cosmetic condition.\n2. Quote is valid for 15 days from the date of issue.\n3. Payment will be processed after successful device verification.",
     leaseTenure: quote.leaseTenure,
     monthlyRental: quote.monthlyRental,
     oneTimeSetup: quote.oneTimeSetup,
@@ -187,7 +189,9 @@ export default function QuotePreview({ quote }: QuotePreviewProps) {
                     const itemKey = `${item.type}-${index}-${qty}-${price}`;
                     return (
                       <tr key={itemKey} className="border-b text-sm">
-                        <td className="py-3 text-muted-foreground">{index + 1}</td>
+                        <td className="py-3 text-muted-foreground">
+                          {index + 1}
+                        </td>
                         <td className="py-3">
                           <div>
                             <p className="font-medium">{item.type || "Item"}</p>

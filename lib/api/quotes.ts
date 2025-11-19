@@ -132,15 +132,15 @@ export const saveQuote = async (
     description: data.description,
     termsAndConditions: data.termsAndConditions,
     leaseTenure: data.leaseTenure,
-    monthlyRental: data.monthlyRental,
-    oneTimeSetup: data.oneTimeSetup,
-    securityMDM: data.securityMDM,
-    totalProposalValue: data.totalProposalValue,
+    monthlyRental: data.monthlyRental ?? undefined,
+    oneTimeSetup: data.oneTimeSetup ?? undefined,
+    securityMDM: data.securityMDM ?? undefined,
+    totalProposalValue: data.totalProposalValue ?? undefined,
     subtotal,
     tax,
     taxAmount,
     grandTotal,
-    status, // Use provided status
+    status,
   };
 
   const response = await apiClient.post<SaveQuoteResponse>(
