@@ -29,6 +29,11 @@ export default function QuotePreview({ quote }: QuotePreviewProps) {
     lineItems: quote.lineItems,
     description: quote.description,
     termsAndConditions: quote.termsAndConditions,
+    leaseTenure: quote.leaseTenure,
+    monthlyRental: quote.monthlyRental,
+    oneTimeSetup: quote.oneTimeSetup,
+    securityMDM: quote.securityMDM,
+    totalProposalValue: quote.totalProposalValue,
   };
 
   const handleDownloadPDF = async () => {

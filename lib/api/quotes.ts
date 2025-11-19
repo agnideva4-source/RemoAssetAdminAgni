@@ -15,6 +15,11 @@ export interface Quote {
   quoteDate: string;
   description?: string;
   termsAndConditions?: string;
+  leaseTenure?: string;
+  monthlyRental?: number;
+  oneTimeSetup?: number;
+  securityMDM?: number;
+  totalProposalValue?: number;
   lineItems: Array<{
     type: string;
     description?: string;
@@ -63,6 +68,13 @@ export interface SaveQuotePayload {
 
   // Terms & Conditions
   termsAndConditions?: string;
+
+  // Proposal Summary Fields
+  leaseTenure?: string;
+  monthlyRental?: number;
+  oneTimeSetup?: number;
+  securityMDM?: number;
+  totalProposalValue?: number;
 
   // Calculated fields (optional, can be calculated on backend too)
   subtotal?: number;
@@ -119,6 +131,11 @@ export const saveQuote = async (
     })),
     description: data.description,
     termsAndConditions: data.termsAndConditions,
+    leaseTenure: data.leaseTenure,
+    monthlyRental: data.monthlyRental,
+    oneTimeSetup: data.oneTimeSetup,
+    securityMDM: data.securityMDM,
+    totalProposalValue: data.totalProposalValue,
     subtotal,
     tax,
     taxAmount,

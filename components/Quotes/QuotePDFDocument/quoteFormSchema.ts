@@ -56,6 +56,37 @@ export const quoteFormSchema = z.object({
     .default(
       "1. All devices must be in good working and cosmetic condition.\n2. Quote is valid for 15 days from the date of issue.\n3. Payment will be processed after successful device verification."
     ),
+
+  // Proposal Summary Fields (Optional)
+  leaseTenure: z.string().optional(),
+  monthlyRental: z
+    .union([
+      z.number().nonnegative("Monthly rental must be non-negative"),
+      z.undefined(),
+      z.null(),
+    ])
+    .optional(),
+  oneTimeSetup: z
+    .union([
+      z.number().nonnegative("One-time setup must be non-negative"),
+      z.undefined(),
+      z.null(),
+    ])
+    .optional(),
+  securityMDM: z
+    .union([
+      z.number().nonnegative("Security/MDM must be non-negative"),
+      z.undefined(),
+      z.null(),
+    ])
+    .optional(),
+  totalProposalValue: z
+    .union([
+      z.number().nonnegative("Total proposal value must be non-negative"),
+      z.undefined(),
+      z.null(),
+    ])
+    .optional(),
 });
 
 // Use z.output to get the output type which includes default values as required

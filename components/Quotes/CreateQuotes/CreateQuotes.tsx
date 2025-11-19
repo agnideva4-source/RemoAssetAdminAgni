@@ -47,6 +47,11 @@ export default function CreateQuotes() {
       description: "",
       termsAndConditions:
         "1. All devices must be in good working and cosmetic condition.\n2. Quote is valid for 15 days from the date of issue.\n3. Payment will be processed after successful device verification.",
+      leaseTenure: undefined,
+      monthlyRental: undefined,
+      oneTimeSetup: undefined,
+      securityMDM: undefined,
+      totalProposalValue: undefined,
     },
   });
 

@@ -118,7 +118,7 @@ export const QuotePDFDocument: FC<QuotePDFDocumentProps> = ({
               endIndex={page.endIndex}
               showSummary={isLastPage}
             />
-            {isLastPage && <FinalPage />}
+            {isLastPage && <FinalPage data={sanitizedData} />}
           </Page>
         );
       })}

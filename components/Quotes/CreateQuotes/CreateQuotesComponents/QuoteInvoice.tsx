@@ -2,6 +2,7 @@
 
 import { PDFViewer } from "@react-pdf/renderer";
 import { Download, Eye, Save } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { UseFormReturn } from "react-hook-form";
 import { Button } from "@/components/ui/button";
@@ -16,6 +17,7 @@ import { useSaveQuote } from "@/lib/hooks/useQuotes";
 import type { QuoteFormValues } from "../../QuotePDFDocument/quoteFormSchema";
 import { QuotePDFDocument } from "../../QuotePDFDocument/QuotePDFDocument";
 import { useDownloadQuotePDF } from "./useDownloadQuotePDF";
+import { RiDraftLine } from "react-icons/ri";
 
 interface QuoteInvoiceProps {
   form: UseFormReturn<QuoteFormValues>;
@@ -24,6 +26,7 @@ interface QuoteInvoiceProps {
 export default function QuoteInvoice({ form }: QuoteInvoiceProps) {
   // Watch all form values for real-time updates
   const formValues = form.watch();
+  const router = useRouter();
   const { downloadPDF } = useDownloadQuotePDF();
   const saveQuoteMutation = useSaveQuote();
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
@@ -44,7 +47,15 @@ export default function QuoteInvoice({ form }: QuoteInvoiceProps) {
       return;
     }
 
-    saveQuoteMutation.mutate({ data: formValues, status: "saved" });
+    saveQuoteMutation.mutate(
+      { data: formValues, status: "saved" },
+      {
+        onSuccess: (response) => {
+          // Redirect to quote preview page after successful save
+          router.push(`/quotes/${response.data.id}/preview`);
+        },
+      }
+    );
   };
 
   const handleDraft = async () => {
@@ -54,7 +65,14 @@ export default function QuoteInvoice({ form }: QuoteInvoiceProps) {
       return;
     }
 
-    saveQuoteMutation.mutate({ data: formValues, status: "draft" });
+    saveQuoteMutation.mutate(
+      { data: formValues, status: "draft" },
+      {
+        onSuccess: (response) => {
+          router.push(`/quotes/${response.data.id}/preview`);
+        },
+      }
+    );
   };
 
   // Calculate totals
@@ -267,7 +285,7 @@ export default function QuoteInvoice({ form }: QuoteInvoiceProps) {
               Preview PDF
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-5xl w-full max-h-[95vh] p-0">
+          <DialogContent className="w-[80vw] max-h-[95vh] p-0">
             <DialogHeader className="px-6 pt-6 pb-4">
               <DialogTitle>PDF Preview</DialogTitle>
             </DialogHeader>
@@ -289,7 +307,7 @@ export default function QuoteInvoice({ form }: QuoteInvoiceProps) {
           onClick={handleDraft}
           disabled={saveQuoteMutation.isPending}
         >
-          <Save className="h-4 w-4 mr-2" />
+          <RiDraftLine className="h-4 w-4 mr-2" />
           {saveQuoteMutation.isPending ? "Saving..." : "Draft"}
         </Button>
 
