@@ -1,7 +1,5 @@
 "use client";
 
-import { Plus, Upload, X } from "lucide-react";
-import { useState, useEffect, useRef } from "react";
 import {
   Dialog,
   DialogContent,
@@ -9,13 +7,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Plus, Upload, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import DeviceFormActions from "./DeviceFormActions";
 import DeviceFormFields from "./DeviceFormFields";
 import PlatformTabs from "./PlatformTabs";
 import TechnicalSpecsFields from "./TechnicalSpecsFields";
 import { HARDWARE_TYPES, PLATFORM_HARDWARE_TYPES } from "./deviceConstants";
+import { useCreateDevice } from "@/lib/hooks/useDevices";
 
 export interface AddDeviceFormData {
   name: string;
@@ -34,17 +35,13 @@ export interface AddDeviceFormData {
 interface AddDeviceDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onAddDevice: (data: AddDeviceFormData) => void;
   deviceType?: "rental" | "normal";
-  isLoading?: boolean;
 }
 
 export default function AddDeviceDialog({
   open,
   onOpenChange,
-  onAddDevice,
   deviceType = "normal",
-  isLoading = false,
 }: AddDeviceDialogProps) {
   const [activeTab, setActiveTab] = useState("apple");
   const [formData, setFormData] = useState<AddDeviceFormData>({
@@ -66,6 +63,8 @@ export default function AddDeviceDialog({
   const [imageFile, setImageFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const createDeviceMutation = useCreateDevice();
+
   const currentHardwareTypes =
     PLATFORM_HARDWARE_TYPES[activeTab] || HARDWARE_TYPES;
 
@@ -83,6 +82,54 @@ export default function AddDeviceDialog({
     value: string | number | boolean
   ) => {
     setFormData({ ...formData, [field]: value });
+  };
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      // Validate file type
+      if (!file.type.startsWith("image/")) {
+        setErrors((prev) => ({
+          ...prev,
+          image: "Please select an image file",
+        }));
+        return;
+      }
+
+      // Validate file size (e.g., max 5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        setErrors((prev) => ({
+          ...prev,
+          image: "Image size should be less than 5MB",
+        }));
+        return;
+      }
+
+      setImageFile(file);
+      setErrors((prev) => {
+        const newErrors = { ...prev };
+        delete newErrors.image;
+        return newErrors;
+      });
+
+      // Create preview
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const base64String = reader.result as string;
+        setImagePreview(base64String);
+        setFormData({ ...formData, image: base64String });
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleRemoveImage = () => {
+    setImageFile(null);
+    setImagePreview("");
+    setFormData({ ...formData, image: "" });
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
   };
 
   const validateForm = () => {
@@ -118,15 +165,29 @@ export default function AddDeviceDialog({
       }
     }
 
+    if (!formData.image.trim()) {
+      newErrors.image = "Device image is required";
+    }
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (validateForm()) {
-      onAddDevice({ ...formData, platform: activeTab });
+      try {
+        await createDeviceMutation.mutateAsync({
+          ...formData,
+          platform: activeTab,
+          deviceType,
+        });
+        handleClose();
+      } catch (error) {
+        // Error is handled by the mutation hook's onError callback
+        console.error("Failed to create device:", error);
+      }
     }
   };
 
@@ -144,6 +205,11 @@ export default function AddDeviceDialog({
       recommended: false,
       platform: "apple",
     });
+    setImagePreview("");
+    setImageFile(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
     setActiveTab("apple");
     setErrors({});
     onOpenChange(false);
@@ -165,6 +231,11 @@ export default function AddDeviceDialog({
       recommended: false,
       platform: value,
     });
+    setImagePreview("");
+    setImageFile(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
     setErrors({});
   };
 
@@ -216,19 +287,81 @@ export default function AddDeviceDialog({
             />
           )}
 
-          {/* Image URL */}
+          {/* Image Upload */}
           <div className="space-y-2">
-            <Label htmlFor="image">Image URL</Label>
-            <Input
+            <Label htmlFor="image">
+              Device Image <span className="text-red-500">*</span>
+            </Label>
+            <input
+              ref={fileInputRef}
               id="image"
-              type="url"
-              placeholder="https://example.com/image.jpg"
-              value={formData.image}
-              onChange={(e) => handleFieldChange("image", e.target.value)}
+              type="file"
+              accept="image/*"
+              onChange={handleImageChange}
+              className="hidden"
             />
+            {imagePreview ? (
+              <div className="relative w-full">
+                <button
+                  type="button"
+                  className="relative w-full h-48 rounded-lg border-2 border-dashed border-gray-300 overflow-hidden cursor-pointer group p-0"
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  <Image
+                    src={imagePreview}
+                    alt="Preview"
+                    width={400}
+                    height={192}
+                    className="w-full h-full object-cover"
+                    unoptimized
+                  />
+                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
+                    <span className="text-white text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity">
+                      Click to change image
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleRemoveImage();
+                    }}
+                    className="absolute top-2 right-2 p-1 bg-red-500 text-white rounded-full hover:bg-red-600 transition-colors z-10"
+                    aria-label="Remove image"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </button>
+                {imageFile && (
+                  <p className="mt-2 text-sm text-gray-500">
+                    {imageFile.name} ({(imageFile.size / 1024).toFixed(2)} KB)
+                  </p>
+                )}
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="w-full h-32 border-2 border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center gap-2 hover:border-gray-400 transition-colors cursor-pointer"
+              >
+                <Upload className="h-8 w-8 text-gray-400" />
+                <span className="text-sm text-gray-600">
+                  Click to upload image
+                </span>
+                <span className="text-xs text-gray-400">
+                  PNG, JPG, GIF up to 5MB
+                </span>
+              </button>
+            )}
+            {errors.image && (
+              <p className="text-sm text-red-500">{errors.image}</p>
+            )}
           </div>
 
-          <DeviceFormActions isLoading={isLoading} onCancel={handleClose} />
+          <DeviceFormActions
+            isLoading={createDeviceMutation.isPending}
+            onCancel={handleClose}
+          />
         </form>
       </DialogContent>
     </Dialog>

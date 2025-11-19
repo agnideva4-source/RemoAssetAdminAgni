@@ -1,5 +1,6 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { apiClient } from "@/lib/api/client";
+import { toast } from "sonner";
 import type {
   Device,
   DeviceQueryParams,
@@ -55,4 +56,56 @@ export function useRefreshDevices() {
   return () => {
     queryClient.invalidateQueries({ queryKey: deviceKeys.lists() });
   };
+}
+
+// Interface for creating a device
+export interface CreateDevicePayload {
+  name: string;
+  brand: string;
+  displaySize: string;
+  ram: string;
+  diskSpace: string;
+  processor: string;
+  image: string;
+  hardwareTypeId: string;
+  visible: boolean;
+  recommended: boolean;
+  platform?: string;
+  deviceType?: "rental" | "normal";
+}
+
+export interface CreateDeviceResponse {
+  success: boolean;
+  data: Device;
+  message?: string;
+}
+
+// Hook to create a new device
+export function useCreateDevice() {
+  const queryClient = useQueryClient();
+
+  return useMutation<CreateDeviceResponse, Error, CreateDevicePayload>({
+    mutationFn: async (payload: CreateDevicePayload) => {
+      const response = await apiClient.post<CreateDeviceResponse>(
+        "/devices",
+        payload,
+      );
+      return response.data;
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: deviceKeys.lists() });
+      toast.success("Device created successfully!", {
+        description: data.message || `${data.data.name} has been added to inventory.`,
+      });
+    },
+    onError: (error) => {
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : "Failed to create device. Please try again.";
+      toast.error("Failed to create device", {
+        description: errorMessage,
+      });
+    },
+  });
 }
