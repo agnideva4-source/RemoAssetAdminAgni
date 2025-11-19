@@ -1,4 +1,6 @@
 import { Path, Svg, Text, View } from "@react-pdf/renderer";
+import { globalStyles, ourProcessStyles } from "./quoteFormSchema";
+import { Path, Svg, Text, View } from "@react-pdf/renderer";
 import { globalStyles, ourProcessStyles } from "./QuotePDFstyles";
 
 export default function QuoteOurProcess() {
