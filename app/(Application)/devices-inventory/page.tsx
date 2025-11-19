@@ -1,0 +1,43 @@
+"use client";
+
+import { useState } from "react";
+import AddDeviceDialog from "@/components/Devices/AddDeviceDialog";
+import DevicesInventoryHeader from "@/components/Devices/DevicesInventoryHeader";
+import DevicesTable from "@/components/Devices/DevicesTable";
+import { useDevices } from "@/lib/hooks/useDevices";
+
+type DeviceType = "rental" | "normal";
+
+export default function DevicesInventoryPage() {
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [deviceType, setDeviceType] = useState<DeviceType>("normal");
+  const { data: devices, isLoading, error } = useDevices();
+
+  const handleAddRentalDevice = () => {
+    setDeviceType("rental");
+    setIsAddDialogOpen(true);
+  };
+
+  const handleAddNormalDevice = () => {
+    setDeviceType("normal");
+    setIsAddDialogOpen(true);
+  };
+
+  return (
+    <section className="space-y-6">
+      <DevicesInventoryHeader
+        devices={devices}
+        onAddRentalDevice={handleAddRentalDevice}
+        onAddNormalDevice={handleAddNormalDevice}
+      />
+
+      <DevicesTable devices={devices} isLoading={isLoading} error={error} />
+
+      <AddDeviceDialog
+        open={isAddDialogOpen}
+        onOpenChange={setIsAddDialogOpen}
+        deviceType={deviceType}
+      />
+    </section>
+  );
+}
