@@ -44,7 +44,17 @@ export default function QuoteInvoice({ form }: QuoteInvoiceProps) {
       return;
     }
 
-    saveQuoteMutation.mutate(formValues);
+    saveQuoteMutation.mutate({ data: formValues, status: "saved" });
+  };
+
+  const handleDraft = async () => {
+    // Validate form before saving as draft
+    const isValid = await form.trigger();
+    if (!isValid) {
+      return;
+    }
+
+    saveQuoteMutation.mutate({ data: formValues, status: "draft" });
   };
 
   // Calculate totals
@@ -249,7 +259,7 @@ export default function QuoteInvoice({ form }: QuoteInvoiceProps) {
       )}
 
       {/* Footer Actions */}
-      <div className="flex gap-3 justify-end">
+      <div className="grid grid-cols-2 gap-4">
         <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
           <DialogTrigger asChild>
             <Button variant="outline">
@@ -272,6 +282,15 @@ export default function QuoteInvoice({ form }: QuoteInvoiceProps) {
         <Button variant="outline" onClick={handleDownloadPDF}>
           <Download className="h-4 w-4 mr-2" />
           Download PDF
+        </Button>
+
+        <Button
+          variant="outline"
+          onClick={handleDraft}
+          disabled={saveQuoteMutation.isPending}
+        >
+          <Save className="h-4 w-4 mr-2" />
+          {saveQuoteMutation.isPending ? "Saving..." : "Draft"}
         </Button>
 
         <Button onClick={handleSave} disabled={saveQuoteMutation.isPending}>

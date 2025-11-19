@@ -25,7 +25,7 @@ export interface Quote {
   tax?: number;
   taxAmount?: number;
   grandTotal: number;
-  status: "draft" | "sent" | "accepted" | "rejected";
+  status: "draft" | "saved" | "sent" | "accepted" | "rejected";
   createdAt: string;
   updatedAt: string;
 }
@@ -71,7 +71,7 @@ export interface SaveQuotePayload {
   grandTotal?: number;
 
   // Status
-  status?: "draft" | "sent" | "accepted" | "rejected";
+  status?: "draft" | "saved" | "sent" | "accepted" | "rejected";
 }
 
 export interface SaveQuoteResponse {
@@ -86,7 +86,8 @@ export interface SaveQuoteResponse {
 }
 
 export const saveQuote = async (
-  data: QuoteFormValues
+  data: QuoteFormValues,
+  status: "draft" | "saved" = "draft"
 ): Promise<SaveQuoteResponse> => {
   // Calculate totals
   const lineItems = data.lineItems || [];
@@ -122,7 +123,7 @@ export const saveQuote = async (
     tax,
     taxAmount,
     grandTotal,
-    status: "draft", // Default status
+    status, // Use provided status
   };
 
   const response = await apiClient.post<SaveQuoteResponse>(

@@ -1,18 +1,18 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Roboto } from "next/font/google";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { FaArrowLeft } from "react-icons/fa6";
-import { Button } from "@/components/ui/button";
-import QuoteForm from "./CreateQuotesComponents/QuoteForm";
-import QuoteInvoice from "./CreateQuotesComponents/QuoteInvoice";
 import {
   type QuoteFormValues,
   quoteFormSchema,
 } from "../QuotePDFDocument/quoteFormSchema";
+import QuoteForm from "./CreateQuotesComponents/QuoteForm";
+import QuoteInvoice from "./CreateQuotesComponents/QuoteInvoice";
 
 const roboto = Roboto({
   weight: ["400", "500", "700"],
@@ -20,11 +20,7 @@ const roboto = Roboto({
 });
 
 export default function CreateQuotes() {
-  const router = useRouter();
-
   const form = useForm<QuoteFormValues>({
-    // Type assertion needed due to Zod's .default() making fields optional in input type
-    // but required in output type. Runtime behavior is correct.
     // biome-ignore lint/suspicious/noExplicitAny: Zod resolver type mismatch with .default()
     resolver: zodResolver(quoteFormSchema) as any,
     mode: "onChange",
@@ -37,7 +33,7 @@ export default function CreateQuotes() {
       organizationName: "",
       contactNumber: "",
       country: "",
-      quoteDate: new Date().toISOString().split("T")[0], // Default to today's date
+      quoteDate: new Date().toISOString().split("T")[0],
       quoteValidity: "",
       tax: undefined,
       lineItems: [
@@ -54,12 +50,10 @@ export default function CreateQuotes() {
     },
   });
 
-  // Prevent page reload if form has unsaved changes
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
       if (form.formState.isDirty) {
         e.preventDefault();
-        // Modern browsers ignore custom messages and show their own
         return "";
       }
     };
@@ -78,10 +72,12 @@ export default function CreateQuotes() {
           Create New Quote
         </h1>
 
-        <Button onClick={() => router.back()}>
-          <FaArrowLeft />
-          Back to list
-        </Button>
+        <Link href="/quotes">
+          <Button>
+            <FaArrowLeft />
+            Back to list
+          </Button>
+        </Link>
       </div>
 
       <div className="flex justify-between items-start gap-4">

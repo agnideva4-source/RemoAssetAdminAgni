@@ -21,15 +21,18 @@ export const quoteKeys = {
 export function useSaveQuote() {
   const queryClient = useQueryClient();
 
-  return useMutation<SaveQuoteResponse, Error, QuoteFormValues>({
-    mutationFn: saveQuote,
-    onSuccess: (data) => {
-      // Invalidate quotes list to refetch after saving
+  return useMutation<
+    SaveQuoteResponse,
+    Error,
+    { data: QuoteFormValues; status: "draft" | "saved" }
+  >({
+    mutationFn: ({ data, status }) => saveQuote(data, status),
+    onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: quoteKeys.lists() });
 
-      toast.success("Quote saved successfully!", {
-        description: `Quote ID: ${data.data.quoteId}`,
-      });
+      const statusMessage =
+        variables.status === "saved" ? "saved" : "saved as draft";
+      toast.success(`Quote ${statusMessage} successfully!`);
     },
     onError: (error) => {
       toast.error("Failed to save quote", {
