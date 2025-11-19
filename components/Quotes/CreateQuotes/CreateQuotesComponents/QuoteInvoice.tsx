@@ -13,7 +13,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { useSaveQuote } from "@/lib/hooks/useQuotes";
+import { useSaveQuote, useUpdateQuote } from "@/lib/hooks/useQuotes";
 import type { QuoteFormValues } from "../../QuotePDFDocument/quoteFormSchema";
 import { QuotePDFDocument } from "../../QuotePDFDocument/QuotePDFDocument";
 import { useDownloadQuotePDF } from "./useDownloadQuotePDF";
@@ -21,19 +21,29 @@ import { RiDraftLine } from "react-icons/ri";
 
 interface QuoteInvoiceProps {
   form: UseFormReturn<QuoteFormValues>;
+  quoteId?: string;
+  quoteIdDisplay?: string;
 }
 
-export default function QuoteInvoice({ form }: QuoteInvoiceProps) {
+export default function QuoteInvoice({
+  form,
+  quoteId,
+  quoteIdDisplay,
+}: QuoteInvoiceProps) {
   // Watch all form values for real-time updates
   const formValues = form.watch();
   const router = useRouter();
   const { downloadPDF } = useDownloadQuotePDF();
   const saveQuoteMutation = useSaveQuote();
+  const updateQuoteMutation = useUpdateQuote();
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+
+  const isEditMode = !!quoteId;
+  const mutation = isEditMode ? updateQuoteMutation : saveQuoteMutation;
 
   const handleDownloadPDF = async () => {
     try {
-      await downloadPDF(formValues, "(Draft)");
+      await downloadPDF(formValues, quoteIdDisplay || quoteId || "(Draft)");
     } catch (error) {
       console.error("Failed to download PDF:", error);
       // You can add a toast notification here if needed
@@ -47,15 +57,27 @@ export default function QuoteInvoice({ form }: QuoteInvoiceProps) {
       return;
     }
 
-    saveQuoteMutation.mutate(
-      { data: formValues, status: "saved" },
-      {
-        onSuccess: (response) => {
-          // Redirect to quote preview page after successful save
-          router.push(`/quotes/${response.data.id}/preview`);
-        },
-      }
-    );
+    if (isEditMode && quoteId) {
+      updateQuoteMutation.mutate(
+        { id: quoteId, data: formValues, status: "saved" },
+        {
+          onSuccess: () => {
+            // Redirect to quote preview page after successful update
+            router.push(`/quotes/${quoteId}/preview`);
+          },
+        }
+      );
+    } else {
+      saveQuoteMutation.mutate(
+        { data: formValues, status: "saved" },
+        {
+          onSuccess: (response) => {
+            // Redirect to quote preview page after successful save
+            router.push(`/quotes/${response.data.id}/preview`);
+          },
+        }
+      );
+    }
   };
 
   const handleDraft = async () => {
@@ -65,14 +87,25 @@ export default function QuoteInvoice({ form }: QuoteInvoiceProps) {
       return;
     }
 
-    saveQuoteMutation.mutate(
-      { data: formValues, status: "draft" },
-      {
-        onSuccess: (response) => {
-          router.push(`/quotes/${response.data.id}/preview`);
-        },
-      }
-    );
+    if (isEditMode && quoteId) {
+      updateQuoteMutation.mutate(
+        { id: quoteId, data: formValues, status: "draft" },
+        {
+          onSuccess: () => {
+            router.push(`/quotes/${quoteId}/preview`);
+          },
+        }
+      );
+    } else {
+      saveQuoteMutation.mutate(
+        { data: formValues, status: "draft" },
+        {
+          onSuccess: (response) => {
+            router.push(`/quotes/${response.data.id}/preview`);
+          },
+        }
+      );
+    }
   };
 
   // Calculate totals
@@ -110,7 +143,9 @@ export default function QuoteInvoice({ form }: QuoteInvoiceProps) {
           <h1 className="text-3xl font-bold">Quote</h1>
           <div className="text-right">
             <p className="text-sm text-muted-foreground">QUOTE ID:</p>
-            <p className="text-sm font-semibold">(Draft)</p>
+            <p className="text-sm font-semibold">
+              {quoteIdDisplay || quoteId || "(Draft)"}
+            </p>
           </div>
         </div>
       </div>
@@ -291,7 +326,10 @@ export default function QuoteInvoice({ form }: QuoteInvoiceProps) {
             </DialogHeader>
             <div className="w-full h-[85vh] border-t">
               <PDFViewer width="100%" height="100%" showToolbar>
-                <QuotePDFDocument data={formValues} quoteId="(Draft)" />
+                <QuotePDFDocument
+                  data={formValues}
+                  quoteId={quoteIdDisplay || quoteId || "(Draft)"}
+                />
               </PDFViewer>
             </div>
           </DialogContent>
@@ -305,15 +343,19 @@ export default function QuoteInvoice({ form }: QuoteInvoiceProps) {
         <Button
           variant="outline"
           onClick={handleDraft}
-          disabled={saveQuoteMutation.isPending}
+          disabled={mutation.isPending}
         >
           <RiDraftLine className="h-4 w-4 mr-2" />
-          {saveQuoteMutation.isPending ? "Saving..." : "Draft"}
+          {mutation.isPending ? "Saving..." : "Draft"}
         </Button>
 
-        <Button onClick={handleSave} disabled={saveQuoteMutation.isPending}>
+        <Button onClick={handleSave} disabled={mutation.isPending}>
           <Save className="h-4 w-4 mr-2" />
-          {saveQuoteMutation.isPending ? "Saving..." : "Save"}
+          {mutation.isPending
+            ? "Saving..."
+            : isEditMode
+            ? "Update & Save"
+            : "Save"}
         </Button>
       </div>
     </div>
