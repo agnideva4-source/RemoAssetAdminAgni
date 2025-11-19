@@ -16,7 +16,6 @@ export default function FinalPage() {
         style={{
           paddingLeft: 35,
           paddingRight: 35,
-          paddingBottom: 200, // Add padding to prevent content from overlapping footer
         }}
       >
         <Text style={globalStyles.headersText}>Why Trust Us</Text>

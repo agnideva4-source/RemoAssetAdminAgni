@@ -68,15 +68,60 @@ export const QuotePDFDocument: FC<QuotePDFDocumentProps> = ({
   quoteId = "(Draft)",
 }) => {
   const sanitizedData = sanitizeData(data);
+  const lineItems = sanitizedData.lineItems || [];
+
+  // Split line items into pages: first 10, then 15 per page
+  const FIRST_PAGE_ROWS = 10;
+  const SUBSEQUENT_PAGE_ROWS = 15;
+
+  const pages: Array<{ startIndex: number; endIndex: number }> = [];
+
+  if (lineItems.length > 0) {
+    // First page: up to 10 rows
+    if (lineItems.length <= FIRST_PAGE_ROWS) {
+      pages.push({ startIndex: 0, endIndex: lineItems.length });
+    } else {
+      pages.push({ startIndex: 0, endIndex: FIRST_PAGE_ROWS });
+
+      // Subsequent pages: 15 rows each
+      let currentIndex = FIRST_PAGE_ROWS;
+      while (currentIndex < lineItems.length) {
+        const endIndex = Math.min(
+          currentIndex + SUBSEQUENT_PAGE_ROWS,
+          lineItems.length
+        );
+        pages.push({ startIndex: currentIndex, endIndex });
+        currentIndex = endIndex;
+      }
+    }
+  } else {
+    // No items, still show one page
+    pages.push({ startIndex: 0, endIndex: 0 });
+  }
 
   return (
     <Document>
-      <Page size="A4" style={globalStyles.page}>
-        <QuotePDFHeader data={sanitizedData} />
-        <QuoteIntroduction />
-        <QuoteTable data={sanitizedData} quoteId={quoteId} />
-        <FinalPage />
-      </Page>
+      {pages.map((page, pageIndex) => {
+        const isFirstPage = pageIndex === 0;
+        const isLastPage = pageIndex === pages.length - 1;
+        // Use startIndex and endIndex as key since pages are stable and won't reorder
+        const pageKey = `page-${page.startIndex}-${page.endIndex}`;
+
+        return (
+          <Page key={pageKey} size="A4" style={globalStyles.page}>
+            {isFirstPage && <QuotePDFHeader data={sanitizedData} />}
+            {isFirstPage && <QuoteIntroduction />}
+            <QuoteTable
+              data={sanitizedData}
+              quoteId={quoteId}
+              startIndex={page.startIndex}
+              endIndex={page.endIndex}
+              showSummary={isLastPage}
+            />
+            {isLastPage && <FinalPage />}
+          </Page>
+        );
+      })}
     </Document>
   );
 };

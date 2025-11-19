@@ -6,9 +6,15 @@ import { globalStyles, quoteStyles } from "./QuotePDFstyles";
 export default function QuoteTable({
   data,
   quoteId,
+  startIndex = 0,
+  endIndex,
+  showSummary = false,
 }: {
   data: QuoteFormValues;
   quoteId: string;
+  startIndex?: number;
+  endIndex?: number;
+  showSummary?: boolean;
 }) {
   // Helper function to sanitize numbers (convert Infinity/NaN to 0)
   const sanitizeNumber = (value: number | null | undefined): number => {
@@ -29,6 +35,12 @@ export default function QuoteTable({
   const tax = sanitizeNumber(data.tax);
   const taxAmount = sanitizeNumber((subtotal * tax) / 100);
   const grandTotal = sanitizeNumber(subtotal + taxAmount);
+
+  // Get paginated line items
+  const paginatedLineItems =
+    endIndex !== undefined
+      ? lineItems.slice(startIndex, endIndex)
+      : lineItems.slice(startIndex);
 
   const formatCurrency = (amount: number) => {
     const safeAmount = sanitizeNumber(amount);
@@ -113,19 +125,24 @@ export default function QuoteTable({
 
         <View style={quoteStyles.table}>
           <View style={quoteStyles.tableHeader}>
+            <Text style={quoteStyles.colSNo}>S.No</Text>
             <Text style={quoteStyles.colDescription}>Item Description</Text>
             <Text style={quoteStyles.colQty}>Qty</Text>
             <Text style={quoteStyles.colPrice}>Unit Price</Text>
             <Text style={quoteStyles.colTotal}>Total</Text>
           </View>
-          {lineItems.length > 0 ? (
-            lineItems.map((item, index) => {
+          {paginatedLineItems.length > 0 ? (
+            paginatedLineItems.map((item, relativeIndex) => {
               const qty = sanitizeNumber(item.qty);
               const price = sanitizeNumber(item.pricePerUnit);
               const itemTotal = sanitizeNumber(qty * price);
-              const itemKey = `${item.type}-${index}-${qty}-${price}`;
+              const serialNumber = startIndex + relativeIndex + 1;
+              const itemKey = `${item.type}-${
+                startIndex + relativeIndex
+              }-${qty}-${price}`;
               return (
                 <View key={itemKey} style={quoteStyles.tableRow}>
+                  <Text style={quoteStyles.colSNo}>{serialNumber}</Text>
                   <View style={quoteStyles.colDescription}>
                     <Text style={quoteStyles.itemType}>
                       {item.type || "Item"}
@@ -148,28 +165,31 @@ export default function QuoteTable({
             })
           ) : (
             <View style={quoteStyles.tableRow}>
+              <Text style={quoteStyles.colSNo}></Text>
               <Text style={quoteStyles.colDescription}>No items added.</Text>
             </View>
           )}
         </View>
 
-        <View style={quoteStyles.summary}>
-          <View style={quoteStyles.summaryRow}>
-            <Text>Subtotal</Text>
-            <Text>{formatCurrency(subtotal)}</Text>
+        {showSummary && (
+          <View style={quoteStyles.summary}>
+            <View style={quoteStyles.summaryRow}>
+              <Text>Subtotal</Text>
+              <Text>{formatCurrency(subtotal)}</Text>
+            </View>
+            <View style={quoteStyles.summaryRow}>
+              <Text>Tax ({sanitizeNumber(tax)}%)</Text>
+              <Text>{formatCurrency(taxAmount)}</Text>
+            </View>
+            <View style={quoteStyles.grandTotal}>
+              <Text>Grand Total</Text>
+              <Text>{formatCurrency(grandTotal)}</Text>
+            </View>
           </View>
-          <View style={quoteStyles.summaryRow}>
-            <Text>Tax ({sanitizeNumber(tax)}%)</Text>
-            <Text>{formatCurrency(taxAmount)}</Text>
-          </View>
-          <View style={quoteStyles.grandTotal}>
-            <Text>Grand Total</Text>
-            <Text>{formatCurrency(grandTotal)}</Text>
-          </View>
-        </View>
+        )}
 
-        {/* Description/Notes Section */}
-        {data.description && (
+        {/* Description/Notes Section - only show on last page */}
+        {showSummary && data.description && (
           <View
             style={{
               marginTop: 20,
@@ -201,7 +221,7 @@ export default function QuoteTable({
         )}
       </View>
 
-      <QuoteOurProcess />
+      {showSummary && <QuoteOurProcess />}
     </View>
   );
 }

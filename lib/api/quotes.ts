@@ -14,6 +14,7 @@ export interface Quote {
   quoteValidity: string;
   quoteDate: string;
   description?: string;
+  termsAndConditions?: string;
   lineItems: Array<{
     type: string;
     description?: string;
@@ -59,6 +60,9 @@ export interface SaveQuotePayload {
 
   // Description/Notes
   description?: string;
+
+  // Terms & Conditions
+  termsAndConditions?: string;
 
   // Calculated fields (optional, can be calculated on backend too)
   subtotal?: number;
@@ -113,6 +117,7 @@ export const saveQuote = async (
       pricePerUnit: item.pricePerUnit ?? null,
     })),
     description: data.description,
+    termsAndConditions: data.termsAndConditions,
     subtotal,
     tax,
     taxAmount,

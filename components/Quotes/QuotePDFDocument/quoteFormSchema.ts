@@ -49,9 +49,17 @@ export const quoteFormSchema = z.object({
 
   // Description/Notes
   description: z.string().optional(),
+
+  // Terms & Conditions
+  termsAndConditions: z
+    .string()
+    .default(
+      "All devices must be in good working and cosmetic condition.\nQuote is valid for 15 days from the date of issue.\nPayment will be processed after successful device verification.",
+    ),
 });
 
-export type QuoteFormValues = z.infer<typeof quoteFormSchema>;
+// Use z.output to get the output type which includes default values as required
+export type QuoteFormValues = z.output<typeof quoteFormSchema>;
 
 Font.register({
   family: "Manrope",

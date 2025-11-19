@@ -418,11 +418,7 @@ export default function QuoteForm({ form }: QuoteFormProps) {
               render={({ field }) => (
                 <FormItem>
                   <FormControl>
-                    <Textarea
-                      placeholder="Any additional notes..."
-                      className="min-h-[100px]"
-                      {...field}
-                    />
+                    <Input placeholder="Any additional notes..." {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -432,15 +428,22 @@ export default function QuoteForm({ form }: QuoteFormProps) {
           {/* Terms & Conditions Section */}
           <div className="space-y-4">
             <h2 className="text-xl font-semibold mb-4">Terms & Conditions</h2>
-            <ol className="list-decimal list-inside space-y-2 text-sm text-muted-foreground">
-              <li>
-                All devices must be in good working and cosmetic condition.
-              </li>
-              <li>Quote is valid for 15 days from the date of issue.</li>
-              <li>
-                Payment will be processed after successful device verification.
-              </li>
-            </ol>
+            <FormField
+              control={form.control}
+              name="termsAndConditions"
+              render={({ field }) => (
+                <FormItem>
+                  <FormControl>
+                    <Textarea
+                      placeholder="Enter terms and conditions..."
+                      className="min-h-[150px]"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
           </div>
         </form>
       </Form>

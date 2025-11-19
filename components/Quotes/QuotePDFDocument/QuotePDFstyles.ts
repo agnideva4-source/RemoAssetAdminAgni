@@ -116,7 +116,7 @@ export const quoteStyles = StyleSheet.create({
     paddingBottom: 40,
     paddingLeft: 35,
     paddingRight: 35,
-    height: 841.85,
+    // Height is now dynamic based on content
   },
   quote: {
     marginBottom: 30,
@@ -172,8 +172,12 @@ export const quoteStyles = StyleSheet.create({
     borderBottom: "1 solid #ccc",
     paddingVertical: 8,
   },
+  colSNo: {
+    width: "8%",
+    textAlign: "center",
+  },
   colDescription: {
-    width: "45%",
+    width: "37%",
   },
   colQty: {
     width: "15%",

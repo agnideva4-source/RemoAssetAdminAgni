@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Roboto } from "next/font/google";
 import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { FaArrowLeft } from "react-icons/fa6";
 import { Button } from "@/components/ui/button";
@@ -22,7 +23,10 @@ export default function CreateQuotes() {
   const router = useRouter();
 
   const form = useForm<QuoteFormValues>({
-    resolver: zodResolver(quoteFormSchema),
+    // Type assertion needed due to Zod's .default() making fields optional in input type
+    // but required in output type. Runtime behavior is correct.
+    // biome-ignore lint/suspicious/noExplicitAny: Zod resolver type mismatch with .default()
+    resolver: zodResolver(quoteFormSchema) as any,
     mode: "onChange",
     reValidateMode: "onChange",
     defaultValues: {
@@ -45,8 +49,27 @@ export default function CreateQuotes() {
         },
       ],
       description: "",
+      termsAndConditions:
+        "All devices must be in good working and cosmetic condition.\nQuote is valid for 15 days from the date of issue.\nPayment will be processed after successful device verification.",
     },
   });
+
+  // Prevent page reload if form has unsaved changes
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (form.formState.isDirty) {
+        e.preventDefault();
+        // Modern browsers ignore custom messages and show their own
+        return "";
+      }
+    };
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    };
+  }, [form.formState.isDirty]);
 
   return (
     <div>
