@@ -75,7 +75,7 @@ export default function QuoteInvoice({ form }: QuoteInvoiceProps) {
   };
 
   return (
-    <div className="w-1/2 bg-white border rounded-lg p-6 space-y-6">
+    <div className="w-[40%] bg-white border rounded-lg p-6 space-y-6">
       {/* Header */}
       <div className="border-b pb-4">
         <div className="flex justify-between items-start mb-2">

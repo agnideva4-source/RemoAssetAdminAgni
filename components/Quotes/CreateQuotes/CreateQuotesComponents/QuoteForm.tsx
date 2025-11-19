@@ -40,7 +40,7 @@ export default function QuoteForm({ form }: QuoteFormProps) {
   };
 
   return (
-    <div className="w-1/2 bg-white border rounded-lg p-6 space-y-8">
+    <div className="w-[60%] bg-white border rounded-lg p-6 space-y-8">
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
           {/* Client Details Section */}

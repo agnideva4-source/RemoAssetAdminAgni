@@ -50,7 +50,7 @@ export default function CreateQuotes() {
       ],
       description: "",
       termsAndConditions:
-        "All devices must be in good working and cosmetic condition.\nQuote is valid for 15 days from the date of issue.\nPayment will be processed after successful device verification.",
+        "1. All devices must be in good working and cosmetic condition.\n2. Quote is valid for 15 days from the date of issue.\n3. Payment will be processed after successful device verification.",
     },
   });
 
