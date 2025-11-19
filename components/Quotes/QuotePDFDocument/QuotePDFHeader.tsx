@@ -1,5 +1,6 @@
 import { Image, Text, View } from "@react-pdf/renderer";
-import { headerStyles, type QuoteFormValues } from "./quoteFormSchema";
+import type { QuoteFormValues } from "./quoteFormSchema";
+import { headerStyles } from "./QuotePDFstyles";
 
 export default function QuotePDFHeader({ data }: { data: QuoteFormValues }) {
   const currentDate = new Date().toLocaleDateString("en-US", {

@@ -17,7 +17,6 @@ export default function QuotesPage() {
       <QuotesHeader />
       <Quotes />
 
-      {/* Empty State - Only show when no quotes and not loading */}
       {!isLoading && !hasQuotes && (
         <div className="flex flex-col justify-center items-center bg-white border rounded-lg p-6 mt-6">
           <div className="space-y-1 flex flex-col justify-center items-center">

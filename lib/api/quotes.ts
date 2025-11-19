@@ -14,6 +14,12 @@ export interface Quote {
   quoteValidity: string;
   quoteDate: string;
   description?: string;
+  termsAndConditions?: string;
+  leaseTenure?: string;
+  monthlyRental?: number;
+  oneTimeSetup?: number;
+  securityMDM?: number;
+  totalProposalValue?: number;
   lineItems: Array<{
     type: string;
     description?: string;
@@ -24,7 +30,7 @@ export interface Quote {
   tax?: number;
   taxAmount?: number;
   grandTotal: number;
-  status: "draft" | "sent" | "accepted" | "rejected";
+  status: "draft" | "saved" | "sent" | "accepted" | "rejected";
   createdAt: string;
   updatedAt: string;
 }
@@ -60,6 +66,16 @@ export interface SaveQuotePayload {
   // Description/Notes
   description?: string;
 
+  // Terms & Conditions
+  termsAndConditions?: string;
+
+  // Proposal Summary Fields
+  leaseTenure?: string;
+  monthlyRental?: number;
+  oneTimeSetup?: number;
+  securityMDM?: number;
+  totalProposalValue?: number;
+
   // Calculated fields (optional, can be calculated on backend too)
   subtotal?: number;
   tax?: number;
@@ -67,7 +83,7 @@ export interface SaveQuotePayload {
   grandTotal?: number;
 
   // Status
-  status?: "draft" | "sent" | "accepted" | "rejected";
+  status?: "draft" | "saved" | "sent" | "accepted" | "rejected";
 }
 
 export interface SaveQuoteResponse {
@@ -82,7 +98,8 @@ export interface SaveQuoteResponse {
 }
 
 export const saveQuote = async (
-  data: QuoteFormValues
+  data: QuoteFormValues,
+  status: "draft" | "saved" = "draft"
 ): Promise<SaveQuoteResponse> => {
   // Calculate totals
   const lineItems = data.lineItems || [];
@@ -113,11 +130,17 @@ export const saveQuote = async (
       pricePerUnit: item.pricePerUnit ?? null,
     })),
     description: data.description,
+    termsAndConditions: data.termsAndConditions,
+    leaseTenure: data.leaseTenure,
+    monthlyRental: data.monthlyRental ?? undefined,
+    oneTimeSetup: data.oneTimeSetup ?? undefined,
+    securityMDM: data.securityMDM ?? undefined,
+    totalProposalValue: data.totalProposalValue ?? undefined,
     subtotal,
     tax,
     taxAmount,
     grandTotal,
-    status: "draft", // Default status
+    status,
   };
 
   const response = await apiClient.post<SaveQuoteResponse>(

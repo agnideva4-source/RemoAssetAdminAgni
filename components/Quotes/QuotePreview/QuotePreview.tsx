@@ -28,6 +28,14 @@ export default function QuotePreview({ quote }: QuotePreviewProps) {
     tax: quote.tax,
     lineItems: quote.lineItems,
     description: quote.description,
+    termsAndConditions:
+      quote.termsAndConditions ||
+      "1. All devices must be in good working and cosmetic condition.\n2. Quote is valid for 15 days from the date of issue.\n3. Payment will be processed after successful device verification.",
+    leaseTenure: quote.leaseTenure,
+    monthlyRental: quote.monthlyRental,
+    oneTimeSetup: quote.oneTimeSetup,
+    securityMDM: quote.securityMDM,
+    totalProposalValue: quote.totalProposalValue,
   };
 
   const handleDownloadPDF = async () => {
@@ -147,8 +155,16 @@ export default function QuotePreview({ quote }: QuotePreviewProps) {
               <span>{formatDate(quote.quoteDate || quote.createdAt)}</span>
             </div>
             <div>
-              <span className="font-medium">Valid For: </span>
-              <span>{quote.quoteValidity}</span>
+              <span className="font-medium">Valid Until: </span>
+              <span>
+                {quote.quoteValidity
+                  ? new Date(quote.quoteValidity).toLocaleDateString("en-GB", {
+                      day: "2-digit",
+                      month: "short",
+                      year: "numeric",
+                    })
+                  : "Not set"}
+              </span>
             </div>
           </div>
 
@@ -157,6 +173,7 @@ export default function QuotePreview({ quote }: QuotePreviewProps) {
             <table className="w-full">
               <thead>
                 <tr className="border-b text-sm font-semibold">
+                  <th className="text-left py-2 w-12">S.No</th>
                   <th className="text-left py-2">Item Description</th>
                   <th className="text-right py-2">Qty</th>
                   <th className="text-right py-2">Unit Price</th>
@@ -172,6 +189,9 @@ export default function QuotePreview({ quote }: QuotePreviewProps) {
                     const itemKey = `${item.type}-${index}-${qty}-${price}`;
                     return (
                       <tr key={itemKey} className="border-b text-sm">
+                        <td className="py-3 text-muted-foreground">
+                          {index + 1}
+                        </td>
                         <td className="py-3">
                           <div>
                             <p className="font-medium">{item.type || "Item"}</p>
@@ -195,7 +215,7 @@ export default function QuotePreview({ quote }: QuotePreviewProps) {
                 ) : (
                   <tr>
                     <td
-                      colSpan={4}
+                      colSpan={5}
                       className="py-8 text-center text-muted-foreground"
                     >
                       No items added.
@@ -225,18 +245,14 @@ export default function QuotePreview({ quote }: QuotePreviewProps) {
           </div>
 
           {/* Terms & Conditions */}
-          <div className="space-y-2 pt-4 border-t">
-            <h3 className="font-semibold">Terms & Conditions</h3>
-            <ol className="list-decimal list-inside space-y-1 text-sm text-muted-foreground">
-              <li>
-                All devices must be in good working and cosmetic condition.
-              </li>
-              <li>Quote is valid for 15 days from the date of issue.</li>
-              <li>
-                Payment will be processed after successful device verification.
-              </li>
-            </ol>
-          </div>
+          {quote.termsAndConditions && (
+            <div className="space-y-2 pt-4 border-t">
+              <h3 className="font-semibold">Terms & Conditions</h3>
+              <p className="text-sm text-muted-foreground whitespace-pre-wrap">
+                {quote.termsAndConditions}
+              </p>
+            </div>
+          )}
         </div>
       </div>
     </div>

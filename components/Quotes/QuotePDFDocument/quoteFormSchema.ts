@@ -49,9 +49,48 @@ export const quoteFormSchema = z.object({
 
   // Description/Notes
   description: z.string().optional(),
+
+  // Terms & Conditions
+  termsAndConditions: z
+    .string()
+    .default(
+      "1. All devices must be in good working and cosmetic condition.\n2. Quote is valid for 15 days from the date of issue.\n3. Payment will be processed after successful device verification."
+    ),
+
+  // Proposal Summary Fields (Optional)
+  leaseTenure: z.string().optional(),
+  monthlyRental: z
+    .union([
+      z.number().nonnegative("Monthly rental must be non-negative"),
+      z.undefined(),
+      z.null(),
+    ])
+    .optional(),
+  oneTimeSetup: z
+    .union([
+      z.number().nonnegative("One-time setup must be non-negative"),
+      z.undefined(),
+      z.null(),
+    ])
+    .optional(),
+  securityMDM: z
+    .union([
+      z.number().nonnegative("Security/MDM must be non-negative"),
+      z.undefined(),
+      z.null(),
+    ])
+    .optional(),
+  totalProposalValue: z
+    .union([
+      z.number().nonnegative("Total proposal value must be non-negative"),
+      z.undefined(),
+      z.null(),
+    ])
+    .optional(),
 });
 
-export type QuoteFormValues = z.infer<typeof quoteFormSchema>;
+// Use z.output to get the output type which includes default values as required
+export type QuoteFormValues = z.output<typeof quoteFormSchema>;
 
 Font.register({
   family: "Manrope",
@@ -329,7 +368,7 @@ export const finalPageStyles = StyleSheet.create({
     color: "#ea6e35",
     marginTop: 10,
   },
-  footerTextDescriptionContainer:{
+  footerTextDescriptionContainer: {
     color: "#fff",
     marginTop: 10,
     fontFamily: "Manrope-Medium",
@@ -339,5 +378,5 @@ export const finalPageStyles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     gap: 20,
-  }
+  },
 });

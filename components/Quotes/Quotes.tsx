@@ -24,6 +24,7 @@ const statusColors = {
   rejected: "bg-red-100 text-red-800 border-red-300",
   "quote-provided": "bg-green-100 text-green-800 border-green-300",
   "under-review": "bg-blue-100 text-blue-800 border-blue-300",
+  saved: "bg-green-100 text-green-800 border-green-300",
 };
 
 const statusLabels: Record<string, string> = {
@@ -69,12 +70,12 @@ export default function Quotes() {
   };
 
   // Calculate validity (days remaining or "Expired")
-  const getValidity = (quoteDate: string, validity: string) => {
-    const quoteDateObj = new Date(quoteDate);
-    const validityDays = parseInt(validity.replace(/\D/g, ""), 10) || 15;
-    const expiryDate = new Date(quoteDateObj);
-    expiryDate.setDate(expiryDate.getDate() + validityDays);
+  const getValidity = (validityDate: string) => {
+    if (!validityDate) return "Not set";
+    const expiryDate = new Date(validityDate);
     const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    expiryDate.setHours(0, 0, 0, 0);
     const diffTime = expiryDate.getTime() - today.getTime();
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
@@ -144,7 +145,7 @@ export default function Quotes() {
                   <TableHead className="p-4 text-right text-sm font-semibold text-gray-900">
                     Total Value
                   </TableHead>
-                  <TableHead className="p-4 text-sm font-semibold text-gray-900">
+                  <TableHead className="p-4 text-sm w-32 text-center font-semibold text-gray-900">
                     Status
                   </TableHead>
                   <TableHead className="p-4 text-sm font-semibold text-gray-900">
@@ -160,10 +161,7 @@ export default function Quotes() {
               </TableHeader>
               <TableBody>
                 {filteredQuotes.map((quote) => {
-                  const validity = getValidity(
-                    quote.quoteDate || quote.createdAt,
-                    quote.quoteValidity
-                  );
+                  const validity = getValidity(quote.quoteValidity);
                   return (
                     <TableRow key={quote.id}>
                       <TableCell className="p-4">
@@ -185,11 +183,15 @@ export default function Quotes() {
                       <TableCell className="p-4">
                         <Badge
                           variant="outline"
-                          className={`h-10 ${
-                            statusColors[quote.status] || statusColors.draft
-                          } text-xs rounded-md px-3 py-1`}
+                          className={`h-10 rounded-full w-32 ${
+                            statusColors[
+                              quote.status as keyof typeof statusColors
+                            ] || statusColors.draft
+                          } text-xs px-3 py-1`}
                         >
-                          {statusLabels[quote.status] || quote.status}
+                          {statusLabels[
+                            quote.status as keyof typeof statusLabels
+                          ] || quote.status}
                         </Badge>
                       </TableCell>
                       <TableCell className="p-4">

@@ -2,6 +2,7 @@
 
 import { PDFViewer } from "@react-pdf/renderer";
 import { Download, Eye, Save } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { UseFormReturn } from "react-hook-form";
 import { Button } from "@/components/ui/button";
@@ -16,6 +17,7 @@ import { useSaveQuote } from "@/lib/hooks/useQuotes";
 import type { QuoteFormValues } from "../../QuotePDFDocument/quoteFormSchema";
 import { QuotePDFDocument } from "../../QuotePDFDocument/QuotePDFDocument";
 import { useDownloadQuotePDF } from "./useDownloadQuotePDF";
+import { RiDraftLine } from "react-icons/ri";
 
 interface QuoteInvoiceProps {
   form: UseFormReturn<QuoteFormValues>;
@@ -24,6 +26,7 @@ interface QuoteInvoiceProps {
 export default function QuoteInvoice({ form }: QuoteInvoiceProps) {
   // Watch all form values for real-time updates
   const formValues = form.watch();
+  const router = useRouter();
   const { downloadPDF } = useDownloadQuotePDF();
   const saveQuoteMutation = useSaveQuote();
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
@@ -44,7 +47,32 @@ export default function QuoteInvoice({ form }: QuoteInvoiceProps) {
       return;
     }
 
-    saveQuoteMutation.mutate(formValues);
+    saveQuoteMutation.mutate(
+      { data: formValues, status: "saved" },
+      {
+        onSuccess: (response) => {
+          // Redirect to quote preview page after successful save
+          router.push(`/quotes/${response.data.id}/preview`);
+        },
+      }
+    );
+  };
+
+  const handleDraft = async () => {
+    // Validate form before saving as draft
+    const isValid = await form.trigger();
+    if (!isValid) {
+      return;
+    }
+
+    saveQuoteMutation.mutate(
+      { data: formValues, status: "draft" },
+      {
+        onSuccess: (response) => {
+          router.push(`/quotes/${response.data.id}/preview`);
+        },
+      }
+    );
   };
 
   // Calculate totals
@@ -75,7 +103,7 @@ export default function QuoteInvoice({ form }: QuoteInvoiceProps) {
   };
 
   return (
-    <div className="w-1/2 bg-white border rounded-lg p-6 space-y-6">
+    <div className="w-[40%] bg-white border rounded-lg p-6 space-y-6">
       {/* Header */}
       <div className="border-b pb-4">
         <div className="flex justify-between items-start mb-2">
@@ -135,8 +163,16 @@ export default function QuoteInvoice({ form }: QuoteInvoiceProps) {
           </span>
         </div>
         <div>
-          <span className="font-medium">Valid For: </span>
-          <span>{formValues.quoteValidity || "15 Days"}</span>
+          <span className="font-medium">Valid Until: </span>
+          <span>
+            {formValues.quoteValidity
+              ? new Date(formValues.quoteValidity).toLocaleDateString("en-GB", {
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric",
+                })
+              : "Not set"}
+          </span>
         </div>
       </div>
 
@@ -145,6 +181,7 @@ export default function QuoteInvoice({ form }: QuoteInvoiceProps) {
         <table className="w-full">
           <thead>
             <tr className="border-b text-sm font-semibold">
+              <th className="text-left py-2 w-12">S.No</th>
               <th className="text-left py-2">Item Description</th>
               <th className="text-right py-2">Qty</th>
               <th className="text-right py-2">Unit Price</th>
@@ -168,6 +205,7 @@ export default function QuoteInvoice({ form }: QuoteInvoiceProps) {
                     key={itemKey}
                     className={`text-sm ${isLastItem ? "" : "border-b"}`}
                   >
+                    <td className="py-3 text-muted-foreground">{index + 1}</td>
                     <td className="py-3">
                       <div>
                         <p className="font-medium">{item.type || "Item"}</p>
@@ -189,7 +227,7 @@ export default function QuoteInvoice({ form }: QuoteInvoiceProps) {
             ) : (
               <tr>
                 <td
-                  colSpan={4}
+                  colSpan={5}
                   className="py-8 text-center text-muted-foreground"
                 >
                   No items added.
@@ -218,20 +256,28 @@ export default function QuoteInvoice({ form }: QuoteInvoiceProps) {
         </div>
       </div>
 
+      {/* Description/Notes Section */}
+      {formValues.description && (
+        <div className="space-y-2 pt-4 border-t">
+          <h3 className="font-semibold">Description/Notes</h3>
+          <p className="text-sm text-muted-foreground whitespace-pre-wrap">
+            {formValues.description}
+          </p>
+        </div>
+      )}
+
       {/* Terms & Conditions */}
-      <div className="space-y-2 pt-4 border-t">
-        <h3 className="font-semibold">Terms & Conditions</h3>
-        <ol className="list-decimal list-inside space-y-1 text-sm text-muted-foreground">
-          <li>All devices must be in good working and cosmetic condition.</li>
-          <li>Quote is valid for 15 days from the date of issue.</li>
-          <li>
-            Payment will be processed after successful device verification.
-          </li>
-        </ol>
-      </div>
+      {formValues.termsAndConditions && (
+        <div className="space-y-2 pt-4 border-t">
+          <h3 className="font-semibold">Terms & Conditions</h3>
+          <p className="text-sm text-muted-foreground whitespace-pre-wrap">
+            {formValues.termsAndConditions}
+          </p>
+        </div>
+      )}
 
       {/* Footer Actions */}
-      <div className="flex gap-3 justify-end">
+      <div className="grid grid-cols-2 gap-4">
         <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
           <DialogTrigger asChild>
             <Button variant="outline">
@@ -239,7 +285,7 @@ export default function QuoteInvoice({ form }: QuoteInvoiceProps) {
               Preview PDF
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-5xl w-full max-h-[95vh] p-0">
+          <DialogContent className="w-[80vw] max-h-[95vh] p-0">
             <DialogHeader className="px-6 pt-6 pb-4">
               <DialogTitle>PDF Preview</DialogTitle>
             </DialogHeader>
@@ -254,6 +300,15 @@ export default function QuoteInvoice({ form }: QuoteInvoiceProps) {
         <Button variant="outline" onClick={handleDownloadPDF}>
           <Download className="h-4 w-4 mr-2" />
           Download PDF
+        </Button>
+
+        <Button
+          variant="outline"
+          onClick={handleDraft}
+          disabled={saveQuoteMutation.isPending}
+        >
+          <RiDraftLine className="h-4 w-4 mr-2" />
+          {saveQuoteMutation.isPending ? "Saving..." : "Draft"}
         </Button>
 
         <Button onClick={handleSave} disabled={saveQuoteMutation.isPending}>
