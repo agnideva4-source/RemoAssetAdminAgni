@@ -8,7 +8,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import { Plus, Upload, X } from "lucide-react";
+import { Plus, Upload, X, Loader2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import DeviceFormActions from "./DeviceFormActions";
@@ -17,6 +17,8 @@ import PlatformTabs from "./PlatformTabs";
 import TechnicalSpecsFields from "./TechnicalSpecsFields";
 import { HARDWARE_TYPES, PLATFORM_HARDWARE_TYPES } from "./deviceConstants";
 import { useCreateDevice } from "@/lib/hooks/useDevices";
+import { uploadImageToS3 } from "@/lib/api/upload";
+import { toast } from "sonner";
 
 export interface AddDeviceFormData {
   name: string;
@@ -27,8 +29,7 @@ export interface AddDeviceFormData {
   processor: string;
   image: string;
   hardwareTypeId: string;
-  visible: boolean;
-  recommended: boolean;
+  status: "rental" | "purchase";
   platform?: string;
 }
 
@@ -53,14 +54,14 @@ export default function AddDeviceDialog({
     processor: "",
     image: "",
     hardwareTypeId: "",
-    visible: true,
-    recommended: false,
+    status: deviceType === "rental" ? "rental" : "purchase",
     platform: "apple",
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [imagePreview, setImagePreview] = useState<string>("");
   const [imageFile, setImageFile] = useState<File | null>(null);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const createDeviceMutation = useCreateDevice();
@@ -77,6 +78,14 @@ export default function AddDeviceDialog({
     }
   }, [activeTab]);
 
+  // Update status when deviceType changes
+  useEffect(() => {
+    setFormData((prev) => ({
+      ...prev,
+      status: deviceType === "rental" ? "rental" : "purchase",
+    }));
+  }, [deviceType]);
+
   const handleFieldChange = (
     field: keyof AddDeviceFormData,
     value: string | number | boolean
@@ -84,7 +93,7 @@ export default function AddDeviceDialog({
     setFormData({ ...formData, [field]: value });
   };
 
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
       // Validate file type
@@ -106,20 +115,54 @@ export default function AddDeviceDialog({
       }
 
       setImageFile(file);
+      setIsUploadingImage(true);
       setErrors((prev) => {
         const newErrors = { ...prev };
         delete newErrors.image;
         return newErrors;
       });
 
-      // Create preview
+      // Create preview for immediate display
       const reader = new FileReader();
       reader.onloadend = () => {
         const base64String = reader.result as string;
         setImagePreview(base64String);
-        setFormData({ ...formData, image: base64String });
       };
       reader.readAsDataURL(file);
+
+      // Upload to S3
+      try {
+        const uploadResponse = await uploadImageToS3(file);
+        if (uploadResponse.success && uploadResponse.data?.url) {
+          // Update preview to show S3 image URL
+          setImagePreview(uploadResponse.data.url);
+          setFormData({ ...formData, image: uploadResponse.data.url });
+          toast.success("Image uploaded successfully");
+        } else {
+          throw new Error(uploadResponse.message || "Failed to upload image");
+        }
+      } catch (error) {
+        const errorMessage =
+          error instanceof Error
+            ? error.message
+            : "Failed to upload image. Please try again.";
+        setErrors((prev) => ({
+          ...prev,
+          image: errorMessage,
+        }));
+        toast.error("Failed to upload image", {
+          description: errorMessage,
+        });
+        // Reset image state on error
+        setImageFile(null);
+        setImagePreview("");
+        setFormData({ ...formData, image: "" });
+        if (fileInputRef.current) {
+          fileInputRef.current.value = "";
+        }
+      } finally {
+        setIsUploadingImage(false);
+      }
     }
   };
 
@@ -181,7 +224,6 @@ export default function AddDeviceDialog({
         await createDeviceMutation.mutateAsync({
           ...formData,
           platform: activeTab,
-          deviceType,
         });
         handleClose();
       } catch (error) {
@@ -201,8 +243,7 @@ export default function AddDeviceDialog({
       processor: "",
       image: "",
       hardwareTypeId: "",
-      visible: true,
-      recommended: false,
+      status: deviceType === "rental" ? "rental" : "purchase",
       platform: "apple",
     });
     setImagePreview("");
@@ -227,8 +268,7 @@ export default function AddDeviceDialog({
       processor: isAccessories ? "" : formData.processor,
       image: "",
       hardwareTypeId: "",
-      visible: true,
-      recommended: false,
+      status: deviceType === "rental" ? "rental" : "purchase",
       platform: value,
     });
     setImagePreview("");
@@ -298,14 +338,35 @@ export default function AddDeviceDialog({
               type="file"
               accept="image/*"
               onChange={handleImageChange}
+              disabled={isUploadingImage}
               className="hidden"
             />
             {imagePreview ? (
               <div className="relative w-full">
-                <button
-                  type="button"
-                  className="relative w-full h-48 rounded-lg border-2 border-dashed border-gray-300 overflow-hidden cursor-pointer group p-0"
-                  onClick={() => fileInputRef.current?.click()}
+                <div
+                  className={`relative w-full h-48 rounded-lg border-2 border-dashed border-gray-300 overflow-hidden group ${
+                    isUploadingImage
+                      ? "cursor-not-allowed opacity-75"
+                      : "cursor-pointer"
+                  }`}
+                  onClick={() => {
+                    if (!isUploadingImage) {
+                      fileInputRef.current?.click();
+                    }
+                  }}
+                  onKeyDown={(e) => {
+                    if (
+                      !isUploadingImage &&
+                      (e.key === "Enter" || e.key === " ")
+                    ) {
+                      e.preventDefault();
+                      fileInputRef.current?.click();
+                    }
+                  }}
+                  role="button"
+                  tabIndex={isUploadingImage ? -1 : 0}
+                  aria-label="Click to change image"
+                  aria-disabled={isUploadingImage}
                 >
                   <Image
                     src={imagePreview}
@@ -315,11 +376,22 @@ export default function AddDeviceDialog({
                     className="w-full h-full object-cover"
                     unoptimized
                   />
-                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
-                    <span className="text-white text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity">
-                      Click to change image
-                    </span>
-                  </div>
+                  {isUploadingImage ? (
+                    <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                      <div className="flex flex-col items-center gap-2">
+                        <Loader2 className="h-6 w-6 text-white animate-spin" />
+                        <span className="text-white text-sm font-medium">
+                          Uploading...
+                        </span>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
+                      <span className="text-white text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity">
+                        Click to change image
+                      </span>
+                    </div>
+                  )}
                   <button
                     type="button"
                     onClick={(e) => {
@@ -331,7 +403,7 @@ export default function AddDeviceDialog({
                   >
                     <X className="h-4 w-4" />
                   </button>
-                </button>
+                </div>
                 {imageFile && (
                   <p className="mt-2 text-sm text-gray-500">
                     {imageFile.name} ({(imageFile.size / 1024).toFixed(2)} KB)
@@ -359,7 +431,7 @@ export default function AddDeviceDialog({
           </div>
 
           <DeviceFormActions
-            isLoading={createDeviceMutation.isPending}
+            isLoading={createDeviceMutation.isPending || isUploadingImage}
             onCancel={handleClose}
           />
         </form>

@@ -68,10 +68,8 @@ export interface CreateDevicePayload {
   processor: string;
   image: string;
   hardwareTypeId: string;
-  visible: boolean;
-  recommended: boolean;
+  status: "rental" | "purchase";
   platform?: string;
-  deviceType?: "rental" | "normal";
 }
 
 export interface CreateDeviceResponse {
