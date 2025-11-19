@@ -1,0 +1,437 @@
+"use client";
+
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Plus, Upload, X, Loader2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import DeviceFormActions from "./DeviceFormActions";
+import DeviceFormFields from "./DeviceFormFields";
+import PlatformTabs from "./PlatformTabs";
+import TechnicalSpecsFields from "./TechnicalSpecsFields";
+import { HARDWARE_TYPES, PLATFORM_HARDWARE_TYPES } from "./deviceConstants";
+import { useCreateDevice } from "@/lib/hooks/useDevices";
+import { uploadImageToS3 } from "@/lib/api/upload";
+import { toast } from "sonner";
+
+export interface AddDeviceFormData {
+  name: string;
+  brand: string;
+  displaySize: string;
+  ram: string;
+  diskSpace: string;
+  processor: string;
+  image: string;
+  hardwareTypeId: string;
+  status: "rental" | "purchase";
+  companyName: string;
+  platform?: string;
+}
+
+interface AddDeviceDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  deviceType?: "rental" | "normal";
+}
+
+export default function AddDeviceDialog({
+  open,
+  onOpenChange,
+  deviceType = "normal",
+}: AddDeviceDialogProps) {
+  const [activeTab, setActiveTab] = useState("apple");
+  const [formData, setFormData] = useState<AddDeviceFormData>({
+    name: "",
+    brand: "Apple",
+    displaySize: "",
+    ram: "",
+    diskSpace: "",
+    processor: "",
+    image: "",
+    hardwareTypeId: "",
+    status: deviceType === "rental" ? "rental" : "purchase",
+    companyName: "apple",
+    platform: "apple",
+  });
+
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [imagePreview, setImagePreview] = useState<string>("");
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const createDeviceMutation = useCreateDevice();
+
+  const currentHardwareTypes =
+    PLATFORM_HARDWARE_TYPES[activeTab] || HARDWARE_TYPES;
+
+  const requiresTechnicalSpecs = activeTab !== "accessories";
+
+  // Auto-set brand and companyName when tab is selected
+  useEffect(() => {
+    setFormData((prev) => ({
+      ...prev,
+      companyName: activeTab,
+      brand: activeTab === "apple" ? "Apple" : prev.brand,
+    }));
+  }, [activeTab]);
+
+  // Update status when deviceType changes
+  useEffect(() => {
+    setFormData((prev) => ({
+      ...prev,
+      status: deviceType === "rental" ? "rental" : "purchase",
+    }));
+  }, [deviceType]);
+
+  const handleFieldChange = (
+    field: keyof AddDeviceFormData,
+    value: string | number | boolean
+  ) => {
+    setFormData({ ...formData, [field]: value });
+  };
+
+  const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      // Validate file type
+      if (!file.type.startsWith("image/")) {
+        setErrors((prev) => ({
+          ...prev,
+          image: "Please select an image file",
+        }));
+        return;
+      }
+
+      // Validate file size (e.g., max 5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        setErrors((prev) => ({
+          ...prev,
+          image: "Image size should be less than 5MB",
+        }));
+        return;
+      }
+
+      setImageFile(file);
+      setIsUploadingImage(true);
+      setErrors((prev) => {
+        const newErrors = { ...prev };
+        delete newErrors.image;
+        return newErrors;
+      });
+
+      // Create preview for immediate display
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const base64String = reader.result as string;
+        setImagePreview(base64String);
+      };
+      reader.readAsDataURL(file);
+
+      // Upload to S3
+      try {
+        const uploadResponse = await uploadImageToS3(file);
+        if (uploadResponse.success && uploadResponse.data?.url) {
+          // Update preview to show S3 image URL
+          setImagePreview(uploadResponse.data.url);
+          setFormData({ ...formData, image: uploadResponse.data.url });
+          toast.success("Image uploaded successfully");
+        } else {
+          throw new Error(uploadResponse.message || "Failed to upload image");
+        }
+      } catch (error) {
+        const errorMessage =
+          error instanceof Error
+            ? error.message
+            : "Failed to upload image. Please try again.";
+        setErrors((prev) => ({
+          ...prev,
+          image: errorMessage,
+        }));
+        toast.error("Failed to upload image", {
+          description: errorMessage,
+        });
+        // Reset image state on error
+        setImageFile(null);
+        setImagePreview("");
+        setFormData({ ...formData, image: "" });
+        if (fileInputRef.current) {
+          fileInputRef.current.value = "";
+        }
+      } finally {
+        setIsUploadingImage(false);
+      }
+    }
+  };
+
+  const handleRemoveImage = () => {
+    setImageFile(null);
+    setImagePreview("");
+    setFormData({ ...formData, image: "" });
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
+
+  const validateForm = () => {
+    const newErrors: Record<string, string> = {};
+
+    if (!formData.name.trim()) {
+      newErrors.name = "Device name is required";
+    }
+
+    if (!formData.brand.trim()) {
+      newErrors.brand = "Brand is required";
+    }
+
+    if (!formData.hardwareTypeId) {
+      newErrors.hardwareTypeId = "Hardware type is required";
+    }
+
+    if (requiresTechnicalSpecs) {
+      if (!formData.displaySize.trim()) {
+        newErrors.displaySize = "Display size is required";
+      }
+
+      if (!formData.ram.trim()) {
+        newErrors.ram = "RAM is required";
+      }
+
+      if (!formData.diskSpace.trim()) {
+        newErrors.diskSpace = "Disk space is required";
+      }
+
+      if (!formData.processor.trim()) {
+        newErrors.processor = "Processor is required";
+      }
+    }
+
+    if (!formData.image.trim()) {
+      newErrors.image = "Device image is required";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (validateForm()) {
+      try {
+        await createDeviceMutation.mutateAsync({
+          ...formData,
+          platform: activeTab,
+        });
+        handleClose();
+      } catch (error) {
+        // Error is handled by the mutation hook's onError callback
+        console.error("Failed to create device:", error);
+      }
+    }
+  };
+
+  const handleClose = () => {
+    setFormData({
+      name: "",
+      brand: "Apple",
+      displaySize: "",
+      ram: "",
+      diskSpace: "",
+      processor: "",
+      image: "",
+      hardwareTypeId: "",
+      status: deviceType === "rental" ? "rental" : "purchase",
+      companyName: "apple",
+      platform: "apple",
+    });
+    setImagePreview("");
+    setImageFile(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+    setActiveTab("apple");
+    setErrors({});
+    onOpenChange(false);
+  };
+
+  const handleTabChange = (value: string) => {
+    setActiveTab(value);
+    const isAccessories = value === "accessories";
+    setFormData({
+      name: "",
+      brand: value === "apple" ? "Apple" : "",
+      displaySize: isAccessories ? "" : formData.displaySize,
+      ram: isAccessories ? "" : formData.ram,
+      diskSpace: isAccessories ? "" : formData.diskSpace,
+      processor: isAccessories ? "" : formData.processor,
+      image: "",
+      hardwareTypeId: "",
+      status: deviceType === "rental" ? "rental" : "purchase",
+      companyName: value,
+      platform: value,
+    });
+    setImagePreview("");
+    setImageFile(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+    setErrors({});
+  };
+
+  const deviceTypeLabel = deviceType === "rental" ? "Rental" : "Purchase";
+  const deviceTypeColor =
+    deviceType === "rental" ? "bg-blue-500" : "bg-green-500";
+
+  return (
+    <Dialog open={open} onOpenChange={handleClose}>
+      <DialogContent className="max-w-200! max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <div className="flex items-center justify-between">
+            <DialogTitle className="flex items-center gap-2">
+              <div className="p-2 rounded-lg bg-primary-orange/20 border border-primary-orange/30">
+                <Plus className="h-5 w-5 text-primary-orange" />
+              </div>
+              Add New {deviceTypeLabel} Device
+            </DialogTitle>
+            <div
+              className={`px-3 py-1 rounded-full text-white text-sm font-semibold ${deviceTypeColor}`}
+            >
+              {deviceTypeLabel}
+            </div>
+          </div>
+          <DialogDescription>
+            Add a new {deviceType === "rental" ? "rental" : "purchase"} device
+            to your inventory. Select a platform and fill in all required
+            fields.
+          </DialogDescription>
+        </DialogHeader>
+
+        <PlatformTabs activeTab={activeTab} onTabChange={handleTabChange} />
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <DeviceFormFields
+            formData={formData}
+            errors={errors}
+            activeTab={activeTab}
+            hardwareTypes={currentHardwareTypes}
+            onFieldChange={handleFieldChange}
+          />
+
+          {requiresTechnicalSpecs && (
+            <TechnicalSpecsFields
+              formData={formData}
+              errors={errors}
+              activeTab={activeTab}
+              onFieldChange={handleFieldChange}
+            />
+          )}
+
+          {/* Image Upload */}
+          <div className="space-y-2">
+            <Label htmlFor="image">
+              Device Image <span className="text-red-500">*</span>
+            </Label>
+            <input
+              ref={fileInputRef}
+              id="image"
+              type="file"
+              accept="image/*"
+              onChange={handleImageChange}
+              disabled={isUploadingImage}
+              className="hidden"
+            />
+            {imagePreview ? (
+              <div className="relative w-full">
+                <button
+                  type="button"
+                  disabled={isUploadingImage}
+                  className={`relative w-full h-48 rounded-lg border-2 border-dashed border-gray-300 overflow-hidden group p-0 ${
+                    isUploadingImage
+                      ? "cursor-not-allowed opacity-75"
+                      : "cursor-pointer"
+                  }`}
+                  onClick={() => {
+                    if (!isUploadingImage) {
+                      fileInputRef.current?.click();
+                    }
+                  }}
+                  aria-label="Click to change image"
+                >
+                  <Image
+                    src={imagePreview}
+                    alt="Preview"
+                    width={400}
+                    height={192}
+                    className="w-full h-full object-contain"
+                    unoptimized
+                  />
+                  {isUploadingImage ? (
+                    <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                      <div className="flex flex-col items-center gap-2">
+                        <Loader2 className="h-6 w-6 text-white animate-spin" />
+                        <span className="text-white text-sm font-medium">
+                          Uploading...
+                        </span>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
+                      <span className="text-white text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity">
+                        Click to change image
+                      </span>
+                    </div>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleRemoveImage();
+                  }}
+                  className="absolute top-2 right-2 p-1 bg-red-500 text-white rounded-full hover:bg-red-600 transition-colors z-10"
+                  aria-label="Remove image"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+                {imageFile && (
+                  <p className="mt-2 text-sm text-gray-500">
+                    {imageFile.name} ({(imageFile.size / 1024).toFixed(2)} KB)
+                  </p>
+                )}
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="w-full h-32 border-2 border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center gap-2 hover:border-gray-400 transition-colors cursor-pointer"
+              >
+                <Upload className="h-8 w-8 text-gray-400" />
+                <span className="text-sm text-gray-600">
+                  Click to upload image
+                </span>
+                <span className="text-xs text-gray-400">
+                  PNG, JPG, GIF up to 5MB
+                </span>
+              </button>
+            )}
+            {errors.image && (
+              <p className="text-sm text-red-500">{errors.image}</p>
+            )}
+          </div>
+
+          <DeviceFormActions
+            isLoading={createDeviceMutation.isPending || isUploadingImage}
+            onCancel={handleClose}
+          />
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

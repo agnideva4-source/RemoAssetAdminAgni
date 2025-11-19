@@ -320,7 +320,7 @@ export default function QuoteInvoice({
               Preview PDF
             </Button>
           </DialogTrigger>
-          <DialogContent className="w-[80vw] max-h-[95vh] p-0">
+          <DialogContent className="max-w-200! max-h-[95vh] p-0">
             <DialogHeader className="px-6 pt-6 pb-4">
               <DialogTitle>PDF Preview</DialogTitle>
             </DialogHeader>
