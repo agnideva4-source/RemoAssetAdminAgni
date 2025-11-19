@@ -1,8 +1,5 @@
 "use client";
 
-import { Eye, Search } from "lucide-react";
-import Link from "next/link";
-import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -16,27 +13,23 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useQuotes } from "@/lib/hooks/useQuotes";
+import { Eye, Search } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 const statusColors = {
-  draft: "bg-yellow-100 text-yellow-800 border-yellow-300",
-  sent: "bg-blue-100 text-blue-800 border-blue-300",
-  accepted: "bg-green-100 text-green-800 border-green-300",
-  rejected: "bg-red-100 text-red-800 border-red-300",
-  "quote-provided": "bg-green-100 text-green-800 border-green-300",
-  "under-review": "bg-blue-100 text-blue-800 border-blue-300",
+  draft: "bg-gray-100 text-black border-gray-300",
   saved: "bg-green-100 text-green-800 border-green-300",
 };
 
 const statusLabels: Record<string, string> = {
   draft: "Draft",
   sent: "Sent",
-  accepted: "Accepted",
-  rejected: "Rejected",
-  "quote-provided": "Quote Provided",
-  "under-review": "Under Review",
 };
 
 export default function Quotes() {
+  const router = useRouter();
   const [searchTerm, setSearchTerm] = useState("");
   const { data: quotes, isLoading, error } = useQuotes();
 
@@ -163,7 +156,11 @@ export default function Quotes() {
                 {filteredQuotes.map((quote) => {
                   const validity = getValidity(quote.quoteValidity);
                   return (
-                    <TableRow key={quote.id}>
+                    <TableRow
+                      key={quote.id}
+                      className="cursor-pointer hover:bg-gray-50"
+                      onClick={() => router.push(`/quotes/${quote.id}/preview`)}
+                    >
                       <TableCell className="p-4">
                         <div className="font-medium text-sm">
                           #
@@ -183,11 +180,11 @@ export default function Quotes() {
                       <TableCell className="p-4">
                         <Badge
                           variant="outline"
-                          className={`h-10 rounded-full w-32 ${
+                          className={`h-10 rounded-full w-32 text-xs px-3 py-1 uppercase ${
                             statusColors[
                               quote.status as keyof typeof statusColors
                             ] || statusColors.draft
-                          } text-xs px-3 py-1`}
+                          }`}
                         >
                           {statusLabels[
                             quote.status as keyof typeof statusLabels
@@ -211,12 +208,7 @@ export default function Quotes() {
                         </div>
                       </TableCell>
                       <TableCell className="p-4">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="text-primary-orange hover:text-primary-orange/90 border-primary-orange/20 hover:border-primary-orange/40"
-                          asChild
-                        >
+                        <Button asChild>
                           <Link href={`/quotes/${quote.id}/preview`}>
                             <Eye className="h-4 w-4 mr-1" />
                             Preview

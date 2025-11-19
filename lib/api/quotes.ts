@@ -152,6 +152,66 @@ export const saveQuote = async (
 };
 
 /**
+ * Update an existing quote
+ *
+ * Endpoint: PUT /quote-admin/:id
+ */
+export const updateQuote = async (
+  id: string,
+  data: QuoteFormValues,
+  status: "draft" | "saved" = "draft"
+): Promise<SaveQuoteResponse> => {
+  // Calculate totals
+  const lineItems = data.lineItems || [];
+  const subtotal = lineItems.reduce((sum, item) => {
+    const qty = item.qty ?? 0;
+    const price = item.pricePerUnit ?? 0;
+    return sum + qty * price;
+  }, 0);
+  const tax = data.tax ?? 0;
+  const taxAmount = (subtotal * tax) / 100;
+  const grandTotal = subtotal + taxAmount;
+
+  // Prepare payload
+  const payload: SaveQuotePayload = {
+    clientName: data.clientName,
+    emailAddress: data.emailAddress,
+    address: data.address,
+    cityState: data.cityState,
+    organizationName: data.organizationName,
+    contactNumber: data.contactNumber,
+    country: data.country,
+    quoteValidity: data.quoteValidity,
+    quoteDate: new Date(data.quoteDate).toISOString(),
+    lineItems: data.lineItems.map((item) => ({
+      type: item.type,
+      description: item.description,
+      qty: item.qty ?? null,
+      pricePerUnit: item.pricePerUnit ?? null,
+    })),
+    description: data.description,
+    termsAndConditions: data.termsAndConditions,
+    leaseTenure: data.leaseTenure,
+    monthlyRental: data.monthlyRental ?? undefined,
+    oneTimeSetup: data.oneTimeSetup ?? undefined,
+    securityMDM: data.securityMDM ?? undefined,
+    totalProposalValue: data.totalProposalValue ?? undefined,
+    subtotal,
+    tax,
+    taxAmount,
+    grandTotal,
+    status,
+  };
+
+  const response = await apiClient.put<SaveQuoteResponse>(
+    `/quote-admin/${id}`,
+    payload
+  );
+
+  return response.data;
+};
+
+/**
  * Fetch all quotes from the API
  *
  * Endpoint: GET /quote-admin
