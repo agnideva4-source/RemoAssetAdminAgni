@@ -1,6 +1,7 @@
 "use client";
 
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { FaApple, FaWindows, FaAndroid, FaLinux, FaHeadphones } from "react-icons/fa";
 
 interface PlatformTabsProps {
   activeTab: string;
@@ -14,11 +15,21 @@ export default function PlatformTabs({
   return (
     <Tabs value={activeTab} onValueChange={onTabChange}>
       <TabsList className="grid w-full grid-cols-5">
-        <TabsTrigger value="apple">Apple</TabsTrigger>
-        <TabsTrigger value="windows">Windows</TabsTrigger>
-        <TabsTrigger value="android">Android</TabsTrigger>
-        <TabsTrigger value="linux">Linux</TabsTrigger>
-        <TabsTrigger value="accessories">Accessories</TabsTrigger>
+        <TabsTrigger value="apple">
+          <FaApple className="h-5 w-5" />
+        </TabsTrigger>
+        <TabsTrigger value="windows">
+          <FaWindows className="h-5 w-5" />
+        </TabsTrigger>
+        <TabsTrigger value="android">
+          <FaAndroid className="h-5 w-5" />
+        </TabsTrigger>
+        <TabsTrigger value="linux">
+          <FaLinux className="h-5 w-5" />
+        </TabsTrigger>
+        <TabsTrigger value="accessories">
+          <FaHeadphones className="h-5 w-5" />
+        </TabsTrigger>
       </TabsList>
     </Tabs>
   );

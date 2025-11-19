@@ -1,7 +1,7 @@
 "use client";
 
-import { Plus } from "lucide-react";
-import { useState } from "react";
+import { Plus, Upload, X } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
 import {
   Dialog,
   DialogContent,
@@ -28,7 +28,6 @@ export interface AddDeviceFormData {
   hardwareTypeId: string;
   visible: boolean;
   recommended: boolean;
-  sortOrder: number;
   platform?: string;
 }
 
@@ -50,7 +49,7 @@ export default function AddDeviceDialog({
   const [activeTab, setActiveTab] = useState("apple");
   const [formData, setFormData] = useState<AddDeviceFormData>({
     name: "",
-    brand: "",
+    brand: "Apple",
     displaySize: "",
     ram: "",
     diskSpace: "",
@@ -59,16 +58,25 @@ export default function AddDeviceDialog({
     hardwareTypeId: "",
     visible: true,
     recommended: false,
-    sortOrder: 0,
     platform: "apple",
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [imagePreview, setImagePreview] = useState<string>("");
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const currentHardwareTypes =
     PLATFORM_HARDWARE_TYPES[activeTab] || HARDWARE_TYPES;
 
   const requiresTechnicalSpecs = activeTab !== "accessories";
+
+  // Auto-set brand to "Apple" when Apple tab is selected
+  useEffect(() => {
+    if (activeTab === "apple") {
+      setFormData((prev) => ({ ...prev, brand: "Apple" }));
+    }
+  }, [activeTab]);
 
   const handleFieldChange = (
     field: keyof AddDeviceFormData,
@@ -125,7 +133,7 @@ export default function AddDeviceDialog({
   const handleClose = () => {
     setFormData({
       name: "",
-      brand: "",
+      brand: "Apple",
       displaySize: "",
       ram: "",
       diskSpace: "",
@@ -134,7 +142,6 @@ export default function AddDeviceDialog({
       hardwareTypeId: "",
       visible: true,
       recommended: false,
-      sortOrder: 0,
       platform: "apple",
     });
     setActiveTab("apple");
@@ -147,7 +154,7 @@ export default function AddDeviceDialog({
     const isAccessories = value === "accessories";
     setFormData({
       name: "",
-      brand: "",
+      brand: value === "apple" ? "Apple" : "",
       displaySize: isAccessories ? "" : formData.displaySize,
       ram: isAccessories ? "" : formData.ram,
       diskSpace: isAccessories ? "" : formData.diskSpace,
@@ -156,7 +163,6 @@ export default function AddDeviceDialog({
       hardwareTypeId: "",
       visible: true,
       recommended: false,
-      sortOrder: 0,
       platform: value,
     });
     setErrors({});
@@ -220,38 +226,6 @@ export default function AddDeviceDialog({
               value={formData.image}
               onChange={(e) => handleFieldChange("image", e.target.value)}
             />
-          </div>
-
-          {/* Sort Order */}
-          <div className="space-y-2">
-            <Label htmlFor="sortOrder">Sort Order</Label>
-            <Input
-              id="sortOrder"
-              type="number"
-              placeholder="0"
-              value={formData.sortOrder}
-              onChange={(e) =>
-                handleFieldChange(
-                  "sortOrder",
-                  parseInt(e.target.value, 10) || 0
-                )
-              }
-            />
-          </div>
-
-          {/* Status */}
-          <div className="space-y-2">
-            <Label htmlFor="status">Status</Label>
-            <div className="flex items-center gap-2">
-              <div
-                className={`px-4 py-2 rounded-md text-white text-sm font-semibold ${deviceTypeColor} w-fit`}
-              >
-                {deviceTypeLabel}
-              </div>
-              <span className="text-sm text-muted-foreground">
-                Device type is set to {deviceTypeLabel.toLowerCase()}
-              </span>
-            </div>
           </div>
 
           <DeviceFormActions isLoading={isLoading} onCancel={handleClose} />

@@ -16,7 +16,10 @@ interface DeviceFormFieldsProps {
   errors: Record<string, string>;
   activeTab: string;
   hardwareTypes: Array<{ id: string; name: string }>;
-  onFieldChange: (field: keyof AddDeviceFormData, value: string | number | boolean) => void;
+  onFieldChange: (
+    field: keyof AddDeviceFormData,
+    value: string | number | boolean
+  ) => void;
 }
 
 export default function DeviceFormFields({
@@ -65,50 +68,12 @@ export default function DeviceFormFields({
     };
 
     return (
-      placeholders[field]?.[activeTab] ||
-      placeholders[field]?.default ||
-      ""
+      placeholders[field]?.[activeTab] || placeholders[field]?.default || ""
     );
   };
 
   return (
     <>
-      {/* Device Name */}
-      <div className="space-y-2">
-        <Label htmlFor="name">
-          Device Name <span className="text-red-500">*</span>
-        </Label>
-        <Input
-          id="name"
-          type="text"
-          placeholder={getPlaceholder("name")}
-          value={formData.name}
-          onChange={(e) => onFieldChange("name", e.target.value)}
-          className={errors.name ? "border-red-500" : ""}
-        />
-        {errors.name && (
-          <p className="text-sm text-red-500">{errors.name}</p>
-        )}
-      </div>
-
-      {/* Brand */}
-      <div className="space-y-2">
-        <Label htmlFor="brand">
-          Brand <span className="text-red-500">*</span>
-        </Label>
-        <Input
-          id="brand"
-          type="text"
-          placeholder={getPlaceholder("brand")}
-          value={formData.brand}
-          onChange={(e) => onFieldChange("brand", e.target.value)}
-          className={errors.brand ? "border-red-500" : ""}
-        />
-        {errors.brand && (
-          <p className="text-sm text-red-500">{errors.brand}</p>
-        )}
-      </div>
-
       {/* Hardware Type */}
       <div className="space-y-2">
         <Label htmlFor="hardwareTypeId">
@@ -120,7 +85,9 @@ export default function DeviceFormFields({
         >
           <SelectTrigger
             id="hardwareTypeId"
-            className={errors.hardwareTypeId ? "border-red-500" : ""}
+            className={`w-full ${
+              errors.hardwareTypeId ? "border-red-500" : ""
+            }`}
           >
             <SelectValue placeholder="Select hardware type" />
           </SelectTrigger>
@@ -136,7 +103,39 @@ export default function DeviceFormFields({
           <p className="text-sm text-red-500">{errors.hardwareTypeId}</p>
         )}
       </div>
+
+      {/* Device Name */}
+      <div className="space-y-2">
+        <Label htmlFor="name">
+          Device Name <span className="text-red-500">*</span>
+        </Label>
+        <Input
+          id="name"
+          type="text"
+          placeholder={getPlaceholder("name")}
+          value={formData.name}
+          onChange={(e) => onFieldChange("name", e.target.value)}
+          className={errors.name ? "border-red-500" : ""}
+        />
+        {errors.name && <p className="text-sm text-red-500">{errors.name}</p>}
+      </div>
+
+      {/* Brand */}
+      <div className="space-y-2">
+        <Label htmlFor="brand">
+          Brand <span className="text-red-500">*</span>
+        </Label>
+        <Input
+          id="brand"
+          type="text"
+          placeholder={getPlaceholder("brand")}
+          value={formData.brand}
+          onChange={(e) => onFieldChange("brand", e.target.value)}
+          disabled={activeTab === "apple"}
+          className={errors.brand ? "border-red-500" : ""}
+        />
+        {errors.brand && <p className="text-sm text-red-500">{errors.brand}</p>}
+      </div>
     </>
   );
 }
-
