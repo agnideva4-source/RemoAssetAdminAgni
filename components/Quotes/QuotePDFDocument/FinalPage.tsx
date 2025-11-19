@@ -1,9 +1,45 @@
 import { Image, Text, View } from "@react-pdf/renderer";
-import { finalPageStyles, globalStyles } from "./quoteFormSchema";
+import type { QuoteFormValues } from "./quoteFormSchema";
+import { finalPageStyles, globalStyles } from "./QuotePDFstyles";
 
-export default function FinalPage() {
+interface FinalPageProps {
+  data: QuoteFormValues;
+}
+
+export default function FinalPage({ data }: FinalPageProps) {
+  // Calculate total devices from line items
+  const totalDevices = (data.lineItems || []).reduce((sum, item) => {
+    const qty = item.qty ?? 0;
+    return sum + qty;
+  }, 0);
+
+  // Helper function to sanitize numbers
+  const sanitizeNumber = (value: number | null | undefined): number => {
+    if (value == null) return 0;
+    if (!Number.isFinite(value)) return 0;
+    return value;
+  };
+
+  // Format currency - use USD format
+  const formatCurrency = (amount: number) => {
+    const safeAmount = sanitizeNumber(amount);
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    }).format(safeAmount);
+  };
   return (
-    <View style={finalPageStyles.finalPageHeader}>
+    <View
+      style={[
+        finalPageStyles.finalPageHeader,
+        {
+          position: "relative",
+          minHeight: "100%",
+        },
+      ]}
+    >
       <View
         style={{
           paddingLeft: 35,
@@ -34,7 +70,7 @@ export default function FinalPage() {
           Effortless IT Asset Management for Distributed Teams
         </Text>
         <Text style={finalPageStyles.headersTextDescription}>
-          From delivery to recovery, everything stays tracked and secure. It’s
+          From delivery to recovery, everything stays tracked and secure. It's
           reliable, smooth, and perfect for remote-first teams.
         </Text>
 
@@ -59,23 +95,33 @@ export default function FinalPage() {
         <Text style={globalStyles.headersText}>Proposal Summary</Text>
 
         <Text style={finalPageStyles.headersTextDescription}>
-          Total Devices Required: XX
+          Total Devices Required: {totalDevices}
         </Text>
-        <Text style={finalPageStyles.headersTextDescription}>
-          Lease Tenure: XX Months
-        </Text>
-        <Text style={finalPageStyles.headersTextDescription}>
-          Monthly Rental: ₹XXX
-        </Text>
-        <Text style={finalPageStyles.headersTextDescription}>
-          One-Time Setup/Configuration: ₹XXX
-        </Text>
-        <Text style={finalPageStyles.headersTextDescription}>
-          Security/MDM (Optional): ₹XXX
-        </Text>
-        <Text style={finalPageStyles.headersTextDescription}>
-          Total Proposal Value: ₹XXX
-        </Text>
+        {data.leaseTenure && (
+          <Text style={finalPageStyles.headersTextDescription}>
+            Lease Tenure: {data.leaseTenure} Months
+          </Text>
+        )}
+        {data.monthlyRental != null && (
+          <Text style={finalPageStyles.headersTextDescription}>
+            Monthly Rental: {formatCurrency(data.monthlyRental)}
+          </Text>
+        )}
+        {data.oneTimeSetup != null && (
+          <Text style={finalPageStyles.headersTextDescription}>
+            One-Time Setup/Configuration: {formatCurrency(data.oneTimeSetup)}
+          </Text>
+        )}
+        {data.securityMDM != null && (
+          <Text style={finalPageStyles.headersTextDescription}>
+            Security/MDM (Optional): {formatCurrency(data.securityMDM)}
+          </Text>
+        )}
+        {data.totalProposalValue != null && (
+          <Text style={finalPageStyles.headersTextDescription}>
+            Total Proposal Value: {formatCurrency(data.totalProposalValue)}
+          </Text>
+        )}
       </View>
 
       <Text
@@ -87,12 +133,23 @@ export default function FinalPage() {
           },
         ]}
       >
-        We’d be happy to support your team with a seamless, secure, and scalable
+        We'd be happy to support your team with a seamless, secure, and scalable
         device leasing solution. Feel free to share the final configurations or
-        any changes, we’ll take care of the rest.
+        any changes, we'll take care of the rest.
       </Text>
 
-      <View style={finalPageStyles.footer}>
+      <View
+        style={[
+          finalPageStyles.footer,
+          {
+            position: "absolute",
+            bottom: 40,
+            left: 0,
+            right: 0,
+            width: "100%",
+          },
+        ]}
+      >
         <Image src={"/logo.png"} style={finalPageStyles.footerLogo} />
 
         <Text style={finalPageStyles.footerTextDescription}>

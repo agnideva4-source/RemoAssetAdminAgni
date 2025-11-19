@@ -28,6 +28,7 @@ export default function QuoteForm({ form }: QuoteFormProps) {
   });
 
   const lineItems = form.watch("lineItems");
+
   const grandTotal = lineItems.reduce((sum, item) => {
     const qty = item.qty ?? 0;
     const price = item.pricePerUnit ?? 0;
@@ -36,11 +37,10 @@ export default function QuoteForm({ form }: QuoteFormProps) {
 
   const onSubmit = (data: QuoteFormValues) => {
     console.log("Form submitted:", data);
-    // Handle form submission here
   };
 
   return (
-    <div className="w-1/2 bg-white border rounded-lg p-6 space-y-8">
+    <div className="w-[60%] bg-white border rounded-lg p-6 space-y-8">
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
           {/* Client Details Section */}
@@ -54,7 +54,9 @@ export default function QuoteForm({ form }: QuoteFormProps) {
                   name="clientName"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Client Name</FormLabel>
+                      <FormLabel>
+                        Client Name <span className="text-red-500">*</span>
+                      </FormLabel>
                       <FormControl>
                         <Input placeholder="Client Name" {...field} />
                       </FormControl>
@@ -67,7 +69,9 @@ export default function QuoteForm({ form }: QuoteFormProps) {
                   name="emailAddress"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Email Address</FormLabel>
+                      <FormLabel>
+                        Email Address <span className="text-red-500">*</span>
+                      </FormLabel>
                       <FormControl>
                         <Input
                           type="email"
@@ -84,7 +88,9 @@ export default function QuoteForm({ form }: QuoteFormProps) {
                   name="address"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Address</FormLabel>
+                      <FormLabel>
+                        Address <span className="text-red-500">*</span>
+                      </FormLabel>
                       <FormControl>
                         <Input placeholder="Address" {...field} />
                       </FormControl>
@@ -97,7 +103,9 @@ export default function QuoteForm({ form }: QuoteFormProps) {
                   name="cityState"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>City/State</FormLabel>
+                      <FormLabel>
+                        City/State <span className="text-red-500">*</span>
+                      </FormLabel>
                       <FormControl>
                         <Input placeholder="e.g., New York, NY" {...field} />
                       </FormControl>
@@ -114,7 +122,9 @@ export default function QuoteForm({ form }: QuoteFormProps) {
                   name="organizationName"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Organization Name</FormLabel>
+                      <FormLabel>
+                        Organization Name <span className="text-red-500">*</span>
+                      </FormLabel>
                       <FormControl>
                         <Input
                           placeholder="Name of the Organisation"
@@ -130,7 +140,9 @@ export default function QuoteForm({ form }: QuoteFormProps) {
                   name="contactNumber"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Contact Number</FormLabel>
+                      <FormLabel>
+                        Contact Number <span className="text-red-500">*</span>
+                      </FormLabel>
                       <FormControl>
                         <Input placeholder="Contact Number" {...field} />
                       </FormControl>
@@ -143,7 +155,9 @@ export default function QuoteForm({ form }: QuoteFormProps) {
                   name="country"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Country</FormLabel>
+                      <FormLabel>
+                        Country <span className="text-red-500">*</span>
+                      </FormLabel>
                       <FormControl>
                         <Input placeholder="e.g., USA" {...field} />
                       </FormControl>
@@ -154,25 +168,26 @@ export default function QuoteForm({ form }: QuoteFormProps) {
               </div>
             </div>
           </div>
-
+          <h2 className="text-xl font-semibold mb-4">Quote Details</h2>{" "}
           {/* Quote Details Section */}
-          <div className="space-y-4">
-            <h2 className="text-xl font-semibold mb-4">Quote Details</h2>
+          <div className="space-x-4 flex">
             <FormField
               control={form.control}
               name="quoteDate"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Quote Date</FormLabel>
+                  <FormLabel>
+                    Quote Date: <span className="text-red-500">*</span>
+                  </FormLabel>
                   <FormControl>
                     <DatePicker
-                      className="w-full"
                       format="YYYY-MM-DD"
                       value={field.value ? dayjs(field.value) : dayjs()}
                       onChange={(date) => {
                         field.onChange(date ? date.format("YYYY-MM-DD") : "");
                       }}
                       placeholder="Select quote date"
+                      className="w-full h-10"
                     />
                   </FormControl>
                   <FormMessage />
@@ -184,9 +199,27 @@ export default function QuoteForm({ form }: QuoteFormProps) {
               name="quoteValidity"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Quote Validity</FormLabel>
+                  <FormLabel>
+                    Valid Until: <span className="text-red-500">*</span>
+                  </FormLabel>
                   <FormControl>
-                    <Input placeholder="Quote Validity" {...field} />
+                    <DatePicker
+                      format="YYYY-MM-DD"
+                      value={field.value ? dayjs(field.value) : null}
+                      onChange={(date) => {
+                        field.onChange(date ? date.format("YYYY-MM-DD") : "");
+                      }}
+                      placeholder="Select validity expiry date"
+                      disabledDate={(current) => {
+                        // Disable dates before quote date
+                        const quoteDate = form.getValues("quoteDate");
+                        if (quoteDate) {
+                          return current && current < dayjs(quoteDate);
+                        }
+                        return current && current < dayjs().startOf("day");
+                      }}
+                      className="w-full h-10"
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -197,7 +230,7 @@ export default function QuoteForm({ form }: QuoteFormProps) {
               name="tax"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Tax (%)</FormLabel>
+                  <FormLabel>Tax (%):</FormLabel>
                   <FormControl>
                     <Input
                       type="number"
@@ -226,7 +259,6 @@ export default function QuoteForm({ form }: QuoteFormProps) {
               )}
             />
           </div>
-
           {/* Line Items Section */}
           <div className="space-y-4">
             <h2 className="text-xl font-semibold mb-4">Line Items</h2>
@@ -242,7 +274,9 @@ export default function QuoteForm({ form }: QuoteFormProps) {
                       name={`lineItems.${index}.type`}
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Type</FormLabel>
+                          <FormLabel>
+                            Type <span className="text-red-500">*</span>
+                          </FormLabel>
                           <FormControl>
                             <Input placeholder="Type" {...field} />
                           </FormControl>
@@ -395,7 +429,6 @@ export default function QuoteForm({ form }: QuoteFormProps) {
               </div>
             </div>
           </div>
-
           {/* Description/Notes Section */}
           <div className="space-y-4">
             <h2 className="text-xl font-semibold mb-4">Description/Notes</h2>
@@ -405,9 +438,25 @@ export default function QuoteForm({ form }: QuoteFormProps) {
               render={({ field }) => (
                 <FormItem>
                   <FormControl>
+                    <Input placeholder="Any additional notes..." {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+          {/* Terms & Conditions Section */}
+          <div className="space-y-4">
+            <h2 className="text-xl font-semibold mb-4">Terms & Conditions</h2>
+            <FormField
+              control={form.control}
+              name="termsAndConditions"
+              render={({ field }) => (
+                <FormItem>
+                  <FormControl>
                     <Textarea
-                      placeholder="Any additional notes..."
-                      className="min-h-[100px]"
+                      placeholder="Enter terms and conditions..."
+                      className="min-h-[150px]"
                       {...field}
                     />
                   </FormControl>
@@ -416,19 +465,160 @@ export default function QuoteForm({ form }: QuoteFormProps) {
               )}
             />
           </div>
-
-          {/* Terms & Conditions Section */}
+          {/* Proposal Summary Section */}
           <div className="space-y-4">
-            <h2 className="text-xl font-semibold mb-4">Terms & Conditions</h2>
-            <ol className="list-decimal list-inside space-y-2 text-sm text-muted-foreground">
-              <li>
-                All devices must be in good working and cosmetic condition.
-              </li>
-              <li>Quote is valid for 15 days from the date of issue.</li>
-              <li>
-                Payment will be processed after successful device verification.
-              </li>
-            </ol>
+            <h2 className="text-xl font-semibold mb-4">Proposal Summary</h2>
+            <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="leaseTenure"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Lease Tenure (Months)</FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="e.g., 12"
+                        {...field}
+                        value={field.value || ""}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="monthlyRental"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Monthly Rental ($)</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        placeholder="Monthly rental amount"
+                        value={
+                          field.value === null || field.value === undefined
+                            ? ""
+                            : field.value
+                        }
+                        onChange={(e) => {
+                          const value = e.target.value;
+                          if (value === "") {
+                            field.onChange(undefined);
+                          } else {
+                            const numValue = Number(value);
+                            if (!Number.isNaN(numValue)) {
+                              field.onChange(numValue);
+                            }
+                          }
+                        }}
+                        onBlur={field.onBlur}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="oneTimeSetup"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>One-Time Setup/Configuration ($)</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        placeholder="Setup cost"
+                        value={
+                          field.value === null || field.value === undefined
+                            ? ""
+                            : field.value
+                        }
+                        onChange={(e) => {
+                          const value = e.target.value;
+                          if (value === "") {
+                            field.onChange(undefined);
+                          } else {
+                            const numValue = Number(value);
+                            if (!Number.isNaN(numValue)) {
+                              field.onChange(numValue);
+                            }
+                          }
+                        }}
+                        onBlur={field.onBlur}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="securityMDM"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Security/MDM (Optional) ($)</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        placeholder="Security/MDM cost"
+                        value={
+                          field.value === null || field.value === undefined
+                            ? ""
+                            : field.value
+                        }
+                        onChange={(e) => {
+                          const value = e.target.value;
+                          if (value === "") {
+                            field.onChange(undefined);
+                          } else {
+                            const numValue = Number(value);
+                            if (!Number.isNaN(numValue)) {
+                              field.onChange(numValue);
+                            }
+                          }
+                        }}
+                        onBlur={field.onBlur}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="totalProposalValue"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Total Proposal Value ($)</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        placeholder="Total proposal value"
+                        value={
+                          field.value === null || field.value === undefined
+                            ? ""
+                            : field.value
+                        }
+                        onChange={(e) => {
+                          const value = e.target.value;
+                          if (value === "") {
+                            field.onChange(undefined);
+                          } else {
+                            const numValue = Number(value);
+                            if (!Number.isNaN(numValue)) {
+                              field.onChange(numValue);
+                            }
+                          }
+                        }}
+                        onBlur={field.onBlur}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
           </div>
         </form>
       </Form>
