@@ -147,8 +147,16 @@ export default function QuotePreview({ quote }: QuotePreviewProps) {
               <span>{formatDate(quote.quoteDate || quote.createdAt)}</span>
             </div>
             <div>
-              <span className="font-medium">Valid For: </span>
-              <span>{quote.quoteValidity}</span>
+              <span className="font-medium">Valid Until: </span>
+              <span>
+                {quote.quoteValidity
+                  ? new Date(quote.quoteValidity).toLocaleDateString("en-GB", {
+                      day: "2-digit",
+                      month: "short",
+                      year: "numeric",
+                    })
+                  : "Not set"}
+              </span>
             </div>
           </div>
 

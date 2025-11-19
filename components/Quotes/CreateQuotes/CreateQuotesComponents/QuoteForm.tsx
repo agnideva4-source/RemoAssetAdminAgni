@@ -28,6 +28,7 @@ export default function QuoteForm({ form }: QuoteFormProps) {
   });
 
   const lineItems = form.watch("lineItems");
+
   const grandTotal = lineItems.reduce((sum, item) => {
     const qty = item.qty ?? 0;
     const price = item.pricePerUnit ?? 0;
@@ -36,7 +37,6 @@ export default function QuoteForm({ form }: QuoteFormProps) {
 
   const onSubmit = (data: QuoteFormValues) => {
     console.log("Form submitted:", data);
-    // Handle form submission here
   };
 
   return (
@@ -154,25 +154,24 @@ export default function QuoteForm({ form }: QuoteFormProps) {
               </div>
             </div>
           </div>
-
+          <h2 className="text-xl font-semibold mb-4">Quote Details</h2>{" "}
           {/* Quote Details Section */}
-          <div className="space-y-4">
-            <h2 className="text-xl font-semibold mb-4">Quote Details</h2>
+          <div className="space-x-4 flex">
             <FormField
               control={form.control}
               name="quoteDate"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Quote Date</FormLabel>
+                  <FormLabel>Quote Date:</FormLabel>
                   <FormControl>
                     <DatePicker
-                      className="w-full"
                       format="YYYY-MM-DD"
                       value={field.value ? dayjs(field.value) : dayjs()}
                       onChange={(date) => {
                         field.onChange(date ? date.format("YYYY-MM-DD") : "");
                       }}
                       placeholder="Select quote date"
+                      className="w-full h-10"
                     />
                   </FormControl>
                   <FormMessage />
@@ -184,9 +183,25 @@ export default function QuoteForm({ form }: QuoteFormProps) {
               name="quoteValidity"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Quote Validity</FormLabel>
+                  <FormLabel>Valid Until:</FormLabel>
                   <FormControl>
-                    <Input placeholder="Quote Validity" {...field} />
+                    <DatePicker
+                      format="YYYY-MM-DD"
+                      value={field.value ? dayjs(field.value) : null}
+                      onChange={(date) => {
+                        field.onChange(date ? date.format("YYYY-MM-DD") : "");
+                      }}
+                      placeholder="Select validity expiry date"
+                      disabledDate={(current) => {
+                        // Disable dates before quote date
+                        const quoteDate = form.getValues("quoteDate");
+                        if (quoteDate) {
+                          return current && current < dayjs(quoteDate);
+                        }
+                        return current && current < dayjs().startOf("day");
+                      }}
+                      className="w-full h-10"
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -197,7 +212,7 @@ export default function QuoteForm({ form }: QuoteFormProps) {
               name="tax"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Tax (%)</FormLabel>
+                  <FormLabel>Tax (%):</FormLabel>
                   <FormControl>
                     <Input
                       type="number"
@@ -226,7 +241,6 @@ export default function QuoteForm({ form }: QuoteFormProps) {
               )}
             />
           </div>
-
           {/* Line Items Section */}
           <div className="space-y-4">
             <h2 className="text-xl font-semibold mb-4">Line Items</h2>
@@ -395,7 +409,6 @@ export default function QuoteForm({ form }: QuoteFormProps) {
               </div>
             </div>
           </div>
-
           {/* Description/Notes Section */}
           <div className="space-y-4">
             <h2 className="text-xl font-semibold mb-4">Description/Notes</h2>
@@ -416,7 +429,6 @@ export default function QuoteForm({ form }: QuoteFormProps) {
               )}
             />
           </div>
-
           {/* Terms & Conditions Section */}
           <div className="space-y-4">
             <h2 className="text-xl font-semibold mb-4">Terms & Conditions</h2>

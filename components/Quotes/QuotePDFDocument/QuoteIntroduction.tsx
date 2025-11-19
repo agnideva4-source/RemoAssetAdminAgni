@@ -1,5 +1,5 @@
 import { Path, Svg, Text, View } from "@react-pdf/renderer";
-import { globalStyles, introductionStyles } from "./QuotePDFstyles";
+import { globalStyles, introductionStyles } from "./quoteFormSchema";
 
 export default function QuoteIntroduction() {
   return (

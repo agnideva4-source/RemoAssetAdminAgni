@@ -135,8 +135,16 @@ export default function QuoteInvoice({ form }: QuoteInvoiceProps) {
           </span>
         </div>
         <div>
-          <span className="font-medium">Valid For: </span>
-          <span>{formValues.quoteValidity || "15 Days"}</span>
+          <span className="font-medium">Valid Until: </span>
+          <span>
+            {formValues.quoteValidity
+              ? new Date(formValues.quoteValidity).toLocaleDateString("en-GB", {
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric",
+                })
+              : "Not set"}
+          </span>
         </div>
       </div>
 
@@ -217,6 +225,16 @@ export default function QuoteInvoice({ form }: QuoteInvoiceProps) {
           </div>
         </div>
       </div>
+
+      {/* Description/Notes Section */}
+      {formValues.description && (
+        <div className="space-y-2 pt-4 border-t">
+          <h3 className="font-semibold">Description/Notes</h3>
+          <p className="text-sm text-muted-foreground whitespace-pre-wrap">
+            {formValues.description}
+          </p>
+        </div>
+      )}
 
       {/* Terms & Conditions */}
       <div className="space-y-2 pt-4 border-t">

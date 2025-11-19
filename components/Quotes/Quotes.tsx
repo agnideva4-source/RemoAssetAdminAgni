@@ -69,12 +69,12 @@ export default function Quotes() {
   };
 
   // Calculate validity (days remaining or "Expired")
-  const getValidity = (quoteDate: string, validity: string) => {
-    const quoteDateObj = new Date(quoteDate);
-    const validityDays = parseInt(validity.replace(/\D/g, ""), 10) || 15;
-    const expiryDate = new Date(quoteDateObj);
-    expiryDate.setDate(expiryDate.getDate() + validityDays);
+  const getValidity = (validityDate: string) => {
+    if (!validityDate) return "Not set";
+    const expiryDate = new Date(validityDate);
     const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    expiryDate.setHours(0, 0, 0, 0);
     const diffTime = expiryDate.getTime() - today.getTime();
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
@@ -160,10 +160,7 @@ export default function Quotes() {
               </TableHeader>
               <TableBody>
                 {filteredQuotes.map((quote) => {
-                  const validity = getValidity(
-                    quote.quoteDate || quote.createdAt,
-                    quote.quoteValidity
-                  );
+                  const validity = getValidity(quote.quoteValidity);
                   return (
                     <TableRow key={quote.id}>
                       <TableCell className="p-4">

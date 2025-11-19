@@ -3,11 +3,20 @@ import { finalPageStyles, globalStyles } from "./QuotePDFstyles";
 
 export default function FinalPage() {
   return (
-    <View style={finalPageStyles.finalPageHeader}>
+    <View
+      style={[
+        finalPageStyles.finalPageHeader,
+        {
+          position: "relative",
+          minHeight: "100%",
+        },
+      ]}
+    >
       <View
         style={{
           paddingLeft: 35,
           paddingRight: 35,
+          paddingBottom: 200, // Add padding to prevent content from overlapping footer
         }}
       >
         <Text style={globalStyles.headersText}>Why Trust Us</Text>
@@ -34,7 +43,7 @@ export default function FinalPage() {
           Effortless IT Asset Management for Distributed Teams
         </Text>
         <Text style={finalPageStyles.headersTextDescription}>
-          From delivery to recovery, everything stays tracked and secure. It’s
+          From delivery to recovery, everything stays tracked and secure. It's
           reliable, smooth, and perfect for remote-first teams.
         </Text>
 
@@ -87,12 +96,23 @@ export default function FinalPage() {
           },
         ]}
       >
-        We’d be happy to support your team with a seamless, secure, and scalable
+        We'd be happy to support your team with a seamless, secure, and scalable
         device leasing solution. Feel free to share the final configurations or
-        any changes, we’ll take care of the rest.
+        any changes, we'll take care of the rest.
       </Text>
 
-      <View style={finalPageStyles.footer}>
+      <View
+        style={[
+          finalPageStyles.footer,
+          {
+            position: "absolute",
+            bottom: 0,
+            left: 0,
+            right: 0,
+            width: "100%",
+          },
+        ]}
+      >
         <Image src={"/logo.png"} style={finalPageStyles.footerLogo} />
 
         <Text style={finalPageStyles.footerTextDescription}>

@@ -116,6 +116,7 @@ export const quoteStyles = StyleSheet.create({
     paddingBottom: 40,
     paddingLeft: 35,
     paddingRight: 35,
+    height: 841.85,
   },
   quote: {
     marginBottom: 30,
