@@ -164,7 +164,7 @@ apiClient.interceptors.request.use(
                 );
               }
             }
-          } catch (e) {
+          } catch (_e) {
             // Silently fail token decoding - not critical
           }
         }
