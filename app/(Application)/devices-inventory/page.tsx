@@ -1,15 +1,15 @@
 "use client";
 
-import { useMemo, useState } from "react";
 import AddDeviceDialog from "@/components/Devices/AddDeviceDialog";
 import AddDeviceDropdown from "@/components/Devices/AddDeviceDropdown";
+import { HARDWARE_TYPES } from "@/components/Devices/deviceConstants";
 import DevicesInventoryHeader from "@/components/Devices/DevicesInventoryHeader";
 import DevicesTable from "@/components/Devices/DevicesTable";
+import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useDevices } from "@/lib/hooks/useDevices";
-import { Device } from "@/lib/interface/devices";
-import { HARDWARE_TYPES } from "@/components/Devices/deviceConstants";
-import { Card, CardContent } from "@/components/ui/card";
+import type { Device } from "@/lib/interface/devices";
+import { useMemo, useState } from "react";
 import { MdDevicesFold } from "react-icons/md";
 
 type DeviceType = "rental" | "normal";
@@ -96,13 +96,8 @@ export default function DevicesInventoryPage() {
     });
   }, [purchaseDevices, searchTerm]);
 
-  // Check if we should show empty state (no devices at all, not just filtered)
   const hasNoDevices =
     !isLoading && !error && (!devices || devices.length === 0);
-  const currentFilteredDevices =
-    activeTab === "rental" ? filteredRentalDevices : filteredPurchaseDevices;
-  const currentDevices =
-    activeTab === "rental" ? rentalDevices : purchaseDevices;
 
   return (
     <section className="space-y-6">

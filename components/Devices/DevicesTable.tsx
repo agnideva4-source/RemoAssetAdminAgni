@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/table";
 import type { Device } from "@/lib/interface/devices";
 import { Eye, Search } from "lucide-react";
-import { Dispatch, SetStateAction } from "react";
+import type { Dispatch, SetStateAction } from "react";
 import { MdDevicesFold } from "react-icons/md";
 import AddDeviceDropdown from "./AddDeviceDropdown";
 
@@ -147,7 +147,9 @@ export default function DevicesTable({
                       <div className="text-sm">{device.brand}</div>
                     </TableCell>
                     <TableCell className="p-4">
-                      <div className="text-sm">{getHardwareTypeName(device)}</div>
+                      <div className="text-sm">
+                        {getHardwareTypeName(device)}
+                      </div>
                     </TableCell>
                     <TableCell className="p-4">
                       <div className="text-sm">{device.displaySize}</div>
@@ -162,7 +164,9 @@ export default function DevicesTable({
                       <div className="text-sm">{device.processor}</div>
                     </TableCell>
                     <TableCell className="p-4 flex justify-center items-center">
-                      <Badge className="text-sm">{device.status}</Badge>
+                      <Badge className="text-sm uppercase bg-primary-orange/50">
+                        {device.status}
+                      </Badge>
                     </TableCell>
                     <TableCell className="p-4">
                       <div className="text-sm text-gray-700">

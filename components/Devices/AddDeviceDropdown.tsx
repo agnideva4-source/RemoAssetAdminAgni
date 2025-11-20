@@ -36,7 +36,7 @@ export default function AddDeviceDropdown({
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [isDropdownOpen]);
+  }, [isDropdownOpen, setIsDropdownOpen]);
 
   return (
     <div className="relative" ref={dropdownRef}>
