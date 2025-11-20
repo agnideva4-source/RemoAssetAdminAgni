@@ -9,6 +9,12 @@ export const logKeys = {
   detail: (id: string) => [...logKeys.all, "detail", id] as const,
 };
 
+// Query keys for log organizations (used in useOrganizations and useRefreshAll)
+export const logOrganizationsKeys = {
+  all: ["logs", "organizations"] as const,
+  list: () => [...logOrganizationsKeys.all, "list"] as const,
+};
+
 // Hook to fetch logs with optional filtering
 export function useLogs(params?: LogQueryParams) {
   return useQuery({

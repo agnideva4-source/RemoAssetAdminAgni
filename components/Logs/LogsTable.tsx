@@ -157,9 +157,7 @@ export default function LogsTable({
                   )}
                 </TableCell>
                 <TableCell>
-                  {log.type === "device" &&
-                  "deviceName" in log &&
-                  log.deviceName ? (
+                  {log.deviceName ? (
                     <div className="text-sm">{log.deviceName}</div>
                   ) : (
                     <span className="text-muted-foreground text-sm">N/A</span>

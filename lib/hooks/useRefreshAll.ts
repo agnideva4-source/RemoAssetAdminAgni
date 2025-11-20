@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { buybackKeys } from "./useBuyback";
 import { deviceRequestKeys } from "./useDeviceRequests";
 import { deviceKeys } from "./useDevices";
+import { logKeys, logOrganizationsKeys } from "./useLogs";
 import { userManagementKeys } from "./useUserManagement";
 import { userKeys } from "./useUsers";
 
@@ -27,7 +28,13 @@ export function useRefreshAll() {
           // Users
           queryKey[0] === userKeys.all[0] ||
           // User management
-          queryKey[0] === userManagementKeys.all[0]
+          queryKey[0] === userManagementKeys.all[0] ||
+          // Logs
+          queryKey[0] === logKeys.all[0] ||
+          // Log organizations (check first two elements for ["logs", "organizations"])
+          (queryKey[0] === logOrganizationsKeys.all[0] && queryKey[1] === logOrganizationsKeys.all[1]) ||
+          // Also match log organizations query key pattern
+          (queryKey.length >= 2 && queryKey[0] === "logs" && queryKey[1] === "organizations")
         );
       },
     });
