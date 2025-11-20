@@ -40,12 +40,7 @@ import OrganizationCard from "./OrganizationCard";
 import QuoteModal from "./QuoteModal";
 
 type ViewMode = "organizations" | "requests";
-type FilterStatus =
-  | "all"
-  | "pending"
-  | "quoted"
-  | "rejected"
-  | "completed";
+type FilterStatus = "all" | "pending" | "quoted" | "rejected" | "completed";
 
 export default function RequestedDevices() {
   const [viewMode, setViewMode] = useState<ViewMode>("organizations");
@@ -79,32 +74,29 @@ export default function RequestedDevices() {
     if (!deviceRequests) return [];
     return deviceRequests
       .filter((request) => request.custom !== true)
-      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      .sort(
+        (a, b) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      );
   }, [deviceRequests]);
 
   // Group device requests by organization
   const requestsByOrganization = useMemo(() => {
     if (!regularDeviceRequests) return {};
 
-    return regularDeviceRequests.reduce(
-      (acc, request) => {
-        const orgName = request.organizationName || "Unassigned";
-        const orgId = orgName; // Use organization name as the key
+    return regularDeviceRequests.reduce((acc, request) => {
+      const orgName = request.organizationName || "Unassigned";
+      const orgId = orgName; // Use organization name as the key
 
-        if (!acc[orgId]) {
-          acc[orgId] = {
-            name: orgName,
-            requests: [],
-          };
-        }
-        acc[orgId].requests.push(request);
-        return acc;
-      },
-      {} as Record<
-        string,
-        { name: string; requests: typeof regularDeviceRequests }
-      >,
-    );
+      if (!acc[orgId]) {
+        acc[orgId] = {
+          name: orgName,
+          requests: [],
+        };
+      }
+      acc[orgId].requests.push(request);
+      return acc;
+    }, {} as Record<string, { name: string; requests: typeof regularDeviceRequests }>);
   }, [regularDeviceRequests]);
 
   // Filter requests based on status and search term
@@ -232,7 +224,7 @@ export default function RequestedDevices() {
     if (newExpandedOrg) {
       setTimeout(() => {
         const requestsSection = document.querySelector(
-          "[data-expanded-requests]",
+          "[data-expanded-requests]"
         );
         if (requestsSection) {
           requestsSection.scrollIntoView({
@@ -455,16 +447,20 @@ export default function RequestedDevices() {
             {filteredOrganizations.map((org) => {
               const orgRequests =
                 regularDeviceRequests?.filter(
-                  (request) => request.organizationName === org.name,
+                  (request) => request.organizationName === org.name
                 ) || [];
 
               return (
-                // Enhanced clickable card wrapper
-                <button
+                <div
                   key={org.id}
-                  type="button"
                   onClick={() => toggleOrgExpansion(org.name)}
                   className="group w-full text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-xl transition-all duration-200 hover:scale-[1.02] hover:shadow-xl p-0 border-0 bg-transparent"
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      toggleOrgExpansion(org.name);
+                    }
+                  }}
                 >
                   <OrganizationCard
                     organization={org}
@@ -472,7 +468,7 @@ export default function RequestedDevices() {
                     onViewRequests={toggleOrgExpansion}
                     onSwitchToOrganizations={switchToOrganizationsView}
                   />
-                </button>
+                </div>
               );
             })}
           </div>
