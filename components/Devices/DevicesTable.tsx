@@ -1,7 +1,6 @@
 "use client";
 
-import { Eye, Search } from "lucide-react";
-import { useState } from "react";
+import { getHardwareTypeName } from "@/app/(Application)/devices-inventory/page";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -15,33 +14,36 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { Device } from "@/lib/interface/devices";
+import { Eye, Search } from "lucide-react";
+import type { Dispatch, SetStateAction } from "react";
+import { MdDevicesFold } from "react-icons/md";
+import AddDeviceDropdown from "./AddDeviceDropdown";
 
 interface DevicesTableProps {
   devices?: Device[];
   isLoading?: boolean;
   error?: Error | null;
+  searchTerm: string;
+  setSearchTerm: Dispatch<SetStateAction<string>>;
+  filteredDevices: Device[];
+  onAddRentalDevice?: () => void;
+  onAddNormalDevice?: () => void;
+  isDropdownOpen?: boolean;
+  setIsDropdownOpen?: (open: boolean) => void;
 }
 
 export default function DevicesTable({
+  searchTerm,
+  setSearchTerm,
+  filteredDevices,
   devices = [],
   isLoading = false,
   error = null,
+  onAddRentalDevice,
+  onAddNormalDevice,
+  isDropdownOpen = false,
+  setIsDropdownOpen,
 }: DevicesTableProps) {
-  const [searchTerm, setSearchTerm] = useState("");
-
-  // Filter devices based on search term
-  const filteredDevices =
-    devices?.filter(
-      (device) =>
-        device.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        device.brand?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        device.hardwareType?.name
-          ?.toLowerCase()
-          .includes(searchTerm.toLowerCase()) ||
-        device.processor?.toLowerCase().includes(searchTerm.toLowerCase())
-    ) || [];
-
-  // Format date as "DD MMM YYYY" (e.g., "01 Nov 2025")
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString("en-GB", {
       day: "2-digit",
@@ -72,27 +74,32 @@ export default function DevicesTable({
     );
   }
 
+  const hasNoDevices = devices.length === 0;
+  const hasFilteredResults = filteredDevices.length > 0;
+
   return (
     <div className="space-y-6">
-      {/* Search Bar */}
-      <div className="flex items-center gap-4">
-        <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Search devices by name, brand, type, or processor..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10"
-          />
+      {/* Search Bar - only show if there are devices */}
+      {!hasNoDevices && (
+        <div className="flex items-center gap-4">
+          <div className="relative flex-1 max-w-md">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Search devices by name, brand, type, or processor..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-10"
+            />
+          </div>
+          <div className="text-sm text-muted-foreground">
+            {filteredDevices.length}{" "}
+            {filteredDevices.length === 1 ? "device" : "devices"}
+          </div>
         </div>
-        <div className="text-sm text-muted-foreground">
-          {filteredDevices.length}{" "}
-          {filteredDevices.length === 1 ? "device" : "devices"}
-        </div>
-      </div>
+      )}
 
-      {/* Devices Table */}
-      {filteredDevices.length > 0 ? (
+      {/* Table or Empty State */}
+      {hasFilteredResults ? (
         <Card className="bg-white rounded-lg">
           <CardContent className="p-0">
             <Table>
@@ -141,7 +148,7 @@ export default function DevicesTable({
                     </TableCell>
                     <TableCell className="p-4">
                       <div className="text-sm">
-                        {device.hardwareType?.name || "N/A"}
+                        {getHardwareTypeName(device)}
                       </div>
                     </TableCell>
                     <TableCell className="p-4">
@@ -156,33 +163,10 @@ export default function DevicesTable({
                     <TableCell className="p-4">
                       <div className="text-sm">{device.processor}</div>
                     </TableCell>
-                    <TableCell className="p-4">
-                      <div className="flex gap-2 justify-center">
-                        {device.visible && (
-                          <Badge
-                            variant="outline"
-                            className="h-8 rounded-full bg-green-100 text-green-800 border-green-300 text-xs px-3 py-1"
-                          >
-                            Visible
-                          </Badge>
-                        )}
-                        {device.recommended && (
-                          <Badge
-                            variant="outline"
-                            className="h-8 rounded-full bg-blue-100 text-blue-800 border-blue-300 text-xs px-3 py-1"
-                          >
-                            Recommended
-                          </Badge>
-                        )}
-                        {!device.visible && !device.recommended && (
-                          <Badge
-                            variant="outline"
-                            className="h-8 rounded-full bg-gray-100 text-gray-800 border-gray-300 text-xs px-3 py-1"
-                          >
-                            Hidden
-                          </Badge>
-                        )}
-                      </div>
+                    <TableCell className="p-4 flex justify-center items-center">
+                      <Badge className="text-sm uppercase bg-primary-orange/50">
+                        {device.status}
+                      </Badge>
                     </TableCell>
                     <TableCell className="p-4">
                       <div className="text-sm text-gray-700">
@@ -206,13 +190,37 @@ export default function DevicesTable({
           </CardContent>
         </Card>
       ) : (
-        <div className="text-center py-12 text-muted-foreground">
-          {searchTerm
-            ? "No devices found matching your search."
-            : "No devices available."}
-        </div>
+        <Card className="bg-white rounded-lg">
+          <CardContent className="py-16">
+            <div className="flex flex-col items-center justify-center text-center space-y-4">
+              <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center">
+                <MdDevicesFold className="h-8 w-8 text-gray-400" />
+              </div>
+              <div className="space-y-2">
+                <h3 className="text-lg font-semibold text-gray-900">
+                  {searchTerm ? "No devices found" : "No devices available"}
+                </h3>
+                <p className="text-sm text-muted-foreground max-w-md">
+                  {searchTerm
+                    ? `No devices match "${searchTerm}". Try adjusting your search criteria.`
+                    : "Get started by adding your first device to the inventory."}
+                </p>
+              </div>
+              {!searchTerm &&
+                onAddRentalDevice &&
+                onAddNormalDevice &&
+                setIsDropdownOpen && (
+                  <AddDeviceDropdown
+                    onAddRentalDevice={onAddRentalDevice}
+                    onAddNormalDevice={onAddNormalDevice}
+                    isDropdownOpen={isDropdownOpen}
+                    setIsDropdownOpen={setIsDropdownOpen}
+                  />
+                )}
+            </div>
+          </CardContent>
+        </Card>
       )}
     </div>
   );
 }
-

@@ -17,7 +17,8 @@ export interface Device {
   visible: boolean;
   sortOrder: number;
   recommended: boolean;
-  hardwareType: HardwareType;
+  hardwareType?: HardwareType | null;
+  status?: "rental" | "purchase";
   createdAt: string;
   updatedAt: string;
 }

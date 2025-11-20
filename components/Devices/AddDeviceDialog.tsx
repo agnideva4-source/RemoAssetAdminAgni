@@ -8,7 +8,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import { Plus, Upload, X, Loader2 } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Plus, Upload, X, Loader2, ImageIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import DeviceFormActions from "./DeviceFormActions";
@@ -17,7 +18,11 @@ import PlatformTabs from "./PlatformTabs";
 import TechnicalSpecsFields from "./TechnicalSpecsFields";
 import { HARDWARE_TYPES, PLATFORM_HARDWARE_TYPES } from "./deviceConstants";
 import { useCreateDevice } from "@/lib/hooks/useDevices";
-import { uploadImageToS3 } from "@/lib/api/upload";
+import {
+  uploadImageToS3,
+  fetchAvailableImages,
+  type ImageInfo,
+} from "@/lib/api/upload";
 import { toast } from "sonner";
 
 export interface AddDeviceFormData {
@@ -64,6 +69,9 @@ export default function AddDeviceDialog({
   const [imagePreview, setImagePreview] = useState<string>("");
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [availableImages, setAvailableImages] = useState<ImageInfo[]>([]);
+  const [isLoadingImages, setIsLoadingImages] = useState(false);
+  const [imageTab, setImageTab] = useState<"existing" | "upload">("existing");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const createDeviceMutation = useCreateDevice();
@@ -89,6 +97,26 @@ export default function AddDeviceDialog({
       status: deviceType === "rental" ? "rental" : "purchase",
     }));
   }, [deviceType]);
+
+  // Fetch available images when dialog opens
+  useEffect(() => {
+    if (open) {
+      setIsLoadingImages(true);
+      fetchAvailableImages()
+        .then((response) => {
+          if (response.success && response.data?.images) {
+            setAvailableImages(response.data.images);
+          }
+        })
+        .catch((error) => {
+          console.error("Failed to fetch images:", error);
+          toast.error("Failed to load existing images");
+        })
+        .finally(() => {
+          setIsLoadingImages(false);
+        });
+    }
+  }, [open]);
 
   const handleFieldChange = (
     field: keyof AddDeviceFormData,
@@ -140,7 +168,7 @@ export default function AddDeviceDialog({
         if (uploadResponse.success && uploadResponse.data?.url) {
           // Update preview to show S3 image URL
           setImagePreview(uploadResponse.data.url);
-          setFormData({ ...formData, image: uploadResponse.data.url });
+          setFormData((prev) => ({ ...prev, image: uploadResponse.data.url }));
           toast.success("Image uploaded successfully");
         } else {
           throw new Error(uploadResponse.message || "Failed to upload image");
@@ -160,7 +188,7 @@ export default function AddDeviceDialog({
         // Reset image state on error
         setImageFile(null);
         setImagePreview("");
-        setFormData({ ...formData, image: "" });
+        setFormData((prev) => ({ ...prev, image: "" }));
         if (fileInputRef.current) {
           fileInputRef.current.value = "";
         }
@@ -177,6 +205,18 @@ export default function AddDeviceDialog({
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
+  };
+
+  const handleSelectExistingImage = (imageUrl: string) => {
+    setImagePreview(imageUrl);
+    setFormData((prev) => ({ ...prev, image: imageUrl }));
+    setImageFile(null);
+    setErrors((prev) => {
+      const newErrors = { ...prev };
+      delete newErrors.image;
+      return newErrors;
+    });
+    toast.success("Image selected");
   };
 
   const validateForm = () => {
@@ -212,7 +252,8 @@ export default function AddDeviceDialog({
       }
     }
 
-    if (!formData.image.trim()) {
+    // Don't validate image if it's currently being uploaded
+    if (!isUploadingImage && (!formData.image || !formData.image.trim())) {
       newErrors.image = "Device image is required";
     }
 
@@ -223,12 +264,53 @@ export default function AddDeviceDialog({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    // Prevent submission while image is uploading
+    if (isUploadingImage) {
+      toast.error("Please wait for the image to finish uploading");
+      return;
+    }
+
     if (validateForm()) {
       try {
-        await createDeviceMutation.mutateAsync({
-          ...formData,
+        // Ensure hardwareTypeId is included and not empty
+        if (!formData.hardwareTypeId) {
+          toast.error("Please select a hardware type");
+          setErrors((prev) => ({
+            ...prev,
+            hardwareTypeId: "Hardware type is required",
+          }));
+          return;
+        }
+
+        // Look up the hardware type name from the ID
+        const selectedHardwareType = currentHardwareTypes.find(
+          (type) => type.id === formData.hardwareTypeId
+        );
+
+        if (!selectedHardwareType) {
+          toast.error("Invalid hardware type selected");
+          setErrors((prev) => ({
+            ...prev,
+            hardwareTypeId: "Invalid hardware type selected",
+          }));
+          return;
+        }
+
+        const payload = {
+          name: formData.name,
+          brand: formData.brand,
+          displaySize: formData.displaySize,
+          ram: formData.ram,
+          diskSpace: formData.diskSpace,
+          processor: formData.processor,
+          image: formData.image,
+          hardwareType: selectedHardwareType.name,
+          status: formData.status,
+          companyName: formData.companyName,
           platform: activeTab,
-        });
+        };
+
+        await createDeviceMutation.mutateAsync(payload);
         handleClose();
       } catch (error) {
         // Error is handled by the mutation hook's onError callback
@@ -253,6 +335,7 @@ export default function AddDeviceDialog({
     });
     setImagePreview("");
     setImageFile(null);
+    setImageTab("existing");
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
@@ -264,24 +347,20 @@ export default function AddDeviceDialog({
   const handleTabChange = (value: string) => {
     setActiveTab(value);
     const isAccessories = value === "accessories";
-    setFormData({
+    setFormData((prev) => ({
       name: "",
       brand: value === "apple" ? "Apple" : "",
-      displaySize: isAccessories ? "" : formData.displaySize,
-      ram: isAccessories ? "" : formData.ram,
-      diskSpace: isAccessories ? "" : formData.diskSpace,
-      processor: isAccessories ? "" : formData.processor,
-      image: "",
+      displaySize: isAccessories ? "" : prev.displaySize,
+      ram: isAccessories ? "" : prev.ram,
+      diskSpace: isAccessories ? "" : prev.diskSpace,
+      processor: isAccessories ? "" : prev.processor,
+      image: prev.image, // Keep the image when switching platform tabs
       hardwareTypeId: "",
       status: deviceType === "rental" ? "rental" : "purchase",
       companyName: value,
       platform: value,
-    });
-    setImagePreview("");
-    setImageFile(null);
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
+    }));
+    // Don't clear image preview when switching platform tabs
     setErrors({});
   };
 
@@ -338,32 +417,11 @@ export default function AddDeviceDialog({
             <Label htmlFor="image">
               Device Image <span className="text-red-500">*</span>
             </Label>
-            <input
-              ref={fileInputRef}
-              id="image"
-              type="file"
-              accept="image/*"
-              onChange={handleImageChange}
-              disabled={isUploadingImage}
-              className="hidden"
-            />
-            {imagePreview ? (
-              <div className="relative w-full">
-                <button
-                  type="button"
-                  disabled={isUploadingImage}
-                  className={`relative w-full h-48 rounded-lg border-2 border-dashed border-gray-300 overflow-hidden group p-0 ${
-                    isUploadingImage
-                      ? "cursor-not-allowed opacity-75"
-                      : "cursor-pointer"
-                  }`}
-                  onClick={() => {
-                    if (!isUploadingImage) {
-                      fileInputRef.current?.click();
-                    }
-                  }}
-                  aria-label="Click to change image"
-                >
+
+            {/* Selected Image Preview */}
+            {imagePreview && (
+              <div className="relative w-full mb-4">
+                <div className="relative w-full h-48 rounded-lg border-2 border-gray-300 overflow-hidden">
                   <Image
                     src={imagePreview}
                     alt="Preview"
@@ -372,62 +430,131 @@ export default function AddDeviceDialog({
                     className="w-full h-full object-contain"
                     unoptimized
                   />
-                  {isUploadingImage ? (
-                    <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                      <div className="flex flex-col items-center gap-2">
-                        <Loader2 className="h-6 w-6 text-white animate-spin" />
-                        <span className="text-white text-sm font-medium">
-                          Uploading...
-                        </span>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
-                      <span className="text-white text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity">
-                        Click to change image
-                      </span>
-                    </div>
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleRemoveImage();
-                  }}
-                  className="absolute top-2 right-2 p-1 bg-red-500 text-white rounded-full hover:bg-red-600 transition-colors z-10"
-                  aria-label="Remove image"
-                >
-                  <X className="h-4 w-4" />
-                </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleRemoveImage();
+                    }}
+                    className="absolute top-2 right-2 p-1 bg-red-500 text-white rounded-full hover:bg-red-600 transition-colors z-10"
+                    aria-label="Remove image"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
                 {imageFile && (
                   <p className="mt-2 text-sm text-gray-500">
                     {imageFile.name} ({(imageFile.size / 1024).toFixed(2)} KB)
                   </p>
                 )}
               </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="w-full h-32 border-2 border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center gap-2 hover:border-gray-400 transition-colors cursor-pointer"
-              >
-                <Upload className="h-8 w-8 text-gray-400" />
-                <span className="text-sm text-gray-600">
-                  Click to upload image
-                </span>
-                <span className="text-xs text-gray-400">
-                  PNG, JPG, GIF up to 5MB
-                </span>
-              </button>
             )}
+
+            {/* Image Selection Tabs */}
+            {!imagePreview && (
+              <Tabs
+                value={imageTab}
+                onValueChange={(value) =>
+                  setImageTab(value as "existing" | "upload")
+                }
+                className="w-full"
+              >
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger
+                    value="existing"
+                    className="flex items-center gap-2"
+                  >
+                    <ImageIcon className="h-4 w-4" />
+                    Select Existing
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="upload"
+                    className="flex items-center gap-2"
+                  >
+                    <Upload className="h-4 w-4" />
+                    Upload New
+                  </TabsTrigger>
+                </TabsList>
+
+                <TabsContent value="existing" className="mt-4">
+                  {isLoadingImages ? (
+                    <div className="flex items-center justify-center py-12">
+                      <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                    </div>
+                  ) : availableImages.length > 0 ? (
+                    <div className="grid grid-cols-3 gap-4 max-h-64 overflow-y-auto p-2 border rounded-lg">
+                      {availableImages.map((img) => (
+                        <button
+                          key={img.key}
+                          type="button"
+                          onClick={() => handleSelectExistingImage(img.url)}
+                          className="relative aspect-square rounded-lg overflow-hidden border-2 border-gray-200 hover:border-primary transition-colors group"
+                        >
+                          <Image
+                            src={img.url}
+                            alt={img.key}
+                            fill
+                            className="object-cover"
+                            unoptimized
+                          />
+                          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors" />
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-center py-8 text-muted-foreground">
+                      <ImageIcon className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                      <p className="text-sm">No existing images found</p>
+                    </div>
+                  )}
+                </TabsContent>
+
+                <TabsContent value="upload" className="mt-4">
+                  <input
+                    ref={fileInputRef}
+                    id="image"
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageChange}
+                    disabled={isUploadingImage}
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={isUploadingImage}
+                    className="w-full h-32 border-2 border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center gap-2 hover:border-gray-400 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {isUploadingImage ? (
+                      <>
+                        <Loader2 className="h-8 w-8 text-gray-400 animate-spin" />
+                        <span className="text-sm text-gray-600">
+                          Uploading...
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <Upload className="h-8 w-8 text-gray-400" />
+                        <span className="text-sm text-gray-600">
+                          Click to upload image
+                        </span>
+                        <span className="text-xs text-gray-400">
+                          PNG, JPG, GIF up to 5MB
+                        </span>
+                      </>
+                    )}
+                  </button>
+                </TabsContent>
+              </Tabs>
+            )}
+
             {errors.image && (
               <p className="text-sm text-red-500">{errors.image}</p>
             )}
           </div>
 
           <DeviceFormActions
-            isLoading={createDeviceMutation.isPending || isUploadingImage}
+            isLoading={createDeviceMutation.isPending}
             onCancel={handleClose}
           />
         </form>

@@ -11,6 +11,22 @@ export interface UploadImageResponse {
   };
 }
 
+export interface ImageInfo {
+  key: string;
+  url: string;
+  size: number;
+  lastModified: string;
+}
+
+export interface ImagesListResponse {
+  success: boolean;
+  message: string;
+  data: {
+    images: ImageInfo[];
+    total: number;
+  };
+}
+
 /**
  * Upload an image file to S3 bucket
  * @param file - The image file to upload
@@ -32,6 +48,15 @@ export const uploadImageToS3 = async (
     },
   );
 
+  return response.data;
+};
+
+/**
+ * Fetch all available images from S3
+ * @returns Promise with list of images
+ */
+export const fetchAvailableImages = async (): Promise<ImagesListResponse> => {
+  const response = await apiClient.get<ImagesListResponse>("/upload/images");
   return response.data;
 };
 
