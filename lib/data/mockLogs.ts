@@ -3,7 +3,8 @@ import type {
   EmployeeLog,
   ActivityLog,
   BuybackLog,
-  QuoteLog,
+  MDMLog,
+  ShipmentLog,
   LogUnion,
 } from "@/lib/interface/logs";
 
@@ -171,39 +172,123 @@ export const mockBuybackLogs: BuybackLog[] = [
   },
 ];
 
-export const mockQuoteLogs: QuoteLog[] = [
+export const mockMDMLogs: MDMLog[] = [
   {
     id: "14",
-    type: "quote",
+    type: "mdm",
     organizationId: "org-1",
     organizationName: "Acme Corporation",
-    action: "quote_created",
-    description: "Quote #12345 was created",
+    action: "mdm_enrolled",
+    description: "Device Apple M3 was enrolled in MDM",
     userId: "user-1",
     userName: "John Doe",
+    deviceId: "device-1",
+    deviceName: "Apple M3",
     createdAt: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(), // 5 hours ago
   },
   {
     id: "15",
-    type: "quote",
+    type: "mdm",
     organizationId: "org-1",
     organizationName: "Acme Corporation",
-    action: "quote_sent",
-    description: "Quote #12345 was sent to client",
-    userId: "user-1",
-    userName: "John Doe",
+    action: "mdm_policy_applied",
+    description: "Security policy was applied to MacBook Pro",
+    userId: "user-2",
+    userName: "Jane Smith",
+    deviceId: "device-3",
+    deviceName: "MacBook Pro",
     createdAt: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString(), // 3 hours ago
   },
   {
     id: "16",
-    type: "quote",
+    type: "mdm",
     organizationId: "org-1",
     organizationName: "Acme Corporation",
-    action: "quote_accepted",
-    description: "Quote #12345 was accepted by client",
+    action: "mdm_synced",
+    description: "Device Lenovo T14s synced with MDM server",
+    userId: "user-3",
+    userName: "Bob Johnson",
+    deviceId: "device-2",
+    deviceName: "Lenovo T14s",
+    createdAt: new Date(Date.now() - 1 * 60 * 60 * 1000).toISOString(), // 1 hour ago
+  },
+  {
+    id: "17",
+    type: "mdm",
+    organizationId: "org-1",
+    organizationName: "Acme Corporation",
+    action: "mdm_configuration_updated",
+    description: "MDM configuration updated for organization",
     userId: "user-1",
     userName: "John Doe",
-    createdAt: new Date(Date.now() - 1 * 60 * 60 * 1000).toISOString(), // 1 hour ago
+    createdAt: new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString(), // 12 hours ago
+  },
+];
+
+export const mockShipmentLogs: ShipmentLog[] = [
+  {
+    id: "18",
+    type: "shipment",
+    organizationId: "org-1",
+    organizationName: "Acme Corporation",
+    action: "shipment_created",
+    description: "Shipment #SH001234 was created",
+    userId: "user-1",
+    userName: "John Doe",
+    metadata: {
+      trackingNumber: "TRK123456789",
+      carrier: "FedEx",
+      destination: "New York, NY",
+    },
+    createdAt: new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString(), // 6 hours ago
+  },
+  {
+    id: "19",
+    type: "shipment",
+    organizationId: "org-1",
+    organizationName: "Acme Corporation",
+    action: "shipment_in_transit",
+    description: "Shipment #SH001234 is in transit",
+    userId: "user-2",
+    userName: "Jane Smith",
+    metadata: {
+      trackingNumber: "TRK123456789",
+      carrier: "FedEx",
+      destination: "New York, NY",
+    },
+    createdAt: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(), // 4 hours ago
+  },
+  {
+    id: "20",
+    type: "shipment",
+    organizationId: "org-1",
+    organizationName: "Acme Corporation",
+    action: "shipment_delivered",
+    description: "Shipment #SH001235 was delivered successfully",
+    userId: "user-3",
+    userName: "Bob Johnson",
+    metadata: {
+      trackingNumber: "TRK987654321",
+      carrier: "UPS",
+      destination: "Los Angeles, CA",
+    },
+    createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(), // 2 hours ago
+  },
+  {
+    id: "21",
+    type: "shipment",
+    organizationId: "org-1",
+    organizationName: "Acme Corporation",
+    action: "shipment_scheduled",
+    description: "Shipment #SH001236 scheduled for pickup",
+    userId: "user-1",
+    userName: "John Doe",
+    metadata: {
+      trackingNumber: "TRK456789123",
+      carrier: "DHL",
+      destination: "Chicago, IL",
+    },
+    createdAt: new Date(Date.now() - 8 * 60 * 60 * 1000).toISOString(), // 8 hours ago
   },
 ];
 
@@ -213,6 +298,7 @@ export const mockAllLogs: LogUnion[] = [
   ...mockEmployeeLogs,
   ...mockActivityLogs,
   ...mockBuybackLogs,
-  ...mockQuoteLogs,
+  ...mockMDMLogs,
+  ...mockShipmentLogs,
 ];
 

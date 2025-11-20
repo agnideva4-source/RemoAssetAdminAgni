@@ -1,13 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
-import type { LogUnion, LogQueryParams } from "@/lib/interface/logs";
+import type { LogUnion, LogQueryParams, LogsListResponse } from "@/lib/interface/logs";
 import {
   mockAllLogs,
   mockDeviceLogs,
   mockEmployeeLogs,
   mockActivityLogs,
   mockBuybackLogs,
-  mockQuoteLogs,
+  mockMDMLogs,
+  mockShipmentLogs,
 } from "@/lib/data/mockLogs";
+import apiClient from "@/lib/api/client";
 
 export const logKeys = {
   all: ["logs"] as const,
@@ -42,8 +44,11 @@ export function useLogs(params?: LogQueryParams) {
           case "buyback":
             mockData = [...mockBuybackLogs];
             break;
-          case "quote":
-            mockData = [...mockQuoteLogs];
+          case "mdm":
+            mockData = [...mockMDMLogs];
+            break;
+          case "shipment":
+            mockData = [...mockShipmentLogs];
             break;
           default:
             mockData = [...mockAllLogs];
@@ -80,7 +85,58 @@ export function useLogs(params?: LogQueryParams) {
       return mockData;
       
       /* 
-      // Uncomment below when API is ready:
+      ============================================
+      BACKEND API INTEGRATION - READY TO USE
+      ============================================
+      
+      Uncomment the code below when backend endpoint is ready.
+      
+      API Endpoint: GET /logs/admin
+      Query Parameters:
+        - organizationId (required): string - Organization ID to filter logs
+        - type (optional): "device" | "employee" | "activity" | "buyback" | "mdm" | "shipment"
+        - startDate (optional): ISO 8601 date string
+        - endDate (optional): ISO 8601 date string
+        - limit (optional): number - Pagination limit
+        - offset (optional): number - Pagination offset
+      
+      Expected Response Format:
+      {
+        "success": true,
+        "data": [
+          {
+            "id": "string",
+            "type": "device" | "employee" | "activity" | "buyback" | "mdm" | "shipment",
+            "organizationId": "string",
+            "organizationName": "string",
+            "action": "string",
+            "description": "string",
+            "userId": "string (optional)",
+            "userName": "string (optional)",
+            "deviceId": "string (optional)",
+            "deviceName": "string (optional)",
+            "metadata": {} (optional),
+            "createdAt": "ISO 8601 datetime string (e.g., 2024-01-15T14:30:45.000Z)",
+            "updatedAt": "ISO 8601 datetime string (optional)"
+          }
+        ],
+        "message": "string (optional)"
+      }
+      
+      Important Notes:
+      1. createdAt must be in ISO 8601 format with full timestamp (including seconds)
+      2. All log types (device, employee, activity, buyback, mdm, shipment) should be supported
+      3. For MDM logs, include deviceId and deviceName when applicable
+      4. For Shipment logs, include metadata object with trackingNumber, carrier, destination
+      5. The frontend will format dates as YYYY-MM-DD HH:mm:ss for display
+      
+      Example API Call:
+      GET /logs/admin?organizationId=org-123&type=mdm&limit=50
+      
+      ============================================
+      */
+      
+      /*
       const queryString = params
         ? `?${new URLSearchParams(
             Object.entries(params).reduce(
