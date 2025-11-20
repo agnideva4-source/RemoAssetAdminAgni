@@ -1,13 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import type { LogUnion, LogQueryParams } from "@/lib/interface/logs";
-import {
-  mockAllLogs,
-  mockDeviceLogs,
-  mockEmployeeLogs,
-  mockActivityLogs,
-  mockBuybackLogs,
-  mockQuoteLogs,
-} from "@/lib/data/mockLogs";
+import type { LogUnion, LogQueryParams, LogsListResponse } from "@/lib/interface/logs";
+import apiClient from "@/lib/api/client";
 
 export const logKeys = {
   all: ["logs"] as const,
@@ -16,71 +9,23 @@ export const logKeys = {
   detail: (id: string) => [...logKeys.all, "detail", id] as const,
 };
 
+// Query keys for log organizations (used in useOrganizations and useRefreshAll)
+export const logOrganizationsKeys = {
+  all: ["logs", "organizations"] as const,
+  list: () => [...logOrganizationsKeys.all, "list"] as const,
+};
+
 // Hook to fetch logs with optional filtering
 export function useLogs(params?: LogQueryParams) {
   return useQuery({
     queryKey: logKeys.list(params),
     enabled: !!params?.organizationId, // Only fetch when organization is selected
     queryFn: async (): Promise<LogUnion[]> => {
-      // For now, always return mock data for development/demo
-      // TODO: Replace with actual API call when backend is ready
-      
-      // Filter mock data based on params
-      let mockData: LogUnion[] = [];
-      
-      if (params?.type) {
-        switch (params.type) {
-          case "device":
-            mockData = [...mockDeviceLogs];
-            break;
-          case "employee":
-            mockData = [...mockEmployeeLogs];
-            break;
-          case "activity":
-            mockData = [...mockActivityLogs];
-            break;
-          case "buyback":
-            mockData = [...mockBuybackLogs];
-            break;
-          case "quote":
-            mockData = [...mockQuoteLogs];
-            break;
-          default:
-            mockData = [...mockAllLogs];
-        }
-      } else {
-        mockData = [...mockAllLogs];
+      if (!params?.organizationId) {
+        throw new Error("Organization ID is required to fetch logs");
       }
-      
-      // Update organizationId and organizationName to match selected organization
-      // This ensures mock data works with any selected organization
-      if (params?.organizationId) {
-        // If organizationId doesn't look like an ID (contains spaces or is a name),
-        // use it as the name. Otherwise, use a default name.
-        // In this app, organization IDs are often the organization names themselves
-        const isLikelyName = !params.organizationId.includes("org-") && 
-                             !params.organizationId.includes("-") &&
-                             params.organizationId.length > 3;
-        
-        const orgName = isLikelyName 
-          ? params.organizationId 
-          : params.organizationId || "Acme Corporation";
-        
-        const organizationId = params.organizationId;
-        mockData = mockData.map((log) => ({
-          ...log,
-          organizationId,
-          organizationName: orgName,
-        }));
-      }
-      
-      // Simulate API delay
-      await new Promise((resolve) => setTimeout(resolve, 300));
-      
-      return mockData;
-      
-      /* 
-      // Uncomment below when API is ready:
+
+      // Build query string from params
       const queryString = params
         ? `?${new URLSearchParams(
             Object.entries(params).reduce(
@@ -95,32 +40,28 @@ export function useLogs(params?: LogQueryParams) {
           ).toString()}`
         : "";
 
-      try {
-        const response = await apiClient.get<LogsListResponse>(
-          `/logs/admin${queryString}`,
-        );
+      const response = await apiClient.get<LogsListResponse>(
+        `/logs/admin${queryString}`,
+      );
 
-        if (response.data.success) {
-          return response.data.data;
-        }
-
-        throw new Error(response.data.message || "Failed to fetch logs");
-      } catch (error) {
-        // Fallback to mock data if API fails
-        console.warn("Logs endpoint not available, returning mock data");
-        return mockData;
+      if (response.data.success) {
+        return response.data.data;
       }
-      */
+
+      throw new Error(response.data.message || "Failed to fetch logs");
     },
     staleTime: 1 * 60 * 1000, // 1 minute
     retry: (failureCount, error) => {
-      // Don't retry on 404 errors (endpoint might not exist yet)
-      if (error instanceof Error && error.message.includes("404")) {
-        return false;
-      }
-      // Don't retry on auth errors
-      if (error instanceof Error && error.message.includes("401")) {
-        return false;
+      // Don't retry on 404 errors (endpoint doesn't exist)
+      if (error && typeof error === 'object' && 'response' in error) {
+        const axiosError = error as { response?: { status?: number } };
+        if (axiosError.response?.status === 404) {
+          return false;
+        }
+        // Don't retry on auth/authorization errors
+        if (axiosError.response?.status === 401 || axiosError.response?.status === 403) {
+          return false;
+        }
       }
       return failureCount < 2;
     },
