@@ -15,6 +15,33 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { Device } from "@/lib/interface/devices";
+import { HARDWARE_TYPES } from "./deviceConstants";
+
+// Helper function to get hardware type name
+const getHardwareTypeName = (device: Device): string => {
+  // If hardwareType is an object with a name, use it
+  if (device.hardwareType && typeof device.hardwareType === "object") {
+    if (device.hardwareType.name) {
+      return device.hardwareType.name;
+    }
+    // If it has an id but no name, try to look it up from constants
+    if (device.hardwareType.id) {
+      const hardwareTypeId = device.hardwareType.id;
+      const foundType = HARDWARE_TYPES.find(
+        (type) => type.id === hardwareTypeId
+      );
+      if (foundType) {
+        return foundType.name;
+      }
+    }
+  }
+  // If hardwareType is a string, use it directly
+  if (typeof device.hardwareType === "string") {
+    return device.hardwareType;
+  }
+  // Fallback: return N/A if hardwareType is null, undefined, or invalid
+  return "N/A";
+};
 
 interface DevicesTableProps {
   devices?: Device[];
@@ -32,13 +59,16 @@ export default function DevicesTable({
   // Filter devices based on search term
   const filteredDevices =
     devices?.filter(
-      (device) =>
-        device.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        device.brand?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        device.hardwareType?.name
-          ?.toLowerCase()
-          .includes(searchTerm.toLowerCase()) ||
-        device.processor?.toLowerCase().includes(searchTerm.toLowerCase())
+      (device) => {
+        const hardwareTypeName = getHardwareTypeName(device);
+
+        return (
+          device.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          device.brand?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          hardwareTypeName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          device.processor?.toLowerCase().includes(searchTerm.toLowerCase())
+        );
+      }
     ) || [];
 
   // Format date as "DD MMM YYYY" (e.g., "01 Nov 2025")
@@ -141,7 +171,7 @@ export default function DevicesTable({
                     </TableCell>
                     <TableCell className="p-4">
                       <div className="text-sm">
-                        {device.hardwareType?.name || "N/A"}
+                        {getHardwareTypeName(device)}
                       </div>
                     </TableCell>
                     <TableCell className="p-4">

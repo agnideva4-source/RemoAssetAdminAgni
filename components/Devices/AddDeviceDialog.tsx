@@ -225,10 +225,45 @@ export default function AddDeviceDialog({
 
     if (validateForm()) {
       try {
-        await createDeviceMutation.mutateAsync({
-          ...formData,
+        // Ensure hardwareTypeId is included and not empty
+        if (!formData.hardwareTypeId) {
+          toast.error("Please select a hardware type");
+          setErrors((prev) => ({
+            ...prev,
+            hardwareTypeId: "Hardware type is required",
+          }));
+          return;
+        }
+
+        // Look up the hardware type name from the ID
+        const selectedHardwareType = currentHardwareTypes.find(
+          (type) => type.id === formData.hardwareTypeId
+        );
+
+        if (!selectedHardwareType) {
+          toast.error("Invalid hardware type selected");
+          setErrors((prev) => ({
+            ...prev,
+            hardwareTypeId: "Invalid hardware type selected",
+          }));
+          return;
+        }
+
+        const payload = {
+          name: formData.name,
+          brand: formData.brand,
+          displaySize: formData.displaySize,
+          ram: formData.ram,
+          diskSpace: formData.diskSpace,
+          processor: formData.processor,
+          image: formData.image,
+          hardwareType: selectedHardwareType.name,
+          status: formData.status,
+          companyName: formData.companyName,
           platform: activeTab,
-        });
+        };
+
+        await createDeviceMutation.mutateAsync(payload);
         handleClose();
       } catch (error) {
         // Error is handled by the mutation hook's onError callback
