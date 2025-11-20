@@ -462,7 +462,7 @@ export default function AddDeviceDialog({
           </div>
 
           <DeviceFormActions
-            isLoading={createDeviceMutation.isPending || isUploadingImage}
+            isLoading={createDeviceMutation.isPending}
             onCancel={handleClose}
           />
         </form>

@@ -11,6 +11,9 @@ interface DevicesInventoryHeaderProps {
   purchaseDevices?: Device[];
   onAddRentalDevice: () => void;
   onAddNormalDevice: () => void;
+  isDropdownOpen: boolean;
+  setIsDropdownOpen: (open: boolean) => void;
+  hideDropdown?: boolean;
 }
 
 export default function DevicesInventoryHeader({
@@ -19,6 +22,9 @@ export default function DevicesInventoryHeader({
   purchaseDevices = [],
   onAddRentalDevice,
   onAddNormalDevice,
+  isDropdownOpen,
+  setIsDropdownOpen,
+  hideDropdown = false,
 }: DevicesInventoryHeaderProps) {
   return (
     <div className="relative overflow-hidden rounded-2xl bg-linear-to-br from-primary/5 via-primary/10 to-primary/5 border border-primary/20 p-8">
@@ -41,10 +47,14 @@ export default function DevicesInventoryHeader({
           </div>
         </div>
 
-        <AddDeviceDropdown
-          onAddRentalDevice={onAddRentalDevice}
-          onAddNormalDevice={onAddNormalDevice}
-        />
+        {!hideDropdown && (
+          <AddDeviceDropdown
+            onAddRentalDevice={onAddRentalDevice}
+            onAddNormalDevice={onAddNormalDevice}
+            isDropdownOpen={isDropdownOpen}
+            setIsDropdownOpen={setIsDropdownOpen}
+          />
+        )}
       </div>
 
       <div className="flex gap-4 font-medium text-[14px] text-[#0A0A0A] mt-6 flex-wrap">
