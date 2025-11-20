@@ -16,6 +16,10 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "a-us.storyblok.com",
       },
+      {
+        protocol: "https",
+        hostname: "f3lqayx1fk.execute-api.us-east-1.amazonaws.com",
+      },
     ],
   },
 };
