@@ -7,7 +7,8 @@ import {
   Activity,
   ChartLine,
   ShoppingCart,
-  Receipt,
+  Shield,
+  Truck,
 } from "lucide-react";
 import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
@@ -19,9 +20,10 @@ import DeviceLogsTab from "./DeviceLogsTab";
 import EmployeeLogsTab from "./EmployeeLogsTab";
 import ActivityLogsTab from "./ActivityLogsTab";
 import BuybackLogsTab from "./BuybackLogsTab";
-import QuoteLogsTab from "./QuoteLogsTab";
+import MDMLogsTab from "./MDMLogsTab";
+import ShipmentLogsTab from "./ShipmentLogsTab";
 
-type LogTabType = "all" | "device" | "employee" | "activity" | "buyback" | "quote";
+type LogTabType = "all" | "device" | "employee" | "activity" | "buyback" | "mdm" | "shipment";
 
 export default function Logs() {
   const [selectedOrganizationId, setSelectedOrganizationId] = useState<
@@ -172,11 +174,18 @@ export default function Logs() {
                   Buyback Logs
                 </TabsTrigger>
                 <TabsTrigger
-                  value="quote"
+                  value="mdm"
                   className="flex items-center gap-2 data-[state=active]:bg-primary data-[state=active]:text-white flex-1"
                 >
-                  <Receipt className="h-4 w-4" />
-                  Quote Logs
+                  <Shield className="h-4 w-4" />
+                  MDM Logs
+                </TabsTrigger>
+                <TabsTrigger
+                  value="shipment"
+                  className="flex items-center gap-2 data-[state=active]:bg-primary data-[state=active]:text-white flex-1"
+                >
+                  <Truck className="h-4 w-4" />
+                  Shipment Logs
                 </TabsTrigger>
               </TabsList>
             </div>
@@ -213,8 +222,14 @@ export default function Logs() {
                   searchTerm={searchTerm}
                 />
               </TabsContent>
-              <TabsContent value="quote">
-                <QuoteLogsTab
+              <TabsContent value="mdm">
+                <MDMLogsTab
+                  organizationId={selectedOrganizationId}
+                  searchTerm={searchTerm}
+                />
+              </TabsContent>
+              <TabsContent value="shipment">
+                <ShipmentLogsTab
                   organizationId={selectedOrganizationId}
                   searchTerm={searchTerm}
                 />

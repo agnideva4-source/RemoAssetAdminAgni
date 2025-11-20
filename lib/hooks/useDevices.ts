@@ -67,7 +67,7 @@ export interface CreateDevicePayload {
   diskSpace: string;
   processor: string;
   image: string;
-  hardwareTypeId: string;
+  hardwareType: string;
   status: "rental" | "purchase";
   companyName: string;
   platform?: string;

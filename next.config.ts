@@ -7,14 +7,20 @@ const nextConfig: NextConfig = {
       {
         protocol: "https",
         hostname: "remoassetslogos.s3.us-east-1.amazonaws.com",
+      },
+      {
+        protocol: "https",
+        hostname: "remoassetdevices.s3.us-east-1.amazonaws.com",
+      },
+      {
+        protocol: "https",
+        hostname: "remoassetdevices.s3.us-east-1.amazonaws.com",
         port: "",
         pathname: "/**",
       },
       {
         protocol: "https",
         hostname: "a-us.storyblok.com",
-        port: "",
-        pathname: "/**",
       },
     ],
   },

@@ -1,19 +1,22 @@
 "use client";
 
-import { ChevronDown, Plus } from "lucide-react";
-import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
+import { ChevronDown, Plus } from "lucide-react";
+import { useEffect, useRef } from "react";
 
 interface AddDeviceDropdownProps {
   onAddRentalDevice: () => void;
   onAddNormalDevice: () => void;
+  isDropdownOpen: boolean;
+  setIsDropdownOpen: (open: boolean) => void;
 }
 
 export default function AddDeviceDropdown({
   onAddRentalDevice,
   onAddNormalDevice,
+  isDropdownOpen,
+  setIsDropdownOpen,
 }: AddDeviceDropdownProps) {
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -33,7 +36,7 @@ export default function AddDeviceDropdown({
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [isDropdownOpen]);
+  }, [isDropdownOpen, setIsDropdownOpen]);
 
   return (
     <div className="relative" ref={dropdownRef}>
@@ -75,4 +78,3 @@ export default function AddDeviceDropdown({
     </div>
   );
 }
-
