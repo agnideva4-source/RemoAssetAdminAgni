@@ -71,6 +71,7 @@ export interface CreateDevicePayload {
   status: "rental" | "purchase";
   companyName: string;
   platform?: string;
+  deliveryCountries?: Array<{ country: string; estimatedDays: string }>;
 }
 
 export interface CreateDeviceResponse {

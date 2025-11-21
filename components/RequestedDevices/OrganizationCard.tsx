@@ -11,20 +11,21 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { DeviceRequest } from "@/lib/interface/device-requests";
 import type { Organization } from "@/lib/interface/organizations";
-import { Button } from "../ui/button";
 
 interface OrganizationCardProps {
   organization: Organization;
   deviceRequests: Partial<DeviceRequest>[];
   onViewRequests?: (organizationId: string) => void;
   onSwitchToOrganizations?: () => void;
+  onCardClick?: () => void;
 }
 
 export default function OrganizationCard({
   organization,
   deviceRequests,
-  onViewRequests,
-  onSwitchToOrganizations,
+  onViewRequests: _onViewRequests,
+  onSwitchToOrganizations: _onSwitchToOrganizations,
+  onCardClick,
 }: OrganizationCardProps) {
   const pendingRequests = deviceRequests.filter(
     (request) => request.status === "pending"
@@ -83,7 +84,10 @@ export default function OrganizationCard({
   ];
 
   return (
-    <Card className="h-full group border-0 shadow-lg bg-linear-to-br from-white to-gray-50/30 hover:shadow-xl transition-all duration-300 hover:scale-[1.02] backdrop-blur-sm">
+    <Card
+      className={`h-full group border-0 shadow-lg bg-linear-to-br from-white to-gray-50/30 hover:shadow-xl transition-all duration-300 hover:scale-[1.02] backdrop-blur-sm ${onCardClick ? 'cursor-pointer' : ''}`}
+      onClick={onCardClick}
+    >
       <CardHeader className="pb-4">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
@@ -163,25 +167,6 @@ export default function OrganizationCard({
           </div>
         </div>
 
-        {/* Enhanced Action Button */}
-        {onViewRequests && (
-          <Button
-            onClick={(e) => {
-              e.stopPropagation();
-              // Switch to organizations view first, then expand
-              if (onSwitchToOrganizations) {
-                onSwitchToOrganizations();
-              }
-              // Small delay to ensure view switch completes before expansion
-              setTimeout(() => {
-                onViewRequests(organization.name);
-              }, 50);
-            }}
-            className="w-full"
-          >
-            View All Requests
-          </Button>
-        )}
       </CardContent>
     </Card>
   );

@@ -399,13 +399,12 @@ export default function AddDeviceDialog({
       ram: isAccessories ? "" : prev.ram,
       diskSpace: isAccessories ? "" : prev.diskSpace,
       processor: isAccessories ? "" : prev.processor,
-      image: prev.image, // Keep the image when switching platform tabs
+      image: prev.image,
       hardwareTypeId: "",
       status: deviceType === "rental" ? "rental" : "purchase",
       companyName: value,
       platform: value,
     }));
-    // Don't clear image preview when switching platform tabs
     setErrors({});
   };
 
