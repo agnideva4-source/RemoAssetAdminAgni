@@ -100,6 +100,8 @@ export interface ShipmentLog extends Log {
     trackingNumber?: string;
     carrier?: string;
     destination?: string;
+    fromAddress?: string;
+    toAddress?: string;
   };
 }
 
