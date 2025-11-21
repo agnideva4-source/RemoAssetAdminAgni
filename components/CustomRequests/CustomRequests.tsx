@@ -447,20 +447,14 @@ export default function CustomRequests() {
                 ) || [];
 
               return (
-                // Enhanced clickable card wrapper
-                <button
+                <OrganizationCard
                   key={org.id}
-                  type="button"
-                  onClick={() => toggleOrgExpansion(org.name)}
-                  className="group w-full text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-xl transition-all duration-200 hover:scale-[1.02] hover:shadow-xl p-0 border-0 bg-transparent"
-                >
-                  <OrganizationCard
-                    organization={org}
-                    deviceRequests={orgRequests}
-                    onViewRequests={toggleOrgExpansion}
-                    onSwitchToOrganizations={switchToOrganizationsView}
-                  />
-                </button>
+                  organization={org}
+                  deviceRequests={orgRequests}
+                  onViewRequests={toggleOrgExpansion}
+                  onSwitchToOrganizations={switchToOrganizationsView}
+                  onCardClick={() => toggleOrgExpansion(org.name)}
+                />
               );
             })}
           </div>

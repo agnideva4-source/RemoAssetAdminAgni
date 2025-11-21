@@ -129,7 +129,7 @@ export default function DeviceRequestCard({
 
     if (request.selectedDevices && request.selectedDevices.length > 0) {
       return {
-        title: `Device ID: ${firstDevice?.deviceId}`,
+        title: `Custom Device Request`,
         subtitle: `Quantity: ${firstDevice?.quantity}`,
         details:
           request.selectedDevices.length > 1
@@ -351,7 +351,9 @@ export default function DeviceRequestCard({
           <div className="space-y-3">
             <div className="flex items-center gap-2">
               <FileText className="h-4 w-4 text-primary" />
-              <span className="text-sm font-medium text-gray-900">Client Additional Notes</span>
+              <span className="text-sm font-medium text-gray-900">
+                Client Additional Notes
+              </span>
             </div>
             <div className="p-3 bg-orange-50 border border-orange-200 rounded-lg">
               <p className="text-xs text-orange-800">
@@ -372,7 +374,9 @@ export default function DeviceRequestCard({
             {/* Client Additional Notes */}
             {request.additionalNotes && (
               <div className="space-y-2">
-                <h4 className="text-sm font-medium text-orange-700">Client Additional Requirements</h4>
+                <h4 className="text-sm font-medium text-orange-700">
+                  Client Additional Requirements
+                </h4>
                 <div className="p-3 bg-orange-50 border border-orange-200 rounded-lg">
                   <p className="text-xs text-orange-800">
                     {request.additionalNotes}
@@ -384,11 +388,11 @@ export default function DeviceRequestCard({
             {/* Admin Quote Notes */}
             {request.quoteNotes && (
               <div className="space-y-2">
-                <h4 className="text-sm font-medium text-green-700">Admin Notes</h4>
+                <h4 className="text-sm font-medium text-green-700">
+                  Admin Notes
+                </h4>
                 <div className="p-3 bg-green-50 border border-green-200 rounded-lg">
-                  <p className="text-xs text-green-800">
-                    {request.quoteNotes}
-                  </p>
+                  <p className="text-xs text-green-800">{request.quoteNotes}</p>
                 </div>
               </div>
             )}
@@ -400,7 +404,9 @@ export default function DeviceRequestCard({
           <div className="space-y-3">
             <div className="flex items-center gap-2">
               <FileText className="h-4 w-4 text-primary" />
-              <span className="text-sm font-medium text-gray-900">Client Additional Notes</span>
+              <span className="text-sm font-medium text-gray-900">
+                Client Additional Notes
+              </span>
             </div>
             <div className="p-3 bg-orange-50 border border-orange-200 rounded-lg">
               <p className="text-xs text-orange-800">
@@ -415,12 +421,12 @@ export default function DeviceRequestCard({
           <div className="space-y-3">
             <div className="flex items-center gap-2">
               <FileText className="h-4 w-4 text-primary" />
-              <span className="text-sm font-medium text-gray-900">Admin Notes</span>
+              <span className="text-sm font-medium text-gray-900">
+                Admin Notes
+              </span>
             </div>
             <div className="p-3 bg-green-50 border border-green-200 rounded-lg">
-              <p className="text-xs text-green-800">
-                {request.quoteNotes}
-              </p>
+              <p className="text-xs text-green-800">{request.quoteNotes}</p>
             </div>
           </div>
         )}
@@ -494,151 +500,159 @@ export default function DeviceRequestCard({
         )}
 
         {/* Enhanced Review Information - Show prominently for non-rejected statuses */}
-        {request.status !== "rejected" && (request.reviewedBy ||
-          request.reviewNotes ||
-          (request.status === "quoted" && request.quotedPrice) ||
-          (request.status === "completed" &&
-            request.quotedPrice)) && (
-          <div className="space-y-2 pt-3">
-            {(request.reviewedBy || request.reviewedAt) && (
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <User className="h-3 w-3" />
-                <span>
-                  Reviewed by{" "}
-                  <span className="font-medium">{request.reviewedBy}</span>
-                  {request.reviewedAt && (
-                    <> on {new Date(request.reviewedAt).toLocaleDateString()}</>
-                  )}
-                </span>
-              </div>
-            )}
-
-            {/* Review Notes */}
-            {request.reviewNotes && (
-              <div
-                className={`p-3 rounded-lg border ${
-                  request.status === "quoted" ||
-                  request.status === "completed"
-                  ? "bg-green-50 border-green-200"
-                  : "bg-gray-50 border-gray-200"
-                }`}
-              >
-                <div
-                  className={`text-xs font-medium mb-1 flex items-center gap-2 ${
-                    request.status === "quoted" ||
-                    request.status === "completed"
-                    ? "text-green-700"
-                    : "text-gray-700"
-                  }`}
-                >
-                  {(request.status === "quoted" ||
-                    request.status === "completed") && (
-                    <DollarSign className="h-3 w-3" />
-                  )}
-                  {request.status === "quoted"
-                    ? "Quote Details:"
-                    : request.status === "completed"
-                    ? "Fulfillment Details:"
-                    : "Review Notes:"}
-                </div>
-                <p
-                  className={`text-xs ${
-                    request.status === "quoted" ||
-                    request.status === "completed"
-                    ? "text-green-800"
-                    : "text-gray-600"
-                  }`}
-                >
-                  {request.reviewNotes}
-                </p>
-
-                {/* Show quoted price within review notes section for quoted/completed requests */}
-                {(request.status === "quoted" ||
-                  request.status === "completed") &&
-                  request.quotedPrice && (
-                    <div className="mt-3 pt-3 border-t border-green-200">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-medium text-green-700">
-                          Quoted Price:
-                        </span>
-                        <span className="text-lg font-bold text-green-800">
-                          ${request.quotedPrice.toLocaleString()}
-                        </span>
-                      </div>
-                      {request.quotedAt && (
-                        <div className="text-xs text-green-600 mt-1">
-                          Quoted on{" "}
-                          {new Date(request.quotedAt).toLocaleDateString()}
-                        </div>
-                      )}
-                      {/* Show admin notes when quote is provided (quoted) or completed */}
-                      {request.quoteNotes && (request.status === "quoted" || request.status === "completed") && (
-                        <div className="text-xs text-green-700 bg-green-100 p-2 rounded border border-green-200 mt-2">
-                          <span className="font-medium">Quote Notes:</span>{" "}
-                          {request.quoteNotes}
-                        </div>
-                      )}
-                    </div>
-                  )}
-              </div>
-            )}
-
-            {/* Show quoted price section if there are no review notes but there is a quote */}
-            {!request.reviewNotes &&
-              (request.status === "quoted" ||
-                request.status === "completed") &&
-              request.quotedPrice && (
-                <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center gap-2">
-                      <DollarSign className="h-4 w-4 text-green-600" />
-                      <span className="text-sm font-medium text-green-800">
-                        Quoted Price
-                      </span>
-                    </div>
-                    <span className="text-lg font-bold text-green-700">
-                      ${request.quotedPrice.toLocaleString()}
-                    </span>
-                  </div>
-                  {request.quotedAt && (
-                    <div className="text-xs text-green-600">
-                      Quoted on{" "}
-                      {new Date(request.quotedAt).toLocaleDateString()}
-                    </div>
-                  )}
+        {request.status !== "rejected" &&
+          (request.reviewedBy ||
+            request.reviewNotes ||
+            (request.status === "quoted" && request.quotedPrice) ||
+            (request.status === "completed" && request.quotedPrice)) && (
+            <div className="space-y-2 pt-3">
+              {(request.reviewedBy || request.reviewedAt) && (
+                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <User className="h-3 w-3" />
+                  <span>
+                    Reviewed by{" "}
+                    <span className="font-medium">{request.reviewedBy}</span>
+                    {request.reviewedAt && (
+                      <>
+                        {" "}
+                        on {new Date(request.reviewedAt).toLocaleDateString()}
+                      </>
+                    )}
+                  </span>
                 </div>
               )}
-          </div>
-        )}
+
+              {/* Review Notes */}
+              {request.reviewNotes && (
+                <div
+                  className={`p-3 rounded-lg border ${
+                    request.status === "quoted" ||
+                    request.status === "completed"
+                      ? "bg-green-50 border-green-200"
+                      : "bg-gray-50 border-gray-200"
+                  }`}
+                >
+                  <div
+                    className={`text-xs font-medium mb-1 flex items-center gap-2 ${
+                      request.status === "quoted" ||
+                      request.status === "completed"
+                        ? "text-green-700"
+                        : "text-gray-700"
+                    }`}
+                  >
+                    {(request.status === "quoted" ||
+                      request.status === "completed") && (
+                      <DollarSign className="h-3 w-3" />
+                    )}
+                    {request.status === "quoted"
+                      ? "Quote Details:"
+                      : request.status === "completed"
+                      ? "Fulfillment Details:"
+                      : "Review Notes:"}
+                  </div>
+                  <p
+                    className={`text-xs ${
+                      request.status === "quoted" ||
+                      request.status === "completed"
+                        ? "text-green-800"
+                        : "text-gray-600"
+                    }`}
+                  >
+                    {request.reviewNotes}
+                  </p>
+
+                  {/* Show quoted price within review notes section for quoted/completed requests */}
+                  {(request.status === "quoted" ||
+                    request.status === "completed") &&
+                    request.quotedPrice && (
+                      <div className="mt-3 pt-3 border-t border-green-200">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-medium text-green-700">
+                            Quoted Price:
+                          </span>
+                          <span className="text-lg font-bold text-green-800">
+                            ${request.quotedPrice.toLocaleString()}
+                          </span>
+                        </div>
+                        {request.quotedAt && (
+                          <div className="text-xs text-green-600 mt-1">
+                            Quoted on{" "}
+                            {new Date(request.quotedAt).toLocaleDateString()}
+                          </div>
+                        )}
+                        {/* Show admin notes when quote is provided (quoted) or completed */}
+                        {request.quoteNotes &&
+                          (request.status === "quoted" ||
+                            request.status === "completed") && (
+                            <div className="text-xs text-green-700 bg-green-100 p-2 rounded border border-green-200 mt-2">
+                              <span className="font-medium">Quote Notes:</span>{" "}
+                              {request.quoteNotes}
+                            </div>
+                          )}
+                      </div>
+                    )}
+                </div>
+              )}
+
+              {/* Show quoted price section if there are no review notes but there is a quote */}
+              {!request.reviewNotes &&
+                (request.status === "quoted" ||
+                  request.status === "completed") &&
+                request.quotedPrice && (
+                  <div className="bg-green-50 border border-green-200 rounded-lg p-3">
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center gap-2">
+                        <DollarSign className="h-4 w-4 text-green-600" />
+                        <span className="text-sm font-medium text-green-800">
+                          Quoted Price
+                        </span>
+                      </div>
+                      <span className="text-lg font-bold text-green-700">
+                        ${request.quotedPrice.toLocaleString()}
+                      </span>
+                    </div>
+                    {request.quotedAt && (
+                      <div className="text-xs text-green-600">
+                        Quoted on{" "}
+                        {new Date(request.quotedAt).toLocaleDateString()}
+                      </div>
+                    )}
+                  </div>
+                )}
+            </div>
+          )}
 
         {/* Show review info for rejected requests without quoted price */}
-        {request.status === "rejected" && !request.quotedPrice && (request.reviewedBy || request.reviewNotes) && (
-          <div className="space-y-2 pt-3">
-            {(request.reviewedBy || request.reviewedAt) && (
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <User className="h-3 w-3" />
-                <span>
-                  Reviewed by{" "}
-                  <span className="font-medium">{request.reviewedBy}</span>
-                  {request.reviewedAt && (
-                    <> on {new Date(request.reviewedAt).toLocaleDateString()}</>
-                  )}
-                </span>
-              </div>
-            )}
-            {request.reviewNotes && (
-              <div className="p-3 rounded-lg border bg-red-50 border-red-200">
-                <div className="text-xs font-medium mb-1 flex items-center gap-2 text-red-700">
-                  <XCircle className="h-3 w-3" />
-                  Rejection Reason:
+        {request.status === "rejected" &&
+          !request.quotedPrice &&
+          (request.reviewedBy || request.reviewNotes) && (
+            <div className="space-y-2 pt-3">
+              {(request.reviewedBy || request.reviewedAt) && (
+                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <User className="h-3 w-3" />
+                  <span>
+                    Reviewed by{" "}
+                    <span className="font-medium">{request.reviewedBy}</span>
+                    {request.reviewedAt && (
+                      <>
+                        {" "}
+                        on {new Date(request.reviewedAt).toLocaleDateString()}
+                      </>
+                    )}
+                  </span>
                 </div>
-                <p className="text-xs text-red-800">
-                  {request.reviewNotes}
-                </p>
-              </div>
-            )}
-          </div>
-        )}
+              )}
+              {request.reviewNotes && (
+                <div className="p-3 rounded-lg border bg-red-50 border-red-200">
+                  <div className="text-xs font-medium mb-1 flex items-center gap-2 text-red-700">
+                    <XCircle className="h-3 w-3" />
+                    Rejection Reason:
+                  </div>
+                  <p className="text-xs text-red-800">{request.reviewNotes}</p>
+                </div>
+              )}
+            </div>
+          )}
 
         {/* Enhanced Footer */}
         <div className="flex items-center justify-between pt-2 text-xs text-muted-foreground">
