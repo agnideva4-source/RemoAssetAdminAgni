@@ -13,23 +13,17 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { FileText } from "lucide-react";
 import type { LogType, LogUnion } from "@/lib/interface/logs";
 
-// Format date relative to now
-const formatRelativeTime = (dateString: string): string => {
+// Format date and time in exact format: YYYY-MM-DD HH:mm:ss
+const formatExactDateTime = (dateString: string): string => {
   const date = new Date(dateString);
-  const now = new Date();
-  const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
-
-  if (diffInSeconds < 60) return "just now";
-  if (diffInSeconds < 3600) {
-    const minutes = Math.floor(diffInSeconds / 60);
-    return `${minutes} minute${minutes > 1 ? "s" : ""} ago`;
-  }
-  if (diffInSeconds < 86400) {
-    const hours = Math.floor(diffInSeconds / 3600);
-    return `${hours} hour${hours > 1 ? "s" : ""} ago`;
-  }
-  const days = Math.floor(diffInSeconds / 86400);
-  return `${days} day${days > 1 ? "s" : ""} ago`;
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  const hours = String(date.getHours()).padStart(2, "0");
+  const minutes = String(date.getMinutes()).padStart(2, "0");
+  const seconds = String(date.getSeconds()).padStart(2, "0");
+  
+  return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
 };
 
 // Get log type badge color
@@ -54,9 +48,13 @@ const getLogTypeBadge = (type: LogType) => {
       variant: "default",
       className: "bg-orange-100 text-orange-800 border-orange-200",
     },
-    quote: {
+    mdm: {
       variant: "default",
-      className: "bg-indigo-100 text-indigo-800 border-indigo-200",
+      className: "bg-cyan-100 text-cyan-800 border-cyan-200",
+    },
+    shipment: {
+      variant: "default",
+      className: "bg-teal-100 text-teal-800 border-teal-200",
     },
   };
   return variants[type] || { variant: "secondary" };
@@ -130,7 +128,7 @@ export default function LogsTable({
         <TableBody>
           {logs.map((log) => {
             const typeBadge = getLogTypeBadge(log.type);
-            const formattedDate = formatRelativeTime(log.createdAt);
+            const formattedDate = formatExactDateTime(log.createdAt);
 
             return (
               <TableRow key={log.id} className="hover:bg-muted/50">
@@ -159,9 +157,7 @@ export default function LogsTable({
                   )}
                 </TableCell>
                 <TableCell>
-                  {log.type === "device" &&
-                  "deviceName" in log &&
-                  log.deviceName ? (
+                  {log.deviceName ? (
                     <div className="text-sm">{log.deviceName}</div>
                   ) : (
                     <span className="text-muted-foreground text-sm">N/A</span>

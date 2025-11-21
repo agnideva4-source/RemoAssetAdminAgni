@@ -1,6 +1,6 @@
 // Log Types
 
-export type LogType = "device" | "employee" | "activity" | "buyback" | "quote";
+export type LogType = "device" | "employee" | "activity" | "buyback" | "mdm" | "shipment";
 
 export interface Log {
   id: string;
@@ -71,17 +71,39 @@ export interface BuybackLog extends Log {
     | "buyback_cancelled";
 }
 
-export interface QuoteLog extends Log {
-  type: "quote";
+export interface MDMLog extends Log {
+  type: "mdm";
   action:
-    | "quote_created"
-    | "quote_sent"
-    | "quote_updated"
-    | "quote_accepted"
-    | "quote_rejected";
+    | "mdm_enrolled"
+    | "mdm_unenrolled"
+    | "mdm_synced"
+    | "mdm_policy_applied"
+    | "mdm_policy_updated"
+    | "mdm_device_assigned"
+    | "mdm_device_unassigned"
+    | "mdm_configuration_updated";
+  deviceId?: string;
+  deviceName?: string;
 }
 
-export type LogUnion = DeviceLog | EmployeeLog | ActivityLog | BuybackLog | QuoteLog;
+export interface ShipmentLog extends Log {
+  type: "shipment";
+  action:
+    | "shipment_created"
+    | "shipment_scheduled"
+    | "shipment_in_transit"
+    | "shipment_delivered"
+    | "shipment_failed"
+    | "shipment_cancelled"
+    | "shipment_updated";
+  metadata?: {
+    trackingNumber?: string;
+    carrier?: string;
+    destination?: string;
+  };
+}
+
+export type LogUnion = DeviceLog | EmployeeLog | ActivityLog | BuybackLog | MDMLog | ShipmentLog;
 
 export interface LogsListResponse {
   success: boolean;

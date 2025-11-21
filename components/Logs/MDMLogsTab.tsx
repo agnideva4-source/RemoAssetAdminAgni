@@ -5,18 +5,18 @@ import { useLogs } from "@/lib/hooks/useLogs";
 import LogsTable from "./LogsTable";
 import type { LogUnion } from "@/lib/interface/logs";
 
-interface QuoteLogsTabProps {
+interface MDMLogsTabProps {
   organizationId: string;
   searchTerm: string;
 }
 
-export default function QuoteLogsTab({
+export default function MDMLogsTab({
   organizationId,
   searchTerm,
-}: QuoteLogsTabProps) {
+}: MDMLogsTabProps) {
   const { data: logs, isLoading } = useLogs({
     organizationId,
-    type: "quote",
+    type: "mdm",
   });
 
   // Filter logs by search term
@@ -29,7 +29,10 @@ export default function QuoteLogsTab({
         log.action?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         log.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         log.organizationName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        log.userName?.toLowerCase().includes(searchTerm.toLowerCase());
+        log.userName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (log.type === "mdm" &&
+          "deviceName" in log &&
+          log.deviceName?.toLowerCase().includes(searchTerm.toLowerCase()));
 
       return matchesSearch;
     });
