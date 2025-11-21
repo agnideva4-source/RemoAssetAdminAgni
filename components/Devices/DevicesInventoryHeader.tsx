@@ -11,6 +11,7 @@ interface DevicesInventoryHeaderProps {
   purchaseDevices?: Device[];
   onAddRentalDevice: () => void;
   onAddNormalDevice: () => void;
+  onBulkUpload?: () => void;
   isDropdownOpen: boolean;
   setIsDropdownOpen: (open: boolean) => void;
   hideDropdown?: boolean;
@@ -22,6 +23,7 @@ export default function DevicesInventoryHeader({
   purchaseDevices = [],
   onAddRentalDevice,
   onAddNormalDevice,
+  onBulkUpload,
   isDropdownOpen,
   setIsDropdownOpen,
   hideDropdown = false,
@@ -51,6 +53,7 @@ export default function DevicesInventoryHeader({
           <AddDeviceDropdown
             onAddRentalDevice={onAddRentalDevice}
             onAddNormalDevice={onAddNormalDevice}
+            onBulkUpload={onBulkUpload}
             isDropdownOpen={isDropdownOpen}
             setIsDropdownOpen={setIsDropdownOpen}
           />

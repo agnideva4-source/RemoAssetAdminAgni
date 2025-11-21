@@ -7,6 +7,7 @@ import { useEffect, useRef } from "react";
 interface AddDeviceDropdownProps {
   onAddRentalDevice: () => void;
   onAddNormalDevice: () => void;
+  onBulkUpload?: () => void;
   isDropdownOpen: boolean;
   setIsDropdownOpen: (open: boolean) => void;
 }
@@ -14,6 +15,7 @@ interface AddDeviceDropdownProps {
 export default function AddDeviceDropdown({
   onAddRentalDevice,
   onAddNormalDevice,
+  onBulkUpload,
   isDropdownOpen,
   setIsDropdownOpen,
 }: AddDeviceDropdownProps) {
@@ -60,17 +62,29 @@ export default function AddDeviceDropdown({
               }}
               className="w-full text-left px-4 py-2 text-sm hover:bg-gray-100 transition-colors"
             >
-              Add Rental Devices
+              Add Rental Device
             </button>
+            {onBulkUpload && (
+              <button
+                type="button"
+                onClick={() => {
+                  onBulkUpload();
+                  setIsDropdownOpen(false);
+                }}
+                className="w-full text-left px-4 py-2 text-sm hover:bg-gray-100 transition-colors border-t border-gray-200"
+              >
+                Bulk Upload Rental Devices
+              </button>
+            )}
             <button
               type="button"
               onClick={() => {
                 onAddNormalDevice();
                 setIsDropdownOpen(false);
               }}
-              className="w-full text-left px-4 py-2 text-sm hover:bg-gray-100 transition-colors"
+              className="w-full text-left px-4 py-2 text-sm hover:bg-gray-100 transition-colors border-t border-gray-200"
             >
-              Add Purchase Devices
+              Add Purchase Device
             </button>
           </div>
         </div>

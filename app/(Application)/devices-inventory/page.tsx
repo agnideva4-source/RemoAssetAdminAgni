@@ -2,6 +2,7 @@
 
 import AddDeviceDialog from "@/components/Devices/AddDeviceDialog";
 import AddDeviceDropdown from "@/components/Devices/AddDeviceDropdown";
+import BulkUploadDialog from "@/components/Devices/BulkUploadDialog";
 import { HARDWARE_TYPES } from "@/components/Devices/deviceConstants";
 import DevicesInventoryHeader from "@/components/Devices/DevicesInventoryHeader";
 import DevicesTable from "@/components/Devices/DevicesTable";
@@ -37,6 +38,7 @@ export const getHardwareTypeName = (device: Device): string => {
 
 export default function DevicesInventoryPage() {
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [isBulkUploadDialogOpen, setIsBulkUploadDialogOpen] = useState(false);
   const [isHeaderDropdownOpen, setIsHeaderDropdownOpen] = useState(false);
   const [isEmptyStateDropdownOpen, setIsEmptyStateDropdownOpen] =
     useState(false);
@@ -67,6 +69,12 @@ export default function DevicesInventoryPage() {
     setIsHeaderDropdownOpen(false);
     setIsEmptyStateDropdownOpen(false);
     setIsAddDialogOpen(true);
+  };
+
+  const handleBulkUpload = () => {
+    setIsHeaderDropdownOpen(false);
+    setIsEmptyStateDropdownOpen(false);
+    setIsBulkUploadDialogOpen(true);
   };
 
   const [searchTerm, setSearchTerm] = useState("");
@@ -107,6 +115,7 @@ export default function DevicesInventoryPage() {
         purchaseDevices={purchaseDevices}
         onAddRentalDevice={handleAddRentalDevice}
         onAddNormalDevice={handleAddNormalDevice}
+        onBulkUpload={handleBulkUpload}
         isDropdownOpen={isHeaderDropdownOpen}
         setIsDropdownOpen={setIsHeaderDropdownOpen}
         hideDropdown={hasNoDevices}
@@ -130,6 +139,7 @@ export default function DevicesInventoryPage() {
               <AddDeviceDropdown
                 onAddRentalDevice={handleAddRentalDevice}
                 onAddNormalDevice={handleAddNormalDevice}
+                onBulkUpload={handleBulkUpload}
                 isDropdownOpen={isEmptyStateDropdownOpen}
                 setIsDropdownOpen={setIsEmptyStateDropdownOpen}
               />
@@ -185,6 +195,10 @@ export default function DevicesInventoryPage() {
         open={isAddDialogOpen}
         onOpenChange={setIsAddDialogOpen}
         deviceType={deviceType}
+      />
+      <BulkUploadDialog
+        open={isBulkUploadDialogOpen}
+        onOpenChange={setIsBulkUploadDialogOpen}
       />
     </section>
   );
