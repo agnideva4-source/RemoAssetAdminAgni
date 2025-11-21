@@ -124,7 +124,10 @@ export default function AddDeviceDialog({
     }
   }, [open]);
 
-  const handleFieldChange = (field: keyof AddDeviceFormData, value: any) => {
+  const handleFieldChange = (
+    field: keyof AddDeviceFormData,
+    value: unknown
+  ) => {
     setFormData({ ...formData, [field]: value });
   };
 
@@ -310,7 +313,20 @@ export default function AddDeviceDialog({
           return;
         }
 
-        const payload: any = {
+        const payload: {
+          name: string;
+          brand: string;
+          displaySize: string;
+          ram: string;
+          diskSpace: string;
+          processor: string;
+          image: string;
+          hardwareType: string;
+          status: "rental" | "purchase";
+          companyName: string;
+          platform: string;
+          deliveryCountries?: Array<{ country: string; estimatedDays: string }>;
+        } = {
           name: formData.name,
           brand: formData.brand,
           displaySize: formData.displaySize,

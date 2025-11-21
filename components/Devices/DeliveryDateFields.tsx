@@ -16,7 +16,7 @@ import type { AddDeviceFormData } from "./AddDeviceDialog";
 interface DeliveryDateFieldsProps {
   formData: AddDeviceFormData;
   errors: Record<string, string>;
-  onFieldChange: (field: keyof AddDeviceFormData, value: any) => void;
+  onFieldChange: (field: keyof AddDeviceFormData, value: unknown) => void;
 }
 
 // Country to delivery time mapping (in days range)
@@ -112,7 +112,7 @@ export default function DeliveryDateFields({
     const daysString = DELIVERY_DAYS[countryCode] || "12-14 days";
     const match = daysString.match(/(\d+)-(\d+)/);
     if (match) {
-      return { from: parseInt(match[1]), to: parseInt(match[2]) };
+      return { from: parseInt(match[1], 10), to: parseInt(match[2], 10) };
     }
     return { from: 12, to: 14 };
   };
@@ -130,8 +130,8 @@ export default function DeliveryDateFields({
       return;
     }
 
-    const from = parseInt(fromDays);
-    const to = parseInt(toDays);
+    const from = parseInt(fromDays, 10);
+    const to = parseInt(toDays, 10);
 
     // Validate that 'to' is greater than or equal to 'from'
     if (to < from) {
@@ -185,7 +185,7 @@ export default function DeliveryDateFields({
           <Label className="text-xs text-gray-600">Added Countries</Label>
           {deliveryCountries.map((entry, index) => (
             <div
-              key={index}
+              key={`${entry.country}-${index}`}
               className="flex items-center justify-between p-3 bg-white rounded-md border border-primary-orange/20"
             >
               <div className="flex-1">
@@ -288,22 +288,26 @@ export default function DeliveryDateFields({
                   </Select>
                 </div>
               </div>
-              {fromDays && toDays && parseInt(toDays) < parseInt(fromDays) && (
-                <p className="text-xs text-red-500">
-                  "To" days must be greater than or equal to "From" days
-                </p>
-              )}
-              {fromDays && toDays && parseInt(toDays) >= parseInt(fromDays) && (
-                <div className="flex items-center gap-2 p-2 bg-primary-orange/10 rounded-md border border-primary-orange/30">
-                  <Clock className="h-4 w-4 text-primary-orange" />
-                  <span className="text-xs font-medium text-gray-900">
-                    Estimated Delivery:{" "}
-                    <span className="font-bold text-primary-orange">
-                      {fromDays}-{toDays} days
+              {fromDays &&
+                toDays &&
+                parseInt(toDays, 10) < parseInt(fromDays, 10) && (
+                  <p className="text-xs text-red-500">
+                    "To" days must be greater than or equal to "From" days
+                  </p>
+                )}
+              {fromDays &&
+                toDays &&
+                parseInt(toDays, 10) >= parseInt(fromDays, 10) && (
+                  <div className="flex items-center gap-2 p-2 bg-primary-orange/10 rounded-md border border-primary-orange/30">
+                    <Clock className="h-4 w-4 text-primary-orange" />
+                    <span className="text-xs font-medium text-gray-900">
+                      Estimated Delivery:{" "}
+                      <span className="font-bold text-primary-orange">
+                        {fromDays}-{toDays} days
+                      </span>
                     </span>
-                  </span>
-                </div>
-              )}
+                  </div>
+                )}
             </div>
           )}
 
@@ -324,7 +328,7 @@ export default function DeliveryDateFields({
                 !selectedCountry ||
                 !fromDays ||
                 !toDays ||
-                parseInt(toDays) < parseInt(fromDays)
+                parseInt(toDays, 10) < parseInt(fromDays, 10)
               }
               className="flex-1 bg-primary-orange hover:bg-primary-orange/90"
             >
