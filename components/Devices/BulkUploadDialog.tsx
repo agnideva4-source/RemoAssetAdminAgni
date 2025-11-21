@@ -20,7 +20,7 @@ import {
   Loader2,
   ImageIcon,
 } from "lucide-react";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "@/lib/api/client";
 import { deviceKeys } from "@/lib/hooks/useDevices";
@@ -68,15 +68,7 @@ export default function BulkUploadDialog({
   const imageInputRefs = useRef<Record<number, HTMLInputElement | null>>({});
   const queryClient = useQueryClient();
 
-  // Load available images when dialog opens
-  useEffect(() => {
-    if (open) {
-      loadAvailableImages();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
-
-  const loadAvailableImages = async () => {
+  const loadAvailableImages = useCallback(async () => {
     setIsLoadingImages(true);
     try {
       const response = await fetchAvailableImages();
@@ -88,7 +80,14 @@ export default function BulkUploadDialog({
     } finally {
       setIsLoadingImages(false);
     }
-  };
+  }, []);
+
+  // Load available images when dialog opens
+  useEffect(() => {
+    if (open) {
+      loadAvailableImages();
+    }
+  }, [open, loadAvailableImages]);
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
