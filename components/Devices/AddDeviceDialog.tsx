@@ -14,6 +14,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import DeviceFormActions from "./DeviceFormActions";
 import DeviceFormFields from "./DeviceFormFields";
+import DeliveryDateFields from "./DeliveryDateFields";
 import PlatformTabs from "./PlatformTabs";
 import TechnicalSpecsFields from "./TechnicalSpecsFields";
 import { HARDWARE_TYPES, PLATFORM_HARDWARE_TYPES } from "./deviceConstants";
@@ -37,6 +38,10 @@ export interface AddDeviceFormData {
   status: "rental" | "purchase";
   companyName: string;
   platform?: string;
+  deliveryCountries?: Array<{
+    country: string;
+    estimatedDays: string;
+  }>;
 }
 
 interface AddDeviceDialogProps {
@@ -63,6 +68,7 @@ export default function AddDeviceDialog({
     status: deviceType === "rental" ? "rental" : "purchase",
     companyName: "apple",
     platform: "apple",
+    deliveryCountries: [],
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -120,7 +126,7 @@ export default function AddDeviceDialog({
 
   const handleFieldChange = (
     field: keyof AddDeviceFormData,
-    value: string | number | boolean
+    value: unknown
   ) => {
     setFormData({ ...formData, [field]: value });
   };
@@ -257,6 +263,17 @@ export default function AddDeviceDialog({
       newErrors.image = "Device image is required";
     }
 
+    // Validate delivery fields for rental devices
+    if (formData.status === "rental") {
+      if (
+        !formData.deliveryCountries ||
+        formData.deliveryCountries.length === 0
+      ) {
+        newErrors.deliveryCountries =
+          "At least one delivery country is required for rental devices";
+      }
+    }
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -296,7 +313,20 @@ export default function AddDeviceDialog({
           return;
         }
 
-        const payload = {
+        const payload: {
+          name: string;
+          brand: string;
+          displaySize: string;
+          ram: string;
+          diskSpace: string;
+          processor: string;
+          image: string;
+          hardwareType: string;
+          status: "rental" | "purchase";
+          companyName: string;
+          platform: string;
+          deliveryCountries?: Array<{ country: string; estimatedDays: string }>;
+        } = {
           name: formData.name,
           brand: formData.brand,
           displaySize: formData.displaySize,
@@ -309,6 +339,20 @@ export default function AddDeviceDialog({
           companyName: formData.companyName,
           platform: activeTab,
         };
+
+        // Add delivery data for rental devices
+        if (
+          formData.status === "rental" &&
+          formData.deliveryCountries &&
+          formData.deliveryCountries.length > 0
+        ) {
+          payload.deliveryCountries = formData.deliveryCountries.map(
+            (entry) => ({
+              country: entry.country,
+              estimatedDays: entry.estimatedDays,
+            })
+          );
+        }
 
         await createDeviceMutation.mutateAsync(payload);
         handleClose();
@@ -332,6 +376,7 @@ export default function AddDeviceDialog({
       status: deviceType === "rental" ? "rental" : "purchase",
       companyName: "apple",
       platform: "apple",
+      deliveryCountries: [],
     });
     setImagePreview("");
     setImageFile(null);
@@ -395,6 +440,13 @@ export default function AddDeviceDialog({
         <PlatformTabs activeTab={activeTab} onTabChange={handleTabChange} />
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          {formData.status === "rental" && (
+            <DeliveryDateFields
+              formData={formData}
+              errors={errors}
+              onFieldChange={handleFieldChange}
+            />
+          )}
           <DeviceFormFields
             formData={formData}
             errors={errors}
@@ -494,7 +546,7 @@ export default function AddDeviceDialog({
                             src={img.url}
                             alt={img.key}
                             fill
-                            className="object-cover"
+                            className="object-contain"
                             unoptimized
                           />
                           <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors" />
