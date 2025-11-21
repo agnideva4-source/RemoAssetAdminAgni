@@ -494,7 +494,7 @@ export default function AddDeviceDialog({
                             src={img.url}
                             alt={img.key}
                             fill
-                            className="object-cover"
+                            className="object-contain"
                             unoptimized
                           />
                           <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors" />

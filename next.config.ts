@@ -14,11 +14,11 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
-        hostname: "a-us.storyblok.com",
+        hostname: "remoassetdevices.s3.amazonaws.com",
       },
       {
         protocol: "https",
-        hostname: "f3lqayx1fk.execute-api.us-east-1.amazonaws.com",
+        hostname: "a-us.storyblok.com",
       },
     ],
   },
