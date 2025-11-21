@@ -9,55 +9,48 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { DatePicker } from "antd";
-import dayjs, { type Dayjs } from "dayjs";
 import { Calendar, Clock, Plus, X } from "lucide-react";
 import { useState } from "react";
 import type { AddDeviceFormData } from "./AddDeviceDialog";
 
-const { RangePicker } = DatePicker;
-
 interface DeliveryDateFieldsProps {
   formData: AddDeviceFormData;
   errors: Record<string, string>;
-  onFieldChange: (
-    field: keyof AddDeviceFormData,
-    value: any
-  ) => void;
+  onFieldChange: (field: keyof AddDeviceFormData, value: any) => void;
 }
 
-// Country to delivery time mapping (in days)
-const DELIVERY_DAYS: Record<string, number> = {
-  US: 3,
-  CA: 3,
-  GB: 4,
-  AU: 5,
-  DE: 4,
-  FR: 4,
-  IT: 4,
-  ES: 4,
-  NL: 4,
-  BE: 4,
-  SE: 4,
-  NO: 4,
-  DK: 4,
-  FI: 4,
-  IE: 4,
-  AT: 4,
-  CH: 4,
-  JP: 5,
-  KR: 5,
-  SG: 5,
-  HK: 5,
-  NZ: 6,
-  IN: 7,
-  BR: 10,
-  MX: 7,
-  AR: 10,
-  ZA: 8,
-  AE: 5,
-  SA: 6,
-  OTHER: 14,
+// Country to delivery time mapping (in days range)
+const DELIVERY_DAYS: Record<string, string> = {
+  US: "2-3 days",
+  CA: "2-3 days",
+  GB: "3-4 days",
+  AU: "4-5 days",
+  DE: "3-4 days",
+  FR: "3-4 days",
+  IT: "3-4 days",
+  ES: "3-4 days",
+  NL: "3-4 days",
+  BE: "3-4 days",
+  SE: "3-4 days",
+  NO: "3-4 days",
+  DK: "3-4 days",
+  FI: "3-4 days",
+  IE: "3-4 days",
+  AT: "3-4 days",
+  CH: "3-4 days",
+  JP: "4-5 days",
+  KR: "4-5 days",
+  SG: "4-5 days",
+  HK: "4-5 days",
+  NZ: "5-6 days",
+  IN: "6-7 days",
+  BR: "9-10 days",
+  MX: "6-7 days",
+  AR: "9-10 days",
+  ZA: "7-8 days",
+  AE: "4-5 days",
+  SA: "5-6 days",
+  OTHER: "12-14 days",
 };
 
 const COUNTRIES = [
@@ -99,9 +92,8 @@ export default function DeliveryDateFields({
   onFieldChange,
 }: DeliveryDateFieldsProps) {
   const [selectedCountry, setSelectedCountry] = useState<string>("");
-  const [selectedDateRange, setSelectedDateRange] = useState<
-    [Dayjs, Dayjs] | null
-  >(null);
+  const [fromDays, setFromDays] = useState<string>("");
+  const [toDays, setToDays] = useState<string>("");
 
   const deliveryCountries = formData.deliveryCountries || [];
 
@@ -113,35 +105,60 @@ export default function DeliveryDateFields({
     (country) => !selectedCountryCodes.includes(country.code)
   );
 
-  // Calculate estimated delivery date based on selected date range
-  const getEstimatedDelivery = (dateRange: [Dayjs, Dayjs] | null) => {
-    if (!dateRange) return "";
-    const from = dateRange[0];
-    const to = dateRange[1];
-    return `${from.format("MMM D")} - ${to.format("MMM D, YYYY")}`;
+  // Get suggested delivery days range for a country
+  const getSuggestedDays = (
+    countryCode: string
+  ): { from: number; to: number } => {
+    const daysString = DELIVERY_DAYS[countryCode] || "12-14 days";
+    const match = daysString.match(/(\d+)-(\d+)/);
+    if (match) {
+      return { from: parseInt(match[1]), to: parseInt(match[2]) };
+    }
+    return { from: 12, to: 14 };
   };
 
-  const handleAddCountry = () => {
-    if (!selectedCountry || !selectedDateRange) {
+  // Handle country selection and auto-populate delivery days
+  const handleCountryChange = (countryCode: string) => {
+    setSelectedCountry(countryCode);
+    const suggested = getSuggestedDays(countryCode);
+    setFromDays(suggested.from.toString());
+    setToDays(suggested.to.toString());
+  };
+
+  const handleSaveCountry = () => {
+    if (!selectedCountry || !fromDays || !toDays) {
       return;
     }
 
-    const estimatedDays = getEstimatedDelivery(selectedDateRange);
+    const from = parseInt(fromDays);
+    const to = parseInt(toDays);
+
+    // Validate that 'to' is greater than or equal to 'from'
+    if (to < from) {
+      return;
+    }
+
+    const estimatedDays = `${from}-${to} days`;
+
     const newEntry = {
       country: selectedCountry,
-      dateRange: {
-        from: selectedDateRange[0].toDate(),
-        to: selectedDateRange[1].toDate(),
-      },
       estimatedDays,
     };
 
     const updatedCountries = [...deliveryCountries, newEntry];
     onFieldChange("deliveryCountries", updatedCountries);
 
-    // Reset form
+    // Reset form after saving
     setSelectedCountry("");
-    setSelectedDateRange(null);
+    setFromDays("");
+    setToDays("");
+  };
+
+  const handleAnotherCountry = () => {
+    // Reset form to allow adding another country
+    setSelectedCountry("");
+    setFromDays("");
+    setToDays("");
   };
 
   const handleRemoveCountry = (index: number) => {
@@ -182,7 +199,7 @@ export default function DeliveryDateFields({
                 </div>
                 <div className="flex items-center gap-2 text-xs text-gray-600">
                   <Clock className="h-3 w-3" />
-                  <span>Delivery Window</span>
+                  <span>Estimated Delivery Time</span>
                 </div>
               </div>
               <button
@@ -208,7 +225,7 @@ export default function DeliveryDateFields({
             <Label htmlFor="newCountry" className="text-xs text-gray-600">
               Country <span className="text-red-500">*</span>
             </Label>
-            <Select value={selectedCountry} onValueChange={setSelectedCountry}>
+            <Select value={selectedCountry} onValueChange={handleCountryChange}>
               <SelectTrigger id="newCountry" className="w-full">
                 <SelectValue placeholder="Select country" />
               </SelectTrigger>
@@ -222,52 +239,99 @@ export default function DeliveryDateFields({
             </Select>
           </div>
 
-          {/* Date Range Picker */}
-          <div className="space-y-2">
-            <Label htmlFor="newDateRange" className="text-xs text-gray-600">
-              Delivery Date Range <span className="text-red-500">*</span>
-            </Label>
-            <RangePicker
-              id="newDateRange"
-              value={selectedDateRange}
-              onChange={(dates) =>
-                setSelectedDateRange(
-                  dates as [Dayjs, Dayjs] | null
-                )
-              }
-              format="YYYY-MM-DD"
-              className="w-full"
-              style={{ height: "40px" }}
-              disabledDate={(current) => {
-                // Disable dates before today
-                return current && current < dayjs().startOf("day");
-              }}
-            />
-          </div>
+          {/* Delivery Days Selection */}
+          {selectedCountry && (
+            <div className="space-y-2">
+              <Label className="text-xs text-gray-600">
+                Estimated Delivery Days <span className="text-red-500">*</span>
+              </Label>
+              <div className="grid grid-cols-2 gap-3">
+                {/* From Days */}
+                <div className="space-y-1">
+                  <Label htmlFor="fromDays" className="text-xs text-gray-500">
+                    From
+                  </Label>
+                  <Select value={fromDays} onValueChange={setFromDays}>
+                    <SelectTrigger id="fromDays" className="w-full">
+                      <SelectValue placeholder="Days" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {Array.from({ length: 30 }, (_, i) => i + 1).map(
+                        (day) => (
+                          <SelectItem key={day} value={day.toString()}>
+                            {day} {day === 1 ? "day" : "days"}
+                          </SelectItem>
+                        )
+                      )}
+                    </SelectContent>
+                  </Select>
+                </div>
 
-          {/* Estimated Delivery Display - Shows selected date range */}
-          {selectedDateRange && (
-            <div className="flex items-center gap-2 p-2 bg-primary-orange/10 rounded-md border border-primary-orange/30">
-              <Clock className="h-4 w-4 text-primary-orange" />
-              <span className="text-xs font-medium text-gray-900">
-                Delivery Window:{" "}
-                <span className="font-bold text-primary-orange">
-                  {getEstimatedDelivery(selectedDateRange)}
-                </span>
-              </span>
+                {/* To Days */}
+                <div className="space-y-1">
+                  <Label htmlFor="toDays" className="text-xs text-gray-500">
+                    To
+                  </Label>
+                  <Select value={toDays} onValueChange={setToDays}>
+                    <SelectTrigger id="toDays" className="w-full">
+                      <SelectValue placeholder="Days" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {Array.from({ length: 30 }, (_, i) => i + 1).map(
+                        (day) => (
+                          <SelectItem key={day} value={day.toString()}>
+                            {day} {day === 1 ? "day" : "days"}
+                          </SelectItem>
+                        )
+                      )}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              {fromDays && toDays && parseInt(toDays) < parseInt(fromDays) && (
+                <p className="text-xs text-red-500">
+                  "To" days must be greater than or equal to "From" days
+                </p>
+              )}
+              {fromDays && toDays && parseInt(toDays) >= parseInt(fromDays) && (
+                <div className="flex items-center gap-2 p-2 bg-primary-orange/10 rounded-md border border-primary-orange/30">
+                  <Clock className="h-4 w-4 text-primary-orange" />
+                  <span className="text-xs font-medium text-gray-900">
+                    Estimated Delivery:{" "}
+                    <span className="font-bold text-primary-orange">
+                      {fromDays}-{toDays} days
+                    </span>
+                  </span>
+                </div>
+              )}
             </div>
           )}
 
-          {/* Add Button */}
-          <Button
-            type="button"
-            onClick={handleAddCountry}
-            disabled={!selectedCountry || !selectedDateRange}
-            className="w-full bg-primary-orange hover:bg-primary-orange/90"
-          >
-            <Plus className="h-4 w-4 mr-2" />
-            Add Country
-          </Button>
+          {/* Action Buttons */}
+          <div className="flex gap-2">
+            <Button
+              type="button"
+              onClick={handleAnotherCountry}
+              variant="outline"
+              className="flex-1 border-gray-300 hover:bg-gray-50"
+            >
+              Another Country
+            </Button>
+            <Button
+              type="button"
+              onClick={handleSaveCountry}
+              disabled={
+                !selectedCountry ||
+                !fromDays ||
+                !toDays ||
+                parseInt(toDays) < parseInt(fromDays)
+              }
+              className="flex-1 bg-primary-orange hover:bg-primary-orange/90"
+            >
+              <Plus className="h-4 w-4 mr-2" />
+              Save Country
+            </Button>
+          </div>
         </div>
       )}
 

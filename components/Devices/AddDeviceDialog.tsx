@@ -40,7 +40,6 @@ export interface AddDeviceFormData {
   platform?: string;
   deliveryCountries?: Array<{
     country: string;
-    dateRange: { from: Date; to: Date };
     estimatedDays: string;
   }>;
 }
@@ -125,10 +124,7 @@ export default function AddDeviceDialog({
     }
   }, [open]);
 
-  const handleFieldChange = (
-    field: keyof AddDeviceFormData,
-    value: any
-  ) => {
+  const handleFieldChange = (field: keyof AddDeviceFormData, value: any) => {
     setFormData({ ...formData, [field]: value });
   };
 
@@ -266,8 +262,12 @@ export default function AddDeviceDialog({
 
     // Validate delivery fields for rental devices
     if (formData.status === "rental") {
-      if (!formData.deliveryCountries || formData.deliveryCountries.length === 0) {
-        newErrors.deliveryCountries = "At least one delivery country is required for rental devices";
+      if (
+        !formData.deliveryCountries ||
+        formData.deliveryCountries.length === 0
+      ) {
+        newErrors.deliveryCountries =
+          "At least one delivery country is required for rental devices";
       }
     }
 
@@ -325,13 +325,17 @@ export default function AddDeviceDialog({
         };
 
         // Add delivery data for rental devices
-        if (formData.status === "rental" && formData.deliveryCountries && formData.deliveryCountries.length > 0) {
-          payload.deliveryCountries = formData.deliveryCountries.map(entry => ({
-            country: entry.country,
-            dateFrom: entry.dateRange.from.toISOString(),
-            dateTo: entry.dateRange.to.toISOString(),
-            estimatedDays: entry.estimatedDays,
-          }));
+        if (
+          formData.status === "rental" &&
+          formData.deliveryCountries &&
+          formData.deliveryCountries.length > 0
+        ) {
+          payload.deliveryCountries = formData.deliveryCountries.map(
+            (entry) => ({
+              country: entry.country,
+              estimatedDays: entry.estimatedDays,
+            })
+          );
         }
 
         await createDeviceMutation.mutateAsync(payload);
@@ -419,8 +423,8 @@ export default function AddDeviceDialog({
 
         <PlatformTabs activeTab={activeTab} onTabChange={handleTabChange} />
 
-        <form onSubmit={handleSubmit} className="space-y-4"> 
-           {formData.status === "rental" && (
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {formData.status === "rental" && (
             <DeliveryDateFields
               formData={formData}
               errors={errors}
@@ -434,8 +438,6 @@ export default function AddDeviceDialog({
             hardwareTypes={currentHardwareTypes}
             onFieldChange={handleFieldChange}
           />
-
-        
 
           {requiresTechnicalSpecs && (
             <TechnicalSpecsFields
