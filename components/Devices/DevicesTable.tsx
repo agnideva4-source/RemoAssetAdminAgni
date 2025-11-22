@@ -100,93 +100,121 @@ export default function DevicesTable({
 
       {/* Table or Empty State */}
       {hasFilteredResults ? (
-        <Card className="bg-white rounded-lg">
+        <Card className="bg-white rounded-lg overflow-hidden">
           <CardContent className="p-0">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="p-4 text-sm font-semibold text-gray-900">
-                    Device Name
-                  </TableHead>
-                  <TableHead className="p-4 text-sm font-semibold text-gray-900">
-                    Brand
-                  </TableHead>
-                  <TableHead className="p-4 text-sm font-semibold text-gray-900">
-                    Hardware Type
-                  </TableHead>
-                  <TableHead className="p-4 text-sm font-semibold text-gray-900">
-                    Display Size
-                  </TableHead>
-                  <TableHead className="p-4 text-sm font-semibold text-gray-900">
-                    RAM
-                  </TableHead>
-                  <TableHead className="p-4 text-sm font-semibold text-gray-900">
-                    Disk Space
-                  </TableHead>
-                  <TableHead className="p-4 text-sm font-semibold text-gray-900">
-                    Processor
-                  </TableHead>
-                  <TableHead className="p-4 text-sm w-32 text-center font-semibold text-gray-900">
-                    Status
-                  </TableHead>
-                  <TableHead className="p-4 text-sm font-semibold text-gray-900">
-                    Created
-                  </TableHead>
-                  <TableHead className="p-4 text-sm font-semibold text-gray-900">
-                    Actions
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredDevices.map((device) => (
-                  <TableRow key={device.id}>
-                    <TableCell className="p-4">
-                      <div className="font-medium text-sm">{device.name}</div>
-                    </TableCell>
-                    <TableCell className="p-4">
-                      <div className="text-sm">{device.brand}</div>
-                    </TableCell>
-                    <TableCell className="p-4">
-                      <div className="text-sm">
-                        {getHardwareTypeName(device)}
-                      </div>
-                    </TableCell>
-                    <TableCell className="p-4">
-                      <div className="text-sm">{device.displaySize}</div>
-                    </TableCell>
-                    <TableCell className="p-4">
-                      <div className="text-sm">{device.ram}</div>
-                    </TableCell>
-                    <TableCell className="p-4">
-                      <div className="text-sm">{device.diskSpace}</div>
-                    </TableCell>
-                    <TableCell className="p-4">
-                      <div className="text-sm">{device.processor}</div>
-                    </TableCell>
-                    <TableCell className="p-4 flex justify-center items-center">
-                      <Badge className="text-sm uppercase bg-primary-orange/50">
-                        {device.status}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="p-4">
-                      <div className="text-sm text-gray-700">
-                        {formatDate(device.createdAt)}
-                      </div>
-                    </TableCell>
-                    <TableCell className="p-4">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="text-primary-orange hover:text-primary-orange/90 border-primary-orange/20 hover:border-primary-orange/40"
-                      >
-                        <Eye className="h-4 w-4 mr-1" />
-                        View
-                      </Button>
-                    </TableCell>
+            <div className="w-full overflow-x-auto">
+              <Table className="w-full">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="p-4 text-sm font-semibold text-gray-900 w-[150px]">
+                      Device Name
+                    </TableHead>
+                    <TableHead className="p-4 text-sm font-semibold text-gray-900 w-[100px]">
+                      Brand
+                    </TableHead>
+                    <TableHead className="p-4 text-sm font-semibold text-gray-900 w-[100px]">
+                      Hardware Type
+                    </TableHead>
+                    <TableHead className="p-4 text-sm font-semibold text-gray-900 w-[90px]">
+                      Display Size
+                    </TableHead>
+                    <TableHead className="p-4 text-sm font-semibold text-gray-900 w-[140px]">
+                      RAM
+                    </TableHead>
+                    <TableHead className="p-4 text-sm font-semibold text-gray-900 w-[150px]">
+                      Disk Space
+                    </TableHead>
+                    <TableHead className="p-4 text-sm font-semibold text-gray-900 w-[200px]">
+                      Processor
+                    </TableHead>
+                    <TableHead className="p-4 text-sm text-center font-semibold text-gray-900 w-[100px]">
+                      Status
+                    </TableHead>
+                    <TableHead className="p-4 text-sm font-semibold text-gray-900 w-[100px]">
+                      Created
+                    </TableHead>
+                    <TableHead className="p-4 text-sm font-semibold text-gray-900 w-[100px]">
+                      Actions
+                    </TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {filteredDevices.map((device) => (
+                    <TableRow key={device.id}>
+                      <TableCell className="p-4 max-w-[150px]">
+                        <div
+                          className="font-medium text-sm truncate"
+                          title={device.name}
+                        >
+                          {device.name}
+                        </div>
+                      </TableCell>
+                      <TableCell className="p-4 max-w-[100px]">
+                        <div className="text-sm truncate" title={device.brand}>
+                          {device.brand}
+                        </div>
+                      </TableCell>
+                      <TableCell className="p-4 max-w-[100px]">
+                        <div
+                          className="text-sm truncate"
+                          title={getHardwareTypeName(device)}
+                        >
+                          {getHardwareTypeName(device)}
+                        </div>
+                      </TableCell>
+                      <TableCell className="p-4 max-w-[90px]">
+                        <div className="text-sm truncate">
+                          {device.displaySize}
+                        </div>
+                      </TableCell>
+                      <TableCell className="p-4 max-w-[140px]">
+                        <div className="text-sm truncate" title={device.ram}>
+                          {device.ram}
+                        </div>
+                      </TableCell>
+                      <TableCell className="p-4 max-w-[150px]">
+                        <div
+                          className="text-sm truncate"
+                          title={device.diskSpace}
+                        >
+                          {device.diskSpace}
+                        </div>
+                      </TableCell>
+                      <TableCell className="p-4 max-w-[200px]">
+                        <div
+                          className="text-sm line-clamp-2"
+                          title={device.processor}
+                        >
+                          {device.processor}
+                        </div>
+                      </TableCell>
+                      <TableCell className="p-4 max-w-[100px]">
+                        <div className="flex justify-center items-center">
+                          <Badge className="text-xs uppercase bg-primary-orange/50 whitespace-nowrap">
+                            {device.status}
+                          </Badge>
+                        </div>
+                      </TableCell>
+                      <TableCell className="p-4 max-w-[100px]">
+                        <div className="text-sm text-gray-700 whitespace-nowrap">
+                          {formatDate(device.createdAt)}
+                        </div>
+                      </TableCell>
+                      <TableCell className="p-4 max-w-[100px]">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="text-primary-orange hover:text-primary-orange/90 border-primary-orange/20 hover:border-primary-orange/40 whitespace-nowrap"
+                        >
+                          <Eye className="h-4 w-4 mr-1" />
+                          View
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
           </CardContent>
         </Card>
       ) : (
