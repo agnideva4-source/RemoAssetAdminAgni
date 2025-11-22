@@ -2,7 +2,7 @@ import { HiDocumentText } from "react-icons/hi";
 import { LuWrench } from "react-icons/lu";
 import { MdDevices, MdDevicesFold, MdShoppingCart } from "react-icons/md";
 import { RiFileListLine } from "react-icons/ri";
-import { TbFileInvoice } from "react-icons/tb";
+import { TbFileInvoice, TbReceipt } from "react-icons/tb";
 
 export const Menus = [
   {
@@ -33,6 +33,11 @@ export const Menus = [
         title: "Quotes",
         href: "/quotes",
         icon: TbFileInvoice,
+      },
+      {
+        title: "Invoices",
+        href: "/invoices",
+        icon: TbReceipt,
       },
       {
         title: "Logs",

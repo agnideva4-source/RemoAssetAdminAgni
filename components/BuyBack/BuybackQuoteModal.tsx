@@ -46,7 +46,7 @@ export default function BuybackQuoteModal({
   const [quoteValidUntil, setQuoteValidUntil] = useState("");
   const [pickupDetails, setPickupDetails] = useState("");
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(
-    null,
+    null
   );
   const [errors, setErrors] = useState<{
     price?: string;
@@ -106,7 +106,7 @@ export default function BuybackQuoteModal({
       pickupDetails: pickupDetails.trim() || undefined,
     });
 
-    onClose();
+    // Dialog will be closed by parent component after successful quote
   };
 
   return (
@@ -153,10 +153,10 @@ export default function BuybackQuoteModal({
                     request.overallCondition === "excellent"
                       ? "bg-green-50 text-green-700 border-green-200"
                       : request.overallCondition === "good"
-                        ? "bg-blue-50 text-blue-700 border-blue-200"
-                        : request.overallCondition === "fair"
-                          ? "bg-yellow-50 text-yellow-700 border-yellow-200"
-                          : "bg-red-50 text-red-700 border-red-200"
+                      ? "bg-blue-50 text-blue-700 border-blue-200"
+                      : request.overallCondition === "fair"
+                      ? "bg-yellow-50 text-yellow-700 border-yellow-200"
+                      : "bg-red-50 text-red-700 border-red-200"
                   }`}
                 >
                   {request.overallCondition}
@@ -375,10 +375,10 @@ export default function BuybackQuoteModal({
                       request.batteryHealth === "excellent"
                         ? "bg-green-100 text-green-800 border-green-300"
                         : request.batteryHealth === "good"
-                          ? "bg-blue-100 text-blue-800 border-blue-300"
-                          : request.batteryHealth === "fair"
-                            ? "bg-yellow-100 text-yellow-800 border-yellow-300"
-                            : "bg-red-100 text-red-800 border-red-300"
+                        ? "bg-blue-100 text-blue-800 border-blue-300"
+                        : request.batteryHealth === "fair"
+                        ? "bg-yellow-100 text-yellow-800 border-yellow-300"
+                        : "bg-red-100 text-red-800 border-red-300"
                     }`}
                   >
                     {request.batteryHealth}
