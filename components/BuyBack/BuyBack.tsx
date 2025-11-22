@@ -75,6 +75,13 @@ export default function BuyBack() {
 
   const isLoading = requestsLoading || orgsLoading;
 
+  // Close quote dialog when quote is sent successfully
+  useEffect(() => {
+    if (provideQuote.isSuccess) {
+      setSelectedRequest(null);
+    }
+  }, [provideQuote.isSuccess]);
+
   // Group buyback requests by organization name
   const requestsByOrganization = useMemo(() => {
     if (!buybackRequests) return {};
