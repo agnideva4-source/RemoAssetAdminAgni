@@ -43,17 +43,22 @@ export default function QuoteModal({
   const [quotedPrice, setQuotedPrice] = useState("");
   const [quoteValidUntil, setQuoteValidUntil] = useState("");
   const [quoteNotes, setQuoteNotes] = useState("");
-  const [errors, setErrors] = useState<{ price?: string; validUntil?: string; notes?: string }>({});
+  const [errors, setErrors] = useState<{
+    price?: string;
+    validUntil?: string;
+    notes?: string;
+  }>({});
   const dateInputRef = useRef<HTMLInputElement>(null);
   console.log("request", request);
   // Get all devices for lookup
   const { data: allDevices } = useDevices();
   const devicesById = new Map(
-    allDevices?.map((device) => [device.id, device]) || [],
+    allDevices?.map((device) => [device.id, device]) || []
   );
 
   const validateForm = () => {
-    const newErrors: { price?: string; validUntil?: string; notes?: string } = {};
+    const newErrors: { price?: string; validUntil?: string; notes?: string } =
+      {};
 
     const price = parseFloat(quotedPrice);
     if (!quotedPrice.trim()) {
@@ -95,12 +100,14 @@ export default function QuoteModal({
     onSendQuote({
       requestId: request.id,
       quotedPrice: price,
-      quoteValidUntil: quoteValidUntil ? new Date(quoteValidUntil).toISOString() : undefined,
+      quoteValidUntil: quoteValidUntil
+        ? new Date(quoteValidUntil).toISOString()
+        : undefined,
       quoteNotes: quoteNotes.trim() || undefined,
       request: request, // Pass full request data for email
     });
 
-    onClose();
+    // Dialog will be closed by parent component after successful quote
   };
 
   // Format device information for display
@@ -487,7 +494,10 @@ export default function QuoteModal({
 
           {/* Quote Valid Until Input */}
           <div className="space-y-3">
-            <Label htmlFor="quoteValidUntil" className="text-base font-semibold">
+            <Label
+              htmlFor="quoteValidUntil"
+              className="text-base font-semibold"
+            >
               Quote Valid Until *
             </Label>
             <button
@@ -498,7 +508,7 @@ export default function QuoteModal({
                 if (dateInputRef.current) {
                   try {
                     // Modern browsers support showPicker()
-                    if (typeof dateInputRef.current.showPicker === 'function') {
+                    if (typeof dateInputRef.current.showPicker === "function") {
                       dateInputRef.current.showPicker();
                     } else {
                       // Fallback: focus and click the input
@@ -513,12 +523,14 @@ export default function QuoteModal({
               }}
               onKeyDown={(e) => {
                 // Handle keyboard activation (Enter or Space)
-                if (e.key === 'Enter' || e.key === ' ') {
+                if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
                   if (dateInputRef.current) {
                     try {
                       // Modern browsers support showPicker()
-                      if (typeof dateInputRef.current.showPicker === 'function') {
+                      if (
+                        typeof dateInputRef.current.showPicker === "function"
+                      ) {
                         dateInputRef.current.showPicker();
                       } else {
                         // Fallback: focus and click the input
@@ -608,7 +620,9 @@ export default function QuoteModal({
             </Button>
             <Button
               type="submit"
-              disabled={isLoading || !quotedPrice.trim() || !quoteValidUntil.trim()}
+              disabled={
+                isLoading || !quotedPrice.trim() || !quoteValidUntil.trim()
+              }
               className="flex-1 h-12 bg-primary hover:bg-primary/90 transition-all duration-200 hover:shadow-lg"
             >
               {isLoading ? (

@@ -69,6 +69,13 @@ export default function RequestedDevices() {
 
   const isLoading = requestsLoading || orgsLoading || devicesLoading;
 
+  // Close quote dialog when quote is sent successfully
+  useEffect(() => {
+    if (sendQuote.isSuccess) {
+      setSelectedRequest(null);
+    }
+  }, [sendQuote.isSuccess]);
+
   // Filter to only regular (non-custom) device requests and sort by newest first
   const regularDeviceRequests = useMemo(() => {
     if (!deviceRequests) return [];
