@@ -44,7 +44,9 @@ export interface UpdateInvoiceStatusPayload {
  * Fetch all invoices from the API
  * Endpoint: GET /invoices?status=paid|unpaid|pending|accepted|rejected
  */
-export const fetchInvoices = async (status?: "paid" | "unpaid" | "pending" | "accepted" | "rejected"): Promise<Invoice[]> => {
+export const fetchInvoices = async (
+  status?: "paid" | "unpaid" | "pending" | "accepted" | "rejected"
+): Promise<Invoice[]> => {
   const url = status ? `/invoices?status=${status}` : "/invoices";
   const response = await apiClient.get<Invoice[]>(url);
   return Array.isArray(response.data) ? response.data : [];
@@ -64,20 +66,84 @@ export const fetchInvoiceById = async (id: string): Promise<Invoice> => {
  * This function can be used in both client and server components
  * Endpoint: GET /invoices/:id
  */
-export const fetchInvoiceByIdServer = async (id: string): Promise<Invoice> => {
+export const fetchInvoiceByIdServer = async (
+  id: string,
+  cookies?: { getAll: () => Array<{ name: string; value: string }> }
+): Promise<Invoice> => {
   const API_BASE_URL =
     process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3001";
 
   // For server-side, use axios directly without interceptors
   const axios = (await import("axios")).default;
-  const response = await axios.get<Invoice>(
-    `${API_BASE_URL}/invoices/${id}`,
-    {
-      headers: {
-        "Content-Type": "application/json",
-      },
+
+  // Extract auth token from cookies if available (server-side)
+  let authToken: string | undefined;
+  if (cookies) {
+    // Get all cookies
+    const cookieMap = new Map<string, string>();
+    cookies.getAll().forEach((cookie: { name: string; value: string }) => {
+      cookieMap.set(cookie.name, cookie.value);
+    });
+
+    // Find LastAuthUser cookie to get user pool ID
+    const lastAuthUserCookie = Array.from(cookieMap.keys()).find((name) =>
+      name.includes("LastAuthUser")
+    );
+    const userPoolId = lastAuthUserCookie
+      ? cookieMap.get(lastAuthUserCookie)
+      : null;
+
+    // Find ID token (preferred for admin endpoints) or access token
+    if (userPoolId) {
+      // Try ID token first
+      for (const [name, value] of cookieMap.entries()) {
+        if (
+          name.includes("CognitoIdentityServiceProvider") &&
+          name.includes(userPoolId) &&
+          name.includes("idToken")
+        ) {
+          authToken = value;
+          break;
+        }
+      }
+      // Fallback to access token
+      if (!authToken) {
+        for (const [name, value] of cookieMap.entries()) {
+          if (
+            name.includes("CognitoIdentityServiceProvider") &&
+            name.includes(userPoolId) &&
+            name.includes("accessToken")
+          ) {
+            authToken = value;
+            break;
+          }
+        }
+      }
+    } else {
+      // Fallback: find any ID token or access token
+      for (const [name, value] of cookieMap.entries()) {
+        if (
+          name.includes("CognitoIdentityServiceProvider") &&
+          (name.includes("idToken") || name.includes("accessToken"))
+        ) {
+          authToken = value;
+          break;
+        }
+      }
     }
-  );
+  }
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+  };
+
+  if (authToken) {
+    headers.Authorization = `Bearer ${authToken}`;
+  }
+
+  const response = await axios.get<Invoice>(`${API_BASE_URL}/invoices/${id}`, {
+    headers,
+  });
 
   return response.data;
 };
@@ -90,7 +156,9 @@ export const updateInvoiceStatus = async (
   id: string,
   payload: UpdateInvoiceStatusPayload
 ): Promise<Invoice> => {
-  const response = await apiClient.patch<Invoice>(`/invoices/${id}/status`, payload);
+  const response = await apiClient.patch<Invoice>(
+    `/invoices/${id}/status`,
+    payload
+  );
   return response.data;
 };
-

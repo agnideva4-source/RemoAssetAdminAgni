@@ -44,7 +44,9 @@ const statusLabels: Record<string, string> = {
 
 export default function Invoices() {
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState<"paid" | "unpaid" | "pending" | "accepted" | "rejected" | undefined>(undefined);
+  const [statusFilter, setStatusFilter] = useState<
+    "paid" | "unpaid" | "pending" | "accepted" | "rejected" | undefined
+  >(undefined);
   const { data: invoices, isLoading, error } = useInvoices(statusFilter);
   const updateInvoiceStatus = useUpdateInvoiceStatus();
   const { user } = useCurrentUser();
@@ -53,10 +55,18 @@ export default function Invoices() {
   const filteredInvoices =
     invoices?.filter(
       (invoice) =>
-        invoice.invoiceNumber?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        invoice.customerName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        invoice.customerEmail?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        invoice.referenceNumber?.toLowerCase().includes(searchTerm.toLowerCase())
+        invoice.invoiceNumber
+          ?.toLowerCase()
+          .includes(searchTerm.toLowerCase()) ||
+        invoice.customerName
+          ?.toLowerCase()
+          .includes(searchTerm.toLowerCase()) ||
+        invoice.customerEmail
+          ?.toLowerCase()
+          .includes(searchTerm.toLowerCase()) ||
+        invoice.referenceNumber
+          ?.toLowerCase()
+          .includes(searchTerm.toLowerCase())
     ) || [];
 
   // Format currency
@@ -153,7 +163,7 @@ export default function Invoices() {
         <Select
           value={statusFilter || "all"}
           onValueChange={(value) => {
-            setStatusFilter(value === "all" ? undefined : value as any);
+            setStatusFilter(value === "all" ? undefined : (value as any));
           }}
         >
           <SelectTrigger className="w-[180px]">
@@ -212,10 +222,7 @@ export default function Invoices() {
               </TableHeader>
               <TableBody>
                 {filteredInvoices.map((invoice) => (
-                  <TableRow
-                    key={invoice.id}
-                    className="hover:bg-gray-50"
-                  >
+                  <TableRow key={invoice.id} className="hover:bg-gray-50">
                     <TableCell className="p-4">
                       <div className="font-medium text-sm">
                         {invoice.invoiceNumber}
@@ -326,4 +333,3 @@ export default function Invoices() {
     </div>
   );
 }
-

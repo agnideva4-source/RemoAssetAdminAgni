@@ -288,9 +288,9 @@ export default function InvoicePreview({ invoice }: InvoicePreviewProps) {
                   Payment Instructions
                 </h4>
                 <p className="text-[11px] text-gray-600 leading-relaxed mb-4">
-                  Voluptas nisi aut. Est uritan dolore molestias porro praesentium.
-                  Tempore recusandae voluptatem necessitatibus corporis inventore
-                  neque magnam ut.
+                  Voluptas nisi aut. Est uritan dolore molestias porro
+                  praesentium. Tempore recusandae voluptatem necessitatibus
+                  corporis inventore neque magnam ut.
                 </p>
                 <div className="flex gap-8">
                   <div>
@@ -325,4 +325,3 @@ export default function InvoicePreview({ invoice }: InvoicePreviewProps) {
     </div>
   );
 }
-

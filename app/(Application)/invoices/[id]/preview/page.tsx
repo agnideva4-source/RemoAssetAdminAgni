@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import InvoicePreview from "@/components/Invoices/InvoicePreview";
 import { fetchInvoiceByIdServer } from "@/lib/api/invoices";
@@ -19,13 +20,13 @@ export default async function InvoicePreviewPage({
   params,
 }: InvoicePreviewPageProps) {
   const { id } = await params;
+  const cookieStore = await cookies();
 
   try {
-    const invoice = await fetchInvoiceByIdServer(id);
+    const invoice = await fetchInvoiceByIdServer(id, cookieStore);
     return <InvoicePreview invoice={invoice} />;
   } catch (error) {
     console.error("Error fetching invoice:", error);
     notFound();
   }
 }
-
