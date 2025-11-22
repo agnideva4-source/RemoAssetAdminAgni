@@ -163,7 +163,11 @@ export default function Invoices() {
         <Select
           value={statusFilter || "all"}
           onValueChange={(value) => {
-            setStatusFilter(value === "all" ? undefined : (value as any));
+            setStatusFilter(
+              value === "all"
+                ? undefined
+                : (value as "paid" | "unpaid" | "pending" | "accepted" | "rejected")
+            );
           }}
         >
           <SelectTrigger className="w-[180px]">

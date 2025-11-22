@@ -182,7 +182,7 @@ export default function InvoicePreview({ invoice }: InvoicePreviewProps) {
               {/* Table Rows */}
               {invoice.items.map((item, index) => (
                 <div
-                  key={index}
+                  key={`${item.name}-${item.quantity}-${index}`}
                   className="grid grid-cols-12 gap-3 py-3 text-sm border-b border-gray-100"
                 >
                   <div className="col-span-8 text-gray-900">{item.name}</div>

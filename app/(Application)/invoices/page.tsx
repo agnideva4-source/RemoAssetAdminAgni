@@ -1,5 +1,4 @@
 "use client";
-import Image from "next/image";
 import { TbReceipt } from "react-icons/tb";
 import Invoices from "@/components/Invoices/Invoices";
 import InvoicesHeader from "@/components/Invoices/InvoicesHeader";
