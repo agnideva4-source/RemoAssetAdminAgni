@@ -1,3 +1,10 @@
+// Allowed countries for rental devices
+export const ALLOWED_COUNTRIES = ["IN", "ES", "SG", "AE", "US", "CA"] as const;
+export type AllowedCountry = (typeof ALLOWED_COUNTRIES)[number];
+
+// Default delivery time for all allowed countries
+export const DEFAULT_DELIVERY_TIME = "10-14 days";
+
 export interface CSVDeviceRow {
   name: string;
   brand: string;
@@ -8,6 +15,7 @@ export interface CSVDeviceRow {
   hardwareType: string;
   platform: string;
   companyName: string;
+  country?: string; // Country code (IN, ES, SG, AE, US, CA)
   deliveryCountries?: Array<{ country: string; estimatedDays: string }>;
 }
 
@@ -43,7 +51,8 @@ export function parseCSV(csvText: string): CSVDeviceRow[] {
   const hardwareTypeIndex = headers.indexOf("hardwaretype");
   const platformIndex = headers.indexOf("platform");
   const companyNameIndex = headers.indexOf("companyname");
-  const deliveryCountriesIndex = headers.indexOf("deliverycountries");
+  const countryIndex = headers.indexOf("country");
+  const deliveryCountriesIndex = headers.indexOf("deliverycountries"); // Legacy support
 
   // Optional columns
   const displaySizeIndex = headers.indexOf("displaysize");
@@ -92,21 +101,13 @@ export function parseCSV(csvText: string): CSVDeviceRow[] {
     // Trim all values but preserve empty strings for validation
     const trimmedValues = values.map((v) => v.trim());
 
-    // Parse delivery countries if present
-    let deliveryCountries: Array<{ country: string; estimatedDays: string }> | undefined;
-    if (deliveryCountriesIndex !== -1 && deliveryCountriesIndex < trimmedValues.length && trimmedValues[deliveryCountriesIndex]) {
-      const countriesStr = trimmedValues[deliveryCountriesIndex];
-      if (countriesStr) {
-        deliveryCountries = parseDeliveryCountries(countriesStr);
-      }
-    }
-
     // Get values safely with fallback
     const name = nameIndex >= 0 && nameIndex < trimmedValues.length ? trimmedValues[nameIndex] : "";
     const brand = brandIndex >= 0 && brandIndex < trimmedValues.length ? trimmedValues[brandIndex] : "";
     const hardwareType = hardwareTypeIndex >= 0 && hardwareTypeIndex < trimmedValues.length ? trimmedValues[hardwareTypeIndex] : "";
     const platform = platformIndex >= 0 && platformIndex < trimmedValues.length ? trimmedValues[platformIndex] : "";
     const companyName = companyNameIndex >= 0 && companyNameIndex < trimmedValues.length ? trimmedValues[companyNameIndex] : "";
+    const country = countryIndex >= 0 && countryIndex < trimmedValues.length ? trimmedValues[countryIndex].toUpperCase().trim() : "";
 
     // Skip rows with missing required fields
     if (!name || !brand || !hardwareType || !platform || !companyName) {
@@ -120,12 +121,65 @@ export function parseCSV(csvText: string): CSVDeviceRow[] {
       continue;
     }
 
+    // Validate country if provided
+    if (country && !ALLOWED_COUNTRIES.includes(country as AllowedCountry)) {
+      skippedRows.push({
+        row: i + 1,
+        reason: `Invalid country code: ${country}. Allowed countries: ${ALLOWED_COUNTRIES.join(", ")}`,
+      });
+      continue;
+    }
+
+    // Parse delivery countries from country field (new format) or legacy deliveryCountries field
+    let deliveryCountries: Array<{ country: string; estimatedDays: string }> | undefined;
+    
+    if (country) {
+      // New format: single country field, set default delivery time
+      deliveryCountries = [
+        {
+          country,
+          estimatedDays: DEFAULT_DELIVERY_TIME,
+        },
+      ];
+    } else if (deliveryCountriesIndex !== -1 && deliveryCountriesIndex < trimmedValues.length && trimmedValues[deliveryCountriesIndex]) {
+      // Legacy format: parse deliveryCountries string
+      const countriesStr = trimmedValues[deliveryCountriesIndex];
+      if (countriesStr) {
+        deliveryCountries = parseDeliveryCountries(countriesStr);
+        // Validate all countries in legacy format are allowed
+        const invalidCountries = deliveryCountries.filter(
+          (dc) => !ALLOWED_COUNTRIES.includes(dc.country.toUpperCase() as AllowedCountry)
+        );
+        if (invalidCountries.length > 0) {
+          skippedRows.push({
+            row: i + 1,
+            reason: `Invalid country codes: ${invalidCountries.map((c) => c.country).join(", ")}. Allowed countries: ${ALLOWED_COUNTRIES.join(", ")}`,
+          });
+          continue;
+        }
+        // Set default delivery time for all countries
+        deliveryCountries = deliveryCountries.map((dc) => ({
+          country: dc.country.toUpperCase(),
+          estimatedDays: DEFAULT_DELIVERY_TIME,
+        }));
+      }
+    } else {
+      // No country specified - set default to first allowed country (India)
+      deliveryCountries = [
+        {
+          country: ALLOWED_COUNTRIES[0], // Default to IN (India)
+          estimatedDays: DEFAULT_DELIVERY_TIME,
+        },
+      ];
+    }
+
     const device: CSVDeviceRow = {
       name,
       brand,
       hardwareType,
       platform,
       companyName,
+      country: country || deliveryCountries[0]?.country,
       deliveryCountries,
     };
 
