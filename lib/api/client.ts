@@ -1,7 +1,8 @@
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from "axios";
 import { isTokenValid } from "@/lib/utils/cognitoTokens";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000/api";
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000/api";
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
@@ -48,7 +49,7 @@ apiClient.interceptors.request.use(
             `⚠️ Token pool ID (${userPoolId}) doesn't match admin pool ID (${expectedAdminPoolId})`
           );
         } else {
-          console.log(`✅ Using admin Cognito pool: ${userPoolId}`);
+          console.warn(`✅ Using admin Cognito pool`);
         }
       }
 
@@ -149,7 +150,7 @@ apiClient.interceptors.request.use(
             const tokenParts = token.split(".");
             if (tokenParts.length === 3) {
               const payload = JSON.parse(atob(tokenParts[1]));
-              const tokenUse = payload.token_use;
+              const _tokenUse = payload.token_use;
               const groups = payload["cognito:groups"] || [];
               const role = payload.role || payload["custom:role"];
               const roles = Array.isArray(groups)
@@ -159,13 +160,6 @@ apiClient.interceptors.request.use(
                 : role
                 ? [role]
                 : [];
-
-              console.log("🔐 Admin endpoint token info:", {
-                tokenUse,
-                groups: roles,
-                username: payload["cognito:username"] || payload.username,
-                userPoolId: payload.iss?.split("/").pop(),
-              });
 
               // Warn if token doesn't have admin role
               const hasAdminRole =
@@ -187,9 +181,6 @@ apiClient.interceptors.request.use(
         }
 
         config.headers.Authorization = `Bearer ${token}`;
-        if (process.env.NODE_ENV === "development") {
-          console.log(`✅ Added Authorization header for ${config.url}`);
-        }
       } else {
         // Log detailed debugging info
         console.error(

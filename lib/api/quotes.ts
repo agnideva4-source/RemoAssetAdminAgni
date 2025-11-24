@@ -228,24 +228,14 @@ export const fetchQuotes = async (): Promise<Quote[]> => {
 };
 
 /**
- * Fetch a single quote by ID (Server-side compatible)
- * This function can be used in both client and server components
+ * Fetch a single quote by ID (Client-side)
+ * Uses apiClient which automatically adds auth token
  *
  * Endpoint: GET /quote-admin/:id
  */
 export const fetchQuoteById = async (id: string): Promise<Quote> => {
-  const API_BASE_URL =
-    process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000/api";
-
-  // For server-side, use axios directly without interceptors
-  const axios = (await import("axios")).default;
-  const response = await axios.get<{ success: boolean; data: Quote }>(
-    `${API_BASE_URL}/quote-admin/${id}`,
-    {
-      headers: {
-        "Content-Type": "application/json",
-      },
-    }
+  const response = await apiClient.get<{ success: boolean; data: Quote }>(
+    `/quote-admin/${id}`
   );
 
   if (response.data.success) {
@@ -253,4 +243,113 @@ export const fetchQuoteById = async (id: string): Promise<Quote> => {
   }
 
   throw new Error("Failed to fetch quote");
+};
+
+/**
+ * Fetch a single quote by ID (Server-side compatible)
+ * This function can be used in server components
+ * Endpoint: GET /quote-admin/:id
+ */
+export const fetchQuoteByIdServer = async (
+  id: string,
+  cookies?: { getAll: () => Array<{ name: string; value: string }>; get: (name: string) => { value: string } | undefined }
+): Promise<Quote> => {
+  const API_BASE_URL =
+    process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000/api";
+
+  // For server-side, use axios directly without interceptors
+  const axios = (await import("axios")).default;
+
+  // Extract auth token from cookies if available (server-side)
+  let authToken: string | undefined;
+  if (cookies) {
+    // Get all cookies
+    const cookieMap = new Map<string, string>();
+    cookies.getAll().forEach((cookie: { name: string; value: string }) => {
+      cookieMap.set(cookie.name, cookie.value);
+    });
+
+    // Find LastAuthUser cookie to get user pool ID
+    const lastAuthUserCookie = Array.from(cookieMap.keys()).find((name) =>
+      name.includes("LastAuthUser")
+    );
+    const userPoolId = lastAuthUserCookie
+      ? cookieMap.get(lastAuthUserCookie)
+      : null;
+
+    // Find ID token (preferred for admin endpoints) or access token
+    if (userPoolId) {
+      // Try ID token first
+      for (const [name, value] of cookieMap.entries()) {
+        if (
+          name.includes("CognitoIdentityServiceProvider") &&
+          name.includes(userPoolId) &&
+          name.includes("idToken")
+        ) {
+          authToken = value;
+          break;
+        }
+      }
+      // Fallback to access token
+      if (!authToken) {
+        for (const [name, value] of cookieMap.entries()) {
+          if (
+            name.includes("CognitoIdentityServiceProvider") &&
+            name.includes(userPoolId) &&
+            name.includes("accessToken")
+          ) {
+            authToken = value;
+            break;
+          }
+        }
+      }
+    } else {
+      // Fallback: find any ID token or access token
+      for (const [name, value] of cookieMap.entries()) {
+        if (
+          name.includes("CognitoIdentityServiceProvider") &&
+          (name.includes("idToken") || name.includes("accessToken"))
+        ) {
+          authToken = value;
+          break;
+        }
+      }
+    }
+  }
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+  };
+
+  if (authToken) {
+    headers.Authorization = `Bearer ${authToken}`;
+  }
+
+  const url = `${API_BASE_URL}/quote-admin/${id}`;
+
+  try {
+    const response = await axios.get<{ success: boolean; data: Quote }>(url, {
+      headers,
+    });
+
+    if (response.data.success) {
+      return response.data.data;
+    }
+
+    throw new Error("Failed to fetch quote");
+  } catch (error: unknown) {
+    // Log detailed error information for debugging
+    const axiosError = error as { message?: string; response?: { status?: number; statusText?: string; data?: unknown } };
+    console.error("API Error fetching quote:", {
+      id,
+      url,
+      status: axiosError?.response?.status,
+      statusText: axiosError?.response?.statusText,
+      data: axiosError?.response?.data,
+      message: axiosError?.message,
+      hasAuthToken: !!authToken,
+      authTokenLength: authToken?.length || 0,
+    });
+    throw error;
+  }
 };

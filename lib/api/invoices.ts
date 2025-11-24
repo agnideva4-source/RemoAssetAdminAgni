@@ -16,6 +16,19 @@ export interface Invoice {
     quantity: number;
     amount: number;
     total: number;
+    // Device details (optional for backward compatibility)
+    brand?: string;
+    processor?: string;
+    ram?: string;
+    storage?: string;
+    screenSize?: string;
+    displaySize?: string;
+    diskSpace?: string;
+    image?: string;
+    description?: string;
+    modelName?: string;
+    category?: string;
+    employeeId?: string;
   }>;
   subtotal: number;
   vat: number;
@@ -141,11 +154,32 @@ export const fetchInvoiceByIdServer = async (
     headers.Authorization = `Bearer ${authToken}`;
   }
 
-  const response = await axios.get<Invoice>(`${API_BASE_URL}/invoices/${id}`, {
-    headers,
-  });
+  // Axios will handle URL encoding automatically, but we ensure the ID is properly formatted
+  const url = `${API_BASE_URL}/invoices/${id}`;
+  
+  try {
+    const response = await axios.get<Invoice>(url, {
+      headers,
+      // Axios will automatically encode the URL, but we can be explicit
+      params: undefined, // No query params
+    });
 
-  return response.data;
+    return response.data;
+  } catch (error: unknown) {
+    // Log detailed error information for debugging
+    const axiosError = error as { message?: string; response?: { status?: number; statusText?: string; data?: unknown } };
+    console.error("API Error fetching invoice:", {
+      id,
+      url,
+      status: axiosError?.response?.status,
+      statusText: axiosError?.response?.statusText,
+      data: axiosError?.response?.data,
+      message: axiosError?.message,
+      hasAuthToken: !!authToken,
+      authTokenLength: authToken?.length || 0,
+    });
+    throw error;
+  }
 };
 
 /**

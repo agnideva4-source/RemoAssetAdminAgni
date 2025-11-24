@@ -115,7 +115,7 @@ export default function SignInFormFields() {
         error.message.includes("already a signed in user")
       ) {
         toast.info(
-          "Admin already signed in. Redirecting to admin dashboard...",
+          "Signed in successfully. Redirecting to admin dashboard...",
         );
         await refreshUser();
         router.replace(returnUrl);
