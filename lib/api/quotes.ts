@@ -122,8 +122,8 @@ export const saveQuote = async (
     contactNumber: data.contactNumber,
     country: data.country,
     quoteValidity: data.quoteValidity,
-    quoteDate: new Date(data.quoteDate).toISOString(),
-    lineItems: data.lineItems.map((item) => ({
+    quoteDate: data.quoteDate ? new Date(data.quoteDate).toISOString() : undefined,
+    lineItems: (data.lineItems || []).map((item) => ({
       type: item.type,
       description: item.description,
       qty: item.qty ?? null,
@@ -182,8 +182,8 @@ export const updateQuote = async (
     contactNumber: data.contactNumber,
     country: data.country,
     quoteValidity: data.quoteValidity,
-    quoteDate: new Date(data.quoteDate).toISOString(),
-    lineItems: data.lineItems.map((item) => ({
+    quoteDate: data.quoteDate ? new Date(data.quoteDate).toISOString() : undefined,
+    lineItems: (data.lineItems || []).map((item) => ({
       type: item.type,
       description: item.description,
       qty: item.qty ?? null,

@@ -54,9 +54,7 @@ export default function QuoteForm({ form }: QuoteFormProps) {
                   name="clientName"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>
-                        Client Name <span className="text-red-500">*</span>
-                      </FormLabel>
+                      <FormLabel>Client Name</FormLabel>
                       <FormControl>
                         <Input placeholder="Client Name" {...field} />
                       </FormControl>
@@ -88,9 +86,7 @@ export default function QuoteForm({ form }: QuoteFormProps) {
                   name="address"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>
-                        Address <span className="text-red-500">*</span>
-                      </FormLabel>
+                      <FormLabel>Address</FormLabel>
                       <FormControl>
                         <Input placeholder="Address" {...field} />
                       </FormControl>
@@ -103,9 +99,7 @@ export default function QuoteForm({ form }: QuoteFormProps) {
                   name="cityState"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>
-                        City/State <span className="text-red-500">*</span>
-                      </FormLabel>
+                      <FormLabel>City/State</FormLabel>
                       <FormControl>
                         <Input placeholder="e.g., New York, NY" {...field} />
                       </FormControl>
@@ -140,9 +134,7 @@ export default function QuoteForm({ form }: QuoteFormProps) {
                   name="contactNumber"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>
-                        Contact Number <span className="text-red-500">*</span>
-                      </FormLabel>
+                      <FormLabel>Contact Number</FormLabel>
                       <FormControl>
                         <Input placeholder="Contact Number" {...field} />
                       </FormControl>
@@ -155,9 +147,7 @@ export default function QuoteForm({ form }: QuoteFormProps) {
                   name="country"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>
-                        Country <span className="text-red-500">*</span>
-                      </FormLabel>
+                      <FormLabel>Country</FormLabel>
                       <FormControl>
                         <Input placeholder="e.g., USA" {...field} />
                       </FormControl>
@@ -176,9 +166,7 @@ export default function QuoteForm({ form }: QuoteFormProps) {
               name="quoteDate"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>
-                    Quote Date: <span className="text-red-500">*</span>
-                  </FormLabel>
+                  <FormLabel>Quote Date:</FormLabel>
                   <FormControl>
                     <DatePicker
                       format="YYYY-MM-DD"
@@ -199,9 +187,7 @@ export default function QuoteForm({ form }: QuoteFormProps) {
               name="quoteValidity"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>
-                    Valid Until: <span className="text-red-500">*</span>
-                  </FormLabel>
+                  <FormLabel>Valid Until:</FormLabel>
                   <FormControl>
                     <DatePicker
                       format="YYYY-MM-DD"
@@ -274,9 +260,7 @@ export default function QuoteForm({ form }: QuoteFormProps) {
                       name={`lineItems.${index}.type`}
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>
-                            Type <span className="text-red-500">*</span>
-                          </FormLabel>
+                          <FormLabel>Type</FormLabel>
                           <FormControl>
                             <Input placeholder="Type" {...field} />
                           </FormControl>
