@@ -5,6 +5,7 @@ import { z } from "zod";
 const lineItemSchema = z.object({
   type: z.string().optional(),
   description: z.string().optional(),
+  country: z.string().optional(),
   qty: z
     .union([
       z.number().nonnegative("Quantity must be non-negative"),

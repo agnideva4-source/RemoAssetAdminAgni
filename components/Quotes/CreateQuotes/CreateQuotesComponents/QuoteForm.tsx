@@ -254,7 +254,7 @@ export default function QuoteForm({ form }: QuoteFormProps) {
                   key={field.id}
                   className="grid grid-cols-12 gap-2 items-start"
                 >
-                  <div className="col-span-3">
+                  <div className="col-span-2">
                     <FormField
                       control={form.control}
                       name={`lineItems.${index}.type`}
@@ -269,7 +269,7 @@ export default function QuoteForm({ form }: QuoteFormProps) {
                       )}
                     />
                   </div>
-                  <div className="col-span-4">
+                  <div className="col-span-3">
                     <FormField
                       control={form.control}
                       name={`lineItems.${index}.description`}
@@ -288,6 +288,24 @@ export default function QuoteForm({ form }: QuoteFormProps) {
                     />
                   </div>
                   <div className="col-span-2">
+                    <FormField
+                      control={form.control}
+                      name={`lineItems.${index}.country`}
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Country</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="e.g., US, IN"
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  <div className="col-span-1">
                     <FormField
                       control={form.control}
                       name={`lineItems.${index}.qty`}
@@ -359,7 +377,7 @@ export default function QuoteForm({ form }: QuoteFormProps) {
                       )}
                     />
                   </div>
-                  <div className="col-span-1 flex items-end gap-1">
+                  <div className="col-span-2 flex items-end gap-1">
                     {fields.length > 1 && (
                       <Button
                         type="button"
@@ -380,6 +398,7 @@ export default function QuoteForm({ form }: QuoteFormProps) {
                           append({
                             type: "",
                             description: "",
+                            country: "",
                             qty: undefined,
                             pricePerUnit: undefined,
                           })
@@ -401,6 +420,7 @@ export default function QuoteForm({ form }: QuoteFormProps) {
                   append({
                     type: "",
                     description: "",
+                    country: "",
                     qty: 1,
                     pricePerUnit: 0,
                   })

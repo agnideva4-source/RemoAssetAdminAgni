@@ -23,6 +23,7 @@ export interface Quote {
   lineItems: Array<{
     type: string;
     description?: string;
+    country?: string;
     qty?: number | null;
     pricePerUnit?: number | null;
   }>;
@@ -59,6 +60,7 @@ export interface SaveQuotePayload {
   lineItems: Array<{
     type: string;
     description?: string;
+    country?: string;
     qty?: number | null;
     pricePerUnit?: number | null;
   }>;
@@ -126,6 +128,7 @@ export const saveQuote = async (
     lineItems: (data.lineItems || []).map((item) => ({
       type: item.type,
       description: item.description,
+      country: item.country,
       qty: item.qty ?? null,
       pricePerUnit: item.pricePerUnit ?? null,
     })),
@@ -186,6 +189,7 @@ export const updateQuote = async (
     lineItems: (data.lineItems || []).map((item) => ({
       type: item.type,
       description: item.description,
+      country: item.country,
       qty: item.qty ?? null,
       pricePerUnit: item.pricePerUnit ?? null,
     })),

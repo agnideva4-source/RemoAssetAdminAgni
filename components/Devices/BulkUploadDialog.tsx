@@ -433,6 +433,10 @@ iMac 24",Apple,24",8GB,256GB,Apple M1,iMac,apple,apple,"FR:3-4 days,JP:4-5 days,
       toast.success("All devices uploaded successfully!", {
         description: `${successCount} device(s) have been added to inventory.`,
       });
+      // Automatically close the dialog after showing success message
+      setTimeout(() => {
+        handleClose();
+      }, 1500); // Wait 1.5 seconds to show the success message before closing
     } else {
       toast.warning("Upload completed with errors", {
         description: `${successCount} succeeded, ${failureCount} failed.`,

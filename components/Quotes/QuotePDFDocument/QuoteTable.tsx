@@ -127,6 +127,7 @@ export default function QuoteTable({
           <View style={quoteStyles.tableHeader}>
             <Text style={quoteStyles.colSNo}>S.No</Text>
             <Text style={quoteStyles.colDescription}>Item Description</Text>
+            <Text style={quoteStyles.colCountry}>Country</Text>
             <Text style={quoteStyles.colQty}>Qty</Text>
             <Text style={quoteStyles.colPrice}>Unit Price</Text>
             <Text style={quoteStyles.colTotal}>Total</Text>
@@ -139,7 +140,7 @@ export default function QuoteTable({
               const serialNumber = startIndex + relativeIndex + 1;
               const itemKey = `${item.type}-${
                 startIndex + relativeIndex
-              }-${qty}-${price}`;
+              }-${qty}-${price}-${item.country || ""}`;
               return (
                 <View key={itemKey} style={quoteStyles.tableRow}>
                   <Text style={quoteStyles.colSNo}>{serialNumber}</Text>
@@ -153,6 +154,9 @@ export default function QuoteTable({
                       </Text>
                     )}
                   </View>
+                  <Text style={quoteStyles.colCountry}>
+                    {item.country || "-"}
+                  </Text>
                   <Text style={quoteStyles.colQty}>{qty}</Text>
                   <Text style={quoteStyles.colPrice}>
                     {formatCurrency(price)}
