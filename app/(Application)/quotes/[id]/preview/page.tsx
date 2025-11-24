@@ -19,18 +19,19 @@ export default async function QuotePreviewPage({
   try {
     const quote = await fetchQuoteByIdServer(id, cookieStore);
     return <QuotePreview quote={quote} />;
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Error fetching quote:", error);
     console.error("Quote ID:", id);
+    const axiosError = error as { message?: string; response?: { status?: number; statusText?: string; data?: unknown } };
     console.error("Error details:", {
-      message: error?.message,
-      status: error?.response?.status,
-      statusText: error?.response?.statusText,
-      data: error?.response?.data,
+      message: axiosError?.message,
+      status: axiosError?.response?.status,
+      statusText: axiosError?.response?.statusText,
+      data: axiosError?.response?.data,
     });
 
     // Handle different error status codes appropriately
-    const status = error?.response?.status;
+    const status = axiosError?.response?.status;
 
     if (status === 404) {
       // Quote not found

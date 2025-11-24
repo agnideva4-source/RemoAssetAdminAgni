@@ -25,18 +25,19 @@ export default async function InvoicePreviewPage({
   try {
     const invoice = await fetchInvoiceByIdServer(id, cookieStore);
     return <InvoicePreview invoice={invoice} />;
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Error fetching invoice:", error);
     console.error("Invoice ID:", id);
+    const axiosError = error as { message?: string; response?: { status?: number; statusText?: string; data?: unknown } };
     console.error("Error details:", {
-      message: error?.message,
-      status: error?.response?.status,
-      statusText: error?.response?.statusText,
-      data: error?.response?.data,
+      message: axiosError?.message,
+      status: axiosError?.response?.status,
+      statusText: axiosError?.response?.statusText,
+      data: axiosError?.response?.data,
     });
     
     // Handle different error status codes appropriately
-    const status = error?.response?.status;
+    const status = axiosError?.response?.status;
     
     if (status === 404) {
       // Invoice not found
