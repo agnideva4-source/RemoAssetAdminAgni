@@ -16,6 +16,19 @@ export interface Invoice {
     quantity: number;
     amount: number;
     total: number;
+    // Device details (optional for backward compatibility)
+    brand?: string;
+    processor?: string;
+    ram?: string;
+    storage?: string;
+    screenSize?: string;
+    displaySize?: string;
+    diskSpace?: string;
+    image?: string;
+    description?: string;
+    modelName?: string;
+    category?: string;
+    employeeId?: string;
   }>;
   subtotal: number;
   vat: number;

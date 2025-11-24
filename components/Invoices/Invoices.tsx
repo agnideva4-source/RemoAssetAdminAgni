@@ -30,16 +30,16 @@ const statusColors = {
   pending: "bg-yellow-100 text-yellow-800 border-yellow-300",
   paid: "bg-green-100 text-green-800 border-green-300",
   unpaid: "bg-red-100 text-red-800 border-red-300",
-  accepted: "bg-blue-100 text-blue-800 border-blue-300",
-  rejected: "bg-gray-100 text-gray-800 border-gray-300",
+  accepted: "bg-green-100 text-green-800 border-green-300",
+  rejected: "bg-red-100 text-red-800 border-red-300",
 };
 
 const statusLabels: Record<string, string> = {
   pending: "Pending",
   paid: "Paid",
   unpaid: "Unpaid",
-  accepted: "Accepted",
-  rejected: "Rejected",
+  accepted: "Paid",
+  rejected: "Unpaid",
 };
 
 export default function Invoices() {
@@ -166,7 +166,12 @@ export default function Invoices() {
             setStatusFilter(
               value === "all"
                 ? undefined
-                : (value as "paid" | "unpaid" | "pending" | "accepted" | "rejected")
+                : (value as
+                    | "paid"
+                    | "unpaid"
+                    | "pending"
+                    | "accepted"
+                    | "rejected")
             );
           }}
         >
@@ -178,8 +183,8 @@ export default function Invoices() {
             <SelectItem value="pending">Pending</SelectItem>
             <SelectItem value="paid">Paid</SelectItem>
             <SelectItem value="unpaid">Unpaid</SelectItem>
-            <SelectItem value="accepted">Accepted</SelectItem>
-            <SelectItem value="rejected">Rejected</SelectItem>
+            <SelectItem value="accepted">Paid</SelectItem>
+            <SelectItem value="rejected">Unpaid</SelectItem>
           </SelectContent>
         </Select>
         <div className="text-sm text-muted-foreground">
@@ -281,8 +286,7 @@ export default function Invoices() {
                       <div className="flex items-center gap-2">
                         <Button asChild size="sm" variant="outline">
                           <Link href={`/invoices/${invoice.id}/preview`}>
-                            <Eye className="h-4 w-4 mr-1" />
-                            Preview
+                            <Eye className="h-4 w-4" />
                           </Link>
                         </Button>
                         {invoice.status === "pending" && (
@@ -295,7 +299,7 @@ export default function Invoices() {
                               className="text-green-600 hover:text-green-700 hover:bg-green-50"
                             >
                               <CheckCircle2 className="h-4 w-4 mr-1" />
-                              Accept
+                              Mark as Paid
                             </Button>
                             <Button
                               size="sm"
@@ -305,13 +309,13 @@ export default function Invoices() {
                               className="text-red-600 hover:text-red-700 hover:bg-red-50"
                             >
                               <XCircle className="h-4 w-4 mr-1" />
-                              Reject
+                              Mark as Unpaid
                             </Button>
                           </>
                         )}
                         {invoice.status === "accepted" && (
                           <div className="text-xs text-green-600">
-                            Accepted
+                            Paid
                             {invoice.acceptedAt && (
                               <div className="text-muted-foreground">
                                 {formatDate(invoice.acceptedAt)}
