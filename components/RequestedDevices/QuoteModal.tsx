@@ -49,8 +49,7 @@ export default function QuoteModal({
     notes?: string;
   }>({});
   const dateInputRef = useRef<HTMLInputElement>(null);
-  console.log("request", request);
-  // Get all devices for lookup
+  
   const { data: allDevices } = useDevices();
   const devicesById = new Map(
     allDevices?.map((device) => [device.id, device]) || []

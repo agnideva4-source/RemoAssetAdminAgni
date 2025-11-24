@@ -57,7 +57,7 @@ export interface RejectionEmailData {
  * Fetches users list and finds the matching user
  */
 export async function getUserEmailFromUserId(
-  userId: string,
+  userId: string
 ): Promise<string | null> {
   try {
     if (!userId) {
@@ -77,31 +77,23 @@ export async function getUserEmailFromUserId(
 
     // Find user by cognitoUserId (userId in DeviceRequestWithUser is cognitoUserId)
     const user = users.find(
-      (u: User) => u.cognitoUserId === userId || u.id === userId,
+      (u: User) => u.cognitoUserId === userId || u.id === userId
     ) as User | undefined;
 
     if (!user) {
       console.error(
-        `getUserEmailFromUserId: User not found for userId: ${userId}`,
+        `getUserEmailFromUserId: User not found for userId: ${userId}`
       );
-      console.log("Available users:", users.map((u: User) => ({
-        id: u.id,
-        cognitoUserId: u.cognitoUserId,
-        email: u.email,
-      })));
       return null;
     }
 
     if (!user.email) {
       console.error(
-        `getUserEmailFromUserId: User found but email is missing for userId: ${userId}`,
+        `getUserEmailFromUserId: User found but email is missing for userId: ${userId}`
       );
       return null;
     }
 
-    console.log(
-      `getUserEmailFromUserId: Found email ${user.email} for userId: ${userId}`,
-    );
     return user.email;
   } catch (error) {
     console.error("Failed to fetch user email:", error);
@@ -113,22 +105,13 @@ export async function getUserEmailFromUserId(
  * Send email notification when a quote is sent/accepted
  */
 export async function sendQuoteEmail(
-  data: QuoteEmailData,
+  data: QuoteEmailData
 ): Promise<{ success: boolean }> {
   try {
     if (!data.userEmail) {
       console.error("sendQuoteEmail: userEmail is missing", data);
       return { success: false };
     }
-
-    console.log("Sending quote email to:", data.userEmail);
-    console.log("Quote email data:", {
-      userEmail: data.userEmail,
-      userName: data.userName,
-      organizationName: data.organizationName,
-      requestId: data.requestId,
-      quotedPrice: data.quotedPrice,
-    });
 
     const response = await apiClient.post<{ success: boolean }>(
       "/devices/request/send-quote-email",
@@ -145,10 +128,9 @@ export async function sendQuoteEmail(
         quotedAt: data.quotedAt,
         isRequoted: data.isRequoted || false,
         viewQuoteUrl: data.viewQuoteUrl,
-      },
+      }
     );
 
-    console.log("Quote email response:", response.data);
     return response.data;
   } catch (error) {
     // Log error but don't throw - email sending failure shouldn't break the main flow
@@ -165,22 +147,13 @@ export async function sendQuoteEmail(
  * Send email notification when a request is rejected
  */
 export async function sendRejectionEmail(
-  data: RejectionEmailData,
+  data: RejectionEmailData
 ): Promise<{ success: boolean }> {
   try {
     if (!data.userEmail) {
       console.error("sendRejectionEmail: userEmail is missing", data);
       return { success: false };
     }
-
-    console.log("Sending rejection email to:", data.userEmail);
-    console.log("Rejection email data:", {
-      userEmail: data.userEmail,
-      userName: data.userName,
-      organizationName: data.organizationName,
-      requestId: data.requestId,
-      rejectionReason: data.rejectionReason,
-    });
 
     const response = await apiClient.post<{ success: boolean }>(
       "/devices/request/send-rejection-email",
@@ -193,10 +166,9 @@ export async function sendRejectionEmail(
         rejectionReason: data.rejectionReason,
         reviewedBy: data.reviewedBy,
         reviewedAt: data.reviewedAt,
-      },
+      }
     );
 
-    console.log("Rejection email response:", response.data);
     return response.data;
   } catch (error) {
     // Log error but don't throw - email sending failure shouldn't break the main flow
@@ -214,7 +186,7 @@ export async function sendRejectionEmail(
  */
 export async function extractEmailDataFromRequest(
   request: DeviceRequestWithUser,
-  userEmail: string,
+  userEmail: string
 ): Promise<{
   userEmail: string;
   userName: string;
@@ -244,15 +216,21 @@ export async function extractEmailDataFromRequest(
 
   // Create a map of device ID to device name
   const deviceNamesById = new Map(
-    devicesData.map((device: DeviceInfo) => [device.id, device.name || device.title || "Unknown Device"])
+    devicesData.map((device: DeviceInfo) => [
+      device.id,
+      device.name || device.title || "Unknown Device",
+    ])
   );
 
   // Update selectedDevices with device names
-  const selectedDevicesWithNames = request.selectedDevices?.map(selectedDevice => ({
-    deviceId: selectedDevice.deviceId,
-    deviceName: deviceNamesById.get(selectedDevice.deviceId) || "Unknown Device",
-    quantity: selectedDevice.quantity,
-  }));
+  const selectedDevicesWithNames = request.selectedDevices?.map(
+    (selectedDevice) => ({
+      deviceId: selectedDevice.deviceId,
+      deviceName:
+        deviceNamesById.get(selectedDevice.deviceId) || "Unknown Device",
+      quantity: selectedDevice.quantity,
+    })
+  );
 
   return {
     userEmail,
@@ -267,4 +245,3 @@ export async function extractEmailDataFromRequest(
     },
   };
 }
-

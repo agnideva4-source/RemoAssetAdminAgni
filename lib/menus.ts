@@ -1,8 +1,8 @@
-import { HiDocumentText } from "react-icons/hi";
-import { LuWrench } from "react-icons/lu";
-import { MdDevices, MdDevicesFold, MdShoppingCart } from "react-icons/md";
-import { RiFileListLine } from "react-icons/ri";
-import { TbFileInvoice, TbReceipt } from "react-icons/tb";
+import { BsChatLeftQuote, BsJournalCode } from "react-icons/bs";
+import { IoSettingsOutline } from "react-icons/io5";
+import { LuSendToBack, LuWarehouse } from "react-icons/lu";
+import { MdDevices, MdOutlineDashboardCustomize } from "react-icons/md";
+import { PiInvoiceBold } from "react-icons/pi";
 
 export const Menus = [
   {
@@ -17,37 +17,39 @@ export const Menus = [
       {
         title: "Custom Requests",
         href: "/custom-requests",
-        icon: RiFileListLine,
+        icon: MdOutlineDashboardCustomize,
       },
       {
         title: "Buy Back",
         href: "/buy-back",
-        icon: MdShoppingCart,
+        icon: LuSendToBack,
       },
-      {
-        title: "Settings",
-        href: "/settings",
-        icon: LuWrench,
-      },
+
       {
         title: "Quotes",
         href: "/quotes",
-        icon: TbFileInvoice,
+        icon: BsChatLeftQuote,
       },
       {
         title: "Invoices",
         href: "/invoices",
-        icon: TbReceipt,
+        icon: PiInvoiceBold,
+      },
+
+      {
+        title: "Devices Inventory",
+        href: "/devices-inventory",
+        icon: LuWarehouse,
       },
       {
         title: "Logs",
         href: "/logs",
-        icon: HiDocumentText,
+        icon: BsJournalCode,
       },
       {
-        title: "Devices Inventory",
-        href: "/devices-inventory",
-        icon: MdDevicesFold,
+        title: "Settings",
+        href: "/settings",
+        icon: IoSettingsOutline,
       },
     ],
   },

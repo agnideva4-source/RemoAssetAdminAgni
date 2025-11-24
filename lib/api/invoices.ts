@@ -141,11 +141,31 @@ export const fetchInvoiceByIdServer = async (
     headers.Authorization = `Bearer ${authToken}`;
   }
 
-  const response = await axios.get<Invoice>(`${API_BASE_URL}/invoices/${id}`, {
-    headers,
-  });
+  // Axios will handle URL encoding automatically, but we ensure the ID is properly formatted
+  const url = `${API_BASE_URL}/invoices/${id}`;
+  
+  try {
+    const response = await axios.get<Invoice>(url, {
+      headers,
+      // Axios will automatically encode the URL, but we can be explicit
+      params: undefined, // No query params
+    });
 
-  return response.data;
+    return response.data;
+  } catch (error: any) {
+    // Log detailed error information for debugging
+    console.error("API Error fetching invoice:", {
+      id,
+      url,
+      status: error?.response?.status,
+      statusText: error?.response?.statusText,
+      data: error?.response?.data,
+      message: error?.message,
+      hasAuthToken: !!authToken,
+      authTokenLength: authToken?.length || 0,
+    });
+    throw error;
+  }
 };
 
 /**
