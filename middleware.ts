@@ -1,7 +1,6 @@
+import { extractUserId, isTokenValid } from "@/lib/utils/cognitoTokens";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { extractUserId, isTokenValid } from "@/lib/utils/cognitoTokens";
-import { encryptId } from "@/lib/utils/encryption";
 
 const routeMap: Record<string, string> = {
   "/": "/requested-devices",
@@ -121,9 +120,9 @@ export function middleware(request: NextRequest) {
     const rawUserId = getUserIdFromCookies(request);
 
     if (rawUserId) {
-      const encryptedUserId = encryptId(rawUserId);
+      // Use userId directly (encryption removed)
       const redirectUrl = new URL(
-        `/onboarding/${encryptedUserId}`,
+        `/onboarding/${rawUserId}`,
         request.url,
       );
       return NextResponse.redirect(redirectUrl);
