@@ -71,7 +71,7 @@ export const fetchInvoiceByIdServer = async (
   cookies?: { getAll: () => Array<{ name: string; value: string }> }
 ): Promise<Invoice> => {
   const API_BASE_URL =
-    process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3001";
+    process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000/api";
 
   // For server-side, use axios directly without interceptors
   const axios = (await import("axios")).default;
