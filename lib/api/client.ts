@@ -1,14 +1,8 @@
-import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
+import axios, { type AxiosError, type InternalAxiosRequestConfig } from "axios";
 import { isTokenValid } from "@/lib/utils/cognitoTokens";
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000/api";
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000/api";
 
-/**
- * Centralized API client with automatic bearer token authorization
- * All API requests will automatically include the Authorization header
- * with the Cognito access token from cookies
- */
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
   headers: {
