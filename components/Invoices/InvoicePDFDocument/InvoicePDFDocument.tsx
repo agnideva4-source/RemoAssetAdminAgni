@@ -15,16 +15,6 @@ const formatDate = (dateString: string) => {
   });
 };
 
-// Format currency helper
-const formatCurrency = (amount: number, currency: string = "USD") => {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: currency,
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(amount);
-};
-
 // Format number helper
 const formatNumber = (amount: number) => {
   return amount.toLocaleString("en-US", {
@@ -84,7 +74,7 @@ export const InvoicePDFDocument = ({ invoice }: InvoicePDFDocumentProps) => {
               Device Details
             </Text>
             {invoice.items.map((item, index) => (
-              <View key={index} style={invoiceStyles.deviceCard}>
+              <View key={`${item.name}-${index}`} style={invoiceStyles.deviceCard}>
                 <View style={invoiceStyles.deviceCardContent}>
                   {/* Device Image */}
                   {item.image && (
@@ -180,7 +170,7 @@ export const InvoicePDFDocument = ({ invoice }: InvoicePDFDocumentProps) => {
           </View>
 
           {invoice.items.map((item, index) => (
-            <View key={index} style={invoiceStyles.tableRow}>
+            <View key={`${item.name}-${index}`} style={invoiceStyles.tableRow}>
               <View style={invoiceStyles.colDescription}>
                 <Text style={invoiceStyles.tableCell}>{item.name}</Text>
               </View>

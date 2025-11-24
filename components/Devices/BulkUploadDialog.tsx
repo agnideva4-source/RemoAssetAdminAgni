@@ -120,9 +120,6 @@ export default function BulkUploadDialog({
 
         let parsedDevices: CSVDeviceRow[];
         try {
-          // Log first few lines for debugging
-          const previewLines = text.split("\n").slice(0, 3);
-
           parsedDevices = parseCSV(text);
         } catch (parseError) {
           // If parsing fails, provide more detailed error
