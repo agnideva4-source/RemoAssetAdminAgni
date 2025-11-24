@@ -66,7 +66,6 @@ export default function CustomRequests() {
 
   const { data: deviceRequests, isLoading: requestsLoading } =
     useDeviceRequests();
-  console.log("deviceRequests", deviceRequests);
   const { data: organizations, isLoading: orgsLoading } = useOrganizations();
   const { isLoading: devicesLoading } = useDevices();
   const updateStatus = useUpdateDeviceRequestStatus();
@@ -126,7 +125,6 @@ export default function CustomRequests() {
           .includes(searchTerm.toLowerCase()) ||
         (request.custom &&
           request.deviceType?.toLowerCase().includes(searchTerm.toLowerCase()));
-      console.log("requestsdsd", request);
       return matchesStatus && matchesSearch;
     });
   }, [customDeviceRequests, filterStatus, searchTerm]);

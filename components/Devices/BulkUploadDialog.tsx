@@ -122,14 +122,8 @@ export default function BulkUploadDialog({
         try {
           // Log first few lines for debugging
           const previewLines = text.split("\n").slice(0, 3);
-          console.log("CSV preview (first 3 lines):", previewLines);
 
           parsedDevices = parseCSV(text);
-
-          console.log("Parsed devices count:", parsedDevices.length);
-          if (parsedDevices.length > 0) {
-            console.log("First parsed device:", parsedDevices[0]);
-          }
         } catch (parseError) {
           // If parsing fails, provide more detailed error
           const errorMsg =
