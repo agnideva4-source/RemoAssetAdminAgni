@@ -1,8 +1,6 @@
-// Allowed countries for rental devices
 export const ALLOWED_COUNTRIES = ["IN", "ES", "SG", "AE", "US", "CA"] as const;
 export type AllowedCountry = (typeof ALLOWED_COUNTRIES)[number];
 
-// Default delivery time for all allowed countries
 export const DEFAULT_DELIVERY_TIME = "10-14 days";
 
 export interface CSVDeviceRow {
@@ -15,20 +13,14 @@ export interface CSVDeviceRow {
   hardwareType: string;
   platform: string;
   companyName: string;
-  country?: string; // Country code (IN, ES, SG, AE, US, CA)
+  country?: string;
   deliveryCountries?: Array<{ country: string; estimatedDays: string }>;
 }
 
-/**
- * Parses a CSV string and converts it to an array of device objects
- * @param csvText - The CSV file content as a string
- * @returns Array of device objects
- */
 export function parseCSV(csvText: string): CSVDeviceRow[] {
-  // Normalize line endings and trim
   const normalizedText = csvText
-    .replace(/\r\n/g, "\n") // Convert CRLF to LF
-    .replace(/\r/g, "\n") // Convert CR to LF
+    .replace(/\r\n/g, "\n")
+    .replace(/\r/g, "\n")
     .trim();
 
   if (!normalizedText) {
@@ -46,26 +38,22 @@ export function parseCSV(csvText: string): CSVDeviceRow[] {
     );
   }
 
-  // Parse header with proper CSV parsing
   const headerLine = parseCSVLine(lines[0]);
   const headers = headerLine.map((h) => h.trim().toLowerCase());
 
-  // Find required column indices
   const nameIndex = headers.indexOf("name");
   const brandIndex = headers.indexOf("brand");
   const hardwareTypeIndex = headers.indexOf("hardwaretype");
   const platformIndex = headers.indexOf("platform");
   const companyNameIndex = headers.indexOf("companyname");
   const countryIndex = headers.indexOf("country");
-  const deliveryCountriesIndex = headers.indexOf("deliverycountries"); // Legacy support
+  const deliveryCountriesIndex = headers.indexOf("deliverycountries");
 
-  // Optional columns
   const displaySizeIndex = headers.indexOf("displaysize");
   const ramIndex = headers.indexOf("ram");
   const diskSpaceIndex = headers.indexOf("diskspace");
   const processorIndex = headers.indexOf("processor");
 
-  // Validate required columns
   if (
     nameIndex === -1 ||
     brandIndex === -1 ||
@@ -78,7 +66,6 @@ export function parseCSV(csvText: string): CSVDeviceRow[] {
     );
   }
 
-  // Parse data rows
   const devices: CSVDeviceRow[] = [];
   const skippedRows: Array<{ row: number; reason: string }> = [];
 
@@ -89,7 +76,6 @@ export function parseCSV(csvText: string): CSVDeviceRow[] {
       continue;
     }
 
-    // Handle CSV parsing with quoted fields
     let values: string[];
     try {
       values = parseCSVLine(line);
@@ -103,15 +89,12 @@ export function parseCSV(csvText: string): CSVDeviceRow[] {
       continue;
     }
 
-    // Normalize values length - pad with empty strings if needed
     while (values.length < headers.length) {
       values.push("");
     }
 
-    // Trim all values but preserve empty strings for validation
     const trimmedValues = values.map((v) => v.trim());
 
-    // Get values safely with fallback
     const name =
       nameIndex >= 0 && nameIndex < trimmedValues.length
         ? trimmedValues[nameIndex]
@@ -137,7 +120,6 @@ export function parseCSV(csvText: string): CSVDeviceRow[] {
         ? trimmedValues[countryIndex].toUpperCase().trim()
         : "";
 
-    // Skip rows with missing required fields
     if (!name || !brand || !hardwareType || !platform || !companyName) {
       const missingFields = [];
       if (!name) missingFields.push("name");
@@ -152,7 +134,6 @@ export function parseCSV(csvText: string): CSVDeviceRow[] {
       continue;
     }
 
-    // Validate country if provided
     if (country && !ALLOWED_COUNTRIES.includes(country as AllowedCountry)) {
       skippedRows.push({
         row: i + 1,
@@ -163,13 +144,11 @@ export function parseCSV(csvText: string): CSVDeviceRow[] {
       continue;
     }
 
-    // Parse delivery countries from country field (new format) or legacy deliveryCountries field
     let deliveryCountries:
       | Array<{ country: string; estimatedDays: string }>
       | undefined;
 
     if (country) {
-      // New format: single country field, set default delivery time
       deliveryCountries = [
         {
           country,
@@ -181,11 +160,9 @@ export function parseCSV(csvText: string): CSVDeviceRow[] {
       deliveryCountriesIndex < trimmedValues.length &&
       trimmedValues[deliveryCountriesIndex]
     ) {
-      // Legacy format: parse deliveryCountries string
       const countriesStr = trimmedValues[deliveryCountriesIndex];
       if (countriesStr) {
         deliveryCountries = parseDeliveryCountries(countriesStr);
-        // Validate all countries in legacy format are allowed
         const invalidCountries = deliveryCountries.filter(
           (dc) =>
             !ALLOWED_COUNTRIES.includes(
@@ -201,17 +178,15 @@ export function parseCSV(csvText: string): CSVDeviceRow[] {
           });
           continue;
         }
-        // Set default delivery time for all countries
         deliveryCountries = deliveryCountries.map((dc) => ({
           country: dc.country.toUpperCase(),
           estimatedDays: DEFAULT_DELIVERY_TIME,
         }));
       }
     } else {
-      // No country specified - set default to first allowed country (India)
       deliveryCountries = [
         {
-          country: ALLOWED_COUNTRIES[0], // Default to IN (India)
+          country: ALLOWED_COUNTRIES[0],
           estimatedDays: DEFAULT_DELIVERY_TIME,
         },
       ];
@@ -227,7 +202,6 @@ export function parseCSV(csvText: string): CSVDeviceRow[] {
       deliveryCountries,
     };
 
-    // Add optional fields if present
     if (
       displaySizeIndex >= 0 &&
       displaySizeIndex < trimmedValues.length &&
@@ -276,13 +250,6 @@ export function parseCSV(csvText: string): CSVDeviceRow[] {
   return devices;
 }
 
-/**
- * Parses a CSV line handling quoted fields
- * Handles:
- * - Quoted fields: "value,with,commas"
- * - Escaped quotes: "value""with""quotes"
- * - Unquoted fields with quotes: MacBook Pro 16"
- */
 function parseCSVLine(line: string): string[] {
   const values: string[] = [];
   let current = "";
@@ -296,58 +263,45 @@ function parseCSVLine(line: string): string[] {
 
     if (char === '"') {
       if (inQuotes) {
-        // We're inside quotes
         if (nextChar === '"') {
-          // Escaped quote (double quote) - add one quote to value
           current += '"';
-          i += 2; // Skip both quotes
+          i += 2;
         } else if (
           nextChar === "," ||
           nextChar === null ||
           nextChar === "\n" ||
           nextChar === "\r"
         ) {
-          // End of quoted field
           inQuotes = false;
-          i++; // Skip the closing quote
+          i++;
         } else {
-          // Quote followed by non-comma - might be end of field or error, treat as end
           inQuotes = false;
-          i++; // Skip the quote
+          i++;
         }
       } else {
-        // We're not inside quotes
         if (prevChar === null || prevChar === ",") {
-          // Start of quoted field
           inQuotes = true;
-          i++; // Skip the opening quote
+          i++;
         } else {
-          // Quote in middle of unquoted field (like " in device name)
           current += char;
           i++;
         }
       }
     } else if (char === "," && !inQuotes) {
-      // End of field (comma outside quotes)
       values.push(current);
       current = "";
       i++;
     } else {
-      // Regular character
       current += char;
       i++;
     }
   }
 
-  // Add the last field
   values.push(current);
 
   return values;
 }
 
-/**
- * Parses delivery countries string format: "IN:2-3 days,US:2-3 days"
- */
 function parseDeliveryCountries(
   countriesStr: string
 ): Array<{ country: string; estimatedDays: string }> {

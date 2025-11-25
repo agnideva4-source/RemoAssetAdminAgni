@@ -7,18 +7,20 @@ interface FinalPageProps {
 }
 
 export default function FinalPage({ data }: FinalPageProps) {
-  // Calculate total devices from line items
-  const totalDevices = (data.lineItems || []).reduce((sum, item) => {
-    const qty = item.qty ?? 0;
-    return sum + qty;
-  }, 0);
-
   // Helper function to sanitize numbers
   const sanitizeNumber = (value: number | null | undefined): number => {
     if (value == null) return 0;
-    if (!Number.isFinite(value)) return 0;
+    if (typeof value !== "number") return 0;
+    if (!Number.isFinite(value) || Number.isNaN(value)) return 0;
     return value;
   };
+
+  // Calculate total devices from line items with sanitization
+  const totalDevices = (data.lineItems || []).reduce((sum, item) => {
+    const qty = sanitizeNumber(item.qty);
+    const newSum = sanitizeNumber(sum + qty);
+    return newSum;
+  }, 0);
 
   // Format currency - use USD format
   const formatCurrency = (amount: number) => {

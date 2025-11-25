@@ -19,21 +19,32 @@ export default function QuoteTable({
   // Helper function to sanitize numbers (convert Infinity/NaN to 0)
   const sanitizeNumber = (value: number | null | undefined): number => {
     if (value == null) return 0;
-    if (!Number.isFinite(value)) return 0;
+    if (typeof value !== "number") return 0;
+    if (!Number.isFinite(value) || Number.isNaN(value)) return 0;
     return value;
   };
 
-  // Calculate totals
+  // Safe division to prevent Infinity
+  const safeDivide = (numerator: number, denominator: number): number => {
+    const safeNum = sanitizeNumber(numerator);
+    const safeDen = sanitizeNumber(denominator);
+    if (safeDen === 0) return 0;
+    const result = safeNum / safeDen;
+    return sanitizeNumber(result);
+  };
+
+  // Calculate totals with robust error handling
   const lineItems = data.lineItems || [];
   const subtotal = lineItems.reduce((sum, item) => {
     const qty = sanitizeNumber(item.qty);
     const price = sanitizeNumber(item.pricePerUnit);
-    const itemTotal = qty * price;
-    return sum + sanitizeNumber(itemTotal);
+    const itemTotal = sanitizeNumber(qty * price);
+    const newSum = sanitizeNumber(sum + itemTotal);
+    return newSum;
   }, 0);
 
   const tax = sanitizeNumber(data.tax);
-  const taxAmount = sanitizeNumber((subtotal * tax) / 100);
+  const taxAmount = sanitizeNumber(safeDivide(subtotal * tax, 100));
   const grandTotal = sanitizeNumber(subtotal + taxAmount);
 
   // Get paginated line items

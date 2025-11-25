@@ -13,7 +13,15 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { useCountries } from "@/lib/hooks/useCountries";
 import type { QuoteFormValues } from "../../QuotePDFDocument/quoteFormSchema";
 import dayjs from "dayjs";
 
@@ -22,6 +30,8 @@ interface QuoteFormProps {
 }
 
 export default function QuoteForm({ form }: QuoteFormProps) {
+  const { data: countries = [], isLoading: isLoadingCountries } =
+    useCountries();
   const { fields, append, remove } = useFieldArray({
     control: form.control,
     name: "lineItems",
@@ -29,10 +39,19 @@ export default function QuoteForm({ form }: QuoteFormProps) {
 
   const lineItems = form.watch("lineItems");
 
+  // Helper to sanitize numbers and prevent Infinity
+  const sanitizeNumber = (value: number | null | undefined): number => {
+    if (value == null) return 0;
+    if (typeof value !== "number") return 0;
+    if (!Number.isFinite(value) || Number.isNaN(value)) return 0;
+    return value;
+  };
+
   const grandTotal = lineItems.reduce((sum, item) => {
-    const qty = item.qty ?? 0;
-    const price = item.pricePerUnit ?? 0;
-    return sum + qty * price;
+    const qty = sanitizeNumber(item.qty);
+    const price = sanitizeNumber(item.pricePerUnit);
+    const itemTotal = sanitizeNumber(qty * price);
+    return sanitizeNumber(sum + itemTotal);
   }, 0);
 
   const onSubmit = (data: QuoteFormValues) => {
@@ -117,7 +136,8 @@ export default function QuoteForm({ form }: QuoteFormProps) {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>
-                        Organization Name <span className="text-red-500">*</span>
+                        Organization Name{" "}
+                        <span className="text-red-500">*</span>
                       </FormLabel>
                       <FormControl>
                         <Input
@@ -252,15 +272,15 @@ export default function QuoteForm({ form }: QuoteFormProps) {
               {fields.map((field, index) => (
                 <div
                   key={field.id}
-                  className="grid grid-cols-12 gap-2 items-start"
+                  className="grid grid-cols-3 gap-2 items-start"
                 >
-                  <div className="col-span-2">
+                  <div>
                     <FormField
                       control={form.control}
                       name={`lineItems.${index}.type`}
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Type</FormLabel>
+                          <FormLabel>{index + 1}. Type</FormLabel>
                           <FormControl>
                             <Input placeholder="Type" {...field} />
                           </FormControl>
@@ -269,7 +289,7 @@ export default function QuoteForm({ form }: QuoteFormProps) {
                       )}
                     />
                   </div>
-                  <div className="col-span-3">
+                  <div>
                     <FormField
                       control={form.control}
                       name={`lineItems.${index}.description`}
@@ -287,25 +307,46 @@ export default function QuoteForm({ form }: QuoteFormProps) {
                       )}
                     />
                   </div>
-                  <div className="col-span-2">
+                  <div>
                     <FormField
                       control={form.control}
                       name={`lineItems.${index}.country`}
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>Country</FormLabel>
-                          <FormControl>
-                            <Input
-                              placeholder="e.g., US, IN"
-                              {...field}
-                            />
-                          </FormControl>
+                          <Select
+                            onValueChange={field.onChange}
+                            value={field.value || ""}
+                            disabled={isLoadingCountries}
+                          >
+                            <FormControl>
+                              <SelectTrigger className="w-full h-10">
+                                <SelectValue
+                                  placeholder={
+                                    isLoadingCountries
+                                      ? "Loading countries..."
+                                      : "Select country"
+                                  }
+                                />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              {countries.map((country) => (
+                                <SelectItem
+                                  key={country.code}
+                                  value={country.code}
+                                >
+                                  {country.name} ({country.code})
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
                           <FormMessage />
                         </FormItem>
                       )}
                     />
                   </div>
-                  <div className="col-span-1">
+                  <div>
                     <FormField
                       control={form.control}
                       name={`lineItems.${index}.qty`}
@@ -341,7 +382,7 @@ export default function QuoteForm({ form }: QuoteFormProps) {
                       )}
                     />
                   </div>
-                  <div className="col-span-2">
+                  <div>
                     <FormField
                       control={form.control}
                       name={`lineItems.${index}.pricePerUnit`}
@@ -377,7 +418,7 @@ export default function QuoteForm({ form }: QuoteFormProps) {
                       )}
                     />
                   </div>
-                  <div className="col-span-2 flex items-end gap-1">
+                  <div className="flex items-end gap-1">
                     {fields.length > 1 && (
                       <Button
                         type="button"

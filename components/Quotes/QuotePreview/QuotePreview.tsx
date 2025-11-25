@@ -218,7 +218,7 @@ export default function QuotePreview({ quote }: QuotePreviewProps) {
           </div>
 
           {/* Line Items Table */}
-          <div className="border-t border-b py-4">
+          <div className="py-4">
             <table className="w-full">
               <thead>
                 <tr className="border-b text-sm font-semibold">
@@ -236,7 +236,9 @@ export default function QuotePreview({ quote }: QuotePreviewProps) {
                     const qty = item.qty ?? 0;
                     const price = item.pricePerUnit ?? 0;
                     const itemTotal = qty * price;
-                    const itemKey = `${item.type}-${index}-${qty}-${price}-${item.country || ""}`;
+                    const itemKey = `${item.type}-${index}-${qty}-${price}-${
+                      item.country || ""
+                    }`;
                     return (
                       <tr key={itemKey} className="border-b text-sm">
                         <td className="py-3 text-muted-foreground">
