@@ -35,10 +35,15 @@ export function parseCSV(csvText: string): CSVDeviceRow[] {
     throw new Error("CSV file is empty");
   }
 
-  const lines = normalizedText.split("\n").map((line) => line.trim()).filter((line) => line.length > 0);
-  
+  const lines = normalizedText
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
+
   if (lines.length < 2) {
-    throw new Error("CSV file must contain at least a header row and one data row");
+    throw new Error(
+      "CSV file must contain at least a header row and one data row"
+    );
   }
 
   // Parse header with proper CSV parsing
@@ -89,7 +94,12 @@ export function parseCSV(csvText: string): CSVDeviceRow[] {
     try {
       values = parseCSVLine(line);
     } catch (error) {
-      skippedRows.push({ row: i + 1, reason: `Parse error: ${error instanceof Error ? error.message : "Unknown"}` });
+      skippedRows.push({
+        row: i + 1,
+        reason: `Parse error: ${
+          error instanceof Error ? error.message : "Unknown"
+        }`,
+      });
       continue;
     }
 
@@ -102,12 +112,30 @@ export function parseCSV(csvText: string): CSVDeviceRow[] {
     const trimmedValues = values.map((v) => v.trim());
 
     // Get values safely with fallback
-    const name = nameIndex >= 0 && nameIndex < trimmedValues.length ? trimmedValues[nameIndex] : "";
-    const brand = brandIndex >= 0 && brandIndex < trimmedValues.length ? trimmedValues[brandIndex] : "";
-    const hardwareType = hardwareTypeIndex >= 0 && hardwareTypeIndex < trimmedValues.length ? trimmedValues[hardwareTypeIndex] : "";
-    const platform = platformIndex >= 0 && platformIndex < trimmedValues.length ? trimmedValues[platformIndex] : "";
-    const companyName = companyNameIndex >= 0 && companyNameIndex < trimmedValues.length ? trimmedValues[companyNameIndex] : "";
-    const country = countryIndex >= 0 && countryIndex < trimmedValues.length ? trimmedValues[countryIndex].toUpperCase().trim() : "";
+    const name =
+      nameIndex >= 0 && nameIndex < trimmedValues.length
+        ? trimmedValues[nameIndex]
+        : "";
+    const brand =
+      brandIndex >= 0 && brandIndex < trimmedValues.length
+        ? trimmedValues[brandIndex]
+        : "";
+    const hardwareType =
+      hardwareTypeIndex >= 0 && hardwareTypeIndex < trimmedValues.length
+        ? trimmedValues[hardwareTypeIndex]
+        : "";
+    const platform =
+      platformIndex >= 0 && platformIndex < trimmedValues.length
+        ? trimmedValues[platformIndex]
+        : "";
+    const companyName =
+      companyNameIndex >= 0 && companyNameIndex < trimmedValues.length
+        ? trimmedValues[companyNameIndex]
+        : "";
+    const country =
+      countryIndex >= 0 && countryIndex < trimmedValues.length
+        ? trimmedValues[countryIndex].toUpperCase().trim()
+        : "";
 
     // Skip rows with missing required fields
     if (!name || !brand || !hardwareType || !platform || !companyName) {
@@ -117,7 +145,10 @@ export function parseCSV(csvText: string): CSVDeviceRow[] {
       if (!hardwareType) missingFields.push("hardwareType");
       if (!platform) missingFields.push("platform");
       if (!companyName) missingFields.push("companyName");
-      skippedRows.push({ row: i + 1, reason: `Missing required fields: ${missingFields.join(", ")}` });
+      skippedRows.push({
+        row: i + 1,
+        reason: `Missing required fields: ${missingFields.join(", ")}`,
+      });
       continue;
     }
 
@@ -125,14 +156,18 @@ export function parseCSV(csvText: string): CSVDeviceRow[] {
     if (country && !ALLOWED_COUNTRIES.includes(country as AllowedCountry)) {
       skippedRows.push({
         row: i + 1,
-        reason: `Invalid country code: ${country}. Allowed countries: ${ALLOWED_COUNTRIES.join(", ")}`,
+        reason: `Invalid country code: ${country}. Allowed countries: ${ALLOWED_COUNTRIES.join(
+          ", "
+        )}`,
       });
       continue;
     }
 
     // Parse delivery countries from country field (new format) or legacy deliveryCountries field
-    let deliveryCountries: Array<{ country: string; estimatedDays: string }> | undefined;
-    
+    let deliveryCountries:
+      | Array<{ country: string; estimatedDays: string }>
+      | undefined;
+
     if (country) {
       // New format: single country field, set default delivery time
       deliveryCountries = [
@@ -141,19 +176,28 @@ export function parseCSV(csvText: string): CSVDeviceRow[] {
           estimatedDays: DEFAULT_DELIVERY_TIME,
         },
       ];
-    } else if (deliveryCountriesIndex !== -1 && deliveryCountriesIndex < trimmedValues.length && trimmedValues[deliveryCountriesIndex]) {
+    } else if (
+      deliveryCountriesIndex !== -1 &&
+      deliveryCountriesIndex < trimmedValues.length &&
+      trimmedValues[deliveryCountriesIndex]
+    ) {
       // Legacy format: parse deliveryCountries string
       const countriesStr = trimmedValues[deliveryCountriesIndex];
       if (countriesStr) {
         deliveryCountries = parseDeliveryCountries(countriesStr);
         // Validate all countries in legacy format are allowed
         const invalidCountries = deliveryCountries.filter(
-          (dc) => !ALLOWED_COUNTRIES.includes(dc.country.toUpperCase() as AllowedCountry)
+          (dc) =>
+            !ALLOWED_COUNTRIES.includes(
+              dc.country.toUpperCase() as AllowedCountry
+            )
         );
         if (invalidCountries.length > 0) {
           skippedRows.push({
             row: i + 1,
-            reason: `Invalid country codes: ${invalidCountries.map((c) => c.country).join(", ")}. Allowed countries: ${ALLOWED_COUNTRIES.join(", ")}`,
+            reason: `Invalid country codes: ${invalidCountries
+              .map((c) => c.country)
+              .join(", ")}. Allowed countries: ${ALLOWED_COUNTRIES.join(", ")}`,
           });
           continue;
         }
@@ -179,21 +223,37 @@ export function parseCSV(csvText: string): CSVDeviceRow[] {
       hardwareType,
       platform,
       companyName,
-      country: country || deliveryCountries[0]?.country,
+      country: country || deliveryCountries?.[0]?.country,
       deliveryCountries,
     };
 
     // Add optional fields if present
-    if (displaySizeIndex >= 0 && displaySizeIndex < trimmedValues.length && trimmedValues[displaySizeIndex]) {
+    if (
+      displaySizeIndex >= 0 &&
+      displaySizeIndex < trimmedValues.length &&
+      trimmedValues[displaySizeIndex]
+    ) {
       device.displaySize = trimmedValues[displaySizeIndex];
     }
-    if (ramIndex >= 0 && ramIndex < trimmedValues.length && trimmedValues[ramIndex]) {
+    if (
+      ramIndex >= 0 &&
+      ramIndex < trimmedValues.length &&
+      trimmedValues[ramIndex]
+    ) {
       device.ram = trimmedValues[ramIndex];
     }
-    if (diskSpaceIndex >= 0 && diskSpaceIndex < trimmedValues.length && trimmedValues[diskSpaceIndex]) {
+    if (
+      diskSpaceIndex >= 0 &&
+      diskSpaceIndex < trimmedValues.length &&
+      trimmedValues[diskSpaceIndex]
+    ) {
       device.diskSpace = trimmedValues[diskSpaceIndex];
     }
-    if (processorIndex >= 0 && processorIndex < trimmedValues.length && trimmedValues[processorIndex]) {
+    if (
+      processorIndex >= 0 &&
+      processorIndex < trimmedValues.length &&
+      trimmedValues[processorIndex]
+    ) {
       device.processor = trimmedValues[processorIndex];
     }
 
@@ -201,9 +261,15 @@ export function parseCSV(csvText: string): CSVDeviceRow[] {
   }
 
   if (devices.length === 0) {
-    const skippedReasons = skippedRows.map((s) => `Row ${s.row}: ${s.reason}`).join("; ");
+    const skippedReasons = skippedRows
+      .map((s) => `Row ${s.row}: ${s.reason}`)
+      .join("; ");
     throw new Error(
-      `No valid device rows found in CSV. ${skippedRows.length > 0 ? `Skipped rows: ${skippedReasons}` : "Please check that all required fields are filled."}`
+      `No valid device rows found in CSV. ${
+        skippedRows.length > 0
+          ? `Skipped rows: ${skippedReasons}`
+          : "Please check that all required fields are filled."
+      }`
     );
   }
 
@@ -235,7 +301,12 @@ function parseCSVLine(line: string): string[] {
           // Escaped quote (double quote) - add one quote to value
           current += '"';
           i += 2; // Skip both quotes
-        } else if (nextChar === ',' || nextChar === null || nextChar === '\n' || nextChar === '\r') {
+        } else if (
+          nextChar === "," ||
+          nextChar === null ||
+          nextChar === "\n" ||
+          nextChar === "\r"
+        ) {
           // End of quoted field
           inQuotes = false;
           i++; // Skip the closing quote
@@ -246,7 +317,7 @@ function parseCSVLine(line: string): string[] {
         }
       } else {
         // We're not inside quotes
-        if (prevChar === null || prevChar === ',') {
+        if (prevChar === null || prevChar === ",") {
           // Start of quoted field
           inQuotes = true;
           i++; // Skip the opening quote
@@ -256,7 +327,7 @@ function parseCSVLine(line: string): string[] {
           i++;
         }
       }
-    } else if (char === ',' && !inQuotes) {
+    } else if (char === "," && !inQuotes) {
       // End of field (comma outside quotes)
       values.push(current);
       current = "";
@@ -300,4 +371,3 @@ function parseDeliveryCountries(
 
   return countries;
 }
-
