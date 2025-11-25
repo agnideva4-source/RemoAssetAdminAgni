@@ -25,24 +25,24 @@ export function useCountries() {
     queryFn: async (): Promise<Country[]> => {
       try {
         // First try to fetch from backend API
-        const response = await apiClient.get<CountriesResponse>("/settings/countries");
-        
+        const response = await apiClient.get<CountriesResponse>(
+          "/settings/countries"
+        );
+
         if (response.data.success !== false) {
           // API returns array directly or wrapped in data property
           const countries = Array.isArray(response.data)
             ? response.data
             : response.data.data || [];
-          
+
           if (countries.length > 0) {
             return countries;
           }
         }
       } catch (error) {
-        // If backend endpoint doesn't exist, fall back to public API
-        console.warn("Backend countries endpoint not available, using public API");
+        console.error("Error fetching countries:", error);
       }
 
-      // Fallback to REST Countries API
       const publicApiResponse = await fetch(
         "https://restcountries.com/v3.1/all?fields=name,cca2"
       );
@@ -52,7 +52,7 @@ export function useCountries() {
       }
 
       const publicApiData = await publicApiResponse.json();
-      
+
       // Transform REST Countries API response to our format
       const countries: Country[] = publicApiData
         .map((country: { name: { common: string }; cca2: string }) => ({
@@ -73,4 +73,3 @@ export function useCountries() {
     },
   });
 }
-
