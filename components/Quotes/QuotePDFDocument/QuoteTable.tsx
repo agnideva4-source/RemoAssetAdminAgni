@@ -19,21 +19,32 @@ export default function QuoteTable({
   // Helper function to sanitize numbers (convert Infinity/NaN to 0)
   const sanitizeNumber = (value: number | null | undefined): number => {
     if (value == null) return 0;
-    if (!Number.isFinite(value)) return 0;
+    if (typeof value !== "number") return 0;
+    if (!Number.isFinite(value) || Number.isNaN(value)) return 0;
     return value;
   };
 
-  // Calculate totals
+  // Safe division to prevent Infinity
+  const safeDivide = (numerator: number, denominator: number): number => {
+    const safeNum = sanitizeNumber(numerator);
+    const safeDen = sanitizeNumber(denominator);
+    if (safeDen === 0) return 0;
+    const result = safeNum / safeDen;
+    return sanitizeNumber(result);
+  };
+
+  // Calculate totals with robust error handling
   const lineItems = data.lineItems || [];
   const subtotal = lineItems.reduce((sum, item) => {
     const qty = sanitizeNumber(item.qty);
     const price = sanitizeNumber(item.pricePerUnit);
-    const itemTotal = qty * price;
-    return sum + sanitizeNumber(itemTotal);
+    const itemTotal = sanitizeNumber(qty * price);
+    const newSum = sanitizeNumber(sum + itemTotal);
+    return newSum;
   }, 0);
 
   const tax = sanitizeNumber(data.tax);
-  const taxAmount = sanitizeNumber((subtotal * tax) / 100);
+  const taxAmount = sanitizeNumber(safeDivide(subtotal * tax, 100));
   const grandTotal = sanitizeNumber(subtotal + taxAmount);
 
   // Get paginated line items
@@ -127,6 +138,7 @@ export default function QuoteTable({
           <View style={quoteStyles.tableHeader}>
             <Text style={quoteStyles.colSNo}>S.No</Text>
             <Text style={quoteStyles.colDescription}>Item Description</Text>
+            <Text style={quoteStyles.colCountry}>Country</Text>
             <Text style={quoteStyles.colQty}>Qty</Text>
             <Text style={quoteStyles.colPrice}>Unit Price</Text>
             <Text style={quoteStyles.colTotal}>Total</Text>
@@ -139,7 +151,7 @@ export default function QuoteTable({
               const serialNumber = startIndex + relativeIndex + 1;
               const itemKey = `${item.type}-${
                 startIndex + relativeIndex
-              }-${qty}-${price}`;
+              }-${qty}-${price}-${item.country || ""}`;
               return (
                 <View key={itemKey} style={quoteStyles.tableRow}>
                   <Text style={quoteStyles.colSNo}>{serialNumber}</Text>
@@ -153,6 +165,9 @@ export default function QuoteTable({
                       </Text>
                     )}
                   </View>
+                  <Text style={quoteStyles.colCountry}>
+                    {item.country || "-"}
+                  </Text>
                   <Text style={quoteStyles.colQty}>{qty}</Text>
                   <Text style={quoteStyles.colPrice}>
                     {formatCurrency(price)}

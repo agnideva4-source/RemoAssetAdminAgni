@@ -218,12 +218,13 @@ export default function QuotePreview({ quote }: QuotePreviewProps) {
           </div>
 
           {/* Line Items Table */}
-          <div className="border-t border-b py-4">
+          <div className="py-4">
             <table className="w-full">
               <thead>
                 <tr className="border-b text-sm font-semibold">
                   <th className="text-left py-2 w-12">S.No</th>
                   <th className="text-left py-2">Item Description</th>
+                  <th className="text-center py-2">Country</th>
                   <th className="text-right py-2">Qty</th>
                   <th className="text-right py-2">Unit Price</th>
                   <th className="text-right py-2">Total</th>
@@ -235,7 +236,9 @@ export default function QuotePreview({ quote }: QuotePreviewProps) {
                     const qty = item.qty ?? 0;
                     const price = item.pricePerUnit ?? 0;
                     const itemTotal = qty * price;
-                    const itemKey = `${item.type}-${index}-${qty}-${price}`;
+                    const itemKey = `${item.type}-${index}-${qty}-${price}-${
+                      item.country || ""
+                    }`;
                     return (
                       <tr key={itemKey} className="border-b text-sm">
                         <td className="py-3 text-muted-foreground">
@@ -251,6 +254,9 @@ export default function QuotePreview({ quote }: QuotePreviewProps) {
                             )}
                           </div>
                         </td>
+                        <td className="text-center py-3">
+                          {item.country || "-"}
+                        </td>
                         <td className="text-right py-3">{qty}</td>
                         <td className="text-right py-3">
                           {formatCurrency(price)}
@@ -264,7 +270,7 @@ export default function QuotePreview({ quote }: QuotePreviewProps) {
                 ) : (
                   <tr>
                     <td
-                      colSpan={5}
+                      colSpan={6}
                       className="py-8 text-center text-muted-foreground"
                     >
                       No items added.

@@ -168,14 +168,13 @@ export default function BulkUploadDialog({
           if (!device.companyName) {
             validationErrors.push(`Row ${index + 2}: Company name is required`);
           }
+          // Country validation is handled in CSV parser, but ensure deliveryCountries is set
           if (
             !device.deliveryCountries ||
             device.deliveryCountries.length === 0
           ) {
             validationErrors.push(
-              `Row ${
-                index + 2
-              }: At least one delivery country is required for rental devices`
+              `Row ${index + 2}: Country information is missing or invalid`
             );
           }
         });
@@ -297,11 +296,13 @@ export default function BulkUploadDialog({
   };
 
   const handleDownloadSample = () => {
-    // Create sample CSV content without image column
-    const sampleCSV = `name,brand,displaySize,ram,diskSpace,processor,hardwareType,platform,companyName,deliveryCountries
-MacBook Pro 16",Apple,16",16GB,512GB,Apple M2 Pro,MacBook,apple,apple,"IN:2-3 days,US:2-3 days,GB:3-4 days"
-MacBook Air M2,Apple,13.6",8GB,256GB,Apple M2,MacBook,apple,apple,"CA:2-3 days,AU:4-5 days,DE:3-4 days"
-iMac 24",Apple,24",8GB,256GB,Apple M1,iMac,apple,apple,"FR:3-4 days,JP:4-5 days,SG:4-5 days"`;
+    // Create sample CSV content with country field
+    // Allowed countries: IN (India), ES (Spain), SG (Singapore), AE (Dubai/UAE), US (USA), CA (Canada)
+    // Default delivery time: 10-14 days for all countries
+    const sampleCSV = `name,brand,displaySize,ram,diskSpace,processor,hardwareType,platform,companyName,country
+MacBook Pro 16",Apple,16",16GB,512GB,Apple M2 Pro,MacBook,apple,apple,IN
+MacBook Air M2,Apple,13.6",8GB,256GB,Apple M2,MacBook,apple,apple,US
+iMac 24",Apple,24",8GB,256GB,Apple M1,iMac,apple,apple,SG`;
 
     const blob = new Blob([sampleCSV], { type: "text/csv" });
     const url = window.URL.createObjectURL(blob);
@@ -433,6 +434,10 @@ iMac 24",Apple,24",8GB,256GB,Apple M1,iMac,apple,apple,"FR:3-4 days,JP:4-5 days,
       toast.success("All devices uploaded successfully!", {
         description: `${successCount} device(s) have been added to inventory.`,
       });
+      // Automatically close the dialog after showing success message
+      setTimeout(() => {
+        handleClose();
+      }, 1500); // Wait 1.5 seconds to show the success message before closing
     } else {
       toast.warning("Upload completed with errors", {
         description: `${successCount} succeeded, ${failureCount} failed.`,
@@ -472,7 +477,8 @@ iMac 24",Apple,24",8GB,256GB,Apple M1,iMac,apple,apple,"FR:3-4 days,JP:4-5 days,
           </div>
           <DialogDescription>
             Upload multiple rental devices at once using a CSV file. Add images
-            for each device before uploading.
+            for each device before uploading. Country field is required (allowed: IN, ES, SG, AE, US, CA). 
+            Default delivery time is 10-14 days for all countries.
           </DialogDescription>
         </DialogHeader>
 
@@ -489,6 +495,8 @@ iMac 24",Apple,24",8GB,256GB,Apple M1,iMac,apple,apple,"FR:3-4 days,JP:4-5 days,
                   <p className="text-sm text-blue-700 mb-3">
                     Download our sample CSV file to see the correct format.
                     Note: Images are added separately after uploading the CSV.
+                    Country field is required (allowed: IN, ES, SG, AE, US, CA). 
+                    Default delivery time is 10-14 days for all countries.
                   </p>
                   <Button
                     type="button"
