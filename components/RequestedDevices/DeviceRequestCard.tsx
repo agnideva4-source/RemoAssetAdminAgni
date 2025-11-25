@@ -177,7 +177,7 @@ export default function DeviceRequestCard({
             {/* Device Information */}
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-1">
-                <h3 className="font-bold text-lg group-hover:text-primary transition-colors duration-200 truncate">
+                <h3 className="font-bold text-lg group-hover:text-primary transition-colors duration-200">
                   {deviceInfo.title}
                 </h3>
                 {request.custom && (

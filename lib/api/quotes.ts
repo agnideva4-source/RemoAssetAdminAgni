@@ -23,6 +23,7 @@ export interface Quote {
   lineItems: Array<{
     type: string;
     description?: string;
+    country?: string;
     qty?: number | null;
     pricePerUnit?: number | null;
   }>;
@@ -59,6 +60,7 @@ export interface SaveQuotePayload {
   lineItems: Array<{
     type: string;
     description?: string;
+    country?: string;
     qty?: number | null;
     pricePerUnit?: number | null;
   }>;
@@ -114,18 +116,21 @@ export const saveQuote = async (
 
   // Prepare payload
   const payload: SaveQuotePayload = {
-    clientName: data.clientName,
+    clientName: data.clientName || "",
     emailAddress: data.emailAddress,
-    address: data.address,
-    cityState: data.cityState,
-    organizationName: data.organizationName,
-    contactNumber: data.contactNumber,
-    country: data.country,
-    quoteValidity: data.quoteValidity,
-    quoteDate: new Date(data.quoteDate).toISOString(),
-    lineItems: data.lineItems.map((item) => ({
-      type: item.type,
+    address: data.address || "",
+    cityState: data.cityState || "",
+    organizationName: data.organizationName || "",
+    contactNumber: data.contactNumber || "",
+    country: data.country || "",
+    quoteValidity: data.quoteValidity || "",
+    quoteDate: data.quoteDate
+      ? new Date(data.quoteDate).toISOString()
+      : undefined,
+    lineItems: (data.lineItems || []).map((item) => ({
+      type: item.type || "",
       description: item.description,
+      country: item.country,
       qty: item.qty ?? null,
       pricePerUnit: item.pricePerUnit ?? null,
     })),
@@ -174,18 +179,21 @@ export const updateQuote = async (
 
   // Prepare payload
   const payload: SaveQuotePayload = {
-    clientName: data.clientName,
+    clientName: data.clientName || "",
     emailAddress: data.emailAddress,
-    address: data.address,
-    cityState: data.cityState,
-    organizationName: data.organizationName,
-    contactNumber: data.contactNumber,
-    country: data.country,
-    quoteValidity: data.quoteValidity,
-    quoteDate: new Date(data.quoteDate).toISOString(),
-    lineItems: data.lineItems.map((item) => ({
-      type: item.type,
+    address: data.address || "",
+    cityState: data.cityState || "",
+    organizationName: data.organizationName || "",
+    contactNumber: data.contactNumber || "",
+    country: data.country || "",
+    quoteValidity: data.quoteValidity || "",
+    quoteDate: data.quoteDate
+      ? new Date(data.quoteDate).toISOString()
+      : undefined,
+    lineItems: (data.lineItems || []).map((item) => ({
+      type: item.type || "",
       description: item.description,
+      country: item.country,
       qty: item.qty ?? null,
       pricePerUnit: item.pricePerUnit ?? null,
     })),
@@ -252,7 +260,10 @@ export const fetchQuoteById = async (id: string): Promise<Quote> => {
  */
 export const fetchQuoteByIdServer = async (
   id: string,
-  cookies?: { getAll: () => Array<{ name: string; value: string }>; get: (name: string) => { value: string } | undefined }
+  cookies?: {
+    getAll: () => Array<{ name: string; value: string }>;
+    get: (name: string) => { value: string } | undefined;
+  }
 ): Promise<Quote> => {
   const API_BASE_URL =
     process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000/api";
@@ -337,15 +348,19 @@ export const fetchQuoteByIdServer = async (
     }
 
     throw new Error("Failed to fetch quote");
-  } catch (error: any) {
+  } catch (error: unknown) {
     // Log detailed error information for debugging
+    const axiosError = error as {
+      message?: string;
+      response?: { status?: number; statusText?: string; data?: unknown };
+    };
     console.error("API Error fetching quote:", {
       id,
       url,
-      status: error?.response?.status,
-      statusText: error?.response?.statusText,
-      data: error?.response?.data,
-      message: error?.message,
+      status: axiosError?.response?.status,
+      statusText: axiosError?.response?.statusText,
+      data: axiosError?.response?.data,
+      message: axiosError?.message,
       hasAuthToken: !!authToken,
       authTokenLength: authToken?.length || 0,
     });

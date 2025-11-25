@@ -16,6 +16,19 @@ export interface Invoice {
     quantity: number;
     amount: number;
     total: number;
+    // Device details (optional for backward compatibility)
+    brand?: string;
+    processor?: string;
+    ram?: string;
+    storage?: string;
+    screenSize?: string;
+    displaySize?: string;
+    diskSpace?: string;
+    image?: string;
+    description?: string;
+    modelName?: string;
+    category?: string;
+    employeeId?: string;
   }>;
   subtotal: number;
   vat: number;
@@ -152,15 +165,16 @@ export const fetchInvoiceByIdServer = async (
     });
 
     return response.data;
-  } catch (error: any) {
+  } catch (error: unknown) {
     // Log detailed error information for debugging
+    const axiosError = error as { message?: string; response?: { status?: number; statusText?: string; data?: unknown } };
     console.error("API Error fetching invoice:", {
       id,
       url,
-      status: error?.response?.status,
-      statusText: error?.response?.statusText,
-      data: error?.response?.data,
-      message: error?.message,
+      status: axiosError?.response?.status,
+      statusText: axiosError?.response?.statusText,
+      data: axiosError?.response?.data,
+      message: axiosError?.message,
       hasAuthToken: !!authToken,
       authTokenLength: authToken?.length || 0,
     });

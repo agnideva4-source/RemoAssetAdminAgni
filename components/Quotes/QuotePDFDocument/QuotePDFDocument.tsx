@@ -14,12 +14,27 @@ interface QuotePDFDocumentProps {
 
 // Helper function to sanitize numbers (convert Infinity/NaN to 0)
 const sanitizeNumber = (value: unknown): number => {
-  if (typeof value !== "number") return 0;
+  // Handle null/undefined
   if (value == null) return 0;
-  if (!Number.isFinite(value)) {
+  
+  // Handle non-number types - try to convert
+  if (typeof value !== "number") {
+    if (typeof value === "string") {
+      const parsed = Number.parseFloat(value);
+      if (Number.isNaN(parsed) || !Number.isFinite(parsed)) {
+        return 0;
+      }
+      return parsed;
+    }
+    return 0;
+  }
+  
+  // Handle Infinity and NaN
+  if (!Number.isFinite(value) || Number.isNaN(value)) {
     console.warn("Found non-finite number, sanitizing to 0:", value);
     return 0;
   }
+  
   return value;
 };
 
@@ -31,14 +46,33 @@ const sanitizeObject = (obj: unknown): unknown => {
     return sanitizeNumber(obj);
   }
 
+  if (typeof obj === "string") {
+    // Try to parse string numbers and sanitize them
+    const parsed = Number.parseFloat(obj);
+    if (!Number.isNaN(parsed) && Number.isFinite(parsed)) {
+      return parsed;
+    }
+    return obj;
+  }
+
   if (Array.isArray(obj)) {
     return obj.map(sanitizeObject);
   }
 
   if (typeof obj === "object") {
+    // Handle Date objects
+    if (obj instanceof Date) {
+      return obj;
+    }
+
     const sanitized: Record<string, unknown> = {};
     for (const [key, value] of Object.entries(obj)) {
-      sanitized[key] = sanitizeObject(value);
+      // Skip style objects to avoid modifying react-pdf styles
+      if (key === "style" || key === "styles") {
+        sanitized[key] = value;
+      } else {
+        sanitized[key] = sanitizeObject(value);
+      }
     }
     return sanitized;
   }
@@ -52,6 +86,10 @@ const sanitizeData = (data: QuoteFormValues): QuoteFormValues => {
   const explicitlySanitized: QuoteFormValues = {
     ...data,
     tax: sanitizeNumber(data.tax),
+    monthlyRental: sanitizeNumber(data.monthlyRental),
+    oneTimeSetup: sanitizeNumber(data.oneTimeSetup),
+    securityMDM: sanitizeNumber(data.securityMDM),
+    totalProposalValue: sanitizeNumber(data.totalProposalValue),
     lineItems: (data.lineItems || []).map((item) => ({
       ...item,
       qty: sanitizeNumber(item.qty),

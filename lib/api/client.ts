@@ -150,7 +150,7 @@ apiClient.interceptors.request.use(
             const tokenParts = token.split(".");
             if (tokenParts.length === 3) {
               const payload = JSON.parse(atob(tokenParts[1]));
-              const tokenUse = payload.token_use;
+              const _tokenUse = payload.token_use;
               const groups = payload["cognito:groups"] || [];
               const role = payload.role || payload["custom:role"];
               const roles = Array.isArray(groups)

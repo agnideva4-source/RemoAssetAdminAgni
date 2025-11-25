@@ -3,8 +3,9 @@ import { z } from "zod";
 
 // Zod schema for form validation
 const lineItemSchema = z.object({
-  type: z.string().min(1, "Type is required"),
+  type: z.string().optional(),
   description: z.string().optional(),
+  country: z.string().optional(),
   qty: z
     .union([
       z.number().nonnegative("Quantity must be non-negative"),
@@ -23,17 +24,17 @@ const lineItemSchema = z.object({
 
 export const quoteFormSchema = z.object({
   // Client Details
-  clientName: z.string().min(1, "Client name is required"),
+  clientName: z.string().optional(),
   emailAddress: z.string().email("Invalid email address"),
-  address: z.string().min(1, "Address is required"),
-  cityState: z.string().min(1, "City/State is required"),
+  address: z.string().optional(),
+  cityState: z.string().optional(),
   organizationName: z.string().min(1, "Organization name is required"),
-  contactNumber: z.string().min(1, "Contact number is required"),
-  country: z.string().min(1, "Country is required"),
+  contactNumber: z.string().optional(),
+  country: z.string().optional(),
 
   // Quote Details
-  quoteDate: z.string().min(1, "Quote date is required"),
-  quoteValidity: z.string().min(1, "Quote validity is required"),
+  quoteDate: z.string().optional(),
+  quoteValidity: z.string().optional(),
   tax: z
     .union([
       z.number().nonnegative("Tax must be non-negative"),
@@ -45,7 +46,8 @@ export const quoteFormSchema = z.object({
   // Line Items
   lineItems: z
     .array(lineItemSchema)
-    .min(1, "At least one line item is required"),
+    .optional()
+    .default([]),
 
   // Description/Notes
   description: z.string().optional(),

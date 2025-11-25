@@ -6,6 +6,15 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
+import {
   Table,
   TableBody,
   TableCell,
@@ -16,6 +25,7 @@ import {
 import type { Device } from "@/lib/interface/devices";
 import { Eye, Search } from "lucide-react";
 import type { Dispatch, SetStateAction } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { MdDevicesFold } from "react-icons/md";
 import AddDeviceDropdown from "./AddDeviceDropdown";
 
@@ -32,6 +42,8 @@ interface DevicesTableProps {
   setIsDropdownOpen?: (open: boolean) => void;
 }
 
+const ITEMS_PER_PAGE = 10;
+
 export default function DevicesTable({
   searchTerm,
   setSearchTerm,
@@ -44,12 +56,85 @@ export default function DevicesTable({
   isDropdownOpen = false,
   setIsDropdownOpen,
 }: DevicesTableProps) {
+  const [currentPage, setCurrentPage] = useState(1);
+  const prevSearchTermRef = useRef(searchTerm);
+
+  // Reset to page 1 when search term changes
+  useEffect(() => {
+    if (prevSearchTermRef.current !== searchTerm) {
+      prevSearchTermRef.current = searchTerm;
+      setCurrentPage(1);
+    }
+  });
+
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString("en-GB", {
       day: "2-digit",
       month: "short",
       year: "numeric",
     });
+  };
+
+  // Calculate pagination
+  const totalPages = Math.ceil(filteredDevices.length / ITEMS_PER_PAGE);
+  const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+  const endIndex = startIndex + ITEMS_PER_PAGE;
+  const paginatedDevices = useMemo(
+    () => filteredDevices.slice(startIndex, endIndex),
+    [filteredDevices, startIndex, endIndex]
+  );
+
+  // Generate page numbers to display
+  const getPageNumbers = () => {
+    const pages: Array<{
+      type: "page" | "ellipsis";
+      value: number;
+      key: string;
+    }> = [];
+    const maxVisiblePages = 5;
+
+    if (totalPages <= maxVisiblePages) {
+      // Show all pages if total pages is less than max visible
+      for (let i = 1; i <= totalPages; i++) {
+        pages.push({ type: "page", value: i, key: `page-${i}` });
+      }
+    } else {
+      // Always show first page
+      pages.push({ type: "page", value: 1, key: "page-1" });
+
+      if (currentPage <= 3) {
+        // Near the start
+        for (let i = 2; i <= 4; i++) {
+          pages.push({ type: "page", value: i, key: `page-${i}` });
+        }
+        pages.push({ type: "ellipsis", value: 0, key: "ellipsis-start" });
+        pages.push({
+          type: "page",
+          value: totalPages,
+          key: `page-${totalPages}`,
+        });
+      } else if (currentPage >= totalPages - 2) {
+        // Near the end
+        pages.push({ type: "ellipsis", value: 0, key: "ellipsis-start" });
+        for (let i = totalPages - 3; i <= totalPages; i++) {
+          pages.push({ type: "page", value: i, key: `page-${i}` });
+        }
+      } else {
+        // In the middle
+        pages.push({ type: "ellipsis", value: 0, key: "ellipsis-start" });
+        for (let i = currentPage - 1; i <= currentPage + 1; i++) {
+          pages.push({ type: "page", value: i, key: `page-${i}` });
+        }
+        pages.push({ type: "ellipsis", value: 0, key: "ellipsis-end" });
+        pages.push({
+          type: "page",
+          value: totalPages,
+          key: `page-${totalPages}`,
+        });
+      }
+    }
+
+    return pages;
   };
 
   if (isLoading) {
@@ -92,8 +177,16 @@ export default function DevicesTable({
             />
           </div>
           <div className="text-sm text-muted-foreground">
-            {filteredDevices.length}{" "}
-            {filteredDevices.length === 1 ? "device" : "devices"}
+            {filteredDevices.length === 0
+              ? "No devices"
+              : totalPages > 1
+              ? `Showing ${startIndex + 1}-${Math.min(
+                  endIndex,
+                  filteredDevices.length
+                )} of ${filteredDevices.length} devices`
+              : `${filteredDevices.length} ${
+                  filteredDevices.length === 1 ? "device" : "devices"
+                }`}
           </div>
         </div>
       )}
@@ -139,7 +232,7 @@ export default function DevicesTable({
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredDevices.map((device) => (
+                  {paginatedDevices.map((device) => (
                     <TableRow key={device.id}>
                       <TableCell className="p-4 max-w-[150px]">
                         <div
@@ -217,7 +310,65 @@ export default function DevicesTable({
             </div>
           </CardContent>
         </Card>
-      ) : (
+      ) : null}
+
+      {/* Pagination */}
+      {hasFilteredResults && totalPages > 1 && (
+        <Pagination>
+          <PaginationContent>
+            <PaginationItem>
+              <PaginationPrevious
+                onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
+                disabled={currentPage === 1}
+                className={
+                  currentPage === 1
+                    ? "pointer-events-none opacity-50"
+                    : "cursor-pointer"
+                }
+              />
+            </PaginationItem>
+
+            {getPageNumbers().map((page) => {
+              if (page.type === "ellipsis") {
+                return (
+                  <PaginationItem key={page.key}>
+                    <PaginationEllipsis />
+                  </PaginationItem>
+                );
+              }
+
+              return (
+                <PaginationItem key={page.key}>
+                  <PaginationLink
+                    onClick={() => setCurrentPage(page.value)}
+                    isActive={currentPage === page.value}
+                    className="cursor-pointer"
+                  >
+                    {page.value}
+                  </PaginationLink>
+                </PaginationItem>
+              );
+            })}
+
+            <PaginationItem>
+              <PaginationNext
+                onClick={() =>
+                  setCurrentPage((prev) => Math.min(totalPages, prev + 1))
+                }
+                disabled={currentPage === totalPages}
+                className={
+                  currentPage === totalPages
+                    ? "pointer-events-none opacity-50"
+                    : "cursor-pointer"
+                }
+              />
+            </PaginationItem>
+          </PaginationContent>
+        </Pagination>
+      )}
+
+      {/* Empty State */}
+      {!hasFilteredResults && (
         <Card className="bg-white rounded-lg">
           <CardContent className="py-16">
             <div className="flex flex-col items-center justify-center text-center space-y-4">
