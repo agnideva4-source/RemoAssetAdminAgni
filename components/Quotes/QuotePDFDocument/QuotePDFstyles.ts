@@ -173,22 +173,26 @@ export const quoteStyles = StyleSheet.create({
     paddingVertical: 8,
   },
   colSNo: {
-    width: "8%",
+    width: "6%",
     textAlign: "center",
   },
   colDescription: {
-    width: "37%",
+    width: "30%",
+  },
+  colCountry: {
+    width: "12%",
+    textAlign: "center",
   },
   colQty: {
-    width: "15%",
+    width: "10%",
     textAlign: "right",
   },
   colPrice: {
-    width: "20%",
+    width: "18%",
     textAlign: "right",
   },
   colTotal: {
-    width: "20%",
+    width: "18%",
     textAlign: "right",
   },
   itemType: {

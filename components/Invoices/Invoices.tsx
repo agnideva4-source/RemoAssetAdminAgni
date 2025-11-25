@@ -299,7 +299,7 @@ export default function Invoices() {
                               className="text-green-600 hover:text-green-700 hover:bg-green-50"
                             >
                               <CheckCircle2 className="h-4 w-4 mr-1" />
-                              Mark as Paid
+                              Paid
                             </Button>
                             <Button
                               size="sm"
@@ -309,7 +309,7 @@ export default function Invoices() {
                               className="text-red-600 hover:text-red-700 hover:bg-red-50"
                             >
                               <XCircle className="h-4 w-4 mr-1" />
-                              Mark as Unpaid
+                              Unpaid
                             </Button>
                           </>
                         )}

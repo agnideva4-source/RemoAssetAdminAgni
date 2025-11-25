@@ -43,6 +43,7 @@ const quoteToFormValues = (quote: Quote): QuoteFormValues => {
         ? quote.lineItems.map((item) => ({
             type: item.type || "",
             description: item.description || "",
+            country: item.country || "",
             qty: item.qty ?? undefined,
             pricePerUnit: item.pricePerUnit ?? undefined,
           }))
@@ -50,6 +51,7 @@ const quoteToFormValues = (quote: Quote): QuoteFormValues => {
             {
               type: "",
               description: "",
+              country: "",
               qty: undefined,
               pricePerUnit: undefined,
             },
@@ -94,6 +96,7 @@ export default function CreateQuotes({ quoteId }: CreateQuotesProps = {}) {
         {
           type: "",
           description: "",
+          country: "",
           qty: undefined,
           pricePerUnit: undefined,
         },

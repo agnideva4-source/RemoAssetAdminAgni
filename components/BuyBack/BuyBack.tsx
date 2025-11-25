@@ -1,17 +1,5 @@
 "use client";
 
-import {
-  AlertCircle,
-  Building2,
-  DollarSign,
-  FileText,
-  Filter,
-  RefreshCw,
-  Search,
-  TrendingUp,
-  Users,
-} from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -33,6 +21,17 @@ import {
 } from "@/lib/hooks/useBuyback";
 import { useOrganizations } from "@/lib/hooks/useOrganizations";
 import type { BuybackRequestWithOrg } from "@/lib/interface/buyback";
+import {
+  Building2,
+  DollarSign,
+  FileText,
+  Filter,
+  RefreshCw,
+  Search,
+  TrendingUp,
+  Users
+} from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import BuybackOrganizationCard from "./BuybackOrganizationCard";
 import BuybackQuoteModal from "./BuybackQuoteModal";
 import BuybackRequestCard from "./BuybackRequestCard";
@@ -540,7 +539,7 @@ export default function BuyBack() {
         <>
           {viewMode === "organizations" &&
             filteredOrganizations.length === 0 && (
-              <Alert className="flex flex-col justify-center items-center py-8">
+              <Alert className="flex flex-col justify-center items-center py-8 w-full bg-white">
                 <AlertDescription>
                   <div className="text-center space-y-4">
                     <div className="w-16 h-16 mx-auto rounded-full bg-primary/10 flex items-center justify-center">
@@ -571,8 +570,7 @@ export default function BuyBack() {
             )}
 
           {viewMode === "requests" && filteredRequests.length === 0 && (
-            <Alert className="border-0 shadow-lg bg-transparent">
-              <AlertCircle className="h-4 w-4" />
+            <Alert className="border-0 shadow-lg bg-transparent flex justify-center items-center w-full">
               <AlertDescription>
                 <div className="text-center space-y-4">
                   <div className="w-16 h-16 mx-auto rounded-full bg-primary/10 flex items-center justify-center">

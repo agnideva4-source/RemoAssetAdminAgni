@@ -218,6 +218,7 @@ export default function QuoteInvoice({
             <tr className="border-b text-sm font-semibold">
               <th className="text-left py-2 w-12">S.No</th>
               <th className="text-left py-2">Item Description</th>
+              <th className="text-center py-2">Country</th>
               <th className="text-right py-2">Qty</th>
               <th className="text-right py-2">Unit Price</th>
               <th className="text-right py-2">Total</th>
@@ -233,7 +234,7 @@ export default function QuoteInvoice({
                 // Create a unique key from item properties
                 const itemKey = `${item.type}-${index}-${item.qty ?? "null"}-${
                   item.pricePerUnit ?? "null"
-                }`;
+                }-${item.country || ""}`;
 
                 return (
                   <tr
@@ -251,6 +252,9 @@ export default function QuoteInvoice({
                         )}
                       </div>
                     </td>
+                    <td className="text-center py-3">
+                      {item.country || "-"}
+                    </td>
                     <td className="text-right py-3">{qty}</td>
                     <td className="text-right py-3">{formatCurrency(price)}</td>
                     <td className="text-right py-3 font-medium">
@@ -262,7 +266,7 @@ export default function QuoteInvoice({
             ) : (
               <tr>
                 <td
-                  colSpan={5}
+                  colSpan={6}
                   className="py-8 text-center text-muted-foreground"
                 >
                   No items added.
