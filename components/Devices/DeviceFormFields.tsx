@@ -158,7 +158,7 @@ export default function DeviceFormFields({
                 // Prevent multiple decimal points
                 const parts = value.split(".");
                 const formatted = parts.length > 2 
-                  ? parts[0] + "." + parts.slice(1).join("")
+                  ? `${parts[0]}.${parts.slice(1).join("")}`
                   : value;
                 onFieldChange("price", formatted);
               }}

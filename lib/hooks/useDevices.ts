@@ -81,6 +81,12 @@ export interface CreateDeviceResponse {
   message?: string;
 }
 
+export interface UpdateDeviceResponse {
+  success: boolean;
+  data: Device;
+  message?: string;
+}
+
 // Hook to create a new device
 export function useCreateDevice() {
   const queryClient = useQueryClient();
@@ -150,9 +156,9 @@ export function useUpdateDevice() {
 export function useDisableDevice() {
   const queryClient = useQueryClient();
 
-  return useMutation<any, Error, string>({
+  return useMutation<UpdateDeviceResponse, Error, string>({
     mutationFn: async (id: string) => {
-      const response = await apiClient.patch(
+      const response = await apiClient.patch<UpdateDeviceResponse>(
         `/devices/${id}`,
         { status: "disabled" }
       );
@@ -160,7 +166,7 @@ export function useDisableDevice() {
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: deviceKeys.lists() });
-      const deviceName = data?.data?.name || data?.name || "Device";
+      const deviceName = data?.data?.name || "Device";
       toast.success("Device disabled successfully!", {
         description: `${deviceName} is now hidden from DaaS.`,
       });
@@ -181,9 +187,9 @@ export function useDisableDevice() {
 export function useEnableDevice() {
   const queryClient = useQueryClient();
 
-  return useMutation<any, Error, string>({
+  return useMutation<UpdateDeviceResponse, Error, string>({
     mutationFn: async (id: string) => {
-      const response = await apiClient.patch(
+      const response = await apiClient.patch<UpdateDeviceResponse>(
         `/devices/${id}`,
         { status: "rental" }
       );
@@ -191,7 +197,7 @@ export function useEnableDevice() {
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: deviceKeys.lists() });
-      const deviceName = data?.data?.name || data?.name || "Device";
+      const deviceName = data?.data?.name || "Device";
       toast.success("Device enabled successfully!", {
         description: `${deviceName} is now visible in DaaS.`,
       });
@@ -212,9 +218,9 @@ export function useEnableDevice() {
 export function useDeleteDevice() {
   const queryClient = useQueryClient();
 
-  return useMutation<any, Error, string>({
+  return useMutation<UpdateDeviceResponse, Error, string>({
     mutationFn: async (id: string) => {
-      const response = await apiClient.patch(
+      const response = await apiClient.patch<UpdateDeviceResponse>(
         `/devices/${id}`,
         { status: "deleted" }
       );
@@ -222,7 +228,7 @@ export function useDeleteDevice() {
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: deviceKeys.lists() });
-      const deviceName = data?.data?.name || data?.name || "Device";
+      const deviceName = data?.data?.name || "Device";
       toast.success("Device deleted successfully!", {
         description: `${deviceName} has been removed.`,
       });

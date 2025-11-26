@@ -116,7 +116,7 @@ export default function AddDeviceDialog({
       }
     }
     return basePlatformHardwareTypes;
-  }, [activeTab, isEditMode, editDevice, formData.hardwareTypeId, basePlatformHardwareTypes]);
+  }, [isEditMode, editDevice, formData.hardwareTypeId, basePlatformHardwareTypes]);
 
   const requiresTechnicalSpecs = activeTab !== "accessories";
 
@@ -202,6 +202,12 @@ export default function AddDeviceDialog({
       }
       
       setActiveTab(platform);
+      // Map status to valid form status (disabled/deleted -> rental)
+      const formStatus: "rental" | "purchase" = 
+        editDevice.status === "rental" || editDevice.status === "purchase"
+          ? editDevice.status
+          : "rental";
+
       setFormData({
         name: editDevice.name || "",
         brand: editDevice.brand || "",
@@ -211,7 +217,7 @@ export default function AddDeviceDialog({
         processor: editDevice.processor || "",
         image: editDevice.image || "",
         hardwareTypeId: hardwareTypeId,
-        status: editDevice.status || "rental",
+        status: formStatus,
         companyName: platform,
         price: editDevice.price || "",
         platform: platform,
