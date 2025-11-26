@@ -70,6 +70,7 @@ export interface CreateDevicePayload {
   hardwareType: string;
   status: "rental" | "purchase";
   companyName: string;
+  price?: string;
   platform?: string;
   deliveryCountries?: Array<{ country: string; estimatedDays: string }>;
 }
@@ -105,6 +106,133 @@ export function useCreateDevice() {
           ? error.message
           : "Failed to create device. Please try again.";
       toast.error("Failed to create device", {
+        description: errorMessage,
+      });
+    },
+  });
+}
+
+// Hook to update a device
+export function useUpdateDevice() {
+  const queryClient = useQueryClient();
+
+  return useMutation<
+    CreateDeviceResponse,
+    Error,
+    { id: string; data: CreateDevicePayload }
+  >({
+    mutationFn: async ({ id, data }) => {
+      const response = await apiClient.put<CreateDeviceResponse>(
+        `/devices/${id}`,
+        data
+      );
+      return response.data;
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: deviceKeys.lists() });
+      toast.success("Device updated successfully!", {
+        description: data.message || `${data.data.name} has been updated.`,
+      });
+    },
+    onError: (error) => {
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : "Failed to update device. Please try again.";
+      toast.error("Failed to update device", {
+        description: errorMessage,
+      });
+    },
+  });
+}
+
+// Hook to disable a device (change status to disabled)
+export function useDisableDevice() {
+  const queryClient = useQueryClient();
+
+  return useMutation<any, Error, string>({
+    mutationFn: async (id: string) => {
+      const response = await apiClient.patch(
+        `/devices/${id}`,
+        { status: "disabled" }
+      );
+      return response.data;
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: deviceKeys.lists() });
+      const deviceName = data?.data?.name || data?.name || "Device";
+      toast.success("Device disabled successfully!", {
+        description: `${deviceName} is now hidden from DaaS.`,
+      });
+    },
+    onError: (error) => {
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : "Failed to disable device. Please try again.";
+      toast.error("Failed to disable device", {
+        description: errorMessage,
+      });
+    },
+  });
+}
+
+// Hook to enable a device (change status back to rental)
+export function useEnableDevice() {
+  const queryClient = useQueryClient();
+
+  return useMutation<any, Error, string>({
+    mutationFn: async (id: string) => {
+      const response = await apiClient.patch(
+        `/devices/${id}`,
+        { status: "rental" }
+      );
+      return response.data;
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: deviceKeys.lists() });
+      const deviceName = data?.data?.name || data?.name || "Device";
+      toast.success("Device enabled successfully!", {
+        description: `${deviceName} is now visible in DaaS.`,
+      });
+    },
+    onError: (error) => {
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : "Failed to enable device. Please try again.";
+      toast.error("Failed to enable device", {
+        description: errorMessage,
+      });
+    },
+  });
+}
+
+// Hook to delete a device (change status to deleted)
+export function useDeleteDevice() {
+  const queryClient = useQueryClient();
+
+  return useMutation<any, Error, string>({
+    mutationFn: async (id: string) => {
+      const response = await apiClient.patch(
+        `/devices/${id}`,
+        { status: "deleted" }
+      );
+      return response.data;
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: deviceKeys.lists() });
+      const deviceName = data?.data?.name || data?.name || "Device";
+      toast.success("Device deleted successfully!", {
+        description: `${deviceName} has been removed.`,
+      });
+    },
+    onError: (error) => {
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : "Failed to delete device. Please try again.";
+      toast.error("Failed to delete device", {
         description: errorMessage,
       });
     },

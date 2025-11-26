@@ -136,6 +136,39 @@ export default function DeviceFormFields({
         />
         {errors.brand && <p className="text-sm text-red-500">{errors.brand}</p>}
       </div>
+
+      {/* Price - Only for rental devices */}
+      {formData.status === "rental" && (
+        <div className="space-y-2">
+          <Label htmlFor="price">
+            Price <span className="text-red-500">*</span>
+          </Label>
+          <div className="relative">
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 font-medium">
+              $
+            </span>
+            <Input
+              id="price"
+              type="text"
+              placeholder="500"
+              value={formData.price || ""}
+              onChange={(e) => {
+                // Only allow numbers and decimal point
+                const value = e.target.value.replace(/[^0-9.]/g, "");
+                // Prevent multiple decimal points
+                const parts = value.split(".");
+                const formatted = parts.length > 2 
+                  ? parts[0] + "." + parts.slice(1).join("")
+                  : value;
+                onFieldChange("price", formatted);
+              }}
+              className={`pl-8 ${errors.price ? "border-red-500" : ""}`}
+            />
+          </div>
+          <p className="text-xs text-gray-500">Enter amount per month in USD</p>
+          {errors.price && <p className="text-sm text-red-500">{errors.price}</p>}
+        </div>
+      )}
     </>
   );
 }

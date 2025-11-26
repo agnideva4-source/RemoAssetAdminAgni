@@ -402,6 +402,7 @@ iMac 24",Apple,24",8GB,256GB,Apple M1,iMac,apple,apple,SG`;
           status: "rental" as const,
           companyName: device.companyName,
           platform: device.platform,
+          price: device.price,
           deliveryCountries: device.deliveryCountries,
         };
 
