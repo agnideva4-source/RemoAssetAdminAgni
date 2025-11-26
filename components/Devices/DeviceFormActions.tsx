@@ -6,11 +6,13 @@ import { Button } from "@/components/ui/button";
 interface DeviceFormActionsProps {
   isLoading: boolean;
   onCancel: () => void;
+  isEditMode?: boolean;
 }
 
 export default function DeviceFormActions({
   isLoading,
   onCancel,
+  isEditMode = false,
 }: DeviceFormActionsProps) {
   return (
     <div className="flex gap-3 pt-4">
@@ -31,12 +33,12 @@ export default function DeviceFormActions({
         {isLoading ? (
           <div className="flex items-center gap-2">
             <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-            Adding...
+            {isEditMode ? "Updating..." : "Adding..."}
           </div>
         ) : (
           <div className="flex items-center gap-2">
             <Plus className="h-4 w-4" />
-            Add Device
+            {isEditMode ? "Update Device" : "Add Device"}
           </div>
         )}
       </Button>

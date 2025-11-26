@@ -6,6 +6,7 @@ import BulkUploadDialog from "@/components/Devices/BulkUploadDialog";
 import { HARDWARE_TYPES } from "@/components/Devices/deviceConstants";
 import DevicesInventoryHeader from "@/components/Devices/DevicesInventoryHeader";
 import DevicesTable from "@/components/Devices/DevicesTable";
+import PurchaseDevicesTable from "@/components/Devices/PurchaseDevicesTable";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useDevices } from "@/lib/hooks/useDevices";
@@ -42,13 +43,14 @@ export default function DevicesInventoryPage() {
   const [isHeaderDropdownOpen, setIsHeaderDropdownOpen] = useState(false);
   const [isEmptyStateDropdownOpen, setIsEmptyStateDropdownOpen] =
     useState(false);
+  const [editDevice, setEditDevice] = useState<Device | null>(null);
 
   const [deviceType, setDeviceType] = useState<DeviceType>("normal");
   const [activeTab, setActiveTab] = useState<"rental" | "purchase">("rental");
   const { data: devices, isLoading, error } = useDevices();
 
   const rentalDevices = useMemo(
-    () => devices?.filter((device) => device.status === "rental") || [],
+    () => devices?.filter((device) => device.status === "rental" || device.status === "disabled" || device.status === "deleted") || [],
     [devices]
   );
 
@@ -77,11 +79,17 @@ export default function DevicesInventoryPage() {
     setIsBulkUploadDialogOpen(true);
   };
 
+  const handleEditDevice = (device: Device) => {
+    setEditDevice(device);
+    setDeviceType("rental"); // Always rental for devices in rental tab
+    setIsAddDialogOpen(true);
+  };
+
   const [searchTerm, setSearchTerm] = useState("");
 
   // Filter devices based on active tab and search term
   const filteredRentalDevices = useMemo(() => {
-    return rentalDevices.filter((device) => {
+    const filtered = rentalDevices.filter((device) => {
       const hardwareTypeName = getHardwareTypeName(device);
       return (
         device.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -90,10 +98,17 @@ export default function DevicesInventoryPage() {
         device.processor?.toLowerCase().includes(searchTerm.toLowerCase())
       );
     });
+    
+    // Sort: deleted devices to the end
+    return filtered.sort((a, b) => {
+      if (a.status === "deleted" && b.status !== "deleted") return 1;
+      if (a.status !== "deleted" && b.status === "deleted") return -1;
+      return 0;
+    });
   }, [rentalDevices, searchTerm]);
 
   const filteredPurchaseDevices = useMemo(() => {
-    return purchaseDevices.filter((device) => {
+    const filtered = purchaseDevices.filter((device) => {
       const hardwareTypeName = getHardwareTypeName(device);
       return (
         device.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -101,6 +116,13 @@ export default function DevicesInventoryPage() {
         hardwareTypeName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         device.processor?.toLowerCase().includes(searchTerm.toLowerCase())
       );
+    });
+    
+    // Sort: deleted devices to the end
+    return filtered.sort((a, b) => {
+      if (a.status === "deleted" && b.status !== "deleted") return 1;
+      if (a.status !== "deleted" && b.status === "deleted") return -1;
+      return 0;
     });
   }, [purchaseDevices, searchTerm]);
 
@@ -171,11 +193,12 @@ export default function DevicesInventoryPage() {
               onAddNormalDevice={handleAddNormalDevice}
               isDropdownOpen={isEmptyStateDropdownOpen}
               setIsDropdownOpen={setIsEmptyStateDropdownOpen}
+              onEditDevice={handleEditDevice}
             />
           </TabsContent>
 
           <TabsContent value="purchase" className="mt-6">
-            <DevicesTable
+            <PurchaseDevicesTable
               searchTerm={searchTerm}
               setSearchTerm={setSearchTerm}
               filteredDevices={filteredPurchaseDevices}
@@ -193,8 +216,12 @@ export default function DevicesInventoryPage() {
 
       <AddDeviceDialog
         open={isAddDialogOpen}
-        onOpenChange={setIsAddDialogOpen}
+        onOpenChange={(open) => {
+          setIsAddDialogOpen(open);
+          if (!open) setEditDevice(null);
+        }}
         deviceType={deviceType}
+        editDevice={editDevice}
       />
       <BulkUploadDialog
         open={isBulkUploadDialogOpen}

@@ -22,12 +22,19 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import type { Device } from "@/lib/interface/devices";
-import { Eye, Search } from "lucide-react";
+import { Search, MoreVertical, Pencil, Ban, CheckCircle, Trash2 } from "lucide-react";
 import type { Dispatch, SetStateAction } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MdDevicesFold } from "react-icons/md";
 import AddDeviceDropdown from "./AddDeviceDropdown";
+import { useDisableDevice, useEnableDevice, useDeleteDevice } from "@/lib/hooks/useDevices";
 
 interface DevicesTableProps {
   devices?: Device[];
@@ -40,6 +47,7 @@ interface DevicesTableProps {
   onAddNormalDevice?: () => void;
   isDropdownOpen?: boolean;
   setIsDropdownOpen?: (open: boolean) => void;
+  onEditDevice?: (device: Device) => void;
 }
 
 const ITEMS_PER_PAGE = 10;
@@ -55,9 +63,14 @@ export default function DevicesTable({
   onAddNormalDevice,
   isDropdownOpen = false,
   setIsDropdownOpen,
+  onEditDevice,
 }: DevicesTableProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const prevSearchTermRef = useRef(searchTerm);
+  
+  const disableDeviceMutation = useDisableDevice();
+  const enableDeviceMutation = useEnableDevice();
+  const deleteDeviceMutation = useDeleteDevice();
 
   // Reset to page 1 when search term changes
   useEffect(() => {
@@ -224,16 +237,26 @@ export default function DevicesTable({
                       Status
                     </TableHead>
                     <TableHead className="p-4 text-sm font-semibold text-gray-900 w-[100px]">
-                      Created
+                      Price
                     </TableHead>
                     <TableHead className="p-4 text-sm font-semibold text-gray-900 w-[100px]">
+                      Created
+                    </TableHead>
+                    <TableHead className="p-4 text-sm font-semibold text-gray-900 w-[180px]">
                       Actions
                     </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {paginatedDevices.map((device) => (
-                    <TableRow key={device.id}>
+                  {paginatedDevices.map((device) => {
+                    const isDeleted = device.status === "deleted";
+                    const isDisabled = device.status === "disabled";
+                    
+                    return (
+                    <TableRow 
+                      key={device.id}
+                      className={isDeleted ? "opacity-40 blur-[1px] pointer-events-none" : ""}
+                    >
                       <TableCell className="p-4 max-w-[150px]">
                         <div
                           className="font-medium text-sm truncate"
@@ -283,9 +306,24 @@ export default function DevicesTable({
                       </TableCell>
                       <TableCell className="p-4 max-w-[100px]">
                         <div className="flex justify-center items-center">
-                          <Badge className="text-xs uppercase bg-primary-orange/50 whitespace-nowrap">
+                          <Badge 
+                            className={`text-xs uppercase whitespace-nowrap ${
+                              device.status === "rental" 
+                                ? "bg-primary-orange hover:bg-primary-orange/90 text-white" 
+                                : device.status === "disabled"
+                                ? "bg-gray-400 hover:bg-gray-500 text-white"
+                                : device.status === "deleted"
+                                ? "bg-red-500/80 hover:bg-red-500 text-white"
+                                : "bg-gray-500/50 text-white"
+                            }`}
+                          >
                             {device.status}
                           </Badge>
+                        </div>
+                      </TableCell>
+                      <TableCell className="p-4 max-w-[100px]">
+                        <div className="text-sm text-gray-700 whitespace-nowrap">
+                          {device.price ? `$${device.price}/month` : "N/A"}
                         </div>
                       </TableCell>
                       <TableCell className="p-4 max-w-[100px]">
@@ -293,18 +331,61 @@ export default function DevicesTable({
                           {formatDate(device.createdAt)}
                         </div>
                       </TableCell>
-                      <TableCell className="p-4 max-w-[100px]">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="text-primary-orange hover:text-primary-orange/90 border-primary-orange/20 hover:border-primary-orange/40 whitespace-nowrap"
-                        >
-                          <Eye className="h-4 w-4 mr-1" />
-                          View
-                        </Button>
+                      <TableCell className="p-4 max-w-[180px]">
+                        {!isDeleted && (
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-8 w-8 p-0"
+                              >
+                                <MoreVertical className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem
+                                onClick={() => onEditDevice?.(device)}
+                                className="cursor-pointer"
+                              >
+                                <Pencil className="h-4 w-4 mr-2" />
+                                Edit
+                              </DropdownMenuItem>
+                              {isDisabled ? (
+                                <DropdownMenuItem
+                                  onClick={() => enableDeviceMutation.mutate(device.id)}
+                                  className="cursor-pointer text-green-600"
+                                >
+                                  <CheckCircle className="h-4 w-4 mr-2" />
+                                  Enable
+                                </DropdownMenuItem>
+                              ) : (
+                                <DropdownMenuItem
+                                  onClick={() => disableDeviceMutation.mutate(device.id)}
+                                  className="cursor-pointer text-orange-600"
+                                >
+                                  <Ban className="h-4 w-4 mr-2" />
+                                  Disable
+                                </DropdownMenuItem>
+                              )}
+                              <DropdownMenuItem
+                                onClick={() => {
+                                  if (confirm(`Are you sure you want to delete "${device.name}"? This action cannot be undone.`)) {
+                                    deleteDeviceMutation.mutate(device.id);
+                                  }
+                                }}
+                                className="cursor-pointer text-red-600"
+                              >
+                                <Trash2 className="h-4 w-4 mr-2" />
+                                Delete
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        )}
                       </TableCell>
                     </TableRow>
-                  ))}
+                    );
+                  })}
                 </TableBody>
               </Table>
             </div>
