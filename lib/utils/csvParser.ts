@@ -13,6 +13,7 @@ export interface CSVDeviceRow {
   hardwareType: string;
   platform: string;
   companyName: string;
+  price?: string;
   country?: string;
   deliveryCountries?: Array<{ country: string; estimatedDays: string }>;
 }
@@ -53,6 +54,7 @@ export function parseCSV(csvText: string): CSVDeviceRow[] {
   const ramIndex = headers.indexOf("ram");
   const diskSpaceIndex = headers.indexOf("diskspace");
   const processorIndex = headers.indexOf("processor");
+  const priceIndex = headers.indexOf("price");
 
   if (
     nameIndex === -1 ||
@@ -229,6 +231,13 @@ export function parseCSV(csvText: string): CSVDeviceRow[] {
       trimmedValues[processorIndex]
     ) {
       device.processor = trimmedValues[processorIndex];
+    }
+    if (
+      priceIndex >= 0 &&
+      priceIndex < trimmedValues.length &&
+      trimmedValues[priceIndex]
+    ) {
+      device.price = trimmedValues[priceIndex];
     }
 
     devices.push(device);

@@ -10,7 +10,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Plus, Upload, X, Loader2, ImageIcon } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useMemo } from "react";
 import Image from "next/image";
 import DeviceFormActions from "./DeviceFormActions";
 import DeviceFormFields from "./DeviceFormFields";
@@ -18,13 +18,14 @@ import DeliveryDateFields from "./DeliveryDateFields";
 import PlatformTabs from "./PlatformTabs";
 import TechnicalSpecsFields from "./TechnicalSpecsFields";
 import { HARDWARE_TYPES, PLATFORM_HARDWARE_TYPES } from "./deviceConstants";
-import { useCreateDevice } from "@/lib/hooks/useDevices";
+import { useCreateDevice, useUpdateDevice } from "@/lib/hooks/useDevices";
 import {
   uploadImageToS3,
   fetchAvailableImages,
   type ImageInfo,
 } from "@/lib/api/upload";
 import { toast } from "sonner";
+import type { Device } from "@/lib/interface/devices";
 
 export interface AddDeviceFormData {
   name: string;
@@ -37,6 +38,7 @@ export interface AddDeviceFormData {
   hardwareTypeId: string;
   status: "rental" | "purchase";
   companyName: string;
+  price?: string;
   platform?: string;
   deliveryCountries?: Array<{
     country: string;
@@ -48,13 +50,16 @@ interface AddDeviceDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   deviceType?: "rental" | "normal";
+  editDevice?: Device | null;
 }
 
 export default function AddDeviceDialog({
   open,
   onOpenChange,
   deviceType = "normal",
+  editDevice = null,
 }: AddDeviceDialogProps) {
+  const isEditMode = !!editDevice;
   const [activeTab, setActiveTab] = useState("apple");
   const [formData, setFormData] = useState<AddDeviceFormData>({
     name: "",
@@ -67,6 +72,7 @@ export default function AddDeviceDialog({
     hardwareTypeId: "",
     status: deviceType === "rental" ? "rental" : "purchase",
     companyName: "apple",
+    price: "",
     platform: "apple",
     deliveryCountries: [],
   });
@@ -81,9 +87,36 @@ export default function AddDeviceDialog({
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const createDeviceMutation = useCreateDevice();
+  const updateDeviceMutation = useUpdateDevice();
 
-  const currentHardwareTypes =
-    PLATFORM_HARDWARE_TYPES[activeTab] || HARDWARE_TYPES;
+  const basePlatformHardwareTypes = PLATFORM_HARDWARE_TYPES[activeTab] || HARDWARE_TYPES;
+  
+  // If editing and the current hardware type is not in platform-specific list, include it
+  const currentHardwareTypes = useMemo(() => {
+    if (isEditMode && formData.hardwareTypeId) {
+      const hasCurrentType = basePlatformHardwareTypes.some(
+        ht => ht.id === formData.hardwareTypeId
+      );
+      
+      if (!hasCurrentType && editDevice?.hardwareType) {
+        // Handle both string and object format
+        if (typeof editDevice.hardwareType === "string") {
+          // Find from all hardware types
+          const allHardwareTypes = [...HARDWARE_TYPES, ...Object.values(PLATFORM_HARDWARE_TYPES).flat()];
+          const matchingType = allHardwareTypes.find(
+            ht => ht.id === formData.hardwareTypeId
+          );
+          if (matchingType) {
+            return [...basePlatformHardwareTypes, matchingType];
+          }
+        } else if (editDevice.hardwareType.id) {
+          // Add the current hardware type object to the list
+          return [...basePlatformHardwareTypes, editDevice.hardwareType];
+        }
+      }
+    }
+    return basePlatformHardwareTypes;
+  }, [isEditMode, editDevice, formData.hardwareTypeId, basePlatformHardwareTypes]);
 
   const requiresTechnicalSpecs = activeTab !== "accessories";
 
@@ -103,6 +136,96 @@ export default function AddDeviceDialog({
       status: deviceType === "rental" ? "rental" : "purchase",
     }));
   }, [deviceType]);
+
+  // Populate form when editing a device
+  useEffect(() => {
+    if (editDevice && open) {
+      // Use platform from device if available, otherwise determine from brand/hardwareType
+      // Normalize platform to lowercase
+      let platform = (editDevice.platform || editDevice.companyName || "apple").toLowerCase();
+      
+      // If no platform data, try to determine from brand
+      if (!editDevice.platform && !editDevice.companyName) {
+        const brand = editDevice.brand?.toLowerCase() || "";
+        
+        // Get hardware type name (handle both string and object format)
+        let hardwareTypeName = "";
+        if (typeof editDevice.hardwareType === "string") {
+          hardwareTypeName = editDevice.hardwareType.toLowerCase();
+        } else if (editDevice.hardwareType?.name) {
+          hardwareTypeName = editDevice.hardwareType.name.toLowerCase();
+        }
+        
+        if (brand.includes("apple")) {
+          platform = "apple";
+        } else if (brand.includes("samsung") || brand.includes("google") || brand.includes("lg") || brand.includes("oneplus") || brand.includes("xiaomi")) {
+          platform = "android";
+        } else if (brand.includes("microsoft") || brand.includes("dell") || brand.includes("hp") || brand.includes("lenovo") || brand.includes("asus") || brand.includes("acer") || brand.includes("msi")) {
+          platform = "windows";
+        } else if (brand.includes("linux") || brand.includes("system76") || brand.includes("ubuntu")) {
+          platform = "linux";
+        } else if (hardwareTypeName.includes("accessory") || hardwareTypeName.includes("headphone") || hardwareTypeName.includes("mouse") || hardwareTypeName.includes("keyboard")) {
+          platform = "accessories";
+        } else {
+          // Default to windows for generic laptops
+          platform = "windows";
+        }
+      }
+      
+      // Normalize platform to ensure it matches our keys
+      if (platform === "macos") platform = "apple";
+      
+      // Get hardware type ID - handle both string and object format
+      let hardwareTypeId = "";
+      if (typeof editDevice.hardwareType === "string") {
+        // Backend returns string like "Laptop", need to find matching ID
+        const hardwareTypeName = editDevice.hardwareType;
+        
+        // First try to find in platform-specific types
+        const platformTypes = PLATFORM_HARDWARE_TYPES[platform] || [];
+        let matchingType = platformTypes.find(
+          ht => ht.name.toLowerCase() === hardwareTypeName.toLowerCase()
+        );
+        
+        // If not found in platform types, search all types
+        if (!matchingType) {
+          const allHardwareTypes = [...HARDWARE_TYPES, ...Object.values(PLATFORM_HARDWARE_TYPES).flat()];
+          matchingType = allHardwareTypes.find(
+            ht => ht.name.toLowerCase() === hardwareTypeName.toLowerCase()
+          );
+        }
+        
+        hardwareTypeId = matchingType?.id || "";
+      } else if (editDevice.hardwareType?.id) {
+        // Frontend format with id
+        hardwareTypeId = editDevice.hardwareType.id;
+      }
+      
+      setActiveTab(platform);
+      // Map status to valid form status (disabled/deleted -> rental)
+      const formStatus: "rental" | "purchase" = 
+        editDevice.status === "rental" || editDevice.status === "purchase"
+          ? editDevice.status
+          : "rental";
+
+      setFormData({
+        name: editDevice.name || "",
+        brand: editDevice.brand || "",
+        displaySize: editDevice.displaySize || "",
+        ram: editDevice.ram || "",
+        diskSpace: editDevice.diskSpace || "",
+        processor: editDevice.processor || "",
+        image: editDevice.image || "",
+        hardwareTypeId: hardwareTypeId,
+        status: formStatus,
+        companyName: platform,
+        price: editDevice.price || "",
+        platform: platform,
+        deliveryCountries: editDevice.deliveryCountries || [],
+      });
+      setImagePreview(editDevice.image || "");
+    }
+  }, [editDevice, open]);
 
   // Fetch available images when dialog opens
   useEffect(() => {
@@ -272,6 +395,11 @@ export default function AddDeviceDialog({
         newErrors.deliveryCountries =
           "At least one delivery country is required for rental devices";
       }
+      
+      // Validate price for rental devices
+      if (!formData.price || !formData.price.trim()) {
+        newErrors.price = "Price is required for rental devices";
+      }
     }
 
     setErrors(newErrors);
@@ -325,6 +453,7 @@ export default function AddDeviceDialog({
           status: "rental" | "purchase";
           companyName: string;
           platform: string;
+          price?: string;
           deliveryCountries?: Array<{ country: string; estimatedDays: string }>;
         } = {
           name: formData.name,
@@ -340,6 +469,11 @@ export default function AddDeviceDialog({
           platform: activeTab,
         };
 
+        // Add price for rental devices
+        if (formData.status === "rental" && formData.price) {
+          payload.price = formData.price;
+        }
+
         // Add delivery data for rental devices
         if (
           formData.status === "rental" &&
@@ -354,11 +488,18 @@ export default function AddDeviceDialog({
           );
         }
 
-        await createDeviceMutation.mutateAsync(payload);
+        if (isEditMode && editDevice) {
+          await updateDeviceMutation.mutateAsync({
+            id: editDevice.id,
+            data: payload,
+          });
+        } else {
+          await createDeviceMutation.mutateAsync(payload);
+        }
         handleClose();
       } catch (error) {
         // Error is handled by the mutation hook's onError callback
-        console.error("Failed to create device:", error);
+        console.error(`Failed to ${isEditMode ? 'update' : 'create'} device:`, error);
       }
     }
   };
@@ -373,6 +514,7 @@ export default function AddDeviceDialog({
       processor: "",
       image: "",
       hardwareTypeId: "",
+      price: "",
       status: deviceType === "rental" ? "rental" : "purchase",
       companyName: "apple",
       platform: "apple",
@@ -421,7 +563,7 @@ export default function AddDeviceDialog({
               <div className="p-2 rounded-lg bg-primary-orange/20 border border-primary-orange/30">
                 <Plus className="h-5 w-5 text-primary-orange" />
               </div>
-              Add New {deviceTypeLabel} Device
+              {isEditMode ? `Edit ${deviceTypeLabel} Device` : `Add New ${deviceTypeLabel} Device`}
             </DialogTitle>
             <div
               className={`px-3 py-1 rounded-full text-white text-sm font-semibold ${deviceTypeColor}`}
@@ -605,8 +747,9 @@ export default function AddDeviceDialog({
           </div>
 
           <DeviceFormActions
-            isLoading={createDeviceMutation.isPending}
+            isLoading={createDeviceMutation.isPending || updateDeviceMutation.isPending}
             onCancel={handleClose}
+            isEditMode={isEditMode}
           />
         </form>
       </DialogContent>
