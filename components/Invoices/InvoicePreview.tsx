@@ -267,8 +267,7 @@ export default function InvoicePreview({ invoice }: InvoicePreviewProps) {
                                 Qty: {item.quantity || 1}
                               </div>
                               <div className="text-lg font-semibold text-gray-900">
-                                {invoice.currency === "USD" ? "$" : "₹"}
-                                {(
+                                ${(
                                   (item.amount || item.total) /
                                   (item.quantity || 1)
                                 ).toLocaleString("en-US", {
