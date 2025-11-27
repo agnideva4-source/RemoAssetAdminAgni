@@ -2,7 +2,6 @@
 
 import { Settings as SettingsIcon } from "lucide-react";
 import UserManagement from "./UserManagement";
-import VatSettings from "./VatSettings";
 
 export default function Settings() {
   return (
@@ -28,9 +27,6 @@ export default function Settings() {
           </div>
         </div>
       </div>
-
-      {/* VAT Settings */}
-      <VatSettings />
 
       {/* User Management */}
       <UserManagement />
