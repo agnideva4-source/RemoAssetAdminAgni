@@ -24,9 +24,7 @@ apiClient.interceptors.request.use(
         }
         return acc;
       }, {} as Record<string, string>);
-
-      // Get user pool ID from LastAuthUser cookie (ensures we use the correct Cognito pool)
-      // Admin Pool ID: 6488c4e8-f021-70aa-d417-99f528a83015
+      
       const cookieNames = Object.keys(cookies);
       const lastAuthUserCookie = cookieNames.find((name) =>
         name.includes("LastAuthUser")
