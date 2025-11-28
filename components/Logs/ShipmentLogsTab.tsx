@@ -2,22 +2,34 @@
 
 import { useMemo } from "react";
 import { useLogs } from "@/lib/hooks/useLogs";
+import { useCustomPagination } from "@/lib/hooks/useCustomPagination";
 import ShipmentLogsTable from "./ShipmentLogsTable";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
 import { getAllMockShipmentLogs } from "@/lib/mocks/shipmentLogs";
 import type { ShipmentLog } from "@/lib/interface/logs";
 
 interface ShipmentLogsTabProps {
   organizationId: string;
   searchTerm: string;
+  rentalDevice?: boolean;
 }
 
 export default function ShipmentLogsTab({
   organizationId,
   searchTerm,
+  rentalDevice = false,
 }: ShipmentLogsTabProps) {
   const { data: logs, isLoading, error } = useLogs({
     organizationId,
     type: "shipment",
+    rentalDevice: rentalDevice ? true : undefined,
   });
 
   // Use mock data for now since there's no backend integration yet
@@ -30,11 +42,19 @@ export default function ShipmentLogsTab({
   const shipmentLogs = (logs && logs.length > 0 ? logs : allMockLogs) as ShipmentLog[];
   const showLoading = isLoading && !error && shipmentLogs.length === 0;
 
-  // Filter logs by search term
+  // Filter logs by search term and exclude rental device logs if rentalDevice is false
   const filteredLogs = useMemo(() => {
     if (!shipmentLogs || shipmentLogs.length === 0) return [];
 
-    return shipmentLogs.filter((log: ShipmentLog) => {
+    const filtered = shipmentLogs.filter((log: ShipmentLog) => {
+      // Exclude rental device logs if rentalDevice is false or undefined
+      if (rentalDevice === false || rentalDevice === undefined) {
+        const metadata = log.metadata as Record<string, unknown> | undefined;
+        if (metadata?.isRental === true) {
+          return false;
+        }
+      }
+
       const matchesSearch =
         searchTerm === "" ||
         log.action?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -47,8 +67,60 @@ export default function ShipmentLogsTab({
 
       return matchesSearch;
     });
-  }, [shipmentLogs, searchTerm]);
 
-  return <ShipmentLogsTable logs={filteredLogs} isLoading={showLoading} searchTerm={searchTerm} />;
+    // Sort by createdAt descending (newest first)
+    return filtered.sort((a, b) => {
+      const dateA = new Date(a.createdAt).getTime();
+      const dateB = new Date(b.createdAt).getTime();
+      return dateB - dateA;
+    });
+  }, [shipmentLogs, searchTerm, rentalDevice]);
+
+  const { paginatedItems, totalPages, currentPage, setCurrentPage } = useCustomPagination(
+    filteredLogs,
+    searchTerm
+  );
+
+  return (
+    <div className="space-y-4">
+      <ShipmentLogsTable logs={paginatedItems} isLoading={showLoading} searchTerm={searchTerm} />
+      
+      {totalPages > 1 && (
+        <Pagination>
+          <PaginationContent>
+            <PaginationItem>
+              <PaginationPrevious
+                onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
+                disabled={currentPage === 1}
+                className={currentPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
+              />
+            </PaginationItem>
+
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+              <PaginationItem key={page}>
+                <PaginationLink
+                  onClick={() => setCurrentPage(page)}
+                  isActive={currentPage === page}
+                  className="cursor-pointer"
+                >
+                  {page}
+                </PaginationLink>
+              </PaginationItem>
+            ))}
+
+            <PaginationItem>
+              <PaginationNext
+                onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
+                disabled={currentPage === totalPages}
+                className={
+                  currentPage === totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"
+                }
+              />
+            </PaginationItem>
+          </PaginationContent>
+        </Pagination>
+      )}
+    </div>
+  );
 }
 
