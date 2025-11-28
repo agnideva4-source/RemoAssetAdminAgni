@@ -91,7 +91,9 @@ export interface BuybackRequest {
   reviewNotes?: string;
 
   // Quote Information
-  quotedPrice?: number;
+  quotedPrice?: number; // Legacy field - computed as average of min/max
+  quotedMinPrice?: number;
+  quotedMaxPrice?: number;
   quotedBy?: string;
   quotedAt?: string;
   quoteNotes?: string;
@@ -134,7 +136,8 @@ export interface BuybackListResponse {
 }
 
 export interface BuybackQuoteRequest {
-  quotedPrice: number;
+  quotedMinPrice: number;
+  quotedMaxPrice: number;
   quoteNotes?: string;
   quoteValidUntil?: string;
   pickupDetails?: string;

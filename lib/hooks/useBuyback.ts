@@ -48,7 +48,7 @@ export function useBuybackRequests(params?: BuybackQueryParams) {
 
       // Create two maps for flexible user lookup
       const usersByCognitoId = new Map(
-        users.map((user: User) => [user.cognitoUserId, user]),
+        users.map((user: User) => [user.cognitoUserId, user])
       );
       const usersById = new Map(users.map((user: User) => [user.id, user]));
 
@@ -136,7 +136,7 @@ export function useUpdateBuybackStatus() {
     }: BuybackStatusUpdate & { quoteId: string }) => {
       const response = await apiClient.patch(
         `/buyback/request/${quoteId}/status`,
-        { status, reviewNotes },
+        { status, reviewNotes }
       );
 
       return response.data;
@@ -156,8 +156,8 @@ export function useUpdateBuybackStatus() {
           buybackKeys.lists(),
           (old) =>
             old?.map((req) =>
-              req.id === quoteId ? { ...req, status, reviewNotes } : req,
-            ) || [],
+              req.id === quoteId ? { ...req, status, reviewNotes } : req
+            ) || []
         );
       }
 
@@ -196,7 +196,7 @@ export function useProvideBuybackQuote() {
     }: BuybackQuoteRequest & { quoteId: string }) => {
       const response = await apiClient.post<BuybackQuoteResponse>(
         `/buyback/request/${quoteId}/quote`,
-        quoteData,
+        quoteData
       );
 
       return response.data;
@@ -220,13 +220,14 @@ export function useProvideBuybackQuote() {
                 ? {
                     ...req,
                     status: "quote_provided",
-                    quotedPrice: quoteData.quotedPrice,
+                    quotedMinPrice: quoteData.quotedMinPrice,
+                    quotedMaxPrice: quoteData.quotedMaxPrice,
                     quoteNotes: quoteData.quoteNotes,
                     quoteValidUntil: quoteData.quoteValidUntil,
                     pickupDetails: quoteData.pickupDetails,
                   }
-                : req,
-            ) || [],
+                : req
+            ) || []
         );
       }
 
@@ -242,10 +243,8 @@ export function useProvideBuybackQuote() {
 
       toast.error(errorMessage);
     },
-    onSuccess: (_data, variables) => {
-      toast.success(
-        `Quote of $${variables.quotedPrice.toLocaleString()} provided successfully!`,
-      );
+    onSuccess: (_data, _variables) => {
+      toast.success(`Quote provided successfully!`);
       queryClient.invalidateQueries({ queryKey: buybackKeys.lists() });
     },
     onSettled: () => {
@@ -265,7 +264,7 @@ export function useScheduleBuybackPickup() {
     }: BuybackSchedulePickupRequest & { quoteId: string }) => {
       const response = await apiClient.post(
         `/buyback/request/${quoteId}/schedule-pickup`,
-        pickupData,
+        pickupData
       );
 
       return response.data;
@@ -278,7 +277,9 @@ export function useScheduleBuybackPickup() {
     },
     onSuccess: (_data, variables) => {
       toast.success(
-        `Pickup scheduled for ${new Date(variables.pickupDate).toLocaleDateString()}!`,
+        `Pickup scheduled for ${new Date(
+          variables.pickupDate
+        ).toLocaleDateString()}!`
       );
       queryClient.invalidateQueries({ queryKey: buybackKeys.lists() });
     },
@@ -302,7 +303,7 @@ export function useCompleteBuyback() {
     }) => {
       const response = await apiClient.patch(
         `/buyback/request/${quoteId}/complete`,
-        { completionNotes },
+        { completionNotes }
       );
 
       return response.data;

@@ -26,7 +26,8 @@ interface BuybackQuoteModalProps {
   request: BuybackRequestWithOrg;
   onSendQuote: (quoteData: {
     quoteId: string;
-    quotedPrice: number;
+    quotedMinPrice: number;
+    quotedMaxPrice: number;
     quoteNotes?: string;
     quoteValidUntil?: string;
     pickupDetails?: string;
@@ -41,7 +42,8 @@ export default function BuybackQuoteModal({
   onClose,
   isLoading = false,
 }: BuybackQuoteModalProps) {
-  const [quotedPrice, setQuotedPrice] = useState("");
+  const [quotedMinPrice, setQuotedMinPrice] = useState("");
+  const [quotedMaxPrice, setQuotedMaxPrice] = useState("");
   const [quoteNotes, setQuoteNotes] = useState("");
   const [quoteValidUntil, setQuoteValidUntil] = useState("");
   const [pickupDetails, setPickupDetails] = useState("");
@@ -49,25 +51,40 @@ export default function BuybackQuoteModal({
     null
   );
   const [errors, setErrors] = useState<{
-    price?: string;
+    minPrice?: string;
+    maxPrice?: string;
     notes?: string;
     validUntil?: string;
   }>({});
 
   const validateForm = () => {
     const newErrors: {
-      price?: string;
+      minPrice?: string;
+      maxPrice?: string;
       notes?: string;
       validUntil?: string;
     } = {};
 
-    const price = parseFloat(quotedPrice);
-    if (!quotedPrice.trim()) {
-      newErrors.price = "Price is required";
-    } else if (Number.isNaN(price) || price <= 0) {
-      newErrors.price = "Please enter a valid price greater than 0";
-    } else if (price > 1000000) {
-      newErrors.price = "Price seems too high. Please verify.";
+    const minPrice = parseFloat(quotedMinPrice);
+    const maxPrice = parseFloat(quotedMaxPrice);
+
+    if (!quotedMinPrice.trim()) {
+      newErrors.minPrice = "Minimum price is required";
+    } else if (Number.isNaN(minPrice) || minPrice < 0) {
+      newErrors.minPrice = "Please enter a valid minimum price";
+    } else if (minPrice > 1000000) {
+      newErrors.minPrice = "Price seems too high. Please verify.";
+    }
+
+    if (!quotedMaxPrice.trim()) {
+      newErrors.maxPrice = "Maximum price is required";
+    } else if (Number.isNaN(maxPrice) || maxPrice <= 0) {
+      newErrors.maxPrice = "Please enter a valid maximum price greater than 0";
+    } else if (maxPrice > 1000000) {
+      newErrors.maxPrice = "Price seems too high. Please verify.";
+    } else if (!Number.isNaN(minPrice) && maxPrice < minPrice) {
+      newErrors.maxPrice =
+        "Maximum price must be greater than or equal to minimum price";
     }
 
     if (quoteNotes.length > 1000) {
@@ -95,18 +112,18 @@ export default function BuybackQuoteModal({
       return;
     }
 
-    const price = parseFloat(quotedPrice);
+    const minPrice = parseFloat(quotedMinPrice);
+    const maxPrice = parseFloat(quotedMaxPrice);
     onSendQuote({
       quoteId: request.id,
-      quotedPrice: price,
+      quotedMinPrice: minPrice,
+      quotedMaxPrice: maxPrice,
       quoteNotes: quoteNotes.trim() || undefined,
       quoteValidUntil: quoteValidUntil
         ? new Date(quoteValidUntil).toISOString()
         : undefined,
       pickupDetails: pickupDetails.trim() || undefined,
     });
-
-    // Dialog will be closed by parent component after successful quote
   };
 
   return (
@@ -485,40 +502,92 @@ export default function BuybackQuoteModal({
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Price Input */}
+          {/* Price Range Input */}
           <div className="space-y-3">
-            <Label htmlFor="quotedPrice" className="text-base font-semibold">
-              Quoted Price (USD) *
+            <Label className="text-base font-semibold">
+              Quoted Price Range (USD) *
             </Label>
-            <div className="relative">
-              <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
-              <Input
-                id="quotedPrice"
-                type="number"
-                step="0.01"
-                min="0"
-                value={quotedPrice}
-                onChange={(e) => {
-                  setQuotedPrice(e.target.value);
-                  if (errors.price) {
-                    setErrors({ ...errors, price: undefined });
-                  }
-                }}
-                placeholder="0.00"
-                className={`pl-11 h-12 text-lg font-medium ${
-                  errors.price ? "border-red-500 focus:border-red-500" : ""
-                }`}
-                required
-              />
-            </div>
-            {errors.price && (
-              <div className="flex items-center gap-2 text-sm text-red-600">
-                <AlertCircle className="h-4 w-4" />
-                {errors.price}
+            <div className="grid grid-cols-2 gap-4">
+              {/* Min Price */}
+              <div className="space-y-2">
+                <Label
+                  htmlFor="quotedMinPrice"
+                  className="text-sm text-gray-600"
+                >
+                  Minimum
+                </Label>
+                <div className="relative">
+                  <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                  <Input
+                    id="quotedMinPrice"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    value={quotedMinPrice}
+                    onChange={(e) => {
+                      setQuotedMinPrice(e.target.value);
+                      if (errors.minPrice) {
+                        setErrors({ ...errors, minPrice: undefined });
+                      }
+                    }}
+                    placeholder="0.00"
+                    className={`pl-11 h-12 text-lg font-medium ${
+                      errors.minPrice
+                        ? "border-red-500 focus:border-red-500"
+                        : ""
+                    }`}
+                    required
+                  />
+                </div>
+                {errors.minPrice && (
+                  <div className="flex items-center gap-2 text-sm text-red-600">
+                    <AlertCircle className="h-4 w-4" />
+                    {errors.minPrice}
+                  </div>
+                )}
               </div>
-            )}
+
+              {/* Max Price */}
+              <div className="space-y-2">
+                <Label
+                  htmlFor="quotedMaxPrice"
+                  className="text-sm text-gray-600"
+                >
+                  Maximum
+                </Label>
+                <div className="relative">
+                  <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                  <Input
+                    id="quotedMaxPrice"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    value={quotedMaxPrice}
+                    onChange={(e) => {
+                      setQuotedMaxPrice(e.target.value);
+                      if (errors.maxPrice) {
+                        setErrors({ ...errors, maxPrice: undefined });
+                      }
+                    }}
+                    placeholder="0.00"
+                    className={`pl-11 h-12 text-lg font-medium ${
+                      errors.maxPrice
+                        ? "border-red-500 focus:border-red-500"
+                        : ""
+                    }`}
+                    required
+                  />
+                </div>
+                {errors.maxPrice && (
+                  <div className="flex items-center gap-2 text-sm text-red-600">
+                    <AlertCircle className="h-4 w-4" />
+                    {errors.maxPrice}
+                  </div>
+                )}
+              </div>
+            </div>
             <div className="text-xs text-muted-foreground">
-              Enter the buyback price for this device
+              Enter the buyback price range for this device (e.g., $200 - $250)
             </div>
           </div>
 
@@ -619,7 +688,9 @@ export default function BuybackQuoteModal({
             </Button>
             <Button
               type="submit"
-              disabled={isLoading || !quotedPrice.trim()}
+              disabled={
+                isLoading || !quotedMinPrice.trim() || !quotedMaxPrice.trim()
+              }
               className="flex-1 h-12 bg-primary hover:bg-primary/90 transition-all duration-200 hover:shadow-lg"
             >
               {isLoading ? (
