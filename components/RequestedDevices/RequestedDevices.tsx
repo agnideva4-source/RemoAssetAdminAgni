@@ -184,7 +184,7 @@ export default function RequestedDevices() {
       quotedPrice: quoteData.quotedPrice,
       quoteValidUntil: quoteData.quoteValidUntil,
       quoteNotes: quoteData.quoteNotes,
-      vatPercentage: quoteData.vatPercentage ?? 8,
+      vatPercentage: quoteData.vatPercentage ?? 0,
       quotedBy: "Admin",
       request: requestToUse, // Pass full request data for email
     });
