@@ -91,6 +91,7 @@ export interface BuybackRequest {
   reviewNotes?: string;
 
   // Quote Information
+  priceType?: "fixed" | "range"; // Price type: fixed (single price) or range (min-max)
   quotedPrice?: number; // Legacy field - computed as average of min/max
   quotedMinPrice?: number;
   quotedMaxPrice?: number;
@@ -136,6 +137,7 @@ export interface BuybackListResponse {
 }
 
 export interface BuybackQuoteRequest {
+  priceType: "fixed" | "range";
   quotedMinPrice: number;
   quotedMaxPrice: number;
   quoteNotes?: string;

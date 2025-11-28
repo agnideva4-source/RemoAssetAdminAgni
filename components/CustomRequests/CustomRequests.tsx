@@ -175,6 +175,7 @@ export default function CustomRequests() {
     quotedPrice: number;
     quoteValidUntil?: string;
     quoteNotes?: string;
+    vatPercentage?: number;
     request?: DeviceRequestWithUser;
   }) => {
     // Find the request from selectedRequest or from customDeviceRequests
@@ -185,6 +186,7 @@ export default function CustomRequests() {
       quotedPrice: quoteData.quotedPrice,
       quoteValidUntil: quoteData.quoteValidUntil,
       quoteNotes: quoteData.quoteNotes,
+      vatPercentage: quoteData.vatPercentage ?? 0,
       quotedBy: "Admin",
       request: requestToUse, // Pass full request data for email
     });

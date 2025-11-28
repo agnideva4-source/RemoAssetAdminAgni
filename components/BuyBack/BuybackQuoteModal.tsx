@@ -26,6 +26,7 @@ interface BuybackQuoteModalProps {
   request: BuybackRequestWithOrg;
   onSendQuote: (quoteData: {
     quoteId: string;
+    priceType: "fixed" | "range";
     quotedMinPrice: number;
     quotedMaxPrice: number;
     quoteNotes?: string;
@@ -42,6 +43,7 @@ export default function BuybackQuoteModal({
   onClose,
   isLoading = false,
 }: BuybackQuoteModalProps) {
+  const [priceType, setPriceType] = useState<"fixed" | "range">("range");
   const [quotedMinPrice, setQuotedMinPrice] = useState("");
   const [quotedMaxPrice, setQuotedMaxPrice] = useState("");
   const [quoteNotes, setQuoteNotes] = useState("");
@@ -68,23 +70,36 @@ export default function BuybackQuoteModal({
     const minPrice = parseFloat(quotedMinPrice);
     const maxPrice = parseFloat(quotedMaxPrice);
 
-    if (!quotedMinPrice.trim()) {
-      newErrors.minPrice = "Minimum price is required";
-    } else if (Number.isNaN(minPrice) || minPrice < 0) {
-      newErrors.minPrice = "Please enter a valid minimum price";
-    } else if (minPrice > 1000000) {
-      newErrors.minPrice = "Price seems too high. Please verify.";
-    }
+    if (priceType === "fixed") {
+      // For fixed price, only validate the single price field
+      if (!quotedMinPrice.trim()) {
+        newErrors.minPrice = "Price is required";
+      } else if (Number.isNaN(minPrice) || minPrice < 0) {
+        newErrors.minPrice = "Please enter a valid price";
+      } else if (minPrice > 1000000) {
+        newErrors.minPrice = "Price seems too high. Please verify.";
+      }
+    } else {
+      // For range price, validate both min and max
+      if (!quotedMinPrice.trim()) {
+        newErrors.minPrice = "Minimum price is required";
+      } else if (Number.isNaN(minPrice) || minPrice < 0) {
+        newErrors.minPrice = "Please enter a valid minimum price";
+      } else if (minPrice > 1000000) {
+        newErrors.minPrice = "Price seems too high. Please verify.";
+      }
 
-    if (!quotedMaxPrice.trim()) {
-      newErrors.maxPrice = "Maximum price is required";
-    } else if (Number.isNaN(maxPrice) || maxPrice <= 0) {
-      newErrors.maxPrice = "Please enter a valid maximum price greater than 0";
-    } else if (maxPrice > 1000000) {
-      newErrors.maxPrice = "Price seems too high. Please verify.";
-    } else if (!Number.isNaN(minPrice) && maxPrice < minPrice) {
-      newErrors.maxPrice =
-        "Maximum price must be greater than or equal to minimum price";
+      if (!quotedMaxPrice.trim()) {
+        newErrors.maxPrice = "Maximum price is required";
+      } else if (Number.isNaN(maxPrice) || maxPrice <= 0) {
+        newErrors.maxPrice =
+          "Please enter a valid maximum price greater than 0";
+      } else if (maxPrice > 1000000) {
+        newErrors.maxPrice = "Price seems too high. Please verify.";
+      } else if (!Number.isNaN(minPrice) && maxPrice < minPrice) {
+        newErrors.maxPrice =
+          "Maximum price must be greater than or equal to minimum price";
+      }
     }
 
     if (quoteNotes.length > 1000) {
@@ -113,9 +128,12 @@ export default function BuybackQuoteModal({
     }
 
     const minPrice = parseFloat(quotedMinPrice);
-    const maxPrice = parseFloat(quotedMaxPrice);
+    // For fixed price, max equals min; for range, use the maxPrice field
+    const maxPrice =
+      priceType === "fixed" ? minPrice : parseFloat(quotedMaxPrice);
     onSendQuote({
       quoteId: request.id,
+      priceType,
       quotedMinPrice: minPrice,
       quotedMaxPrice: maxPrice,
       quoteNotes: quoteNotes.trim() || undefined,
@@ -502,24 +520,59 @@ export default function BuybackQuoteModal({
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Price Range Input */}
+          {/* Price Type Selection */}
+          <div className="space-y-3">
+            <Label className="text-base font-semibold">Price Type *</Label>
+            <div className="flex gap-4">
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="radio"
+                  name="priceType"
+                  value="fixed"
+                  checked={priceType === "fixed"}
+                  onChange={() => {
+                    setPriceType("fixed");
+                    // Clear max price when switching to fixed
+                    setQuotedMaxPrice("");
+                    setErrors({ ...errors, maxPrice: undefined });
+                  }}
+                  className="w-4 h-4 text-primary accent-primary"
+                />
+                <span className="text-sm font-medium text-gray-700">
+                  Fixed Price
+                </span>
+              </label>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="radio"
+                  name="priceType"
+                  value="range"
+                  checked={priceType === "range"}
+                  onChange={() => setPriceType("range")}
+                  className="w-4 h-4 text-primary accent-primary"
+                />
+                <span className="text-sm font-medium text-gray-700">
+                  Price Range
+                </span>
+              </label>
+            </div>
+          </div>
+
+          {/* Price Input */}
           <div className="space-y-3">
             <Label className="text-base font-semibold">
-              Quoted Price Range (USD) *
+              {priceType === "fixed"
+                ? "Quoted Price (USD) *"
+                : "Quoted Price Range (USD) *"}
             </Label>
-            <div className="grid grid-cols-2 gap-4">
-              {/* Min Price */}
+
+            {priceType === "fixed" ? (
+              /* Fixed Price Input */
               <div className="space-y-2">
-                <Label
-                  htmlFor="quotedMinPrice"
-                  className="text-sm text-gray-600"
-                >
-                  Minimum
-                </Label>
-                <div className="relative">
+                <div className="relative max-w-xs">
                   <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
                   <Input
-                    id="quotedMinPrice"
+                    id="quotedPrice"
                     type="number"
                     step="0.01"
                     min="0"
@@ -530,7 +583,7 @@ export default function BuybackQuoteModal({
                         setErrors({ ...errors, minPrice: undefined });
                       }
                     }}
-                    placeholder="0.00"
+                    placeholder="Enter fixed price"
                     className={`pl-11 h-12 text-lg font-medium ${
                       errors.minPrice
                         ? "border-red-500 focus:border-red-500"
@@ -546,48 +599,92 @@ export default function BuybackQuoteModal({
                   </div>
                 )}
               </div>
-
-              {/* Max Price */}
-              <div className="space-y-2">
-                <Label
-                  htmlFor="quotedMaxPrice"
-                  className="text-sm text-gray-600"
-                >
-                  Maximum
-                </Label>
-                <div className="relative">
-                  <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
-                  <Input
-                    id="quotedMaxPrice"
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    value={quotedMaxPrice}
-                    onChange={(e) => {
-                      setQuotedMaxPrice(e.target.value);
-                      if (errors.maxPrice) {
-                        setErrors({ ...errors, maxPrice: undefined });
-                      }
-                    }}
-                    placeholder="0.00"
-                    className={`pl-11 h-12 text-lg font-medium ${
-                      errors.maxPrice
-                        ? "border-red-500 focus:border-red-500"
-                        : ""
-                    }`}
-                    required
-                  />
-                </div>
-                {errors.maxPrice && (
-                  <div className="flex items-center gap-2 text-sm text-red-600">
-                    <AlertCircle className="h-4 w-4" />
-                    {errors.maxPrice}
+            ) : (
+              /* Price Range Input */
+              <div className="grid grid-cols-2 gap-4">
+                {/* Min Price */}
+                <div className="space-y-2">
+                  <Label
+                    htmlFor="quotedMinPrice"
+                    className="text-sm text-gray-600"
+                  >
+                    Minimum
+                  </Label>
+                  <div className="relative">
+                    <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                    <Input
+                      id="quotedMinPrice"
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      value={quotedMinPrice}
+                      onChange={(e) => {
+                        setQuotedMinPrice(e.target.value);
+                        if (errors.minPrice) {
+                          setErrors({ ...errors, minPrice: undefined });
+                        }
+                      }}
+                      placeholder="0.00"
+                      className={`pl-11 h-12 text-lg font-medium ${
+                        errors.minPrice
+                          ? "border-red-500 focus:border-red-500"
+                          : ""
+                      }`}
+                      required
+                    />
                   </div>
-                )}
+                  {errors.minPrice && (
+                    <div className="flex items-center gap-2 text-sm text-red-600">
+                      <AlertCircle className="h-4 w-4" />
+                      {errors.minPrice}
+                    </div>
+                  )}
+                </div>
+
+                {/* Max Price */}
+                <div className="space-y-2">
+                  <Label
+                    htmlFor="quotedMaxPrice"
+                    className="text-sm text-gray-600"
+                  >
+                    Maximum
+                  </Label>
+                  <div className="relative">
+                    <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                    <Input
+                      id="quotedMaxPrice"
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      value={quotedMaxPrice}
+                      onChange={(e) => {
+                        setQuotedMaxPrice(e.target.value);
+                        if (errors.maxPrice) {
+                          setErrors({ ...errors, maxPrice: undefined });
+                        }
+                      }}
+                      placeholder="0.00"
+                      className={`pl-11 h-12 text-lg font-medium ${
+                        errors.maxPrice
+                          ? "border-red-500 focus:border-red-500"
+                          : ""
+                      }`}
+                      required
+                    />
+                  </div>
+                  {errors.maxPrice && (
+                    <div className="flex items-center gap-2 text-sm text-red-600">
+                      <AlertCircle className="h-4 w-4" />
+                      {errors.maxPrice}
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
+            )}
             <div className="text-xs text-muted-foreground">
-              Enter the buyback price range for this device (e.g., $200 - $250)
+              {priceType === "fixed"
+                ? "Enter the fixed buyback price for this device"
+                : "Enter the buyback price range for this device (e.g., $200 - $250)"}
             </div>
           </div>
 
@@ -689,7 +786,9 @@ export default function BuybackQuoteModal({
             <Button
               type="submit"
               disabled={
-                isLoading || !quotedMinPrice.trim() || !quotedMaxPrice.trim()
+                isLoading ||
+                !quotedMinPrice.trim() ||
+                (priceType === "range" && !quotedMaxPrice.trim())
               }
               className="flex-1 h-12 bg-primary hover:bg-primary/90 transition-all duration-200 hover:shadow-lg"
             >
