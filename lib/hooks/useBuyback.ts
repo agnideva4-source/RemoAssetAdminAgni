@@ -220,6 +220,7 @@ export function useProvideBuybackQuote() {
                 ? {
                     ...req,
                     status: "quote_provided",
+                    priceType: quoteData.priceType,
                     quotedMinPrice: quoteData.quotedMinPrice,
                     quotedMaxPrice: quoteData.quotedMaxPrice,
                     quoteNotes: quoteData.quoteNotes,
