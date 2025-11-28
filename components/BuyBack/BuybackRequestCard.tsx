@@ -363,7 +363,7 @@ export default function BuybackRequestCard({
         )}
 
         {/* Quote Information - Awaiting Response */}
-        {request.status === "quote_provided" && request.quotedPrice && (
+        {request.status === "quote_provided" && (request.quotedMinPrice || request.quotedPrice) && (
           <>
             <Separator />
             <div className="space-y-2 pt-3 bg-purple-50 border-purple-200 rounded-lg p-3">
@@ -375,7 +375,11 @@ export default function BuybackRequestCard({
                   </span>
                 </div>
                 <span className="text-lg font-bold text-purple-700">
-                  ${request.quotedPrice.toLocaleString()}
+                  {request.quotedMinPrice && request.quotedMaxPrice
+                    ? `$${request.quotedMinPrice.toLocaleString()} - $${request.quotedMaxPrice.toLocaleString()}`
+                    : request.quotedPrice
+                      ? `$${request.quotedPrice.toLocaleString()}`
+                      : "N/A"}
                 </span>
               </div>
               {request.quoteNotes && (
@@ -396,7 +400,7 @@ export default function BuybackRequestCard({
         )}
 
         {/* Quote Accepted Information */}
-        {request.status === "quote_accepted" && request.quotedPrice && (
+        {request.status === "quote_accepted" && (request.quotedMinPrice || request.quotedPrice) && (
           <>
             <Separator />
             <div className="space-y-2 pt-3 bg-green-50 border-green-200 rounded-lg p-3">
@@ -408,7 +412,11 @@ export default function BuybackRequestCard({
                   </span>
                 </div>
                 <span className="text-lg font-bold text-green-700">
-                  ${request.quotedPrice.toLocaleString()}
+                  {request.quotedMinPrice && request.quotedMaxPrice
+                    ? `$${request.quotedMinPrice.toLocaleString()} - $${request.quotedMaxPrice.toLocaleString()}`
+                    : request.quotedPrice
+                      ? `$${request.quotedPrice.toLocaleString()}`
+                      : "N/A"}
                 </span>
               </div>
               {request.quoteNotes && (
@@ -428,7 +436,7 @@ export default function BuybackRequestCard({
         )}
 
         {/* Quote Rejected Information */}
-        {request.status === "quote_rejected" && request.quotedPrice && (
+        {request.status === "quote_rejected" && (request.quotedMinPrice || request.quotedPrice) && (
           <>
             <Separator />
             <div className="space-y-2 pt-3 bg-red-50 border-red-200 rounded-lg p-3">
@@ -440,7 +448,11 @@ export default function BuybackRequestCard({
                   </span>
                 </div>
                 <span className="text-lg font-bold text-red-700 line-through">
-                  ${request.quotedPrice.toLocaleString()}
+                  {request.quotedMinPrice && request.quotedMaxPrice
+                    ? `$${request.quotedMinPrice.toLocaleString()} - $${request.quotedMaxPrice.toLocaleString()}`
+                    : request.quotedPrice
+                      ? `$${request.quotedPrice.toLocaleString()}`
+                      : "N/A"}
                 </span>
               </div>
               {request.quoteNotes && (
