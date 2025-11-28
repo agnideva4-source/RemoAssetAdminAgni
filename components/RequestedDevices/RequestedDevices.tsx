@@ -173,6 +173,7 @@ export default function RequestedDevices() {
     quotedPrice: number;
     quoteValidUntil?: string;
     quoteNotes?: string;
+    vatPercentage?: number;
     request?: DeviceRequestWithUser;
   }) => {
     // Find the request from selectedRequest or from deviceRequests
@@ -183,6 +184,7 @@ export default function RequestedDevices() {
       quotedPrice: quoteData.quotedPrice,
       quoteValidUntil: quoteData.quoteValidUntil,
       quoteNotes: quoteData.quoteNotes,
+      vatPercentage: quoteData.vatPercentage ?? 8,
       quotedBy: "Admin",
       request: requestToUse, // Pass full request data for email
     });

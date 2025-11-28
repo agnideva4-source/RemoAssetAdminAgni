@@ -53,6 +53,7 @@ export interface DeviceRequest {
   quoteNotes?: string;
   quoteValidUntil?: string;
   quotedBy?: string;
+  vatPercentage?: number; // VAT percentage (0-100)
 }
 
 export interface DeviceRequestWithUser extends DeviceRequest {
@@ -70,6 +71,7 @@ export interface DeviceRequestWithUser extends DeviceRequest {
   quoteNotes?: string;
   quoteValidUntil?: string;
   quotedBy?: string;
+  vatPercentage?: number; // VAT percentage (0-100)
   employeeCountry?: string;
   country?: string;
 }
@@ -147,6 +149,7 @@ export interface QuoteRequest {
   quoteValidUntil?: string;
   quotedAt?: string;
   quotedBy?: string;
+  vatPercentage?: number; // VAT percentage (0-100)
   request?: DeviceRequestWithUser; // Optional: full request data for email sending
 }
 

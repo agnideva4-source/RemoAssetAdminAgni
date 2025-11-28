@@ -254,6 +254,7 @@ export function useSendQuote() {
         quoteValidUntil: quoteData.quoteValidUntil,
         quotedAt: quoteData.quotedAt || new Date().toISOString(),
         quotedBy: quoteData.quotedBy || "Admin", // TODO: Get from auth context
+        vatPercentage: quoteData.vatPercentage ?? 8, // Default to 8% if not provided
         status: "quoted",
       };
 
@@ -289,6 +290,7 @@ export function useSendQuote() {
                     quoteNotes: quoteData.quoteNotes,
                     quoteValidUntil: quoteData.quoteValidUntil,
                     quotedBy: quoteData.quotedBy || "Admin",
+                    vatPercentage: quoteData.vatPercentage ?? 8,
                   }
                 : req;
             }) || [],
