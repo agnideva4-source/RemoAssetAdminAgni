@@ -9,6 +9,7 @@ import {
   Loader2,
   Monitor,
   Package,
+  Percent,
   User,
 } from "lucide-react";
 import { useRef, useState } from "react";
@@ -28,6 +29,7 @@ interface QuoteModalProps {
     quotedPrice: number;
     quoteValidUntil?: string;
     quoteNotes?: string;
+    vatPercentage?: number;
     request?: DeviceRequestWithUser;
   }) => void;
   onClose: () => void;
@@ -43,21 +45,27 @@ export default function QuoteModal({
   const [quotedPrice, setQuotedPrice] = useState("");
   const [quoteValidUntil, setQuoteValidUntil] = useState("");
   const [quoteNotes, setQuoteNotes] = useState("");
+  const [vatPercentage, setVatPercentage] = useState("8"); // Default 8%
   const [errors, setErrors] = useState<{
     price?: string;
     validUntil?: string;
     notes?: string;
+    vat?: string;
   }>({});
   const dateInputRef = useRef<HTMLInputElement>(null);
-  
+
   const { data: allDevices } = useDevices();
   const devicesById = new Map(
     allDevices?.map((device) => [device.id, device]) || []
   );
 
   const validateForm = () => {
-    const newErrors: { price?: string; validUntil?: string; notes?: string } =
-      {};
+    const newErrors: {
+      price?: string;
+      validUntil?: string;
+      notes?: string;
+      vat?: string;
+    } = {};
 
     const price = parseFloat(quotedPrice);
     if (!quotedPrice.trim()) {
@@ -84,6 +92,14 @@ export default function QuoteModal({
       newErrors.notes = "Notes must be less than 1000 characters";
     }
 
+    // Validate VAT percentage
+    const vat = parseFloat(vatPercentage);
+    if (!vatPercentage.trim()) {
+      newErrors.vat = "VAT percentage is required";
+    } else if (Number.isNaN(vat) || vat < 0 || vat > 100) {
+      newErrors.vat = "VAT must be between 0 and 100";
+    }
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -96,6 +112,7 @@ export default function QuoteModal({
     }
 
     const price = parseFloat(quotedPrice);
+    const vat = parseFloat(vatPercentage);
     onSendQuote({
       requestId: request.id,
       quotedPrice: price,
@@ -103,6 +120,7 @@ export default function QuoteModal({
         ? new Date(quoteValidUntil).toISOString()
         : undefined,
       quoteNotes: quoteNotes.trim() || undefined,
+      vatPercentage: vat,
       request: request, // Pass full request data for email
     });
 
@@ -313,7 +331,7 @@ export default function QuoteModal({
                 Selected Devices ({request.selectedDevices.length})
               </span>
             </div>
-            <div className="grid gap-3">
+            <div className="grid gap-3 w-full">
               {request.selectedDevices.map((selectedDevice, index) => {
                 const device = devicesById.get(selectedDevice.deviceId);
                 return device ? (
@@ -330,11 +348,11 @@ export default function QuoteModal({
                         className="rounded-lg object-cover"
                       />
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="font-bold text-gray-900 truncate">
+                    <div>
+                      <div className="font-bold text-gray-900">
                         {device.name}
                       </div>
-                      <div className="text-sm text-muted-foreground truncate">
+                      <div className="text-sm text-muted-foreground">
                         {device.brand} • {device.processor} • {device.ram} •{" "}
                         {device.diskSpace}
                       </div>
@@ -491,6 +509,44 @@ export default function QuoteModal({
             </div>
           </div>
 
+          {/* VAT Percentage Input */}
+          <div className="space-y-3">
+            <Label htmlFor="vatPercentage" className="text-base font-semibold">
+              VAT Percentage (%) *
+            </Label>
+            <div className="relative">
+              <Percent className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+              <Input
+                id="vatPercentage"
+                type="number"
+                step="0.01"
+                min="0"
+                max="100"
+                value={vatPercentage}
+                onChange={(e) => {
+                  setVatPercentage(e.target.value);
+                  if (errors.vat) {
+                    setErrors({ ...errors, vat: undefined });
+                  }
+                }}
+                placeholder="8"
+                className={`pl-11 h-12 text-lg font-medium ${
+                  errors.vat ? "border-red-500 focus:border-red-500" : ""
+                }`}
+                required
+              />
+            </div>
+            {errors.vat && (
+              <div className="flex items-center gap-2 text-sm text-red-600">
+                <AlertCircle className="h-4 w-4" />
+                {errors.vat}
+              </div>
+            )}
+            <div className="text-xs text-muted-foreground">
+              Enter the VAT percentage to apply (e.g., 8 for 8% VAT)
+            </div>
+          </div>
+
           {/* Quote Valid Until Input */}
           <div className="space-y-3">
             <Label
@@ -620,7 +676,10 @@ export default function QuoteModal({
             <Button
               type="submit"
               disabled={
-                isLoading || !quotedPrice.trim() || !quoteValidUntil.trim()
+                isLoading ||
+                !quotedPrice.trim() ||
+                !quoteValidUntil.trim() ||
+                !vatPercentage.trim()
               }
               className="flex-1 h-12 bg-primary hover:bg-primary/90 transition-all duration-200 hover:shadow-lg"
             >
