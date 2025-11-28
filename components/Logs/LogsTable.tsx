@@ -56,6 +56,10 @@ const getLogTypeBadge = (type: LogType) => {
       variant: "default",
       className: "bg-teal-100 text-teal-800 border-teal-200",
     },
+    replacement: {
+      variant: "default",
+      className: "bg-pink-100 text-pink-800 border-pink-200",
+    },
   };
   return variants[type] || { variant: "secondary" };
 };

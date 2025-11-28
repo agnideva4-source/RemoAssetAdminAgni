@@ -1,6 +1,6 @@
 // Log Types
 
-export type LogType = "device" | "employee" | "activity" | "buyback" | "mdm" | "shipment";
+export type LogType = "device" | "employee" | "activity" | "buyback" | "mdm" | "shipment" | "replacement";
 
 export interface Log {
   id: string;
@@ -105,7 +105,25 @@ export interface ShipmentLog extends Log {
   };
 }
 
-export type LogUnion = DeviceLog | EmployeeLog | ActivityLog | BuybackLog | MDMLog | ShipmentLog;
+export interface ReplacementLog extends Log {
+  type: "replacement";
+  action:
+    | "replacement_requested"
+    | "replacement_approved"
+    | "replacement_rejected"
+    | "replacement_scheduled"
+    | "replacement_completed"
+    | "replacement_cancelled";
+  deviceId?: string;
+  deviceName?: string;
+  metadata?: {
+    originalDeviceId?: string;
+    replacementDeviceId?: string;
+    reason?: string;
+  };
+}
+
+export type LogUnion = DeviceLog | EmployeeLog | ActivityLog | BuybackLog | MDMLog | ShipmentLog | ReplacementLog;
 
 export interface LogsListResponse {
   success: boolean;
@@ -120,5 +138,6 @@ export interface LogQueryParams {
   endDate?: string;
   limit?: number;
   offset?: number;
+  rentalDevice?: boolean; // Filter for rental device logs (metadata.isRental === true)
 }
 
