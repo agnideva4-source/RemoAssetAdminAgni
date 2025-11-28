@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useState, useEffect, useRef } from "react";
 
 /**
  * Custom pagination hook for logs
@@ -7,11 +7,15 @@ import { useMemo, useState, useEffect } from "react";
 export function useCustomPagination<T>(items: T[], searchTerm?: string) {
   const [currentPage, setCurrentPage] = useState(1);
   const ITEMS_PER_PAGE = 10;
+  const prevSearchTermRef = useRef(searchTerm);
 
   // Reset to page 1 when search term changes
   useEffect(() => {
-    setCurrentPage(1);
-  }, [searchTerm]);
+    if (prevSearchTermRef.current !== searchTerm) {
+      setCurrentPage(1);
+      prevSearchTermRef.current = searchTerm;
+    }
+  });
 
   // Calculate pagination
   const pagination = useMemo(() => {
