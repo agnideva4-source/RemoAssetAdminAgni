@@ -2,34 +2,24 @@
 
 import {
   FileText,
+  Package,
   Laptop,
-  Users,
-  Activity,
-  ChartLine,
-  ShoppingCart,
-  Shield,
-  Truck,
 } from "lucide-react";
 import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useOrganizations } from "@/lib/hooks/useOrganizations";
 import LogsHeader from "./LogsHeader";
-import AllLogsTab from "./AllLogsTab";
-import DeviceLogsTab from "./DeviceLogsTab";
-import EmployeeLogsTab from "./EmployeeLogsTab";
-import ActivityLogsTab from "./ActivityLogsTab";
-import BuybackLogsTab from "./BuybackLogsTab";
-import MDMLogsTab from "./MDMLogsTab";
-import ShipmentLogsTab from "./ShipmentLogsTab";
+import RequestedDevicesLogsView from "./RequestedDevicesLogsView";
+import RentalDevicesLogsView from "./RentalDevicesLogsView";
 
-type LogTabType = "all" | "device" | "employee" | "activity" | "buyback" | "mdm" | "shipment";
+type MainNavType = "requested" | "rental";
 
 export default function Logs() {
   const [selectedOrganizationId, setSelectedOrganizationId] = useState<
     string | null
   >(null);
-  const [activeTab, setActiveTab] = useState<LogTabType>("all");
+  const [mainNav, setMainNav] = useState<MainNavType>("requested");
   const [searchTerm, setSearchTerm] = useState("");
 
   const { data: organizations, isLoading: orgsLoading } = useOrganizations();
@@ -129,107 +119,42 @@ export default function Logs() {
         isLoading={orgsLoading}
       />
 
-      {/* Tabs */}
+      {/* Main Navigation Tabs */}
       <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
         <CardContent className="p-0">
           <Tabs
-            value={activeTab}
-            onValueChange={(value) => setActiveTab(value as LogTabType)}
+            value={mainNav}
+            onValueChange={(value) => setMainNav(value as MainNavType)}
           >
             <div className="border-b border-border px-6 pt-4">
-              <TabsList className="bg-transparent h-auto p-0 w-full justify-between">
+              <TabsList className="bg-transparent h-auto p-0 w-full">
                 <TabsTrigger
-                  value="all"
-                  className="flex items-center gap-2 data-[state=active]:bg-primary data-[state=active]:text-white flex-1"
+                  value="requested"
+                  className="flex items-center gap-2 data-[state=active]:bg-primary data-[state=active]:text-white px-6 py-3 rounded-l-lg rounded-r-none"
                 >
-                  <ChartLine className="h-4 w-4" />
-                  All Logs
+                  <Package className="h-5 w-5" />
+                  Requested Devices
                 </TabsTrigger>
                 <TabsTrigger
-                  value="device"
-                  className="flex items-center gap-2 data-[state=active]:bg-primary data-[state=active]:text-white flex-1"
+                  value="rental"
+                  className="flex items-center gap-2 data-[state=active]:bg-primary data-[state=active]:text-white px-6 py-3 rounded-r-lg rounded-l-none"
                 >
-                  <Laptop className="h-4 w-4" />
-                  Device Logs
-                </TabsTrigger>
-                <TabsTrigger
-                  value="employee"
-                  className="flex items-center gap-2 data-[state=active]:bg-primary data-[state=active]:text-white flex-1"
-                >
-                  <Users className="h-4 w-4" />
-                  Employee Logs
-                </TabsTrigger>
-                <TabsTrigger
-                  value="activity"
-                  className="flex items-center gap-2 data-[state=active]:bg-primary data-[state=active]:text-white flex-1"
-                >
-                  <Activity className="h-4 w-4" />
-                  Activity Logs
-                </TabsTrigger>
-                <TabsTrigger
-                  value="buyback"
-                  className="flex items-center gap-2 data-[state=active]:bg-primary data-[state=active]:text-white flex-1"
-                >
-                  <ShoppingCart className="h-4 w-4" />
-                  Buyback Logs
-                </TabsTrigger>
-                <TabsTrigger
-                  value="mdm"
-                  className="flex items-center gap-2 data-[state=active]:bg-primary data-[state=active]:text-white flex-1"
-                >
-                  <Shield className="h-4 w-4" />
-                  MDM Logs
-                </TabsTrigger>
-                <TabsTrigger
-                  value="shipment"
-                  className="flex items-center gap-2 data-[state=active]:bg-primary data-[state=active]:text-white flex-1"
-                >
-                  <Truck className="h-4 w-4" />
-                  Shipment Logs
+                  <Laptop className="h-5 w-5" />
+                  Rental Devices
                 </TabsTrigger>
               </TabsList>
             </div>
 
             {/* Tab Contents */}
-            <div className="p-6">
-              <TabsContent value="all">
-                <AllLogsTab
+            <div className="p-0">
+              <TabsContent value="requested" className="mt-0">
+                <RequestedDevicesLogsView
                   organizationId={selectedOrganizationId}
                   searchTerm={searchTerm}
                 />
               </TabsContent>
-              <TabsContent value="device">
-                <DeviceLogsTab
-                  organizationId={selectedOrganizationId}
-                  searchTerm={searchTerm}
-                />
-              </TabsContent>
-              <TabsContent value="employee">
-                <EmployeeLogsTab
-                  organizationId={selectedOrganizationId}
-                  searchTerm={searchTerm}
-                />
-              </TabsContent>
-              <TabsContent value="activity">
-                <ActivityLogsTab
-                  organizationId={selectedOrganizationId}
-                  searchTerm={searchTerm}
-                />
-              </TabsContent>
-              <TabsContent value="buyback">
-                <BuybackLogsTab
-                  organizationId={selectedOrganizationId}
-                  searchTerm={searchTerm}
-                />
-              </TabsContent>
-              <TabsContent value="mdm">
-                <MDMLogsTab
-                  organizationId={selectedOrganizationId}
-                  searchTerm={searchTerm}
-                />
-              </TabsContent>
-              <TabsContent value="shipment">
-                <ShipmentLogsTab
+              <TabsContent value="rental" className="mt-0">
+                <RentalDevicesLogsView
                   organizationId={selectedOrganizationId}
                   searchTerm={searchTerm}
                 />
