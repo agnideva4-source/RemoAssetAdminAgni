@@ -675,7 +675,7 @@ export default function AddDeviceDialog({
                       <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
                     </div>
                   ) : availableImages.length > 0 ? (
-                    <div className="grid grid-cols-3 gap-4 max-h-64 overflow-y-auto p-2 border rounded-lg">
+                    <div className="grid grid-cols-3 gap-4 max-h-64 overflow-y-auto p-2 rounded-lg">
                       {availableImages.map((img) => (
                         <button
                           key={img.key}
@@ -687,10 +687,10 @@ export default function AddDeviceDialog({
                             src={img.url}
                             alt={img.key}
                             fill
-                            className="object-contain"
+                            className="object-contain p-4"
                             unoptimized
                           />
-                          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors" />
+                          <div className="absolute inset-0" />
                         </button>
                       ))}
                     </div>
