@@ -184,7 +184,9 @@ export default function BuyBack() {
 
   const handleSendQuote = (quoteData: {
     quoteId: string;
-    quotedPrice: number;
+    priceType: "fixed" | "range";
+    quotedMinPrice: number;
+    quotedMaxPrice: number;
     quoteNotes?: string;
     quoteValidUntil?: string;
     pickupDetails?: string;

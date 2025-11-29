@@ -17,8 +17,12 @@ export interface Device {
   visible: boolean;
   sortOrder: number;
   recommended: boolean;
-  hardwareType?: HardwareType | null;
-  status?: "rental" | "purchase";
+  hardwareType?: HardwareType | string | null;
+  status?: "rental" | "purchase" | "disabled" | "deleted";
+  price?: string;
+  platform?: string;
+  companyName?: string;
+  deliveryCountries?: Array<{ country: string; estimatedDays: string }>;
   createdAt: string;
   updatedAt: string;
 }
