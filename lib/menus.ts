@@ -24,7 +24,6 @@ export const Menus = [
         href: "/buy-back",
         icon: LuSendToBack,
       },
-
       {
         title: "Quotes",
         href: "/quotes",
@@ -40,6 +39,11 @@ export const Menus = [
         title: "Devices Inventory",
         href: "/devices-inventory",
         icon: LuWarehouse,
+      },
+      {
+        title: "DaaS Rentals",
+        href: "/daas",
+        icon: MdDevices,
       },
       {
         title: "Logs",
