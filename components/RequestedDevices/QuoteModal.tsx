@@ -45,7 +45,7 @@ export default function QuoteModal({
   const [quotedPrice, setQuotedPrice] = useState("");
   const [quoteValidUntil, setQuoteValidUntil] = useState("");
   const [quoteNotes, setQuoteNotes] = useState("");
-  const [vatPercentage, setVatPercentage] = useState("8"); // Default 8%
+  const [vatPercentage, setVatPercentage] = useState("0");
   const [errors, setErrors] = useState<{
     price?: string;
     validUntil?: string;
@@ -92,12 +92,12 @@ export default function QuoteModal({
       newErrors.notes = "Notes must be less than 1000 characters";
     }
 
-    // Validate VAT percentage
-    const vat = parseFloat(vatPercentage);
-    if (!vatPercentage.trim()) {
-      newErrors.vat = "VAT percentage is required";
-    } else if (Number.isNaN(vat) || vat < 0 || vat > 100) {
-      newErrors.vat = "VAT must be between 0 and 100";
+    // Validate VAT percentage (optional - only validate if provided)
+    if (vatPercentage.trim()) {
+      const vat = parseFloat(vatPercentage);
+      if (Number.isNaN(vat) || vat < 0 || vat > 100) {
+        newErrors.vat = "VAT must be between 0 and 100";
+      }
     }
 
     setErrors(newErrors);
@@ -112,7 +112,7 @@ export default function QuoteModal({
     }
 
     const price = parseFloat(quotedPrice);
-    const vat = parseFloat(vatPercentage);
+    const vat = vatPercentage.trim() ? parseFloat(vatPercentage) : 0; // Default to 0 if not provided
     onSendQuote({
       requestId: request.id,
       quotedPrice: price,
@@ -512,7 +512,7 @@ export default function QuoteModal({
           {/* VAT Percentage Input */}
           <div className="space-y-3">
             <Label htmlFor="vatPercentage" className="text-base font-semibold">
-              VAT Percentage (%) *
+              VAT Percentage (%) (Optional)
             </Label>
             <div className="relative">
               <Percent className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
@@ -533,7 +533,6 @@ export default function QuoteModal({
                 className={`pl-11 h-12 text-lg font-medium ${
                   errors.vat ? "border-red-500 focus:border-red-500" : ""
                 }`}
-                required
               />
             </div>
             {errors.vat && (
@@ -543,7 +542,8 @@ export default function QuoteModal({
               </div>
             )}
             <div className="text-xs text-muted-foreground">
-              Enter the VAT percentage to apply (e.g., 8 for 8% VAT)
+              Enter the VAT percentage to apply (e.g., 8 for 8% VAT). Defaults
+              to 0% if not provided.
             </div>
           </div>
 
@@ -676,10 +676,7 @@ export default function QuoteModal({
             <Button
               type="submit"
               disabled={
-                isLoading ||
-                !quotedPrice.trim() ||
-                !quoteValidUntil.trim() ||
-                !vatPercentage.trim()
+                isLoading || !quotedPrice.trim() || !quoteValidUntil.trim()
               }
               className="flex-1 h-12 bg-primary hover:bg-primary/90 transition-all duration-200 hover:shadow-lg"
             >
