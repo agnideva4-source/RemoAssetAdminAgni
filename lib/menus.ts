@@ -1,4 +1,5 @@
 import { BsChatLeftQuote, BsJournalCode } from "react-icons/bs";
+import { HiOutlineBuildingOffice2 } from "react-icons/hi2";
 import { IoSettingsOutline } from "react-icons/io5";
 import { LuSendToBack, LuWarehouse } from "react-icons/lu";
 import { MdDevices, MdOutlineDashboardCustomize } from "react-icons/md";
@@ -9,6 +10,11 @@ export const Menus = [
     title: "",
 
     menus: [
+      {
+        title: "Organizations",
+        href: "/organizations",
+        icon: HiOutlineBuildingOffice2,
+      },
       {
         title: "Requested Devices",
         href: "/requested-devices",
