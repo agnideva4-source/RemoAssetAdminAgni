@@ -15,6 +15,7 @@ export interface CSVDeviceRow {
   companyName: string;
   price?: string;
   country?: string;
+  devicesAvailableIn?: string[];
   deliveryCountries?: Array<{ country: string; estimatedDays: string }>;
 }
 
@@ -194,6 +195,18 @@ export function parseCSV(csvText: string): CSVDeviceRow[] {
       ];
     }
 
+    // Extract unique country codes for devicesAvailableIn
+    const devicesAvailableIn: string[] = [];
+    if (country) {
+      devicesAvailableIn.push(country);
+    } else if (deliveryCountries && deliveryCountries.length > 0) {
+      deliveryCountries.forEach((dc) => {
+        if (!devicesAvailableIn.includes(dc.country.toUpperCase())) {
+          devicesAvailableIn.push(dc.country.toUpperCase());
+        }
+      });
+    }
+
     const device: CSVDeviceRow = {
       name,
       brand,
@@ -201,6 +214,7 @@ export function parseCSV(csvText: string): CSVDeviceRow[] {
       platform,
       companyName,
       country: country || deliveryCountries?.[0]?.country,
+      devicesAvailableIn: devicesAvailableIn.length > 0 ? devicesAvailableIn : undefined,
       deliveryCountries,
     };
 
