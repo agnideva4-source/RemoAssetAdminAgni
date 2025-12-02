@@ -157,16 +157,18 @@ export default function DeviceFormFields({
                 const value = e.target.value.replace(/[^0-9.]/g, "");
                 // Prevent multiple decimal points
                 const parts = value.split(".");
-                const formatted = parts.length > 2 
-                  ? `${parts[0]}.${parts.slice(1).join("")}`
-                  : value;
+                const formatted =
+                  parts.length > 2
+                    ? `${parts[0]}.${parts.slice(1).join("")}`
+                    : value;
                 onFieldChange("price", formatted);
               }}
               className={`pl-8 ${errors.price ? "border-red-500" : ""}`}
             />
           </div>
-          <p className="text-xs text-gray-500">Enter amount per month in USD</p>
-          {errors.price && <p className="text-sm text-red-500">{errors.price}</p>}
+          {errors.price && (
+            <p className="text-sm text-red-500">{errors.price}</p>
+          )}
         </div>
       )}
     </>
