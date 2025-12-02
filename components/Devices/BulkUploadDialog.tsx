@@ -168,10 +168,10 @@ export default function BulkUploadDialog({
           if (!device.companyName) {
             validationErrors.push(`Row ${index + 2}: Company name is required`);
           }
-          // Country validation is handled in CSV parser, but ensure deliveryCountries is set
+          // Country validation - ensure devicesAvailableIn is set
           if (
-            !device.deliveryCountries ||
-            device.deliveryCountries.length === 0
+            !device.devicesAvailableIn ||
+            device.devicesAvailableIn.length === 0
           ) {
             validationErrors.push(
               `Row ${index + 2}: Country information is missing or invalid`
@@ -403,6 +403,7 @@ iMac 24",Apple,24",8GB,256GB,Apple M1,iMac,apple,apple,SG`;
           companyName: device.companyName,
           platform: device.platform,
           price: device.price,
+          devicesAvailableIn: device.devicesAvailableIn || [],
           deliveryCountries: device.deliveryCountries,
         };
 
@@ -478,8 +479,9 @@ iMac 24",Apple,24",8GB,256GB,Apple M1,iMac,apple,apple,SG`;
           </div>
           <DialogDescription>
             Upload multiple rental devices at once using a CSV file. Add images
-            for each device before uploading. Country field is required (allowed: IN, ES, SG, AE, US, CA). 
-            Default delivery time is 10-14 days for all countries.
+            for each device before uploading. Country field is required
+            (allowed: IN, ES, SG, AE, US, CA). Default delivery time is 10-14
+            days for all countries.
           </DialogDescription>
         </DialogHeader>
 
@@ -496,7 +498,7 @@ iMac 24",Apple,24",8GB,256GB,Apple M1,iMac,apple,apple,SG`;
                   <p className="text-sm text-blue-700 mb-3">
                     Download our sample CSV file to see the correct format.
                     Note: Images are added separately after uploading the CSV.
-                    Country field is required (allowed: IN, ES, SG, AE, US, CA). 
+                    Country field is required (allowed: IN, ES, SG, AE, US, CA).
                     Default delivery time is 10-14 days for all countries.
                   </p>
                   <Button
