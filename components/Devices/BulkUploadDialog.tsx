@@ -296,13 +296,13 @@ export default function BulkUploadDialog({
   };
 
   const handleDownloadSample = () => {
-    // Create sample CSV content with country field
+    // Create sample CSV content with country and price fields
     // Allowed countries: IN (India), ES (Spain), SG (Singapore), AE (Dubai/UAE), US (USA), CA (Canada)
     // Default delivery time: 10-14 days for all countries
-    const sampleCSV = `name,brand,displaySize,ram,diskSpace,processor,hardwareType,platform,companyName,country
-MacBook Pro 16",Apple,16",16GB,512GB,Apple M2 Pro,MacBook,apple,apple,IN
-MacBook Air M2,Apple,13.6",8GB,256GB,Apple M2,MacBook,apple,apple,US
-iMac 24",Apple,24",8GB,256GB,Apple M1,iMac,apple,apple,SG`;
+    const sampleCSV = `name,brand,displaySize,ram,diskSpace,processor,hardwareType,platform,companyName,country,price
+MacBook Pro 16",Apple,16",16GB,512GB,Apple M2 Pro,MacBook,apple,apple,IN,299
+MacBook Air M2,Apple,13.6",8GB,256GB,Apple M2,MacBook,apple,apple,US,199
+iMac 24",Apple,24",8GB,256GB,Apple M1,iMac,apple,apple,SG,249`;
 
     const blob = new Blob([sampleCSV], { type: "text/csv" });
     const url = window.URL.createObjectURL(blob);
@@ -479,9 +479,8 @@ iMac 24",Apple,24",8GB,256GB,Apple M1,iMac,apple,apple,SG`;
           </div>
           <DialogDescription>
             Upload multiple rental devices at once using a CSV file. Add images
-            for each device before uploading. Country field is required
-            (allowed: IN, ES, SG, AE, US, CA). Default delivery time is 10-14
-            days for all countries.
+            for each device before uploading. Country and price fields are
+            required. Allowed countries: IN, ES, SG, AE, US, CA.
           </DialogDescription>
         </DialogHeader>
 
@@ -498,8 +497,8 @@ iMac 24",Apple,24",8GB,256GB,Apple M1,iMac,apple,apple,SG`;
                   <p className="text-sm text-blue-700 mb-3">
                     Download our sample CSV file to see the correct format.
                     Note: Images are added separately after uploading the CSV.
-                    Country field is required (allowed: IN, ES, SG, AE, US, CA).
-                    Default delivery time is 10-14 days for all countries.
+                    Country and price fields are required. Allowed countries:
+                    IN, ES, SG, AE, US, CA.
                   </p>
                   <Button
                     type="button"
