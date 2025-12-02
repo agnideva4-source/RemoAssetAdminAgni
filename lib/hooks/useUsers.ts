@@ -11,6 +11,7 @@ export const userKeys = {
   all: ["users"] as const,
   lists: () => [...userKeys.all, "list"] as const,
   list: (params?: UserQueryParams) => [...userKeys.lists(), params] as const,
+  detail: (id: string) => [...userKeys.all, "detail", id] as const,
 };
 
 // Hook to fetch all users
@@ -33,6 +34,26 @@ export function useUsers(params?: UserQueryParams) {
     retry: (failureCount, error) => {
       // Don't retry on auth errors
       if (error instanceof Error && error.message.includes("401")) {
+        return false;
+      }
+      return failureCount < 2;
+    },
+  });
+}
+
+// Hook to fetch a single user by ID
+export function useUser(userId: string) {
+  return useQuery({
+    queryKey: userKeys.detail(userId),
+    queryFn: async (): Promise<User | null> => {
+      const response = await apiClient.get<User>(`/users/${userId}`);
+      return response.data;
+    },
+    enabled: !!userId,
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    retry: (failureCount, error) => {
+      // Don't retry on 404
+      if (error instanceof Error && error.message.includes("404")) {
         return false;
       }
       return failureCount < 2;

@@ -157,15 +157,14 @@ export default function DeviceRequestCard({
             {/* Device Image/Icon */}
             <div className="relative">
               {deviceInfo.image ? (
-                <div className="relative">
+                <div className="relative p-4">
                   <Image
                     src={deviceInfo.image}
                     alt={deviceInfo.title}
                     width={56}
                     height={56}
-                    className="rounded-xl object-cover shadow-md"
+                    className="rounded-xl object-contain size-12"
                   />
-                  <div className="absolute -top-1 -right-1 w-4 h-4 bg-primary/20 rounded-full border-2 border-white"></div>
                 </div>
               ) : (
                 <div className="w-14 h-14 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
@@ -280,7 +279,7 @@ export default function DeviceRequestCard({
                         alt={device.name}
                         width={40}
                         height={40}
-                        className="rounded-lg object-cover"
+                        className="rounded-lg object-contain size-12"
                       />
                     </div>
                     <div className="flex-1 min-w-0">

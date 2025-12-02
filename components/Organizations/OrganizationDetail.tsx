@@ -1,0 +1,537 @@
+"use client";
+
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useUser } from "@/lib/hooks/useUsers";
+import {
+  ArrowLeft,
+  Building2,
+  Calendar,
+  CheckCircle2,
+  Clock,
+  Hash,
+  Mail,
+  Phone,
+  User,
+  XCircle,
+} from "lucide-react";
+import Link from "next/link";
+
+interface OrganizationDetailProps {
+  userId: string;
+}
+
+function formatDate(dateString: string) {
+  return new Date(dateString).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function formatShortDate(dateString: string) {
+  return new Date(dateString).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
+}
+
+interface InfoRowProps {
+  icon: React.ReactNode;
+  label: string;
+  value: string | React.ReactNode;
+}
+
+function InfoRow({ icon, label, value }: InfoRowProps) {
+  return (
+    <div className="flex items-start gap-4 py-4">
+      <div className="p-2 rounded-lg bg-primary/10 text-primary shrink-0">
+        {icon}
+      </div>
+      <div className="flex-1 min-w-0">
+        <p className="text-sm text-muted-foreground">{label}</p>
+        <p className="font-medium text-gray-900 break-words">
+          {value || "N/A"}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function LoadingSkeleton() {
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center gap-4">
+        <Skeleton className="h-10 w-10 rounded-lg" />
+        <div className="space-y-2">
+          <Skeleton className="h-7 w-64" />
+          <Skeleton className="h-4 w-48" />
+        </div>
+      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <Card className="lg:col-span-2 border-0 shadow-lg">
+          <CardHeader className="pb-4">
+            <div className="flex items-center gap-4">
+              <Skeleton className="w-16 h-16 rounded-2xl" />
+              <div className="flex-1 space-y-2">
+                <Skeleton className="h-6 w-48" />
+                <Skeleton className="h-4 w-32" />
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              {[1, 2, 3, 4, 5, 6].map((i) => (
+                <Skeleton key={i} className="h-16 w-full" />
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="border-0 shadow-lg">
+          <CardHeader>
+            <Skeleton className="h-6 w-32" />
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {[1, 2, 3].map((i) => (
+              <Skeleton key={i} className="h-16 w-full" />
+            ))}
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+export default function OrganizationDetail({
+  userId,
+}: OrganizationDetailProps) {
+  const { data: user, isLoading, error } = useUser(userId);
+
+  if (isLoading) {
+    return <LoadingSkeleton />;
+  }
+
+  if (error || !user) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[60vh] text-center">
+        <div className="w-20 h-20 rounded-full bg-gray-100 flex items-center justify-center mb-6">
+          <XCircle className="h-10 w-10 text-red-400" />
+        </div>
+        <h1 className="text-2xl font-bold text-gray-900 mb-2">
+          Organization Not Found
+        </h1>
+        <p className="text-muted-foreground mb-6 max-w-md">
+          {error instanceof Error
+            ? error.message
+            : "The organization you're looking for doesn't exist or may have been removed."}
+        </p>
+        <Link href="/organizations">
+          <Button>Back to Organizations</Button>
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Back Button & Header */}
+      <div className="flex items-center gap-4">
+        <Link href="/organizations">
+          <Button variant="outline" size="icon" className="h-10 w-10">
+            <ArrowLeft className="h-5 w-5" />
+          </Button>
+        </Link>
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">
+            {user.company || "Organization Details"}
+          </h1>
+          <p className="text-muted-foreground">
+            View detailed information about this organization
+          </p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Main Info Card */}
+        <Card className="lg:col-span-2 border-0 shadow-lg bg-white/80 backdrop-blur-sm">
+          <CardHeader className="pb-4">
+            <div className="flex items-center gap-4">
+              <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center">
+                <Building2 className="h-8 w-8 text-primary" />
+              </div>
+              <div className="flex-1">
+                <CardTitle className="text-xl">
+                  {user.company || "N/A"}
+                </CardTitle>
+                <p className="text-muted-foreground">
+                  {user.firstName} {user.lastName}
+                </p>
+              </div>
+              <Badge
+                className={
+                  user.onboardingData?.completed
+                    ? "bg-green-100 text-green-700 hover:bg-green-100 border-green-200"
+                    : "bg-amber-100 text-amber-700 hover:bg-amber-100 border-amber-200"
+                }
+              >
+                {user.onboardingData?.completed ? (
+                  <>
+                    <CheckCircle2 className="h-3 w-3 mr-1" />
+                    Onboarded
+                  </>
+                ) : (
+                  <>
+                    <Clock className="h-3 w-3 mr-1" />
+                    Pending
+                  </>
+                )}
+              </Badge>
+            </div>
+          </CardHeader>
+          <CardContent className="pt-0">
+            <Separator className="mb-4" />
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8">
+              <InfoRow
+                icon={<User className="h-5 w-5" />}
+                label="Contact Person"
+                value={`${user.firstName} ${user.lastName}`}
+              />
+              <InfoRow
+                icon={<Mail className="h-5 w-5" />}
+                label="Email Address"
+                value={user.email}
+              />
+              <InfoRow
+                icon={<Phone className="h-5 w-5" />}
+                label="Phone Number"
+                value={user.phone}
+              />
+              <InfoRow
+                icon={<Building2 className="h-5 w-5" />}
+                label="Company Name"
+                value={user.company}
+              />
+              <InfoRow
+                icon={<Hash className="h-5 w-5" />}
+                label="User ID"
+                value={<span className="font-mono text-sm">{user.id}</span>}
+              />
+              <InfoRow
+                icon={<Hash className="h-5 w-5" />}
+                label="Cognito User ID"
+                value={
+                  <span className="font-mono text-sm break-all">
+                    {user.cognitoUserId}
+                  </span>
+                }
+              />
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Status & Timeline Card */}
+        <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <Calendar className="h-5 w-5 text-primary" />
+              Timeline
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            {/* Joined Date */}
+            <div className="flex items-start gap-3">
+              <div className="w-3 h-3 rounded-full bg-green-500 mt-1.5 shrink-0" />
+              <div>
+                <p className="font-medium text-gray-900">Account Created</p>
+                <p className="text-sm text-muted-foreground">
+                  {formatDate(user.createdAt)}
+                </p>
+              </div>
+            </div>
+
+            {/* Last Updated */}
+            <div className="flex items-start gap-3">
+              <div className="w-3 h-3 rounded-full bg-blue-500 mt-1.5 shrink-0" />
+              <div>
+                <p className="font-medium text-gray-900">Last Updated</p>
+                <p className="text-sm text-muted-foreground">
+                  {formatDate(user.updatedAt)}
+                </p>
+              </div>
+            </div>
+
+            {/* Onboarding Status */}
+            {user.onboardingData && (
+              <>
+                <Separator />
+                <div>
+                  <p className="font-medium text-gray-900 mb-3">
+                    Onboarding Progress
+                  </p>
+                  <div className="space-y-2">
+                    <div className="flex justify-between text-sm">
+                      <span className="text-muted-foreground">
+                        Current Step
+                      </span>
+                      <span className="font-medium">
+                        Step {user.onboardingData.currentStep}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <span className="text-muted-foreground">Status</span>
+                      <span className="font-medium">
+                        {user.onboardingData.completed
+                          ? "Completed"
+                          : "In Progress"}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <span className="text-muted-foreground">
+                        Last Activity
+                      </span>
+                      <span className="font-medium">
+                        {formatShortDate(user.onboardingData.updatedAt)}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </>
+            )}
+
+            <Separator />
+
+            {/* Quick Stats */}
+            <div>
+              <p className="font-medium text-gray-900 mb-3">Account Status</p>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="p-3 rounded-lg bg-gray-50 text-center">
+                  <p className="text-2xl font-bold text-primary">
+                    {user.status}
+                  </p>
+                  <p className="text-xs text-muted-foreground">Status Code</p>
+                </div>
+                <div className="p-3 rounded-lg bg-gray-50 text-center">
+                  <p className="text-2xl font-bold text-primary">
+                    {user.onboarded ? "Yes" : "No"}
+                  </p>
+                  <p className="text-xs text-muted-foreground">Onboarded</p>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Onboarding Details */}
+      {user.onboardingData && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Step 1: Company Details */}
+          {user.onboardingData.step1 && (
+            <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
+              <CardHeader>
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <div className="w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center text-sm font-bold text-primary">
+                    1
+                  </div>
+                  Company Details
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div className="grid grid-cols-2 gap-3 text-sm">
+                  <div>
+                    <p className="text-muted-foreground">Company Name</p>
+                    <p className="font-medium">
+                      {user.onboardingData.step1.companyName || "N/A"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-muted-foreground">Legal Name</p>
+                    <p className="font-medium">
+                      {user.onboardingData.step1.legalName || "N/A"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-muted-foreground">Company Size</p>
+                    <p className="font-medium">
+                      {user.onboardingData.step1.companySize || "N/A"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-muted-foreground">Industry</p>
+                    <p className="font-medium">
+                      {user.onboardingData.step1.industry || "N/A"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-muted-foreground">Headquarters</p>
+                    <p className="font-medium">
+                      {user.onboardingData.step1.headquarters || "N/A"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-muted-foreground">Website</p>
+                    <p className="font-medium">
+                      {user.onboardingData.step1.website || "N/A"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-muted-foreground">Primary Email</p>
+                    <p className="font-medium">
+                      {user.onboardingData.step1.primaryEmail || "N/A"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-muted-foreground">Phone</p>
+                    <p className="font-medium">
+                      {user.onboardingData.step1.phone || "N/A"}
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Step 2: Business Details */}
+          {user.onboardingData.step2 && (
+            <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
+              <CardHeader>
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <div className="w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center text-sm font-bold text-primary">
+                    2
+                  </div>
+                  Business Details
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div className="text-sm">
+                  <p className="text-muted-foreground mb-1">Description</p>
+                  <p className="font-medium">
+                    {user.onboardingData.step2.description || "N/A"}
+                  </p>
+                </div>
+                <div className="text-sm">
+                  <p className="text-muted-foreground mb-1">
+                    Operating Regions
+                  </p>
+                  <p className="font-medium">
+                    {user.onboardingData.step2.operatingRegions?.length
+                      ? user.onboardingData.step2.operatingRegions.join(", ")
+                      : "N/A"}
+                  </p>
+                </div>
+                <div className="text-sm">
+                  <p className="text-muted-foreground mb-1">Products</p>
+                  <p className="font-medium">
+                    {user.onboardingData.step2.products?.length
+                      ? user.onboardingData.step2.products.join(", ")
+                      : "N/A"}
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Step 3: Billing Details */}
+          {user.onboardingData.step3 && (
+            <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
+              <CardHeader>
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <div className="w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center text-sm font-bold text-primary">
+                    3
+                  </div>
+                  Billing Details
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div className="grid grid-cols-2 gap-3 text-sm">
+                  <div>
+                    <p className="text-muted-foreground">Contact Name</p>
+                    <p className="font-medium">
+                      {user.onboardingData.step3.billingContactName || "N/A"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-muted-foreground">Billing Email</p>
+                    <p className="font-medium">
+                      {user.onboardingData.step3.billingEmail || "N/A"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-muted-foreground">Currency</p>
+                    <p className="font-medium">
+                      {user.onboardingData.step3.billingCurrency || "N/A"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-muted-foreground">Tax/VAT ID</p>
+                    <p className="font-medium">
+                      {user.onboardingData.step3.taxVatId || "N/A"}
+                    </p>
+                  </div>
+                </div>
+                <Separator className="my-2" />
+                <div className="text-sm">
+                  <p className="text-muted-foreground mb-1">Address</p>
+                  <p className="font-medium">
+                    {[
+                      user.onboardingData.step3.addressLine1,
+                      user.onboardingData.step3.addressLine2,
+                      user.onboardingData.step3.city,
+                      user.onboardingData.step3.stateRegion,
+                      user.onboardingData.step3.postalCode,
+                      user.onboardingData.step3.country,
+                    ]
+                      .filter(Boolean)
+                      .join(", ") || "N/A"}
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      )}
+
+      {/* Additional Info */}
+      {(user.role || user.userStatus || user.daasLocation) && (
+        <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
+          <CardHeader>
+            <CardTitle className="text-lg">Additional Information</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {user.role && (
+                <div>
+                  <p className="text-sm text-muted-foreground">Role</p>
+                  <Badge className="mt-1 bg-blue-100 text-blue-700 hover:bg-blue-100">
+                    {user.role}
+                  </Badge>
+                </div>
+              )}
+              {user.userStatus && (
+                <div>
+                  <p className="text-sm text-muted-foreground">User Status</p>
+                  <Badge className="mt-1 bg-purple-100 text-purple-700 hover:bg-purple-100">
+                    {user.userStatus}
+                  </Badge>
+                </div>
+              )}
+              {user.daasLocation && (
+                <div>
+                  <p className="text-sm text-muted-foreground">DaaS Location</p>
+                  <p className="font-medium mt-1">{user.daasLocation}</p>
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}
