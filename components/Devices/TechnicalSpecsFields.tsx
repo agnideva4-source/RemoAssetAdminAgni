@@ -42,9 +42,7 @@ export default function TechnicalSpecsFields({
     };
 
     return (
-      placeholders[field]?.[activeTab] ||
-      placeholders[field]?.default ||
-      ""
+      placeholders[field]?.[activeTab] || placeholders[field]?.default || ""
     );
   };
 
@@ -68,42 +66,37 @@ export default function TechnicalSpecsFields({
         )}
       </div>
 
-      {/* RAM and Disk Space Row */}
-      <div className="grid grid-cols-2 gap-4">
-        <div className="space-y-2">
-          <Label htmlFor="ram">
-            RAM <span className="text-red-500">*</span>
-          </Label>
-          <Input
-            id="ram"
-            type="text"
-            placeholder={getPlaceholder("ram")}
-            value={formData.ram}
-            onChange={(e) => onFieldChange("ram", e.target.value)}
-            className={errors.ram ? "border-red-500" : ""}
-          />
-          {errors.ram && (
-            <p className="text-sm text-red-500">{errors.ram}</p>
-          )}
-        </div>
+      <div className="space-y-2">
+        <Label htmlFor="ram">
+          RAM <span className="text-red-500">*</span>
+        </Label>
+        <Input
+          id="ram"
+          type="text"
+          placeholder={getPlaceholder("ram")}
+          value={formData.ram}
+          onChange={(e) => onFieldChange("ram", e.target.value)}
+          className={errors.ram ? "border-red-500" : ""}
+        />
+        {errors.ram && <p className="text-sm text-red-500">{errors.ram}</p>}
+      </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="diskSpace">
-            {activeTab === "android" ? "Storage" : "Disk Space"}{" "}
-            <span className="text-red-500">*</span>
-          </Label>
-          <Input
-            id="diskSpace"
-            type="text"
-            placeholder={getPlaceholder("diskSpace")}
-            value={formData.diskSpace}
-            onChange={(e) => onFieldChange("diskSpace", e.target.value)}
-            className={errors.diskSpace ? "border-red-500" : ""}
-          />
-          {errors.diskSpace && (
-            <p className="text-sm text-red-500">{errors.diskSpace}</p>
-          )}
-        </div>
+      <div className="space-y-2">
+        <Label htmlFor="diskSpace">
+          {activeTab === "android" ? "Storage" : "Disk Space"}{" "}
+          <span className="text-red-500">*</span>
+        </Label>
+        <Input
+          id="diskSpace"
+          type="text"
+          placeholder={getPlaceholder("diskSpace")}
+          value={formData.diskSpace}
+          onChange={(e) => onFieldChange("diskSpace", e.target.value)}
+          className={errors.diskSpace ? "border-red-500" : ""}
+        />
+        {errors.diskSpace && (
+          <p className="text-sm text-red-500">{errors.diskSpace}</p>
+        )}
       </div>
 
       {/* Processor */}
@@ -126,4 +119,3 @@ export default function TechnicalSpecsFields({
     </>
   );
 }
-
