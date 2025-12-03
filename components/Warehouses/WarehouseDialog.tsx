@@ -103,7 +103,7 @@ export default function WarehouseDialog({
   }, []);
 
   const form = useForm<WarehouseFormValues>({
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // biome-ignore lint/suspicious/noExplicitAny: Zod resolver type mismatch with z.preprocess()
     resolver: zodResolver(warehouseFormSchema) as any,
     defaultValues: {
       name: "",
