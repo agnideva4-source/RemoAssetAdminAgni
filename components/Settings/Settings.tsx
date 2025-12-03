@@ -1,9 +1,15 @@
 "use client";
 
 import { Settings as SettingsIcon } from "lucide-react";
+import { useState } from "react";
+import { LuUsers, LuWarehouse } from "react-icons/lu";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import UserManagement from "./UserManagement";
+import Warehouses from "../Warehouses/Warehouses";
 
 export default function Settings() {
+  const [activeTab, setActiveTab] = useState("user-management");
+
   return (
     <div className="space-y-6">
       {/* Enhanced Header */}
@@ -28,8 +34,27 @@ export default function Settings() {
         </div>
       </div>
 
-      {/* User Management */}
+      {/* Tabs Navigation */}
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <TabsList className="grid w-full max-w-md grid-cols-2 mb-6">
+          <TabsTrigger value="user-management" className="flex items-center gap-2">
+            <LuUsers className="h-4 w-4" />
+            User Management
+          </TabsTrigger>
+          <TabsTrigger value="warehouses" className="flex items-center gap-2">
+            <LuWarehouse className="h-4 w-4" />
+            Remoasset Warehouses
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="user-management" className="mt-0">
       <UserManagement />
+        </TabsContent>
+
+        <TabsContent value="warehouses" className="mt-0">
+          <Warehouses showHeader={false} />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
