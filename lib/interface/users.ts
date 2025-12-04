@@ -30,6 +30,21 @@ export interface OnboardingStep3 {
   taxVatId?: string;
 }
 
+export interface KYBData {
+  companyName?: string;
+  registrationNumber?: string;
+  companyRegistrationUrl?: string;
+  companyLinkedIn?: string;
+  companyWebsite?: string;
+  verified?: boolean;
+}
+
+export interface MSAData {
+  completed?: boolean;
+  completedAt?: string;
+  completedBy?: string;
+}
+
 export interface OnboardingData {
   currentStep: number;
   completed: boolean;
@@ -37,6 +52,8 @@ export interface OnboardingData {
   step1?: OnboardingStep1;
   step2?: OnboardingStep2;
   step3?: OnboardingStep3;
+  kyb?: KYBData;
+  msa?: MSAData;
 }
 
 export interface User {

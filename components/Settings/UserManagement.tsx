@@ -149,150 +149,122 @@ export default function UserManagement() {
 
   return (
     <div className="space-y-6">
-      {/* Roles & Permissions Section */}
-      <div>
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">
-          Roles & Permissions
-        </h2>
-        <p className="text-muted-foreground mb-6">
-          Manage user roles and access controls
-        </p>
-
-        <div className="grid md:grid-cols-2 gap-6">
-          {/* Admin Role Card */}
-          <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
-            <CardContent className="p-6">
-              <div className="flex items-start justify-between mb-4">
-                <div>
-                  <h3 className="text-xl font-bold text-gray-900 mb-1">
-                    Admin
-                  </h3>
-                  <p className="text-sm text-muted-foreground">
-                    Full system access
-                  </p>
-                </div>
-                <Badge className="bg-primary-orange text-white border-0">
-                  {roleCounts.admin} user{roleCounts.admin !== 1 ? "s" : ""}
-                </Badge>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Super Admin Role Card */}
-          <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
-            <CardContent className="p-6">
-              <div className="flex items-start justify-between mb-4">
-                <div>
-                  <h3 className="text-xl font-bold text-gray-900 mb-1">
-                    Super Admin
-                  </h3>
-                  <p className="text-sm text-muted-foreground">
-                    Complete system control
-                  </p>
-                </div>
-                <Badge
-                  variant="outline"
-                  className="border-primary-orange text-primary-orange"
-                >
-                  {roleCounts.super_admin} user
-                  {roleCounts.super_admin !== 1 ? "s" : ""}
-                </Badge>
-              </div>
-            </CardContent>
-          </Card>
+      {/* Search, Filters and Invite button row */}
+      <div className="flex flex-col gap-3 md:flex-row md:items-center">
+        {/* Search */}
+        <div className="flex-1 relative">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            placeholder="Search users..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="pl-10 h-9 text-sm border border-gray-200 focus:border-primary transition-all duration-200 bg-white"
+          />
         </div>
-      </div>
 
-      {/* User Management Section */}
-      <div>
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">
-              User Management
-            </h2>
-            <p className="text-muted-foreground">
-              Add, invite, and manage user accounts
-            </p>
-          </div>
+        {/* Filters */}
+        <div className="flex gap-2 flex-wrap items-center">
+          <Select
+            value={statusFilter}
+            onValueChange={(value) =>
+              setStatusFilter(value as "all" | UserStatus)
+            }
+          >
+            <SelectTrigger className="w-32 h-9 text-sm">
+              <SelectValue placeholder="All Status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Status</SelectItem>
+              <SelectItem value="active">Active</SelectItem>
+              <SelectItem value="pending">Pending</SelectItem>
+              <SelectItem value="inactive">Inactive</SelectItem>
+              <SelectItem value="suspended">Suspended</SelectItem>
+            </SelectContent>
+          </Select>
+
+          <Select
+            value={roleFilter}
+            onValueChange={(value) =>
+              setRoleFilter(value as "all" | UserRole)
+            }
+          >
+            <SelectTrigger className="w-32 h-9 text-sm">
+              <SelectValue placeholder="All Roles" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Roles</SelectItem>
+              <SelectItem value="admin">Admin</SelectItem>
+              <SelectItem value="super_admin">Super Admin</SelectItem>
+            </SelectContent>
+          </Select>
+
+          <Select value={locationFilter} onValueChange={setLocationFilter}>
+            <SelectTrigger className="w-36 h-9 text-sm">
+              <SelectValue placeholder="All Locations" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Locations</SelectItem>
+            </SelectContent>
+          </Select>
+
           <Button
             onClick={() => setInviteDialogOpen(true)}
-            className="bg-primary-orange hover:bg-action-hover text-white"
+            className="bg-primary-orange hover:bg-action-hover text-white h-9"
           >
             <UserPlus className="h-4 w-4 mr-2" />
             Invite User
           </Button>
         </div>
+      </div>
 
-        {/* Search and Filters */}
-        <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm mb-6">
-          <CardContent className="p-6">
-            <div className="flex flex-col gap-4 md:flex-row md:items-center">
-              {/* Search */}
-              <div className="flex-1 relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                <Input
-                  placeholder="Search users..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-11 h-12 text-base border-2 border-gray-200 focus:border-primary transition-all duration-200 bg-white/50"
-                />
+      {/* Roles & Permissions Section - Compact */}
+      <div className="grid md:grid-cols-2 gap-4">
+        {/* Admin Role Card */}
+        <Card className="border-0 shadow-sm h-[90px] bg-white/80 backdrop-blur-sm">
+          <CardContent className="px-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-base font-semibold text-gray-900">
+                  Admin
+                </h3>
+                <p className="text-xs text-muted-foreground">
+                  Full system access
+                </p>
               </div>
-
-              {/* Filters */}
-              <div className="flex gap-3 flex-wrap">
-                <Select
-                  value={statusFilter}
-                  onValueChange={(value) =>
-                    setStatusFilter(value as "all" | UserStatus)
-                  }
-                >
-                  <SelectTrigger className="w-40">
-                    <SelectValue placeholder="All Status" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All Status</SelectItem>
-                    <SelectItem value="active">Active</SelectItem>
-                    <SelectItem value="pending">Pending</SelectItem>
-                    <SelectItem value="inactive">Inactive</SelectItem>
-                    <SelectItem value="suspended">Suspended</SelectItem>
-                  </SelectContent>
-                </Select>
-
-                <Select
-                  value={roleFilter}
-                  onValueChange={(value) =>
-                    setRoleFilter(value as "all" | UserRole)
-                  }
-                >
-                  <SelectTrigger className="w-40">
-                    <SelectValue placeholder="All Roles" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All Roles</SelectItem>
-                    <SelectItem value="admin">Admin</SelectItem>
-                    <SelectItem value="super_admin">Super Admin</SelectItem>
-                  </SelectContent>
-                </Select>
-
-                <Select
-                  value={locationFilter}
-                  onValueChange={setLocationFilter}
-                >
-                  <SelectTrigger className="w-40">
-                    <SelectValue placeholder="All Locations" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All Locations</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+              <Badge className="bg-primary-orange text-white border-0">
+                {roleCounts.admin} user{roleCounts.admin !== 1 ? "s" : ""}
+              </Badge>
             </div>
           </CardContent>
         </Card>
 
-        {/* Users Table */}
-        <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
-          <CardContent className="p-0">
+        {/* Super Admin Role Card */}
+        <Card className="border-0 shadow-sm h-[90px] bg-white/80 backdrop-blur-sm">
+          <CardContent className="px-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-base font-semibold text-gray-900">
+                  Super Admin
+                </h3>
+                <p className="text-xs text-muted-foreground">
+                  Complete system control
+                </p>
+              </div>
+              <Badge
+                variant="outline"
+                className="border-primary-orange text-primary-orange"
+              >
+                {roleCounts.super_admin} user
+                {roleCounts.super_admin !== 1 ? "s" : ""}
+              </Badge>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Users Table */}
+      <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
+        <CardContent className="p-0">
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
@@ -403,7 +375,6 @@ export default function UserManagement() {
             )}
           </CardContent>
         </Card>
-      </div>
 
       {/* Invite User Dialog */}
       <InviteUserDialog
