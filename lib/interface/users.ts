@@ -1,5 +1,61 @@
 // User Types
 
+export interface OnboardingStep1 {
+  companyName?: string;
+  companySize?: string;
+  headquarters?: string;
+  industry?: string;
+  legalName?: string;
+  phone?: string;
+  primaryEmail?: string;
+  website?: string;
+}
+
+export interface OnboardingStep2 {
+  description?: string;
+  operatingRegions?: string[];
+  products?: string[];
+}
+
+export interface OnboardingStep3 {
+  addressLine1?: string;
+  addressLine2?: string;
+  billingContactName?: string;
+  billingCurrency?: string;
+  billingEmail?: string;
+  city?: string;
+  country?: string;
+  postalCode?: string;
+  stateRegion?: string;
+  taxVatId?: string;
+}
+
+export interface KYBData {
+  companyName?: string;
+  registrationNumber?: string;
+  companyRegistrationUrl?: string;
+  companyLinkedIn?: string;
+  companyWebsite?: string;
+  verified?: boolean;
+}
+
+export interface MSAData {
+  completed?: boolean;
+  completedAt?: string;
+  completedBy?: string;
+}
+
+export interface OnboardingData {
+  currentStep: number;
+  completed: boolean;
+  updatedAt: string;
+  step1?: OnboardingStep1;
+  step2?: OnboardingStep2;
+  step3?: OnboardingStep3;
+  kyb?: KYBData;
+  msa?: MSAData;
+}
+
 export interface User {
   id: string;
   firstName: string;
@@ -13,11 +69,10 @@ export interface User {
   createdAt: string;
   updatedAt: string;
   // Optional fields
-  onboardingData?: {
-    currentStep: number;
-    completed: boolean;
-    updatedAt: string;
-  };
+  role?: string;
+  userStatus?: string;
+  daasLocation?: string;
+  onboardingData?: OnboardingData;
 }
 
 export interface UsersListResponse {

@@ -9,16 +9,24 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Plus, Upload, X, Loader2, ImageIcon } from "lucide-react";
 import { useEffect, useRef, useState, useMemo } from "react";
 import Image from "next/image";
 import DeviceFormActions from "./DeviceFormActions";
 import DeviceFormFields from "./DeviceFormFields";
 import DeliveryDateFields from "./DeliveryDateFields";
-import PlatformTabs from "./PlatformTabs";
+import PlatformSelect from "./PlatformSelect";
 import TechnicalSpecsFields from "./TechnicalSpecsFields";
 import { HARDWARE_TYPES, PLATFORM_HARDWARE_TYPES } from "./deviceConstants";
 import { useCreateDevice, useUpdateDevice } from "@/lib/hooks/useDevices";
+import { useCountries } from "@/lib/hooks/useCountries";
 import {
   uploadImageToS3,
   fetchAvailableImages,
@@ -40,6 +48,7 @@ export interface AddDeviceFormData {
   companyName: string;
   price?: string;
   platform?: string;
+  devicesAvailableIn?: string[];
   deliveryCountries?: Array<{
     country: string;
     estimatedDays: string;
@@ -74,6 +83,7 @@ export default function AddDeviceDialog({
     companyName: "apple",
     price: "",
     platform: "apple",
+    devicesAvailableIn: [],
     deliveryCountries: [],
   });
 
@@ -88,23 +98,29 @@ export default function AddDeviceDialog({
 
   const createDeviceMutation = useCreateDevice();
   const updateDeviceMutation = useUpdateDevice();
+  const { data: countries = [], isLoading: isLoadingCountries } =
+    useCountries();
 
-  const basePlatformHardwareTypes = PLATFORM_HARDWARE_TYPES[activeTab] || HARDWARE_TYPES;
-  
+  const basePlatformHardwareTypes =
+    PLATFORM_HARDWARE_TYPES[activeTab] || HARDWARE_TYPES;
+
   // If editing and the current hardware type is not in platform-specific list, include it
   const currentHardwareTypes = useMemo(() => {
     if (isEditMode && formData.hardwareTypeId) {
       const hasCurrentType = basePlatformHardwareTypes.some(
-        ht => ht.id === formData.hardwareTypeId
+        (ht) => ht.id === formData.hardwareTypeId
       );
-      
+
       if (!hasCurrentType && editDevice?.hardwareType) {
         // Handle both string and object format
         if (typeof editDevice.hardwareType === "string") {
           // Find from all hardware types
-          const allHardwareTypes = [...HARDWARE_TYPES, ...Object.values(PLATFORM_HARDWARE_TYPES).flat()];
+          const allHardwareTypes = [
+            ...HARDWARE_TYPES,
+            ...Object.values(PLATFORM_HARDWARE_TYPES).flat(),
+          ];
           const matchingType = allHardwareTypes.find(
-            ht => ht.id === formData.hardwareTypeId
+            (ht) => ht.id === formData.hardwareTypeId
           );
           if (matchingType) {
             return [...basePlatformHardwareTypes, matchingType];
@@ -116,7 +132,12 @@ export default function AddDeviceDialog({
       }
     }
     return basePlatformHardwareTypes;
-  }, [isEditMode, editDevice, formData.hardwareTypeId, basePlatformHardwareTypes]);
+  }, [
+    isEditMode,
+    editDevice,
+    formData.hardwareTypeId,
+    basePlatformHardwareTypes,
+  ]);
 
   const requiresTechnicalSpecs = activeTab !== "accessories";
 
@@ -142,12 +163,16 @@ export default function AddDeviceDialog({
     if (editDevice && open) {
       // Use platform from device if available, otherwise determine from brand/hardwareType
       // Normalize platform to lowercase
-      let platform = (editDevice.platform || editDevice.companyName || "apple").toLowerCase();
-      
+      let platform = (
+        editDevice.platform ||
+        editDevice.companyName ||
+        "apple"
+      ).toLowerCase();
+
       // If no platform data, try to determine from brand
       if (!editDevice.platform && !editDevice.companyName) {
         const brand = editDevice.brand?.toLowerCase() || "";
-        
+
         // Get hardware type name (handle both string and object format)
         let hardwareTypeName = "";
         if (typeof editDevice.hardwareType === "string") {
@@ -155,55 +180,81 @@ export default function AddDeviceDialog({
         } else if (editDevice.hardwareType?.name) {
           hardwareTypeName = editDevice.hardwareType.name.toLowerCase();
         }
-        
+
         if (brand.includes("apple")) {
           platform = "apple";
-        } else if (brand.includes("samsung") || brand.includes("google") || brand.includes("lg") || brand.includes("oneplus") || brand.includes("xiaomi")) {
+        } else if (
+          brand.includes("samsung") ||
+          brand.includes("google") ||
+          brand.includes("lg") ||
+          brand.includes("oneplus") ||
+          brand.includes("xiaomi")
+        ) {
           platform = "android";
-        } else if (brand.includes("microsoft") || brand.includes("dell") || brand.includes("hp") || brand.includes("lenovo") || brand.includes("asus") || brand.includes("acer") || brand.includes("msi")) {
+        } else if (
+          brand.includes("microsoft") ||
+          brand.includes("dell") ||
+          brand.includes("hp") ||
+          brand.includes("lenovo") ||
+          brand.includes("asus") ||
+          brand.includes("acer") ||
+          brand.includes("msi")
+        ) {
           platform = "windows";
-        } else if (brand.includes("linux") || brand.includes("system76") || brand.includes("ubuntu")) {
+        } else if (
+          brand.includes("linux") ||
+          brand.includes("system76") ||
+          brand.includes("ubuntu")
+        ) {
           platform = "linux";
-        } else if (hardwareTypeName.includes("accessory") || hardwareTypeName.includes("headphone") || hardwareTypeName.includes("mouse") || hardwareTypeName.includes("keyboard")) {
+        } else if (
+          hardwareTypeName.includes("accessory") ||
+          hardwareTypeName.includes("headphone") ||
+          hardwareTypeName.includes("mouse") ||
+          hardwareTypeName.includes("keyboard")
+        ) {
           platform = "accessories";
         } else {
           // Default to windows for generic laptops
           platform = "windows";
         }
       }
-      
+
       // Normalize platform to ensure it matches our keys
       if (platform === "macos") platform = "apple";
-      
+
       // Get hardware type ID - handle both string and object format
       let hardwareTypeId = "";
       if (typeof editDevice.hardwareType === "string") {
         // Backend returns string like "Laptop", need to find matching ID
         const hardwareTypeName = editDevice.hardwareType;
-        
+
         // First try to find in platform-specific types
         const platformTypes = PLATFORM_HARDWARE_TYPES[platform] || [];
         let matchingType = platformTypes.find(
-          ht => ht.name.toLowerCase() === hardwareTypeName.toLowerCase()
+          (ht) => ht.name.toLowerCase() === hardwareTypeName.toLowerCase()
         );
-        
+
         // If not found in platform types, search all types
         if (!matchingType) {
-          const allHardwareTypes = [...HARDWARE_TYPES, ...Object.values(PLATFORM_HARDWARE_TYPES).flat()];
+          const allHardwareTypes = [
+            ...HARDWARE_TYPES,
+            ...Object.values(PLATFORM_HARDWARE_TYPES).flat(),
+          ];
           matchingType = allHardwareTypes.find(
-            ht => ht.name.toLowerCase() === hardwareTypeName.toLowerCase()
+            (ht) => ht.name.toLowerCase() === hardwareTypeName.toLowerCase()
           );
         }
-        
+
         hardwareTypeId = matchingType?.id || "";
       } else if (editDevice.hardwareType?.id) {
         // Frontend format with id
         hardwareTypeId = editDevice.hardwareType.id;
       }
-      
+
       setActiveTab(platform);
       // Map status to valid form status (disabled/deleted -> rental)
-      const formStatus: "rental" | "purchase" = 
+      const formStatus: "rental" | "purchase" =
         editDevice.status === "rental" || editDevice.status === "purchase"
           ? editDevice.status
           : "rental";
@@ -221,6 +272,7 @@ export default function AddDeviceDialog({
         companyName: platform,
         price: editDevice.price || "",
         platform: platform,
+        devicesAvailableIn: editDevice.devicesAvailableIn || [],
         deliveryCountries: editDevice.deliveryCountries || [],
       });
       setImagePreview(editDevice.image || "");
@@ -363,6 +415,13 @@ export default function AddDeviceDialog({
       newErrors.hardwareTypeId = "Hardware type is required";
     }
 
+    if (
+      !formData.devicesAvailableIn ||
+      formData.devicesAvailableIn.length === 0
+    ) {
+      newErrors.devicesAvailableIn = "At least one country is required";
+    }
+
     if (requiresTechnicalSpecs) {
       if (!formData.displaySize.trim()) {
         newErrors.displaySize = "Display size is required";
@@ -386,17 +445,8 @@ export default function AddDeviceDialog({
       newErrors.image = "Device image is required";
     }
 
-    // Validate delivery fields for rental devices
+    // Validate price for rental devices
     if (formData.status === "rental") {
-      if (
-        !formData.deliveryCountries ||
-        formData.deliveryCountries.length === 0
-      ) {
-        newErrors.deliveryCountries =
-          "At least one delivery country is required for rental devices";
-      }
-      
-      // Validate price for rental devices
       if (!formData.price || !formData.price.trim()) {
         newErrors.price = "Price is required for rental devices";
       }
@@ -454,6 +504,7 @@ export default function AddDeviceDialog({
           companyName: string;
           platform: string;
           price?: string;
+          devicesAvailableIn?: string[];
           deliveryCountries?: Array<{ country: string; estimatedDays: string }>;
         } = {
           name: formData.name,
@@ -467,6 +518,7 @@ export default function AddDeviceDialog({
           status: formData.status,
           companyName: formData.companyName,
           platform: activeTab,
+          devicesAvailableIn: formData.devicesAvailableIn || [],
         };
 
         // Add price for rental devices
@@ -499,7 +551,10 @@ export default function AddDeviceDialog({
         handleClose();
       } catch (error) {
         // Error is handled by the mutation hook's onError callback
-        console.error(`Failed to ${isEditMode ? 'update' : 'create'} device:`, error);
+        console.error(
+          `Failed to ${isEditMode ? "update" : "create"} device:`,
+          error
+        );
       }
     }
   };
@@ -518,6 +573,7 @@ export default function AddDeviceDialog({
       status: deviceType === "rental" ? "rental" : "purchase",
       companyName: "apple",
       platform: "apple",
+      devicesAvailableIn: [],
       deliveryCountries: [],
     });
     setImagePreview("");
@@ -563,7 +619,9 @@ export default function AddDeviceDialog({
               <div className="p-2 rounded-lg bg-primary-orange/20 border border-primary-orange/30">
                 <Plus className="h-5 w-5 text-primary-orange" />
               </div>
-              {isEditMode ? `Edit ${deviceTypeLabel} Device` : `Add New ${deviceTypeLabel} Device`}
+              {isEditMode
+                ? `Edit ${deviceTypeLabel} Device`
+                : `Add New ${deviceTypeLabel} Device`}
             </DialogTitle>
             <div
               className={`px-3 py-1 rounded-full text-white text-sm font-semibold ${deviceTypeColor}`}
@@ -578,29 +636,109 @@ export default function AddDeviceDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <PlatformTabs activeTab={activeTab} onTabChange={handleTabChange} />
-
         <form onSubmit={handleSubmit} className="space-y-4">
+          <PlatformSelect value={activeTab} onValueChange={handleTabChange} />
+
+          {/* Country Multi-Select */}
+          <div className="space-y-2">
+            <Label>
+              Available Countries <span className="text-red-500">*</span>
+            </Label>
+            <div className="flex flex-wrap gap-2 bg-white">
+              {formData.devicesAvailableIn &&
+              formData.devicesAvailableIn.length > 0 ? (
+                formData.devicesAvailableIn.map((countryCode) => {
+                  const country = countries.find((c) => c.code === countryCode);
+                  return (
+                    <div
+                      key={countryCode}
+                      className="flex items-center gap-1 px-4 py-2 bg-primary-orange/10 text-primary-orange rounded-full text-sm"
+                    >
+                      <span>{country?.name || countryCode}</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const updated = formData.devicesAvailableIn?.filter(
+                            (c) => c !== countryCode
+                          );
+                          handleFieldChange("devicesAvailableIn", updated);
+                        }}
+                        className="hover:bg-primary-orange/20 rounded-full p-0.5"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </div>
+                  );
+                })
+              ) : (
+                <span className="text-gray-400 text-sm">
+                  Select countries where device is available
+                </span>
+              )}
+            </div>
+            <Select
+              value=""
+              onValueChange={(value) => {
+                if (value && !formData.devicesAvailableIn?.includes(value)) {
+                  const updated = [
+                    ...(formData.devicesAvailableIn || []),
+                    value,
+                  ];
+                  handleFieldChange("devicesAvailableIn", updated);
+                }
+              }}
+            >
+              <SelectTrigger className="w-full">
+                <SelectValue
+                  placeholder={
+                    isLoadingCountries
+                      ? "Loading countries..."
+                      : "Add a country"
+                  }
+                />
+              </SelectTrigger>
+              <SelectContent>
+                {countries
+                  .filter((c) => !formData.devicesAvailableIn?.includes(c.code))
+                  .map((country) => (
+                    <SelectItem key={country.code} value={country.code}>
+                      {country.name}
+                    </SelectItem>
+                  ))}
+              </SelectContent>
+            </Select>
+            {errors.devicesAvailableIn && (
+              <p className="text-sm text-red-500">
+                {errors.devicesAvailableIn}
+              </p>
+            )}
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <DeviceFormFields
+              formData={formData}
+              errors={errors}
+              activeTab={activeTab}
+              hardwareTypes={currentHardwareTypes}
+              onFieldChange={handleFieldChange}
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            {requiresTechnicalSpecs && (
+              <TechnicalSpecsFields
+                formData={formData}
+                errors={errors}
+                activeTab={activeTab}
+                onFieldChange={handleFieldChange}
+              />
+            )}
+          </div>
+
           {formData.status === "rental" && (
             <DeliveryDateFields
               formData={formData}
               errors={errors}
-              onFieldChange={handleFieldChange}
-            />
-          )}
-          <DeviceFormFields
-            formData={formData}
-            errors={errors}
-            activeTab={activeTab}
-            hardwareTypes={currentHardwareTypes}
-            onFieldChange={handleFieldChange}
-          />
-
-          {requiresTechnicalSpecs && (
-            <TechnicalSpecsFields
-              formData={formData}
-              errors={errors}
-              activeTab={activeTab}
               onFieldChange={handleFieldChange}
             />
           )}
@@ -614,7 +752,7 @@ export default function AddDeviceDialog({
             {/* Selected Image Preview */}
             {imagePreview && (
               <div className="relative w-full mb-4">
-                <div className="relative w-full h-48 rounded-lg border-2 border-gray-300 overflow-hidden">
+                <div className="relative w-full h-48 rounded-lg border-2 border-gray-300 overflow-hidden p-8">
                   <Image
                     src={imagePreview}
                     alt="Preview"
@@ -747,7 +885,9 @@ export default function AddDeviceDialog({
           </div>
 
           <DeviceFormActions
-            isLoading={createDeviceMutation.isPending || updateDeviceMutation.isPending}
+            isLoading={
+              createDeviceMutation.isPending || updateDeviceMutation.isPending
+            }
             onCancel={handleClose}
             isEditMode={isEditMode}
           />

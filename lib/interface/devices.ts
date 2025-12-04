@@ -22,6 +22,7 @@ export interface Device {
   price?: string;
   platform?: string;
   companyName?: string;
+  devicesAvailableIn?: string[];
   deliveryCountries?: Array<{ country: string; estimatedDays: string }>;
   createdAt: string;
   updatedAt: string;

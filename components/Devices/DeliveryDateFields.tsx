@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Calendar, Clock, Plus, X } from "lucide-react";
 import { useState } from "react";
 import type { AddDeviceFormData } from "./AddDeviceDialog";
+import { useCountries } from "@/lib/hooks/useCountries";
 
 interface DeliveryDateFieldsProps {
   formData: AddDeviceFormData;
@@ -94,16 +95,27 @@ export default function DeliveryDateFields({
   const [selectedCountry, setSelectedCountry] = useState<string>("");
   const [fromDays, setFromDays] = useState<string>("");
   const [toDays, setToDays] = useState<string>("");
+  const { data: allCountries = [] } = useCountries();
 
   const deliveryCountries = formData.deliveryCountries || [];
+  const devicesAvailableIn = formData.devicesAvailableIn || [];
 
-  // Get list of already selected country codes
+  // Get list of already selected country codes for delivery
   const selectedCountryCodes = deliveryCountries.map((entry) => entry.country);
 
-  // Filter out already selected countries
-  const availableCountries = COUNTRIES.filter(
-    (country) => !selectedCountryCodes.includes(country.code)
-  );
+  // Filter countries: only show countries that are in devicesAvailableIn and not already added to delivery
+  const availableCountries = devicesAvailableIn
+    .filter((countryCode) => !selectedCountryCodes.includes(countryCode))
+    .map((countryCode) => {
+      // First check in allCountries from API
+      const apiCountry = allCountries.find((c) => c.code === countryCode);
+      if (apiCountry) {
+        return apiCountry;
+      }
+      // Fallback to static COUNTRIES list
+      const staticCountry = COUNTRIES.find((c) => c.code === countryCode);
+      return staticCountry || { code: countryCode, name: countryCode };
+    });
 
   // Get suggested delivery days range for a country
   const getSuggestedDays = (
@@ -167,6 +179,12 @@ export default function DeliveryDateFields({
   };
 
   const getCountryName = (code: string) => {
+    // First check in allCountries from API
+    const apiCountry = allCountries.find((c) => c.code === code);
+    if (apiCountry) {
+      return apiCountry.name;
+    }
+    // Fallback to static COUNTRIES list
     return COUNTRIES.find((c) => c.code === code)?.name || code;
   };
 
@@ -216,7 +234,7 @@ export default function DeliveryDateFields({
       )}
 
       {/* Add New Country Form */}
-      {availableCountries.length > 0 && (
+      {availableCountries.length > 0 && devicesAvailableIn.length > 0 && (
         <div className="space-y-3 p-3 bg-white rounded-md border border-gray-200">
           <Label className="text-sm font-medium">Add Delivery Country</Label>
 
@@ -342,7 +360,14 @@ export default function DeliveryDateFields({
       {/* No more countries available message */}
       {availableCountries.length === 0 && deliveryCountries.length > 0 && (
         <div className="text-center py-3 text-sm text-gray-500 bg-gray-50 rounded-md border border-gray-200">
-          All countries have been added
+          All selected countries have delivery info configured
+        </div>
+      )}
+
+      {/* No countries selected in Available Countries */}
+      {devicesAvailableIn.length === 0 && (
+        <div className="text-center py-3 text-sm text-amber-600 bg-amber-50 rounded-md border border-amber-200">
+          Please select countries in "Available Countries" field first
         </div>
       )}
 
