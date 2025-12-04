@@ -5,20 +5,29 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useUser } from "@/lib/hooks/useUsers";
+import { Switch } from "@/components/ui/switch";
+import { useUser, useUpdateKYBVerification, useUpdateMSA } from "@/lib/hooks/useUsers";
 import {
   ArrowLeft,
   Building2,
   Calendar,
   CheckCircle2,
   Clock,
+  ExternalLink,
+  FileCheck,
+  FileText,
+  Globe,
   Hash,
+  Linkedin,
+  Loader2,
   Mail,
   Phone,
+  ShieldCheck,
   User,
   XCircle,
 } from "lucide-react";
 import Link from "next/link";
+import { toast } from "sonner";
 
 interface OrganizationDetailProps {
   userId: string;
@@ -112,6 +121,55 @@ export default function OrganizationDetail({
   userId,
 }: OrganizationDetailProps) {
   const { data: user, isLoading, error } = useUser(userId);
+  const updateKYBVerification = useUpdateKYBVerification();
+
+  const updateMSA = useUpdateMSA();
+
+  const handleKYBVerificationToggle = async (verified: boolean) => {
+    if (!user?.onboardingData?.kyb) {
+      toast.error("No KYB data found for this organization");
+      return;
+    }
+
+    try {
+      await updateKYBVerification.mutateAsync({
+        userId,
+        kybData: {
+          ...user.onboardingData.kyb,
+          verified,
+        },
+      });
+      toast.success(
+        verified
+          ? "KYB verification approved successfully"
+          : "KYB verification status updated"
+      );
+    } catch (error) {
+      console.error("Failed to update KYB verification:", error);
+      toast.error("Failed to update KYB verification status");
+    }
+  };
+
+  const handleMSAToggle = async (completed: boolean) => {
+    try {
+      await updateMSA.mutateAsync({
+        userId,
+        msaData: {
+          completed,
+          completedAt: completed ? new Date().toISOString() : undefined,
+          completedBy: completed ? "admin" : undefined,
+        },
+      });
+      toast.success(
+        completed
+          ? "MSA approved successfully"
+          : "MSA status updated"
+      );
+    } catch (error) {
+      console.error("Failed to update MSA status:", error);
+      toast.error("Failed to update MSA status");
+    }
+  };
 
   if (isLoading) {
     return <LoadingSkeleton />;
@@ -497,6 +555,200 @@ export default function OrganizationDetail({
           )}
         </div>
       )}
+
+      {/* KYB Verification Section */}
+      {user.onboardingData?.kyb && (
+        <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-lg flex items-center gap-2">
+                <ShieldCheck className="h-5 w-5 text-primary" />
+                KYB Verification
+              </CardTitle>
+              <div className="flex items-center gap-3">
+                <span className="text-sm text-muted-foreground">
+                  {user.onboardingData.kyb.verified ? "Verified" : "Pending Verification"}
+                </span>
+                <div className="flex items-center gap-2">
+                  {updateKYBVerification.isPending && (
+                    <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                  )}
+                  <Switch
+                    checked={user.onboardingData.kyb.verified || false}
+                    onCheckedChange={handleKYBVerificationToggle}
+                    disabled={updateKYBVerification.isPending}
+                  />
+                </div>
+                <Badge
+                  className={
+                    user.onboardingData.kyb.verified
+                      ? "bg-green-100 text-green-700 hover:bg-green-100 border-green-200"
+                      : "bg-amber-100 text-amber-700 hover:bg-amber-100 border-amber-200"
+                  }
+                >
+                  {user.onboardingData.kyb.verified ? (
+                    <>
+                      <CheckCircle2 className="h-3 w-3 mr-1" />
+                      Verified
+                    </>
+                  ) : (
+                    <>
+                      <Clock className="h-3 w-3 mr-1" />
+                      Pending
+                    </>
+                  )}
+                </Badge>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {/* Company Name */}
+              <div>
+                <p className="text-sm text-muted-foreground mb-1">Company Name</p>
+                <p className="font-medium">
+                  {user.onboardingData.kyb.companyName || "N/A"}
+                </p>
+              </div>
+
+              {/* Registration Number */}
+              <div>
+                <p className="text-sm text-muted-foreground mb-1">Registration Number</p>
+                <p className="font-medium font-mono">
+                  {user.onboardingData.kyb.registrationNumber || "N/A"}
+                </p>
+              </div>
+
+              {/* Company Registration Document */}
+              <div>
+                <p className="text-sm text-muted-foreground mb-1">Registration Document</p>
+                {user.onboardingData.kyb.companyRegistrationUrl ? (
+                  <a
+                    href={user.onboardingData.kyb.companyRegistrationUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 text-primary hover:underline font-medium"
+                  >
+                    <FileText className="h-4 w-4" />
+                    View Document
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                ) : (
+                  <p className="font-medium text-muted-foreground">Not uploaded</p>
+                )}
+              </div>
+
+              {/* Company LinkedIn */}
+              <div>
+                <p className="text-sm text-muted-foreground mb-1">Company LinkedIn</p>
+                {user.onboardingData.kyb.companyLinkedIn ? (
+                  <a
+                    href={user.onboardingData.kyb.companyLinkedIn}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 text-primary hover:underline font-medium"
+                  >
+                    <Linkedin className="h-4 w-4" />
+                    View Profile
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                ) : (
+                  <p className="font-medium text-muted-foreground">N/A</p>
+                )}
+              </div>
+
+              {/* Company Website */}
+              <div>
+                <p className="text-sm text-muted-foreground mb-1">Company Website</p>
+                {user.onboardingData.kyb.companyWebsite ? (
+                  <a
+                    href={user.onboardingData.kyb.companyWebsite}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 text-primary hover:underline font-medium"
+                  >
+                    <Globe className="h-4 w-4" />
+                    Visit Website
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                ) : (
+                  <p className="font-medium text-muted-foreground">N/A</p>
+                )}
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* MSA Section */}
+      <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <CardTitle className="text-lg flex items-center gap-2">
+              <FileCheck className="h-5 w-5 text-primary" />
+              Master Service Agreement (MSA)
+            </CardTitle>
+            <div className="flex items-center gap-3">
+              <span className="text-sm text-muted-foreground">
+                {user.onboardingData?.msa?.completed ? "Approved" : "Pending Approval"}
+              </span>
+              <div className="flex items-center gap-2">
+                {updateMSA.isPending && (
+                  <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                )}
+                <Switch
+                  checked={user.onboardingData?.msa?.completed || false}
+                  onCheckedChange={handleMSAToggle}
+                  disabled={updateMSA.isPending}
+                />
+              </div>
+              <Badge
+                className={
+                  user.onboardingData?.msa?.completed
+                    ? "bg-green-100 text-green-700 hover:bg-green-100 border-green-200"
+                    : "bg-amber-100 text-amber-700 hover:bg-amber-100 border-amber-200"
+                }
+              >
+                {user.onboardingData?.msa?.completed ? (
+                  <>
+                    <CheckCircle2 className="h-3 w-3 mr-1" />
+                    Approved
+                  </>
+                ) : (
+                  <>
+                    <Clock className="h-3 w-3 mr-1" />
+                    Pending
+                  </>
+                )}
+              </Badge>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <div className="text-sm text-muted-foreground">
+            {user.onboardingData?.msa?.completed ? (
+              <div className="space-y-2">
+                <p className="text-green-600 font-medium">
+                  MSA has been approved for this organization.
+                </p>
+                {user.onboardingData.msa.completedAt && (
+                  <p>
+                    Approved on:{" "}
+                    <span className="font-medium text-gray-900">
+                      {formatDate(user.onboardingData.msa.completedAt)}
+                    </span>
+                  </p>
+                )}
+              </div>
+            ) : (
+              <p>
+                Toggle the switch above to approve the Master Service Agreement for this
+                organization. This will allow them to proceed with full platform access.
+              </p>
+            )}
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Additional Info */}
       {(user.role || user.userStatus || user.daasLocation) && (
