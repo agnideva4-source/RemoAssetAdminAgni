@@ -1,9 +1,11 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { apiClient } from "@/lib/api/client";
 import type {
   User,
   UserQueryParams,
   UsersListResponse,
+  KYBData,
+  MSAData,
 } from "@/lib/interface/users";
 
 // Query keys for consistent caching
@@ -68,4 +70,60 @@ export function useRefreshUsers() {
   return () => {
     queryClient.invalidateQueries({ queryKey: userKeys.lists() });
   };
+}
+
+// Hook to update KYB verification status
+export function useUpdateKYBVerification() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({
+      userId,
+      kybData,
+    }: {
+      userId: string;
+      kybData: KYBData;
+    }) => {
+      const response = await apiClient.post(`/users/${userId}/onboarding`, {
+        kyb: kybData,
+      });
+      return response.data;
+    },
+    onSuccess: (_, variables) => {
+      // Invalidate user detail query to refetch updated data
+      queryClient.invalidateQueries({
+        queryKey: userKeys.detail(variables.userId),
+      });
+      // Also invalidate the list
+      queryClient.invalidateQueries({ queryKey: userKeys.lists() });
+    },
+  });
+}
+
+// Hook to update MSA status
+export function useUpdateMSA() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({
+      userId,
+      msaData,
+    }: {
+      userId: string;
+      msaData: MSAData;
+    }) => {
+      const response = await apiClient.post(`/users/${userId}/onboarding`, {
+        msa: msaData,
+      });
+      return response.data;
+    },
+    onSuccess: (_, variables) => {
+      // Invalidate user detail query to refetch updated data
+      queryClient.invalidateQueries({
+        queryKey: userKeys.detail(variables.userId),
+      });
+      // Also invalidate the list
+      queryClient.invalidateQueries({ queryKey: userKeys.lists() });
+    },
+  });
 }
