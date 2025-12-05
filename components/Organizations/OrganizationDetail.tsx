@@ -377,7 +377,7 @@ export default function OrganizationDetail({
                 </div>
                 <div className="p-3 rounded-lg bg-gray-50 text-center">
                   <p className="text-2xl font-bold text-primary">
-                    {user.onboarded ? "Yes" : "No"}
+                    {user.onboardingData?.completed ? "Yes" : "No"}
                   </p>
                   <p className="text-xs text-muted-foreground">Onboarded</p>
                 </div>
