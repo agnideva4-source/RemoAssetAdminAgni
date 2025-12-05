@@ -28,9 +28,11 @@ import { HARDWARE_TYPES, PLATFORM_HARDWARE_TYPES } from "./deviceConstants";
 import { useCreateDevice, useUpdateDevice } from "@/lib/hooks/useDevices";
 import { useCountries } from "@/lib/hooks/useCountries";
 import {
-  uploadImageToS3,
+  uploadImageWithPresignedUrl,
   fetchAvailableImages,
+  DEVICE_BRANDS,
   type ImageInfo,
+  type DeviceBrand,
 } from "@/lib/api/upload";
 import { toast } from "sonner";
 import type { Device } from "@/lib/interface/devices";
@@ -94,6 +96,8 @@ export default function AddDeviceDialog({
   const [availableImages, setAvailableImages] = useState<ImageInfo[]>([]);
   const [isLoadingImages, setIsLoadingImages] = useState(false);
   const [imageTab, setImageTab] = useState<"existing" | "upload">("existing");
+  const [uploadBrand, setUploadBrand] = useState<DeviceBrand>("apple");
+  const [filterBrand, setFilterBrand] = useState<DeviceBrand | "all">("all");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const createDeviceMutation = useCreateDevice();
@@ -148,6 +152,10 @@ export default function AddDeviceDialog({
       companyName: activeTab,
       brand: activeTab === "apple" ? "Apple" : prev.brand,
     }));
+    // Also sync uploadBrand with the platform for better UX
+    if (DEVICE_BRANDS.some((b) => b.id === activeTab)) {
+      setUploadBrand(activeTab as DeviceBrand);
+    }
   }, [activeTab]);
 
   // Update status when deviceType changes
@@ -279,11 +287,12 @@ export default function AddDeviceDialog({
     }
   }, [editDevice, open]);
 
-  // Fetch available images when dialog opens
+  // Fetch available images when dialog opens or filter brand changes
   useEffect(() => {
     if (open) {
       setIsLoadingImages(true);
-      fetchAvailableImages()
+      const brand = filterBrand === "all" ? undefined : filterBrand;
+      fetchAvailableImages(brand)
         .then((response) => {
           if (response.success && response.data?.images) {
             setAvailableImages(response.data.images);
@@ -297,7 +306,7 @@ export default function AddDeviceDialog({
           setIsLoadingImages(false);
         });
     }
-  }, [open]);
+  }, [open, filterBrand]);
 
   const handleFieldChange = (
     field: keyof AddDeviceFormData,
@@ -343,16 +352,24 @@ export default function AddDeviceDialog({
       };
       reader.readAsDataURL(file);
 
-      // Upload to S3
+      // Upload to S3 using presigned URL with brand folder
       try {
-        const uploadResponse = await uploadImageToS3(file);
-        if (uploadResponse.success && uploadResponse.data?.url) {
+        const uploadResult = await uploadImageWithPresignedUrl(
+          file,
+          uploadBrand
+        );
+        if (uploadResult.success && uploadResult.fileUrl) {
           // Update preview to show S3 image URL
-          setImagePreview(uploadResponse.data.url);
-          setFormData((prev) => ({ ...prev, image: uploadResponse.data.url }));
-          toast.success("Image uploaded successfully");
+          setImagePreview(uploadResult.fileUrl);
+          setFormData((prev) => ({ ...prev, image: uploadResult.fileUrl }));
+          toast.success("Image uploaded successfully", {
+            description: `Saved to ${
+              DEVICE_BRANDS.find((b) => b.id === uploadBrand)?.name ||
+              uploadBrand
+            } folder`,
+          });
         } else {
-          throw new Error(uploadResponse.message || "Failed to upload image");
+          throw new Error(uploadResult.error || "Failed to upload image");
         }
       } catch (error) {
         const errorMessage =
@@ -579,6 +596,8 @@ export default function AddDeviceDialog({
     setImagePreview("");
     setImageFile(null);
     setImageTab("existing");
+    setUploadBrand("apple");
+    setFilterBrand("all");
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
@@ -807,7 +826,30 @@ export default function AddDeviceDialog({
                   </TabsTrigger>
                 </TabsList>
 
-                <TabsContent value="existing" className="mt-4">
+                <TabsContent value="existing" className="mt-4 space-y-4">
+                  {/* Brand Filter for Existing Images */}
+                  <div className="space-y-2">
+                    <Label htmlFor="filter-brand">Filter by Brand</Label>
+                    <Select
+                      value={filterBrand}
+                      onValueChange={(value) =>
+                        setFilterBrand(value as DeviceBrand | "all")
+                      }
+                    >
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder="All brands" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Brands</SelectItem>
+                        {DEVICE_BRANDS.map((brand) => (
+                          <SelectItem key={brand.id} value={brand.id}>
+                            {brand.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
                   {isLoadingImages ? (
                     <div className="flex items-center justify-center py-12">
                       <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
@@ -835,12 +877,47 @@ export default function AddDeviceDialog({
                   ) : (
                     <div className="text-center py-8 text-muted-foreground">
                       <ImageIcon className="h-8 w-8 mx-auto mb-2 opacity-50" />
-                      <p className="text-sm">No existing images found</p>
+                      <p className="text-sm">
+                        {filterBrand !== "all"
+                          ? `No images found for ${
+                              DEVICE_BRANDS.find((b) => b.id === filterBrand)
+                                ?.name || filterBrand
+                            }`
+                          : "No existing images found"}
+                      </p>
                     </div>
                   )}
                 </TabsContent>
 
-                <TabsContent value="upload" className="mt-4">
+                <TabsContent value="upload" className="mt-4 space-y-4">
+                  {/* Brand Selection for Upload */}
+                  <div className="space-y-2">
+                    <Label htmlFor="upload-brand">
+                      Select Brand <span className="text-red-500">*</span>
+                    </Label>
+                    <Select
+                      value={uploadBrand}
+                      onValueChange={(value) =>
+                        setUploadBrand(value as DeviceBrand)
+                      }
+                    >
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder="Select a brand" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {DEVICE_BRANDS.map((brand) => (
+                          <SelectItem key={brand.id} value={brand.id}>
+                            {brand.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <p className="text-xs text-gray-500">
+                      The image will be stored in the selected brand&apos;s
+                      folder
+                    </p>
+                  </div>
+
                   <input
                     ref={fileInputRef}
                     id="image"

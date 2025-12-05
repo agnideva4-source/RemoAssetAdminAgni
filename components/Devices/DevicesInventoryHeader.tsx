@@ -30,9 +30,6 @@ export default function DevicesInventoryHeader({
 }: DevicesInventoryHeaderProps) {
   return (
     <div className="relative overflow-hidden rounded-2xl bg-linear-to-br from-primary/5 via-primary/10 to-primary/5 border border-primary/20 p-8">
-      <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full -translate-y-16 translate-x-16" />
-      <div className="absolute bottom-0 left-0 w-24 h-24 bg-primary/5 rounded-full translate-y-12 -translate-x-12" />
-
       <div className="relative flex justify-between items-start">
         <div className="flex items-center gap-3 mb-3">
           <div className="p-3 rounded-xl bg-primary/20 border border-primary/30">
