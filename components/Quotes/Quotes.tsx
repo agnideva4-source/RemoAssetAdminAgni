@@ -222,13 +222,11 @@ export default function Quotes() {
             </Table>
           </CardContent>
         </Card>
-      ) : (
+      ) : searchTerm ? (
         <div className="text-center py-12 text-muted-foreground">
-          {searchTerm
-            ? "No quotes found matching your search."
-            : "No quotes available."}
+          No quotes found matching your search.
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

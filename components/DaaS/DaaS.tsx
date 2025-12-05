@@ -9,6 +9,7 @@ import { InvoicesTab } from "./InvoicesTab";
 import { ReplacementRequestsTab } from "./ReplacementRequestsTab";
 import { CancelContractTab } from "./CancelContractTab";
 import { Card, CardContent } from "@/components/ui/card";
+import PageHeader from "@/components/ui/PageHeader";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FileText, RefreshCw, XCircle, Calendar } from "lucide-react";
 import type { User } from "@/lib/interface/users";
@@ -143,28 +144,11 @@ export function DaaS() {
     return (
       <div className="space-y-6">
         {/* Header */}
-        <div className="relative overflow-hidden rounded-2xl bg-linear-to-br from-primary/5 via-primary/10 to-primary/5 border border-primary/20 p-8">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full -translate-y-16 translate-x-16"></div>
-          <div className="absolute bottom-0 left-0 w-24 h-24 bg-primary/5 rounded-full translate-y-12 -translate-x-12"></div>
-
-          <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-            <div className="space-y-3">
-              <div className="flex items-center gap-3">
-                <div className="p-3 rounded-xl bg-primary/20 border border-primary/30">
-                  <Calendar className="h-6 w-6 text-primary" />
-                </div>
-                <div>
-                  <h1 className="text-3xl font-bold bg-linear-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-                    DaaS Rentals
-                  </h1>
-                  <p className="text-muted-foreground text-lg">
-                    Manage device rental contracts and invoices
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Organization Selector - Right Side */}
+        <PageHeader
+          title="DaaS Rentals"
+          description="Manage device rental contracts and invoices"
+          icon={<Calendar className="h-6 w-6 text-primary" />}
+          rightContent={
             <DaaSHeader
               selectedOrganizationId={selectedOrganizationId}
               onOrganizationChange={(id) => setSelectedOrganizationId(id)}
@@ -172,8 +156,8 @@ export function DaaS() {
               isLoading={orgsLoading}
               daasOrganizations={daasOrganizations}
             />
-          </div>
-        </div>
+          }
+        />
 
         {/* Empty State Message */}
         <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
@@ -201,28 +185,11 @@ export function DaaS() {
     return (
       <div className="space-y-6">
         {/* Header */}
-        <div className="relative overflow-hidden rounded-2xl bg-linear-to-br from-primary/5 via-primary/10 to-primary/5 border border-primary/20 p-8">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full -translate-y-16 translate-x-16"></div>
-          <div className="absolute bottom-0 left-0 w-24 h-24 bg-primary/5 rounded-full translate-y-12 -translate-x-12"></div>
-
-          <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-            <div className="space-y-3">
-              <div className="flex items-center gap-3">
-                <div className="p-3 rounded-xl bg-primary/20 border border-primary/30">
-                  <Calendar className="h-6 w-6 text-primary" />
-                </div>
-                <div>
-                  <h1 className="text-3xl font-bold bg-linear-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-                    DaaS Rentals
-                  </h1>
-                  <p className="text-muted-foreground text-lg">
-                    {allOrganizations?.find((o) => o.id === selectedOrganizationId)?.name || "Organization"}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Organization Selector - Right Side */}
+        <PageHeader
+          title="DaaS Rentals"
+          description={allOrganizations?.find((o) => o.id === selectedOrganizationId)?.name || "Organization"}
+          icon={<Calendar className="h-6 w-6 text-primary" />}
+          rightContent={
             <DaaSHeader
               selectedOrganizationId={selectedOrganizationId}
               onOrganizationChange={(id) => setSelectedOrganizationId(id)}
@@ -230,8 +197,8 @@ export function DaaS() {
               isLoading={orgsLoading}
               daasOrganizations={daasOrganizations}
             />
-          </div>
-        </div>
+          }
+        />
 
         {/* Empty State Message */}
         <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
@@ -260,28 +227,11 @@ export function DaaS() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="relative overflow-hidden rounded-2xl bg-linear-to-br from-primary/5 via-primary/10 to-primary/5 border border-primary/20 p-8">
-        <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full -translate-y-16 translate-x-16"></div>
-        <div className="absolute bottom-0 left-0 w-24 h-24 bg-primary/5 rounded-full translate-y-12 -translate-x-12"></div>
-
-        <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-          <div className="space-y-3">
-            <div className="flex items-center gap-3">
-              <div className="p-3 rounded-xl bg-primary/20 border border-primary/30">
-                <Calendar className="h-6 w-6 text-primary" />
-              </div>
-              <div>
-                <h1 className="text-3xl font-bold bg-linear-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-                  DaaS Rentals
-                </h1>
-                <p className="text-muted-foreground text-lg">
-                  {selectedOrganization.companyName}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Organization Selector - Right Side */}
+      <PageHeader
+        title="DaaS Rentals"
+        description={selectedOrganization.companyName}
+        icon={<Calendar className="h-6 w-6 text-primary" />}
+        rightContent={
           <DaaSHeader
             selectedOrganizationId={selectedOrganizationId}
             onOrganizationChange={(id) => setSelectedOrganizationId(id)}
@@ -289,8 +239,8 @@ export function DaaS() {
             isLoading={orgsLoading}
             daasOrganizations={daasOrganizations}
           />
-        </div>
-      </div>
+        }
+      />
 
       {/* Stats Summary */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">

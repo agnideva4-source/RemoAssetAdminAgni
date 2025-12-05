@@ -70,11 +70,6 @@ export default function UserManagement() {
       return matchesSearch && matchesRole && matchesStatus && matchesLocation;
     }) || [];
 
-  // Get role counts
-  const roleCounts = {
-    admin: users?.filter((u) => u.role === "admin").length || 0,
-    super_admin: users?.filter((u) => u.role === "super_admin").length || 0,
-  };
 
   const handleResendInvite = (userId: string) => {
     resendInvite.mutate({ userId });
@@ -217,50 +212,6 @@ export default function UserManagement() {
         </div>
       </div>
 
-      {/* Roles & Permissions Section - Compact */}
-      <div className="grid md:grid-cols-2 gap-4">
-        {/* Admin Role Card */}
-        <Card className="border-0 shadow-sm h-[90px] bg-white/80 backdrop-blur-sm">
-          <CardContent className="px-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-base font-semibold text-gray-900">
-                  Admin
-                </h3>
-                <p className="text-xs text-muted-foreground">
-                  Full system access
-                </p>
-              </div>
-              <Badge className="bg-primary-orange text-white border-0">
-                {roleCounts.admin} user{roleCounts.admin !== 1 ? "s" : ""}
-              </Badge>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Super Admin Role Card */}
-        <Card className="border-0 shadow-sm h-[90px] bg-white/80 backdrop-blur-sm">
-          <CardContent className="px-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-base font-semibold text-gray-900">
-                  Super Admin
-                </h3>
-                <p className="text-xs text-muted-foreground">
-                  Complete system control
-                </p>
-              </div>
-              <Badge
-                variant="outline"
-                className="border-primary-orange text-primary-orange"
-              >
-                {roleCounts.super_admin} user
-                {roleCounts.super_admin !== 1 ? "s" : ""}
-              </Badge>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
 
       {/* Users Table */}
       <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
