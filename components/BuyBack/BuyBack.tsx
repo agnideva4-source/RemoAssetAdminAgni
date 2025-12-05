@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import PageHeader from "@/components/ui/PageHeader";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import {
@@ -24,7 +25,6 @@ import type { BuybackRequestWithOrg } from "@/lib/interface/buyback";
 import {
   Building2,
   DollarSign,
-  FileText,
   Filter,
   RefreshCw,
   Search,
@@ -295,76 +295,29 @@ export default function BuyBack() {
   return (
     <div className="space-y-6">
       {/* Enhanced Header */}
-      <div className="relative overflow-hidden rounded-2xl bg-linear-to-br from-primary/5 via-primary/10 to-primary/5 border border-primary/20 p-8">
-        <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full -translate-y-16 translate-x-16"></div>
-        <div className="absolute bottom-0 left-0 w-24 h-24 bg-primary/5 rounded-full translate-y-12 -translate-x-12"></div>
-
-        <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-          <div className="space-y-3">
-            <div className="flex items-center gap-3">
-              <div className="p-3 rounded-xl bg-primary/20 border border-primary/30">
-                <DollarSign className="h-6 w-6 text-primary" />
-              </div>
-              <div>
-                <h1 className="text-3xl font-bold bg-linear-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-                  Buy Back Management
-                </h1>
-                <p className="text-muted-foreground text-lg">
-                  Manage device buyback requests and provide quotes
-                </p>
-              </div>
-            </div>
-
-            {/* Feature highlights */}
-            <div className="flex gap-6">
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/50 border border-primary/20">
-                <Users className="h-4 w-4 text-primary" />
-                <span className="text-sm font-medium">
-                  {filteredOrganizations.length} Organizations
-                </span>
-              </div>
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/50 border border-primary/20">
-                <TrendingUp className="h-4 w-4 text-primary" />
-                <span className="text-sm font-medium">
-                  {buybackRequests?.length || 0} Total Requests
-                </span>
-              </div>
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/50 border border-primary/20">
-                <RefreshCw className="h-4 w-4 text-primary" />
-                <span className="text-sm font-medium">Automated Pricing</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Enhanced View Mode Toggle */}
-          <div className="flex gap-3 p-1 bg-white/80 rounded-xl border border-primary/20 backdrop-blur-sm">
-            <Button
-              variant={viewMode === "organizations" ? "default" : "ghost"}
-              onClick={() => setViewMode("organizations")}
-              className={`flex items-center gap-2 transition-all duration-200 ${
-                viewMode === "organizations"
-                  ? "bg-primary text-primary-foreground shadow-lg"
-                  : "hover:bg-primary/10"
-              }`}
-            >
-              <Building2 className="h-4 w-4" />
-              By Organizations
-            </Button>
-            <Button
-              variant={viewMode === "requests" ? "default" : "ghost"}
-              onClick={() => setViewMode("requests")}
-              className={`flex items-center gap-2 transition-all duration-200 ${
-                viewMode === "requests"
-                  ? "bg-primary text-primary-foreground shadow-lg"
-                  : "hover:bg-primary/10"
-              }`}
-            >
-              <FileText className="h-4 w-4" />
-              All Requests
-            </Button>
-          </div>
-        </div>
-      </div>
+      <PageHeader
+        title="Buy Back Management"
+        description="Manage device buyback requests and provide quotes"
+        icon={<DollarSign className="h-6 w-6 text-primary" />}
+        stats={[
+          {
+            icon: Users,
+            label: "Organizations",
+            value: filteredOrganizations.length,
+          },
+          {
+            icon: TrendingUp,
+            label: "Total Requests",
+            value: buybackRequests?.length || 0,
+          },
+          {
+            icon: RefreshCw,
+            label: "Automated Pricing",
+          },
+        ]}
+        viewMode={viewMode}
+        onViewModeChange={(mode) => setViewMode(mode as ViewMode)}
+      />
 
       {/* Enhanced Search and Filter */}
       <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">

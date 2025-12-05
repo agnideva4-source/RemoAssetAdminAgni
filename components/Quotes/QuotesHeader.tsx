@@ -4,51 +4,42 @@ import { PiFileDashed, PiInvoice, PiSealCheck } from "react-icons/pi";
 import { TbFileInvoice } from "react-icons/tb";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import PageHeader from "@/components/ui/PageHeader";
 
 export default function QuotesHeader() {
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-linear-to-br from-primary/5 via-primary/10 to-primary/5 border border-primary/20 p-8">
-      <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full -translate-y-16 translate-x-16" />
-      <div className="absolute bottom-0 left-0 w-24 h-24 bg-primary/5 rounded-full translate-y-12 -translate-x-12" />
-
-      <div className="relative flex justify-between items-start">
-        <div className="flex items-center gap-3 mb-3">
-          <div className="p-3 rounded-xl bg-primary/20 border border-primary/30">
-            <TbFileInvoice className="h-6 w-6 text-primary" />
-          </div>
-          <div>
-            <h1 className="text-3xl font-bold bg-linear-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-              Quotes Management
-            </h1>
-
-            <p className="text-muted-foreground text-lg">
-              Manage device buyback requests and provide quotes
-            </p>
-          </div>
-        </div>
-
+    <PageHeader
+      title="Quotes Management"
+      description="Manage device buyback requests and provide quotes"
+      icon={<TbFileInvoice className="h-6 w-6 text-primary" />}
+      rightContent={
         <Link href="/quotes/create-quotes">
           <Button>
             <FiFilePlus />
             Create New Quote
           </Button>
         </Link>
-      </div>
-
-      <div className="flex gap-4 font-medium text-[14px] text-[#0A0A0A]">
-        <Badge variant={"outline2"}>
-          <PiInvoice className="text-lg text-primary-orange" /> 0 Total quotes
-        </Badge>
-        <Badge variant={"outline2"}>
-          <PiFileDashed className="text-lg text-primary-orange" /> 0 Drafts
-        </Badge>
-        <Badge variant={"outline2"}>
-          <FiMessageSquare className="text-lg text-primary-orange" /> 0 Sent
-        </Badge>
-        <Badge variant={"outline2"}>
-          <PiSealCheck className="text-lg text-primary-orange" /> 0 Accepted
-        </Badge>
-      </div>
-    </div>
+      }
+      bottomContent={
+        <div className="flex gap-6 flex-wrap">
+          <Badge variant={"outline2"} className="flex items-center gap-2">
+            <PiInvoice className="h-4 w-4 text-primary" />
+            <span className="text-sm font-medium">0 Total quotes</span>
+          </Badge>
+          <Badge variant={"outline2"} className="flex items-center gap-2">
+            <PiFileDashed className="h-4 w-4 text-primary" />
+            <span className="text-sm font-medium">0 Drafts</span>
+          </Badge>
+          <Badge variant={"outline2"} className="flex items-center gap-2">
+            <FiMessageSquare className="h-4 w-4 text-primary" />
+            <span className="text-sm font-medium">0 Sent</span>
+          </Badge>
+          <Badge variant={"outline2"} className="flex items-center gap-2">
+            <PiSealCheck className="h-4 w-4 text-primary" />
+            <span className="text-sm font-medium">0 Accepted</span>
+          </Badge>
+        </div>
+      }
+    />
   );
 }

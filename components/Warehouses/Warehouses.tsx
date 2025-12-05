@@ -41,6 +41,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
+import PageHeader from "@/components/ui/PageHeader";
 import {
   Select,
   SelectContent,
@@ -156,13 +157,6 @@ export default function Warehouses({ showHeader = true }: WarehousesProps) {
     return "bg-green-500";
   };
 
-  // Get counts by status
-  const statusCounts = {
-    active: warehouses?.filter((w) => w.status === "active").length || 0,
-    inactive: warehouses?.filter((w) => w.status === "inactive").length || 0,
-    maintenance:
-      warehouses?.filter((w) => w.status === "maintenance").length || 0,
-  };
 
   if (isLoading) {
     return (
@@ -189,24 +183,11 @@ export default function Warehouses({ showHeader = true }: WarehousesProps) {
     <div className="space-y-6">
       {/* Enhanced Header - Only shown when showHeader is true */}
       {showHeader && (
-        <div className="relative overflow-hidden rounded-2xl bg-linear-to-br from-primary/5 via-primary/10 to-primary/5 border border-primary/20 p-8">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full -translate-y-16 translate-x-16" />
-          <div className="absolute bottom-0 left-0 w-24 h-24 bg-primary/5 rounded-full translate-y-12 -translate-x-12" />
-
-          <div className="relative flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="p-3 rounded-xl bg-primary/20 border border-primary/30">
-                <WarehouseIcon className="h-6 w-6 text-primary" />
-              </div>
-              <div>
-                <h1 className="text-3xl font-bold bg-linear-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-                  Remoasset Warehouses
-                </h1>
-                <p className="text-muted-foreground text-lg">
-                  Manage warehouse locations and device storage capacity
-                </p>
-              </div>
-            </div>
+        <PageHeader
+          title="Remoasset Warehouses"
+          description="Manage warehouse locations and device storage capacity"
+          icon={<WarehouseIcon className="h-6 w-6 text-primary" />}
+          rightContent={
             <Button
               onClick={() => {
                 setEditWarehouse(null);
@@ -217,8 +198,8 @@ export default function Warehouses({ showHeader = true }: WarehousesProps) {
               <Plus className="h-4 w-4 mr-2" />
               Add Warehouse
             </Button>
-          </div>
-        </div>
+          }
+        />
       )}
 
       {/* Search, Filters and Add button row */}
@@ -281,62 +262,6 @@ export default function Warehouses({ showHeader = true }: WarehousesProps) {
           </div>
         </div>
       )}
-
-      {/* Status Cards - Compact */}
-      {/* Status Cards */}
-      <div className="grid grid-cols-3 gap-4">
-        <Card className="border-0 shadow-sm h-[90px] bg-white/80 backdrop-blur-sm">
-          <CardContent className="px-4 py-3 h-full flex items-center">
-            <div className="flex items-center justify-between w-full">
-              <div>
-                <p className="text-sm font-medium text-muted-foreground">
-                  Active
-                </p>
-                <p className="text-xl font-bold text-green-600">
-                  {statusCounts.active}
-                </p>
-              </div>
-              <div className="p-2 rounded-full bg-green-100">
-                <WarehouseIcon className="h-4 w-4 text-green-600" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="border-0 shadow-sm h-[90px] bg-white/80 backdrop-blur-sm">
-          <CardContent className="px-4 py-3 h-full flex items-center">
-            <div className="flex items-center justify-between w-full">
-              <div>
-                <p className="text-sm font-medium text-muted-foreground">
-                  Maintenance
-                </p>
-                <p className="text-xl font-bold text-yellow-600">
-                  {statusCounts.maintenance}
-                </p>
-              </div>
-              <div className="p-2 rounded-full bg-yellow-100">
-                <WarehouseIcon className="h-4 w-4 text-yellow-600" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="border-0 shadow-sm h-[90px] bg-white/80 backdrop-blur-sm">
-          <CardContent className="px-4 py-3 h-full flex items-center">
-            <div className="flex items-center justify-between w-full">
-              <div>
-                <p className="text-sm font-medium text-muted-foreground">
-                  Inactive
-                </p>
-                <p className="text-xl font-bold text-gray-600">
-                  {statusCounts.inactive}
-                </p>
-              </div>
-              <div className="p-2 rounded-full bg-gray-100">
-                <WarehouseIcon className="h-4 w-4 text-gray-600" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
 
       {/* Warehouses Grid */}
       {filteredWarehouses.length > 0 ? (
