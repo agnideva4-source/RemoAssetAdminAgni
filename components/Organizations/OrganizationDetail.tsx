@@ -31,7 +31,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { FaLinkedin } from "react-icons/fa";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { uploadFileWithPresignedUrl } from "@/lib/api/presigned-upload";
 import Link from "next/link";
@@ -132,6 +132,26 @@ export default function OrganizationDetail({
   const updateKYBVerification = useUpdateKYBVerification();
   const updateMSA = useUpdateMSA();
   const [isUploadingMSA, setIsUploadingMSA] = useState(false);
+  const [msaDocument, setMsaDocument] = useState<{
+    documentUrl: string;
+    documentName?: string;
+    documentUploadedAt?: string;
+  } | null>(null);
+
+  // Keep a local copy so we can show the uploaded doc immediately after upload
+  useEffect(() => {
+    if (user?.onboardingData?.msa?.documentUrl) {
+      setMsaDocument({
+        documentUrl: user.onboardingData.msa.documentUrl,
+        documentName: user.onboardingData.msa.documentName,
+        documentUploadedAt: user.onboardingData.msa.documentUploadedAt,
+      });
+    }
+  }, [
+    user?.onboardingData?.msa?.documentUrl,
+    user?.onboardingData?.msa?.documentName,
+    user?.onboardingData?.msa?.documentUploadedAt,
+  ]);
 
   const handleKYBVerificationToggle = async (verified: boolean) => {
     if (!user?.onboardingData?.kyb) {
@@ -219,6 +239,13 @@ export default function OrganizationDetail({
           },
         });
 
+        // Optimistically show the uploaded document immediately
+        setMsaDocument({
+          documentUrl: uploadResult.fileUrl,
+          documentName: file.name,
+          documentUploadedAt: new Date().toISOString(),
+        });
+
         toast.success("MSA document uploaded successfully");
       } catch (error) {
         console.error("Failed to upload MSA document:", error);
@@ -248,6 +275,11 @@ export default function OrganizationDetail({
     maxSize: 10 * 1024 * 1024, // 10MB
     disabled: isUploadingMSA,
   });
+
+  const currentMsaDoc = useMemo(
+    () => msaDocument ?? user?.onboardingData?.msa ?? null,
+    [msaDocument, user?.onboardingData?.msa]
+  );
 
   if (isLoading) {
     return <LoadingSkeleton />;
@@ -825,15 +857,15 @@ export default function OrganizationDetail({
               <div>
                 <p className="font-medium text-gray-900">MSA Document</p>
                 <p className="text-sm text-muted-foreground">
-                  {user.onboardingData?.msa?.documentUrl
+                  {currentMsaDoc?.documentUrl
                     ? "Document uploaded successfully"
                     : "Upload the signed MSA document for this organization"}
                 </p>
               </div>
-              {user.onboardingData?.msa?.documentUrl && (
+              {currentMsaDoc?.documentUrl && (
                 <div className="flex items-center gap-2">
                   <a
-                    href={user.onboardingData.msa.documentUrl}
+                    href={currentMsaDoc.documentUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 px-3 py-1.5 border border-gray-300 bg-white text-gray-700 rounded-md hover:bg-gray-50 font-medium text-sm"
@@ -846,7 +878,7 @@ export default function OrganizationDetail({
             </div>
 
             {/* Show Preview if document exists, otherwise show Dropzone */}
-            {user.onboardingData?.msa?.documentUrl ? (
+            {currentMsaDoc?.documentUrl ? (
               <div className="space-y-4">
                 {/* Document Info */}
                 <div className="flex items-center justify-between p-3 bg-white rounded-lg border">
@@ -856,14 +888,12 @@ export default function OrganizationDetail({
                     </div>
                     <div>
                       <p className="font-medium text-gray-900">
-                        {user.onboardingData.msa.documentName || "MSA Document"}
+                        {currentMsaDoc.documentName || "MSA Document"}
                       </p>
-                      {user.onboardingData.msa.documentUploadedAt && (
+                      {currentMsaDoc.documentUploadedAt && (
                         <p className="text-xs text-muted-foreground">
                           Uploaded on{" "}
-                          {formatShortDate(
-                            user.onboardingData.msa.documentUploadedAt
-                          )}
+                          {formatShortDate(currentMsaDoc.documentUploadedAt)}
                         </p>
                       )}
                     </div>
@@ -900,7 +930,7 @@ export default function OrganizationDetail({
                 {/* PDF Preview */}
                 <div className="border rounded-lg overflow-hidden bg-white shadow-sm">
                   <iframe
-                    src={`${user.onboardingData.msa.documentUrl}#toolbar=1&navpanes=0&scrollbar=1`}
+                    src={`${currentMsaDoc.documentUrl}#toolbar=1&navpanes=0&scrollbar=1`}
                     className="w-full h-[500px]"
                     title="MSA Document Preview"
                   />
