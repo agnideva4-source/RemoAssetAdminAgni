@@ -6,10 +6,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
+import { uploadFileWithPresignedUrl } from "@/lib/api/presigned-upload";
 import {
-  useUser,
   useUpdateKYBVerification,
   useUpdateMSA,
+  useUser,
 } from "@/lib/hooks/useUsers";
 import {
   ArrowLeft,
@@ -30,11 +31,10 @@ import {
   User,
   XCircle,
 } from "lucide-react";
-import { FaLinkedin } from "react-icons/fa";
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useDropzone } from "react-dropzone";
-import { uploadFileWithPresignedUrl } from "@/lib/api/presigned-upload";
-import Link from "next/link";
+import { FaLinkedin } from "react-icons/fa";
 import { toast } from "sonner";
 
 interface OrganizationDetailProps {
@@ -1008,41 +1008,6 @@ export default function OrganizationDetail({
           </div>
         </CardContent>
       </Card>
-
-      {/* Additional Info */}
-      {(user.role || user.userStatus || user.daasLocation) && (
-        <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
-          <CardHeader>
-            <CardTitle className="text-lg">Additional Information</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {user.role && (
-                <div>
-                  <p className="text-sm text-muted-foreground">Role</p>
-                  <Badge className="mt-1 bg-blue-100 text-blue-700 hover:bg-blue-100">
-                    {user.role}
-                  </Badge>
-                </div>
-              )}
-              {user.userStatus && (
-                <div>
-                  <p className="text-sm text-muted-foreground">User Status</p>
-                  <Badge className="mt-1 bg-purple-100 text-purple-700 hover:bg-purple-100">
-                    {user.userStatus}
-                  </Badge>
-                </div>
-              )}
-              {user.daasLocation && (
-                <div>
-                  <p className="text-sm text-muted-foreground">DaaS Location</p>
-                  <p className="font-medium mt-1">{user.daasLocation}</p>
-                </div>
-              )}
-            </div>
-          </CardContent>
-        </Card>
-      )}
     </div>
   );
 }
