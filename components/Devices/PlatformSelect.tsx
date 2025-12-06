@@ -41,7 +41,7 @@ export default function PlatformSelect({
   return (
     <div className="space-y-2">
       <Label htmlFor="platform">
-        Platform <span className="text-red-500">*</span>
+        Provider <span className="text-red-500">*</span>
       </Label>
       <Select value={value} onValueChange={onValueChange}>
         <SelectTrigger className="w-full">
