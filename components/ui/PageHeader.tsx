@@ -53,11 +53,12 @@ export default function PageHeader({
   rightContent,
   bottomContent,
 }: PageHeaderProps) {
-  const hasToggleButtons = viewMode !== undefined && onViewModeChange !== undefined;
+  const hasToggleButtons =
+    viewMode !== undefined && onViewModeChange !== undefined;
   const hasRightContent = rightContent !== undefined || hasToggleButtons;
 
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-white border border-primary/20 p-8 hover:shadow-lg transition-shadow duration-200">
+    <div className="relative rounded-2xl bg-white border border-primary/20 p-8 hover:shadow-lg transition-shadow duration-200">
       <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
         <div className="space-y-3 flex-1">
           <div className="flex items-center gap-3">
@@ -65,12 +66,8 @@ export default function PageHeader({
               {icon}
             </div>
             <div>
-              <h1 className="text-3xl font-bold text-primary">
-                {title}
-              </h1>
-              <p className="text-muted-foreground text-lg">
-                {description}
-              </p>
+              <h1 className="text-3xl font-bold text-primary">{title}</h1>
+              <p className="text-muted-foreground text-lg">{description}</p>
             </div>
           </div>
 
@@ -87,7 +84,9 @@ export default function PageHeader({
                   >
                     <IconComponent className="h-4 w-4 text-primary" />
                     <span className="text-sm font-medium">
-                      {stat.value !== undefined && stat.value !== "" ? `${stat.value} ` : ""}
+                      {stat.value !== undefined && stat.value !== ""
+                        ? `${stat.value} `
+                        : ""}
                       {stat.label}
                     </span>
                   </Badge>
@@ -134,4 +133,3 @@ export default function PageHeader({
     </div>
   );
 }
-

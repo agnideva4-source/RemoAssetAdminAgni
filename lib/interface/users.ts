@@ -43,6 +43,9 @@ export interface MSAData {
   completed?: boolean;
   completedAt?: string;
   completedBy?: string;
+  documentUrl?: string;
+  documentName?: string;
+  documentUploadedAt?: string;
 }
 
 export interface OnboardingData {
