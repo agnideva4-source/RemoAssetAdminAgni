@@ -6,7 +6,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
-import { useUser, useUpdateKYBVerification, useUpdateMSA } from "@/lib/hooks/useUsers";
+import {
+  useUser,
+  useUpdateKYBVerification,
+  useUpdateMSA,
+} from "@/lib/hooks/useUsers";
 import {
   ArrowLeft,
   Building2,
@@ -18,14 +22,18 @@ import {
   FileText,
   Globe,
   Hash,
-  Linkedin,
   Loader2,
   Mail,
   Phone,
   ShieldCheck,
+  Upload,
   User,
   XCircle,
 } from "lucide-react";
+import { FaLinkedin } from "react-icons/fa";
+import { useCallback, useState } from "react";
+import { useDropzone } from "react-dropzone";
+import { uploadFileWithPresignedUrl } from "@/lib/api/presigned-upload";
 import Link from "next/link";
 import { toast } from "sonner";
 
@@ -65,7 +73,7 @@ function InfoRow({ icon, label, value }: InfoRowProps) {
       </div>
       <div className="flex-1 min-w-0">
         <p className="text-sm text-muted-foreground">{label}</p>
-        <p className="font-medium text-gray-900 break-words">
+        <p className="font-medium text-gray-900 wrap-break-word">
           {value || "N/A"}
         </p>
       </div>
@@ -122,8 +130,8 @@ export default function OrganizationDetail({
 }: OrganizationDetailProps) {
   const { data: user, isLoading, error } = useUser(userId);
   const updateKYBVerification = useUpdateKYBVerification();
-
   const updateMSA = useUpdateMSA();
+  const [isUploadingMSA, setIsUploadingMSA] = useState(false);
 
   const handleKYBVerificationToggle = async (verified: boolean) => {
     if (!user?.onboardingData?.kyb) {
@@ -155,21 +163,91 @@ export default function OrganizationDetail({
       await updateMSA.mutateAsync({
         userId,
         msaData: {
+          ...user?.onboardingData?.msa,
           completed,
           completedAt: completed ? new Date().toISOString() : undefined,
           completedBy: completed ? "admin" : undefined,
         },
       });
       toast.success(
-        completed
-          ? "MSA approved successfully"
-          : "MSA status updated"
+        completed ? "MSA approved successfully" : "MSA status updated"
       );
     } catch (error) {
       console.error("Failed to update MSA status:", error);
       toast.error("Failed to update MSA status");
     }
   };
+
+  const handleMSADocumentUpload = useCallback(
+    async (file: File) => {
+      // Validate file type (PDF only)
+      if (file.type !== "application/pdf") {
+        toast.error("Invalid file type. Only PDF files are allowed.");
+        return;
+      }
+
+      // Validate file size (max 10MB)
+      const maxSize = 10 * 1024 * 1024;
+      if (file.size > maxSize) {
+        toast.error("File size too large. Maximum size is 10MB.");
+        return;
+      }
+
+      try {
+        setIsUploadingMSA(true);
+
+        // Upload file using presigned URL
+        const uploadResult = await uploadFileWithPresignedUrl(
+          file,
+          userId,
+          "msa-documents"
+        );
+
+        if (!uploadResult.success) {
+          toast.error(uploadResult.error || "Failed to upload MSA document");
+          return;
+        }
+
+        // Update MSA data with document URL
+        await updateMSA.mutateAsync({
+          userId,
+          msaData: {
+            ...user?.onboardingData?.msa,
+            documentUrl: uploadResult.fileUrl,
+            documentName: file.name,
+            documentUploadedAt: new Date().toISOString(),
+          },
+        });
+
+        toast.success("MSA document uploaded successfully");
+      } catch (error) {
+        console.error("Failed to upload MSA document:", error);
+        toast.error("Failed to upload MSA document");
+      } finally {
+        setIsUploadingMSA(false);
+      }
+    },
+    [userId, updateMSA, user?.onboardingData?.msa]
+  );
+
+  const onDrop = useCallback(
+    (acceptedFiles: File[]) => {
+      if (acceptedFiles.length > 0) {
+        handleMSADocumentUpload(acceptedFiles[0]);
+      }
+    },
+    [handleMSADocumentUpload]
+  );
+
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    onDrop,
+    accept: {
+      "application/pdf": [".pdf"],
+    },
+    maxFiles: 1,
+    maxSize: 10 * 1024 * 1024, // 10MB
+    disabled: isUploadingMSA,
+  });
 
   if (isLoading) {
     return <LoadingSkeleton />;
@@ -567,7 +645,9 @@ export default function OrganizationDetail({
               </CardTitle>
               <div className="flex items-center gap-3">
                 <span className="text-sm text-muted-foreground">
-                  {user.onboardingData.kyb.verified ? "Verified" : "Pending Verification"}
+                  {user.onboardingData.kyb.verified
+                    ? "Verified"
+                    : "Pending Verification"}
                 </span>
                 <div className="flex items-center gap-2">
                   {updateKYBVerification.isPending && (
@@ -605,7 +685,9 @@ export default function OrganizationDetail({
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {/* Company Name */}
               <div>
-                <p className="text-sm text-muted-foreground mb-1">Company Name</p>
+                <p className="text-sm text-muted-foreground mb-1">
+                  Company Name
+                </p>
                 <p className="font-medium">
                   {user.onboardingData.kyb.companyName || "N/A"}
                 </p>
@@ -613,7 +695,9 @@ export default function OrganizationDetail({
 
               {/* Registration Number */}
               <div>
-                <p className="text-sm text-muted-foreground mb-1">Registration Number</p>
+                <p className="text-sm text-muted-foreground mb-1">
+                  Registration Number
+                </p>
                 <p className="font-medium font-mono">
                   {user.onboardingData.kyb.registrationNumber || "N/A"}
                 </p>
@@ -621,7 +705,9 @@ export default function OrganizationDetail({
 
               {/* Company Registration Document */}
               <div>
-                <p className="text-sm text-muted-foreground mb-1">Registration Document</p>
+                <p className="text-sm text-muted-foreground mb-1">
+                  Registration Document
+                </p>
                 {user.onboardingData.kyb.companyRegistrationUrl ? (
                   <a
                     href={user.onboardingData.kyb.companyRegistrationUrl}
@@ -634,13 +720,17 @@ export default function OrganizationDetail({
                     <ExternalLink className="h-3 w-3" />
                   </a>
                 ) : (
-                  <p className="font-medium text-muted-foreground">Not uploaded</p>
+                  <p className="font-medium text-muted-foreground">
+                    Not uploaded
+                  </p>
                 )}
               </div>
 
               {/* Company LinkedIn */}
               <div>
-                <p className="text-sm text-muted-foreground mb-1">Company LinkedIn</p>
+                <p className="text-sm text-muted-foreground mb-1">
+                  Company LinkedIn
+                </p>
                 {user.onboardingData.kyb.companyLinkedIn ? (
                   <a
                     href={user.onboardingData.kyb.companyLinkedIn}
@@ -648,7 +738,7 @@ export default function OrganizationDetail({
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 text-primary hover:underline font-medium"
                   >
-                    <Linkedin className="h-4 w-4" />
+                    <FaLinkedin className="h-4 w-4" />
                     View Profile
                     <ExternalLink className="h-3 w-3" />
                   </a>
@@ -659,7 +749,9 @@ export default function OrganizationDetail({
 
               {/* Company Website */}
               <div>
-                <p className="text-sm text-muted-foreground mb-1">Company Website</p>
+                <p className="text-sm text-muted-foreground mb-1">
+                  Company Website
+                </p>
                 {user.onboardingData.kyb.companyWebsite ? (
                   <a
                     href={user.onboardingData.kyb.companyWebsite}
@@ -690,7 +782,9 @@ export default function OrganizationDetail({
             </CardTitle>
             <div className="flex items-center gap-3">
               <span className="text-sm text-muted-foreground">
-                {user.onboardingData?.msa?.completed ? "Approved" : "Pending Approval"}
+                {user.onboardingData?.msa?.completed
+                  ? "Approved"
+                  : "Pending Approval"}
               </span>
               <div className="flex items-center gap-2">
                 {updateMSA.isPending && (
@@ -724,7 +818,141 @@ export default function OrganizationDetail({
             </div>
           </div>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-6">
+          {/* MSA Document Upload Section */}
+          <div className="p-4 bg-gray-50 rounded-lg space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="font-medium text-gray-900">MSA Document</p>
+                <p className="text-sm text-muted-foreground">
+                  {user.onboardingData?.msa?.documentUrl
+                    ? "Document uploaded successfully"
+                    : "Upload the signed MSA document for this organization"}
+                </p>
+              </div>
+              {user.onboardingData?.msa?.documentUrl && (
+                <div className="flex items-center gap-2">
+                  <a
+                    href={user.onboardingData.msa.documentUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-3 py-1.5 border border-gray-300 bg-white text-gray-700 rounded-md hover:bg-gray-50 font-medium text-sm"
+                  >
+                    <ExternalLink className="h-4 w-4" />
+                    Open in New Tab
+                  </a>
+                </div>
+              )}
+            </div>
+
+            {/* Show Preview if document exists, otherwise show Dropzone */}
+            {user.onboardingData?.msa?.documentUrl ? (
+              <div className="space-y-4">
+                {/* Document Info */}
+                <div className="flex items-center justify-between p-3 bg-white rounded-lg border">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 bg-green-100 rounded-lg">
+                      <CheckCircle2 className="h-5 w-5 text-green-600" />
+                    </div>
+                    <div>
+                      <p className="font-medium text-gray-900">
+                        {user.onboardingData.msa.documentName || "MSA Document"}
+                      </p>
+                      {user.onboardingData.msa.documentUploadedAt && (
+                        <p className="text-xs text-muted-foreground">
+                          Uploaded on{" "}
+                          {formatShortDate(
+                            user.onboardingData.msa.documentUploadedAt
+                          )}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  {/* Replace Document Dropzone */}
+                  <div
+                    {...getRootProps()}
+                    className={`cursor-pointer ${
+                      isUploadingMSA ? "opacity-50 cursor-not-allowed" : ""
+                    }`}
+                  >
+                    <input {...getInputProps()} />
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={isUploadingMSA}
+                      className="gap-2"
+                    >
+                      {isUploadingMSA ? (
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                          Uploading...
+                        </>
+                      ) : (
+                        <>
+                          <Upload className="h-4 w-4" />
+                          Replace Document
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                </div>
+
+                {/* PDF Preview */}
+                <div className="border rounded-lg overflow-hidden bg-white shadow-sm">
+                  <iframe
+                    src={`${user.onboardingData.msa.documentUrl}#toolbar=1&navpanes=0&scrollbar=1`}
+                    className="w-full h-[500px]"
+                    title="MSA Document Preview"
+                  />
+                </div>
+              </div>
+            ) : (
+              /* Dropzone Upload Area - shown when no document */
+              <div
+                {...getRootProps()}
+                className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors ${
+                  isDragActive
+                    ? "border-primary bg-primary/5"
+                    : "border-gray-300 hover:border-primary/50 hover:bg-gray-100"
+                } ${isUploadingMSA ? "opacity-50 cursor-not-allowed" : ""}`}
+              >
+                <input {...getInputProps()} />
+                <div className="flex flex-col items-center gap-3">
+                  {isUploadingMSA ? (
+                    <>
+                      <Loader2 className="h-12 w-12 text-primary animate-spin" />
+                      <p className="text-sm font-medium text-gray-700">
+                        Uploading document...
+                      </p>
+                    </>
+                  ) : isDragActive ? (
+                    <>
+                      <Upload className="h-12 w-12 text-primary" />
+                      <p className="text-sm font-medium text-primary">
+                        Drop the PDF file here
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <div className="p-4 bg-gray-100 rounded-full">
+                        <Upload className="h-8 w-8 text-gray-400" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-medium text-gray-700">
+                          Drag & drop a PDF file here, or click to select
+                        </p>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          PDF files only • Maximum file size: 10MB
+                        </p>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* MSA Status Info */}
           <div className="text-sm text-muted-foreground">
             {user.onboardingData?.msa?.completed ? (
               <div className="space-y-2">
@@ -742,8 +970,9 @@ export default function OrganizationDetail({
               </div>
             ) : (
               <p>
-                Toggle the switch above to approve the Master Service Agreement for this
-                organization. This will allow them to proceed with full platform access.
+                Toggle the switch above to approve the Master Service Agreement
+                for this organization. This will allow them to proceed with full
+                platform access.
               </p>
             )}
           </div>
