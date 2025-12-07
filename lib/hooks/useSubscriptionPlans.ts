@@ -10,7 +10,7 @@ import {
 export function useSubscriptionPlansByUser(userId: string | undefined) {
   return useQuery({
     queryKey: ["subscription-plans", "user", userId],
-    queryFn: () => getSubscriptionPlansByUserId(userId!),
+    queryFn: () => getSubscriptionPlansByUserId(userId ?? ""),
     enabled: !!userId,
     select: (data) => data.data,
   });
