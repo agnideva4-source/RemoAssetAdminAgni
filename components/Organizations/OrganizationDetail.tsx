@@ -7,6 +7,7 @@ import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { uploadFileWithPresignedUrl } from "@/lib/api/presigned-upload";
+import { useSubscriptionPlansByUser } from "@/lib/hooks/useSubscriptionPlans";
 import {
   useUpdateKYBVerification,
   useUpdateMSA,
@@ -18,6 +19,7 @@ import {
   Calendar,
   CheckCircle2,
   Clock,
+  CreditCard,
   ExternalLink,
   FileCheck,
   FileText,
@@ -29,6 +31,7 @@ import {
   ShieldCheck,
   Upload,
   User,
+  Users,
   XCircle,
 } from "lucide-react";
 import Link from "next/link";
@@ -129,6 +132,8 @@ export default function OrganizationDetail({
   userId,
 }: OrganizationDetailProps) {
   const { data: user, isLoading, error } = useUser(userId);
+  const { data: subscriptionPlans, isLoading: plansLoading } =
+    useSubscriptionPlansByUser(userId);
   const updateKYBVerification = useUpdateKYBVerification();
   const updateMSA = useUpdateMSA();
   const [isUploadingMSA, setIsUploadingMSA] = useState(false);
@@ -1006,6 +1011,107 @@ export default function OrganizationDetail({
               </p>
             )}
           </div>
+        </CardContent>
+      </Card>
+
+      {/* Subscription Plans Section */}
+      <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
+        <CardHeader>
+          <CardTitle className="text-lg flex items-center gap-2">
+            <CreditCard className="h-5 w-5 text-primary" />
+            Subscription Plans
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {plansLoading ? (
+            <div className="space-y-4">
+              {[1, 2].map((i) => (
+                <Skeleton key={i} className="h-24 w-full" />
+              ))}
+            </div>
+          ) : subscriptionPlans && subscriptionPlans.length > 0 ? (
+            <div className="space-y-4">
+              {subscriptionPlans.map((plan) => (
+                <div
+                  key={plan.id}
+                  className="p-4 bg-gray-50 rounded-lg border border-gray-200"
+                >
+                  <div className="flex items-start justify-between">
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-2">
+                        <h4 className="font-semibold text-gray-900">
+                          {plan.planName}
+                        </h4>
+                        <Badge
+                          className={
+                            plan.status === "active"
+                              ? "bg-green-100 text-green-700 hover:bg-green-100 border-green-200"
+                              : plan.status === "pending"
+                              ? "bg-amber-100 text-amber-700 hover:bg-amber-100 border-amber-200"
+                              : plan.status === "cancelled"
+                              ? "bg-red-100 text-red-700 hover:bg-red-100 border-red-200"
+                              : "bg-gray-100 text-gray-700 hover:bg-gray-100 border-gray-200"
+                          }
+                        >
+                          {plan.status === "active" && (
+                            <CheckCircle2 className="h-3 w-3 mr-1" />
+                          )}
+                          {plan.status === "pending" && (
+                            <Clock className="h-3 w-3 mr-1" />
+                          )}
+                          {plan.status.charAt(0).toUpperCase() +
+                            plan.status.slice(1)}
+                        </Badge>
+                      </div>
+                      <div className="flex items-center gap-4 text-sm text-gray-600">
+                        <div className="flex items-center gap-1">
+                          <Users className="h-4 w-4" />
+                          <span>{plan.seats} seats</span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <CreditCard className="h-4 w-4" />
+                          <span>
+                            {plan.paymentMethod === "card"
+                              ? "Credit Card"
+                              : plan.paymentMethod === "bank"
+                              ? "Bank Transfer"
+                              : "Invoice"}
+                          </span>
+                        </div>
+                      </div>
+                      {plan.startDate && (
+                        <p className="text-xs text-gray-500">
+                          Started: {formatShortDate(plan.startDate)}
+                          {plan.endDate &&
+                            ` • Expires: ${formatShortDate(plan.endDate)}`}
+                        </p>
+                      )}
+                    </div>
+                    <div className="text-right">
+                      <p className="text-xl font-bold text-gray-900">
+                        ${plan.totalPrice.toLocaleString()}
+                      </p>
+                      <p className="text-sm text-gray-500">
+                        /{plan.billingCycle === "annually" ? "year" : "month"}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-8">
+              <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-4">
+                <CreditCard className="h-8 w-8 text-gray-400" />
+              </div>
+              <p className="text-gray-500 font-medium">
+                No subscription plans found
+              </p>
+              <p className="text-sm text-gray-400 mt-1">
+                This organization hasn&apos;t subscribed to any plans yet.
+              </p>
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>
