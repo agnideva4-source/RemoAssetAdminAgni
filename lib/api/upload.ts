@@ -92,13 +92,16 @@ export const uploadImageWithPresignedUrl = async (
 };
 
 /**
- * Fetch all available images from S3
- * @param brand - Optional brand to filter images by
+ * Fetch available device images from S3
+ * Only fetches images from the devices/ folder (not from other directories)
+ * @param brand - Optional brand to filter images by specific brand folder
  * @returns Promise with list of images
  */
 export const fetchAvailableImages = async (
   brand?: DeviceBrand
 ): Promise<ImagesListResponse> => {
+  // Always use "devices" as base folder to only show device images
+  // When brand is specified, filter to devices/{brand} subfolder
   const folder = brand ? `devices/${brand}` : "devices";
   const response = await apiClient.get<ImagesListResponse>("/upload/images", {
     params: { folder },

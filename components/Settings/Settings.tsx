@@ -1,38 +1,73 @@
 "use client";
 
-import { Settings as SettingsIcon } from "lucide-react";
-import { useState } from "react";
+import { Settings as SettingsIcon, Users, Shield, CheckCircle2, Wrench, XCircle } from "lucide-react";
+import { useMemo, useState } from "react";
 import { LuUsers, LuWarehouse } from "react-icons/lu";
+import PageHeader from "@/components/ui/PageHeader";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useUserManagement } from "@/lib/hooks/useUserManagement";
+import { useWarehouses } from "@/lib/hooks/useWarehouses";
 import UserManagement from "./UserManagement";
 import Warehouses from "../Warehouses/Warehouses";
 
 export default function Settings() {
   const [activeTab, setActiveTab] = useState("user-management");
+  const { data: users } = useUserManagement();
+  const { data: warehouses } = useWarehouses();
+
+  // Calculate stats based on active tab
+  const stats = useMemo(() => {
+    if (activeTab === "user-management") {
+      const adminCount = users?.filter((u) => u.role === "admin").length || 0;
+      const superAdminCount = users?.filter((u) => u.role === "super_admin").length || 0;
+      
+      return [
+        {
+          icon: Users,
+          label: "Admin",
+          value: adminCount,
+        },
+        {
+          icon: Shield,
+          label: "Super Admin",
+          value: superAdminCount,
+        },
+      ];
+    } else if (activeTab === "warehouses") {
+      const activeCount = warehouses?.filter((w) => w.status === "active").length || 0;
+      const maintenanceCount = warehouses?.filter((w) => w.status === "maintenance").length || 0;
+      const inactiveCount = warehouses?.filter((w) => w.status === "inactive").length || 0;
+      
+      return [
+        {
+          icon: CheckCircle2,
+          label: "Active",
+          value: activeCount,
+        },
+        {
+          icon: Wrench,
+          label: "Maintenance",
+          value: maintenanceCount,
+        },
+        {
+          icon: XCircle,
+          label: "Inactive",
+          value: inactiveCount,
+        },
+      ];
+    }
+    return [];
+  }, [activeTab, users, warehouses]);
 
   return (
     <div className="space-y-6">
       {/* Enhanced Header */}
-      <div className="relative overflow-hidden rounded-2xl bg-linear-to-br from-primary/5 via-primary/10 to-primary/5 border border-primary/20 p-8">
-        <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full -translate-y-16 translate-x-16" />
-        <div className="absolute bottom-0 left-0 w-24 h-24 bg-primary/5 rounded-full translate-y-12 -translate-x-12" />
-
-        <div className="relative">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="p-3 rounded-xl bg-primary/20 border border-primary/30">
-              <SettingsIcon className="h-6 w-6 text-primary" />
-            </div>
-            <div>
-              <h1 className="text-3xl font-bold bg-linear-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-                Settings
-              </h1>
-              <p className="text-muted-foreground text-lg">
-                Manage users and system settings
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
+      <PageHeader
+        title="Settings"
+        description="Manage users and system settings"
+        icon={<SettingsIcon className="h-6 w-6 text-primary" />}
+        stats={stats}
+      />
 
       {/* Tabs Navigation */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">

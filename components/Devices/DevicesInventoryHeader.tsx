@@ -2,6 +2,7 @@
 
 import { MdDevicesFold } from "react-icons/md";
 import { Badge } from "@/components/ui/badge";
+import PageHeader from "@/components/ui/PageHeader";
 import type { Device } from "@/lib/interface/devices";
 import AddDeviceDropdown from "./AddDeviceDropdown";
 
@@ -29,24 +30,12 @@ export default function DevicesInventoryHeader({
   hideDropdown = false,
 }: DevicesInventoryHeaderProps) {
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-linear-to-br from-primary/5 via-primary/10 to-primary/5 border border-primary/20 p-8">
-      <div className="relative flex justify-between items-start">
-        <div className="flex items-center gap-3 mb-3">
-          <div className="p-3 rounded-xl bg-primary/20 border border-primary/30">
-            <MdDevicesFold className="h-6 w-6 text-primary" />
-          </div>
-          <div>
-            <h1 className="text-3xl font-bold bg-linear-to-r from-primary to-primary/70 bg-clip-text text-transparent">
-              Devices Inventory
-            </h1>
-
-            <p className="text-muted-foreground text-lg">
-              Manage and track all devices in your inventory
-            </p>
-          </div>
-        </div>
-
-        {!hideDropdown && (
+    <PageHeader
+      title="Devices Inventory"
+      description="Manage and track all devices in your inventory"
+      icon={<MdDevicesFold className="h-6 w-6 text-primary" />}
+      rightContent={
+        !hideDropdown ? (
           <AddDeviceDropdown
             onAddRentalDevice={onAddRentalDevice}
             onAddNormalDevice={onAddNormalDevice}
@@ -54,31 +43,32 @@ export default function DevicesInventoryHeader({
             isDropdownOpen={isDropdownOpen}
             setIsDropdownOpen={setIsDropdownOpen}
           />
-        )}
-      </div>
-
-      <div className="flex gap-4 font-medium text-[14px] text-[#0A0A0A] mt-6 flex-wrap">
-        <Badge variant={"outline2"}>
-          <MdDevicesFold className="text-lg text-primary-orange" />
-          {devices.length} Total devices
-        </Badge>
-        <Badge variant={"outline2"}>
-          <MdDevicesFold className="text-lg text-primary-orange" />
-          {rentalDevices.length} Rental devices
-        </Badge>
-        <Badge variant={"outline2"}>
-          <MdDevicesFold className="text-lg text-primary-orange" />
-          {purchaseDevices.length} Purchase devices
-        </Badge>
-        <Badge variant={"outline2"}>
-          <MdDevicesFold className="text-lg text-primary-orange" />
-          {devices.filter((d) => d.visible).length} Visible
-        </Badge>
-        <Badge variant={"outline2"}>
-          <MdDevicesFold className="text-lg text-primary-orange" />
-          {devices.filter((d) => d.recommended).length} Recommended
-        </Badge>
-      </div>
-    </div>
+        ) : undefined
+      }
+      bottomContent={
+        <div className="flex gap-6 flex-wrap">
+          <Badge variant={"outline2"} className="flex items-center gap-2">
+            <MdDevicesFold className="h-4 w-4 text-primary" />
+            <span className="text-sm font-medium">{devices.length} Total devices</span>
+          </Badge>
+          <Badge variant={"outline2"} className="flex items-center gap-2">
+            <MdDevicesFold className="h-4 w-4 text-primary" />
+            <span className="text-sm font-medium">{rentalDevices.length} Rental devices</span>
+          </Badge>
+          <Badge variant={"outline2"} className="flex items-center gap-2">
+            <MdDevicesFold className="h-4 w-4 text-primary" />
+            <span className="text-sm font-medium">{purchaseDevices.length} Purchase devices</span>
+          </Badge>
+          <Badge variant={"outline2"} className="flex items-center gap-2">
+            <MdDevicesFold className="h-4 w-4 text-primary" />
+            <span className="text-sm font-medium">{devices.filter((d) => d.visible).length} Visible</span>
+          </Badge>
+          <Badge variant={"outline2"} className="flex items-center gap-2">
+            <MdDevicesFold className="h-4 w-4 text-primary" />
+            <span className="text-sm font-medium">{devices.filter((d) => d.recommended).length} Recommended</span>
+          </Badge>
+        </div>
+      }
+    />
   );
 }
