@@ -43,6 +43,9 @@ export interface MSAData {
   completed?: boolean;
   completedAt?: string;
   completedBy?: string;
+  documentUrl?: string;
+  documentName?: string;
+  documentUploadedAt?: string;
 }
 
 export interface OnboardingData {
@@ -63,12 +66,11 @@ export interface User {
   email: string;
   phone: string;
   cognitoUserId: string;
-  company: string; // This is the organization name
-  onboarded: boolean;
+  company: string;
   status: number;
   createdAt: string;
   updatedAt: string;
-  // Optional fields
+
   role?: string;
   userStatus?: string;
   daasLocation?: string;

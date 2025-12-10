@@ -331,13 +331,11 @@ export default function Invoices() {
             </Table>
           </CardContent>
         </Card>
-      ) : (
+      ) : searchTerm || statusFilter ? (
         <div className="text-center py-12 text-muted-foreground">
-          {searchTerm || statusFilter
-            ? "No invoices found matching your search."
-            : "No invoices available."}
+          No invoices found matching your search.
         </div>
-      )}
+      ) : null}
     </div>
   );
 }
