@@ -58,13 +58,10 @@ export default function PageHeader({
   const hasRightContent = rightContent !== undefined || hasToggleButtons;
 
   return (
-    <div className="relative rounded-2xl bg-white border border-primary/20 p-8 hover:shadow-lg transition-shadow duration-200">
+    <div className="relative rounded-2xl bg-white p-6 border">
       <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
         <div className="space-y-3 flex-1">
           <div className="flex items-center gap-3">
-            <div className="p-3 rounded-xl bg-primary/20 border border-primary/30">
-              {icon}
-            </div>
             <div>
               <h1 className="text-3xl font-bold text-primary">{title}</h1>
               <p className="text-muted-foreground text-lg">{description}</p>
@@ -100,7 +97,7 @@ export default function PageHeader({
         {hasRightContent && (
           <div className="flex items-center gap-3">
             {hasToggleButtons ? (
-              <div className="flex gap-3 p-1 bg-white/80 rounded-xl border border-primary/20 backdrop-blur-sm">
+              <div className="flex gap-3 p-1 bg-white rounded-xl">
                 {viewModeOptions.map((option) => {
                   const IconComponent = option.icon;
                   const isActive = viewMode === option.value;
@@ -110,9 +107,7 @@ export default function PageHeader({
                       variant={isActive ? "default" : "ghost"}
                       onClick={() => onViewModeChange?.(option.value)}
                       className={`flex items-center gap-2 transition-all duration-200 ${
-                        isActive
-                          ? "bg-primary text-primary-foreground shadow-lg"
-                          : "hover:bg-primary/10 hover:shadow-md"
+                        isActive && "bg-primary text-white shadow-lg"
                       }`}
                     >
                       <IconComponent className="h-4 w-4" />

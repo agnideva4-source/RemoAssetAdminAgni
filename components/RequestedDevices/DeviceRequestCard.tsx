@@ -16,6 +16,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Image } from "@/components/ui/image";
+import { AssignmentTypeBadge } from "@/components/ui/AssignmentTypeBadge";
+import { NotesSection } from "@/components/ui/NotesSection";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 import { useDevices } from "@/lib/hooks/useDevices";
 import type { DeviceRequestWithUser } from "@/lib/interface/device-requests";
 
@@ -25,51 +28,6 @@ interface DeviceRequestCardProps {
   onReject?: (request: DeviceRequestWithUser) => void;
   showActions?: boolean;
 }
-
-const getStatusConfig = (status: string) => {
-  switch (status) {
-    case "pending":
-      return {
-        variant: "secondary" as const,
-        icon: Clock,
-        color: "text-yellow-600",
-        bgColor: "bg-yellow-50",
-        borderColor: "border-yellow-200",
-      };
-    case "quoted":
-      return {
-        variant: "default" as const,
-        icon: DollarSign,
-        color: "text-blue-600",
-        bgColor: "bg-blue-50",
-        borderColor: "border-blue-200",
-      };
-    case "rejected":
-      return {
-        variant: "destructive" as const,
-        icon: XCircle,
-        color: "text-red-600",
-        bgColor: "bg-red-50",
-        borderColor: "border-red-200",
-      };
-    case "completed":
-      return {
-        variant: "outline" as const,
-        icon: Package,
-        color: "text-green-600",
-        bgColor: "bg-green-50",
-        borderColor: "border-green-200",
-      };
-    default:
-      return {
-        variant: "outline" as const,
-        icon: AlertCircle,
-        color: "text-gray-600",
-        bgColor: "bg-gray-50",
-        borderColor: "border-gray-200",
-      };
-  }
-};
 
 export default function DeviceRequestCard({
   request,
@@ -146,26 +104,23 @@ export default function DeviceRequestCard({
   };
 
   const deviceInfo = getDeviceDisplayInfo();
-  const statusConfig = getStatusConfig(request.status || "");
 
   return (
-    <Card className="h-full group border-0 shadow-lg bg-linear-to-br from-white to-gray-50/30 hover:shadow-xl transition-all duration-300 hover:scale-[1.01] backdrop-blur-sm">
-      <CardHeader className="pb-4">
+    <Card className="h-full group shadow-none">
+      <CardHeader className="pb-4 relative">
         {/* Enhanced Header with Status */}
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-start gap-3 flex-1">
             {/* Device Image/Icon */}
             <div className="relative">
               {deviceInfo.image ? (
-                <div className="relative p-4">
-                  <Image
-                    src={deviceInfo.image}
-                    alt={deviceInfo.title}
-                    width={56}
-                    height={56}
-                    className="rounded-xl object-contain size-12"
-                  />
-                </div>
+                <Image
+                  src={deviceInfo.image}
+                  alt={deviceInfo.title}
+                  width={56}
+                  height={56}
+                  className="object-contain size-20"
+                />
               ) : (
                 <div className="w-14 h-14 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
                   <Monitor className="h-7 w-7 text-primary" />
@@ -188,55 +143,32 @@ export default function DeviceRequestCard({
                   </Badge>
                 )}
               </div>
-              <p className="text-sm text-muted-foreground mb-2 line-clamp-2">
+              <p className="text-sm text-muted-foreground line-clamp-2">
                 {deviceInfo.subtitle}
               </p>
               {deviceInfo.details && (
-                <div className="text-xs text-muted-foreground bg-gray-50 px-2 py-1 rounded border">
+                <div className="text-xs text-dark-text-inverse">
                   {deviceInfo.details}
                 </div>
               )}
-            </div>
-          </div>
 
-          {/* Enhanced Status Badge */}
-          <div
-            className={`p-2 rounded-lg border ${statusConfig.bgColor} ${statusConfig.borderColor}`}
-          >
-            <statusConfig.icon className={`h-5 w-5 ${statusConfig.color}`} />
+              <div className="text-xs text-dark-text-inverse">
+                ID: {request.id}
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Status Badge with Label */}
-        <div className="flex items-center justify-between">
-          <Badge
-            variant={statusConfig.variant}
-            className={`capitalize font-medium ${statusConfig.color} border-0 text-white`}
-          >
-            {request.status}
-          </Badge>
-
-          {/* Quick Actions Indicator */}
-          <div className="text-xs text-muted-foreground flex items-center gap-1">
-            <span>{request.id}</span>
-          </div>
+        <div className="absolute top-0 right-6">
+          <Badge className="text-white">{request.status}</Badge>
         </div>
       </CardHeader>
 
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-4 relative">
         {/* Enhanced Request Details */}
         <div className="grid grid-cols-1 gap-3 text-sm">
-          {request.organizationName && (
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-primary/5 border border-primary/20">
-              <Building2 className="h-3 w-3 text-primary" />
-              <span className="text-sm font-medium">
-                {request.organizationName}
-              </span>
-            </div>
-          )}
-
-          {/* Requested By and Delivery Date */}
-          <div className="flex items-center gap-4">
+          {/* Requested By, Delivery Date, and Assignment Type */}
+          <div className="flex items-center gap-4 flex-wrap">
             {request.requestedByName &&
               request.requestedByName !== "Employee Not Yet Assigned" && (
                 <div className="flex items-center gap-2 text-muted-foreground">
@@ -252,18 +184,22 @@ export default function DeviceRequestCard({
                 </span>
               </div>
             )}
+            {request.assignmentType && (
+              <div className="flex items-center gap-2">
+                <AssignmentTypeBadge assignmentType={request.assignmentType} />
+              </div>
+            )}
           </div>
         </div>
 
         {/* Enhanced Device Selection Details */}
         {request.selectedDevices && request.selectedDevices.length > 0 && (
           <div className="space-y-3">
-            <div className="flex items-center gap-2">
-              <Package className="h-4 w-4 text-primary" />
-              <span className="text-sm font-medium text-gray-900">
-                Selected Devices ({request.selectedDevices.length})
-              </span>
-            </div>
+            <SectionHeader
+              icon={Package}
+              title={`Selected Devices (${request.selectedDevices.length})`}
+              className="text-sm"
+            />
 
             <div className="space-y-2 h-[210px] overflow-y-scroll">
               {request.selectedDevices.map((selectedDevice, index) => {
@@ -315,17 +251,62 @@ export default function DeviceRequestCard({
           </div>
         )}
 
+        {/* Assignment Details */}
+        {request.assignmentType && (
+          <div className="space-y-3">
+            <SectionHeader
+              icon={Package}
+              title="Assignment Details"
+              className="text-sm"
+            />
+            <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
+              <div className="flex items-center gap-2 mb-2">
+                <span className="text-xs font-semibold text-blue-900">
+                  Type:{" "}
+                </span>
+                <AssignmentTypeBadge assignmentType={request.assignmentType} />
+              </div>
+              {request.assignmentType === "employee" && request.employeeId && (
+                <div className="text-xs text-blue-800 mt-1">
+                  <span className="font-medium">Employee ID: </span>
+                  {request.employeeId}
+                </div>
+              )}
+              {request.assignmentType === "employee" &&
+                request.employeeCountry && (
+                  <div className="text-xs text-blue-800 mt-1">
+                    <span className="font-medium">Employee Country: </span>
+                    {request.employeeCountry}
+                  </div>
+                )}
+              {request.assignmentType === "office_location" &&
+                request.officeAddress && (
+                  <div className="text-xs text-blue-800 mt-1">
+                    <span className="font-medium">Office Address: </span>
+                    {request.officeAddress}
+                  </div>
+                )}
+              {request.assignmentType === "office_location" &&
+                request.selectedOfficeLocationId && (
+                  <div className="text-xs text-blue-800 mt-1">
+                    <span className="font-medium">Office Location ID: </span>
+                    {request.selectedOfficeLocationId}
+                  </div>
+                )}
+            </div>
+          </div>
+        )}
+
         {/* Enhanced Custom Device Specifications */}
         {request.custom &&
           request.specifications &&
           Object.keys(request.specifications).length > 0 && (
             <div className="space-y-3">
-              <div className="flex items-center gap-2">
-                <HardDrive className="h-4 w-4 text-primary" />
-                <span className="text-sm font-medium text-gray-900">
-                  Custom Specifications
-                </span>
-              </div>
+              <SectionHeader
+                icon={HardDrive}
+                title="Custom Specifications"
+                className="text-sm"
+              />
               <div className="grid grid-cols-1 gap-2">
                 {Object.entries(request.specifications).map(([key, value]) => (
                   <div
@@ -347,19 +328,11 @@ export default function DeviceRequestCard({
         {/* Admin Project Notes Display */}
         {/* Pending Status: Show only client additionalNotes */}
         {request.status === "pending" && request.additionalNotes && (
-          <div className="space-y-3">
-            <div className="flex items-center gap-2">
-              <FileText className="h-4 w-4 text-primary" />
-              <span className="text-sm font-medium text-gray-900">
-                Client Additional Notes
-              </span>
-            </div>
-            <div className="p-3 bg-orange-50 border border-orange-200 rounded-lg">
-              <p className="text-xs text-orange-800">
-                {request.additionalNotes}
-              </p>
-            </div>
-          </div>
+          <NotesSection
+            title="Client Additional Notes"
+            notes={request.additionalNotes}
+            className="space-y-3"
+          />
         )}
 
         {/* Quoted Status: Show both client additionalNotes and admin quoteNotes */}
@@ -400,19 +373,11 @@ export default function DeviceRequestCard({
 
         {/* Rejected Status: Show only client additionalNotes */}
         {request.status === "rejected" && request.additionalNotes && (
-          <div className="space-y-3">
-            <div className="flex items-center gap-2">
-              <FileText className="h-4 w-4 text-primary" />
-              <span className="text-sm font-medium text-gray-900">
-                Client Additional Notes
-              </span>
-            </div>
-            <div className="p-3 bg-orange-50 border border-orange-200 rounded-lg">
-              <p className="text-xs text-orange-800">
-                {request.additionalNotes}
-              </p>
-            </div>
-          </div>
+          <NotesSection
+            title="Client Additional Notes"
+            notes={request.additionalNotes}
+            className="space-y-3"
+          />
         )}
 
         {/* Other Statuses (completed): Show admin quoteNotes */}
@@ -674,30 +639,28 @@ export default function DeviceRequestCard({
         {showActions &&
           request.status === "pending" &&
           (onQuote || onReject) && (
-            <div className="pt-3">
-              <div className="flex gap-2">
-                {onQuote && (
-                  <Button
-                    size="sm"
-                    className="flex-1 bg-primary hover:bg-primary/90 transition-all duration-200 hover:shadow-lg"
-                    onClick={handleQuoteClick}
-                  >
-                    <DollarSign className="h-4 w-4 mr-2" />
-                    Quote Price
-                  </Button>
-                )}
-                {onReject && (
-                  <Button
-                    size="sm"
-                    variant="destructive"
-                    className="flex-1 hover:bg-red-600 transition-all duration-200 hover:shadow-lg"
-                    onClick={handleRejectClick}
-                  >
-                    <XCircle className="h-4 w-4 mr-2" />
-                    Reject
-                  </Button>
-                )}
-              </div>
+            <div className="flex gap-2">
+              {onQuote && (
+                <Button
+                  size="sm"
+                  className="flex-1 bg-primary hover:bg-primary/90 transition-all duration-200 hover:shadow-lg"
+                  onClick={handleQuoteClick}
+                >
+                  <DollarSign className="h-4 w-4 mr-2" />
+                  Quote Price
+                </Button>
+              )}
+              {onReject && (
+                <Button
+                  size="sm"
+                  variant="destructive"
+                  className="flex-1 hover:bg-red-600 transition-all duration-200 hover:shadow-lg"
+                  onClick={handleRejectClick}
+                >
+                  <XCircle className="h-4 w-4 mr-2" />
+                  Reject
+                </Button>
+              )}
             </div>
           )}
 

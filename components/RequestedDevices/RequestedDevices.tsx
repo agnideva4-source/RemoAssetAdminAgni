@@ -331,28 +331,22 @@ export default function RequestedDevices() {
       />
 
       {/* Enhanced Search and Filter */}
-      <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
-        <CardContent className="p-6">
+      <Card className="bg-transparent border-0 shadow-none p-0">
+        <CardContent className="p-0">
           <div className="flex flex-col gap-6 md:flex-row md:items-center">
             {/* Enhanced Search */}
-            <div className="flex-1 relative">
+            <div className="flex-1 relative w-1/2">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
               <Input
                 placeholder="Search by request ID, organization, notes, or device type..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-11 h-12 text-base border-2 border-gray-200 focus:border-primary transition-all duration-200 bg-white/50"
+                className="pl-11 text-base rounded-lg bg-white"
               />
             </div>
 
             {/* Enhanced Status Filters */}
-            <div className="flex gap-2 flex-wrap">
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20">
-                <Filter className="h-4 w-4 text-primary" />
-                <span className="text-sm font-medium text-primary">
-                  Filter by Status
-                </span>
-              </div>
+            <div className="flex gap-2 justify-between w-1/2 pr-8">
               {(
                 [
                   "all",
@@ -371,12 +365,10 @@ export default function RequestedDevices() {
                   <Button
                     key={status}
                     variant={filterStatus === status ? "default" : "outline"}
-                    size="sm"
                     onClick={() => setFilterStatus(status)}
-                    className={`capitalize transition-all duration-200 ${
-                      filterStatus === status
-                        ? "bg-primary text-primary-foreground shadow-lg scale-105"
-                        : "hover:bg-primary/10 hover:border-primary/30 hover:scale-102"
+                    className={`capitalize transition-all duration-200 w-1/5 ${
+                      filterStatus === status &&
+                      "bg-primary text-white scale-105"
                     }`}
                   >
                     {status}
@@ -415,7 +407,7 @@ export default function RequestedDevices() {
                 <div
                   key={org.id}
                   onClick={() => toggleOrgExpansion(org.name)}
-                  className="group w-full text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-xl transition-all duration-200 hover:scale-[1.02] hover:shadow-xl p-0 border-0 bg-transparent"
+                  className="group w-full text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-xl transition-all duration-200 hover:scale-[1.02] p-0 border-0 bg-transparent"
                   onKeyDown={(e) => {
                     if (e.key === "Enter" || e.key === " ") {
                       e.preventDefault();
@@ -458,30 +450,9 @@ export default function RequestedDevices() {
       {/* Enhanced Expanded Organization View */}
       {expandedOrg && viewMode === "organizations" && (
         <Card
-          className="bg-transparent border-0 shadow-none p-0 mt-6"
+          className="bg-transparent border-0 shadow-none p-0"
           data-expanded-requests
         >
-          <CardHeader className="pt-6 px-2">
-            <div className="flex items-center justify-between">
-              <CardTitle className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-primary/20">
-                  <Building2 className="h-5 w-5 text-primary" />
-                </div>
-                <span className="text-xl">
-                  {requestsByOrganization[expandedOrg]?.name || "Organization"}{" "}
-                  - All Requests
-                </span>
-              </CardTitle>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setExpandedOrg(null)}
-                className="hover:bg-primary/10 hover:border-primary/30 transition-all duration-200"
-              >
-                Close
-              </Button>
-            </div>
-          </CardHeader>
           <CardContent className="p-0 px-0">
             <div className="grid gap-4 md:grid-cols-3">
               {requestsByOrganization[expandedOrg]?.requests.map((request) => (
@@ -538,7 +509,7 @@ export default function RequestedDevices() {
             )}
 
           {viewMode === "requests" && filteredRequests.length === 0 && (
-            <Alert className="border-0 shadow-lg bg-transparent">
+            <Alert className="border-0 shadow-none bg-transparent">
               <AlertCircle className="h-4 w-4" />
               <AlertDescription>
                 <div className="text-center space-y-4">
@@ -625,7 +596,7 @@ export default function RequestedDevices() {
           </DialogHeader>
 
           {selectedRequestForReject && (
-            <div className="space-y-4">
+            <div className="space-y-4 relative">
               {/* Request Summary */}
               <div className="p-3 bg-gray-50 border border-gray-200 rounded-lg">
                 <div className="text-sm font-medium text-gray-900">
@@ -665,7 +636,7 @@ export default function RequestedDevices() {
               </div>
 
               {/* Dialog Actions */}
-              <div className="flex gap-3 pt-4">
+              <div className="flex gap-3 pt-4 absolute bottom-0 right-0 w-full">
                 <Button
                   variant="outline"
                   onClick={handleCloseRejectDialog}
