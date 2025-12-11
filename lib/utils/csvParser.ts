@@ -1,254 +1,103 @@
+export const ALLOWED_COUNTRIES = ["IN", "ES", "SG", "AE", "US", "CA"] as const;
+export type AllowedCountry = (typeof ALLOWED_COUNTRIES)[number];
+
 export const DEFAULT_DELIVERY_TIME = "10-14 days";
-
-export interface Country {
-  code: string;
-  name: string;
-}
-
-// Build country name to code mapping from API countries
-function buildCountryNameMapping(countries: Country[]): Record<string, string> {
-  const mapping: Record<string, string> = {};
-  
-  for (const country of countries) {
-    const normalizedName = country.name.toLowerCase();
-    const code = country.code.toUpperCase();
-    
-    // Map country name to code
-    mapping[normalizedName] = code;
-    
-    // Map common aliases
-    if (normalizedName.includes("united states")) {
-      mapping.usa = code;
-      mapping.us = code;
-    }
-    if (normalizedName.includes("united kingdom")) {
-      mapping.uk = code;
-      mapping["great britain"] = code;
-      mapping.britain = code;
-    }
-    if (normalizedName.includes("united arab emirates")) {
-      mapping.uae = code;
-      mapping.dubai = code;
-    }
-    if (normalizedName.includes("south korea")) {
-      mapping.korea = code;
-    }
-    if (normalizedName.includes("south africa")) {
-      mapping.southafrica = code;
-    }
-  }
-  
-  return mapping;
-}
-
-// Function to normalize country input (name or code) to country code
-// Accepts any valid 2-letter ISO country code or country names from API
-function normalizeCountry(
-  countryInput: string,
-  countryNameMapping: Record<string, string>
-): string | null {
-  if (!countryInput) return null;
-  
-  const trimmed = countryInput.trim();
-  if (trimmed.length === 0) return null;
-  
-  const normalized = trimmed.toLowerCase();
-  
-  // Check if it's a known country name from API
-  const codeFromName = countryNameMapping[normalized];
-  if (codeFromName) {
-    return codeFromName;
-  }
-  
-  // Check if it's already a valid 2-letter country code (ISO 3166-1 alpha-2)
-  // Accept any 2 uppercase letters as a valid country code
-  const upperCode = trimmed.toUpperCase();
-  if (upperCode.length === 2 && /^[A-Z]{2}$/.test(upperCode)) {
-    return upperCode;
-  }
-  
-  // If it's 2 letters but lowercase, convert to uppercase
-  if (normalized.length === 2 && /^[a-z]{2}$/.test(normalized)) {
-    return normalized.toUpperCase();
-  }
-  
-  // Return the input as-is if it looks like a valid code (uppercase, 2-3 chars)
-  // This allows flexibility for any country code format
-  if (trimmed.length >= 2 && trimmed.length <= 3 && /^[A-Z]+$/.test(trimmed)) {
-    return trimmed;
-  }
-  
-  return null;
-}
 
 export interface CSVDeviceRow {
   name: string;
   brand: string;
-  displaySize: string;
-  ram: string;
-  diskSpace: string;
-  processor: string;
+  displaySize?: string;
+  ram?: string;
+  diskSpace?: string;
+  processor?: string;
   hardwareType: string;
-  price: string;
-  country: string;
+  platform: string;
+  companyName: string;
+  price?: string;
+  country?: string;
   devicesAvailableIn?: string[];
   deliveryCountries?: Array<{ country: string; estimatedDays: string }>;
 }
 
-// Parse CSV handling quoted cells that may contain newlines
-function parseCSVRows(csvText: string): string[][] {
-  const rows: string[][] = [];
-  let currentRow: string[] = [];
-  let currentCell = "";
-  let inQuotes = false;
-  let i = 0;
-
-  while (i < csvText.length) {
-    const char = csvText[i];
-    const nextChar = i + 1 < csvText.length ? csvText[i + 1] : null;
-
-    if (char === '"') {
-      if (inQuotes && nextChar === '"') {
-        // Escaped quote
-        currentCell += '"';
-        i += 2;
-      } else if (inQuotes && (nextChar === "," || nextChar === "\n" || nextChar === "\r" || nextChar === null)) {
-        // End of quoted cell
-        inQuotes = false;
-        i++;
-      } else if (!inQuotes && (i === 0 || csvText[i - 1] === "," || csvText[i - 1] === "\n" || csvText[i - 1] === "\r")) {
-        // Start of quoted cell
-        inQuotes = true;
-        i++;
-      } else {
-        currentCell += char;
-        i++;
-      }
-    } else if (char === "," && !inQuotes) {
-      currentRow.push(currentCell);
-      currentCell = "";
-      i++;
-    } else if ((char === "\n" || (char === "\r" && nextChar !== "\n")) && !inQuotes) {
-      currentRow.push(currentCell);
-      if (currentRow.some(cell => cell.trim().length > 0)) {
-        rows.push(currentRow);
-      }
-      currentRow = [];
-      currentCell = "";
-      i++;
-      if (char === "\r" && nextChar === "\n") {
-        i++; // Skip \n after \r
-      }
-    } else {
-      currentCell += char;
-      i++;
-    }
-  }
-
-  // Add the last cell and row
-  if (currentCell.length > 0 || currentRow.length > 0) {
-    currentRow.push(currentCell);
-    if (currentRow.some(cell => cell.trim().length > 0)) {
-      rows.push(currentRow);
-    }
-  }
-
-  return rows;
-}
-
-export function parseCSV(csvText: string, countries: Country[] = []): CSVDeviceRow[] {
-  const normalizedText = csvText.trim();
+export function parseCSV(csvText: string): CSVDeviceRow[] {
+  const normalizedText = csvText
+    .replace(/\r\n/g, "\n")
+    .replace(/\r/g, "\n")
+    .trim();
 
   if (!normalizedText) {
     throw new Error("CSV file is empty");
   }
 
-  // Build country name mapping from API countries
-  const countryNameMapping = buildCountryNameMapping(countries);
+  const lines = normalizedText
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
 
-  const rows = parseCSVRows(normalizedText);
-
-  if (rows.length < 2) {
+  if (lines.length < 2) {
     throw new Error(
       "CSV file must contain at least a header row and one data row"
     );
   }
 
-  // Check if first row is a comment row (first cell has content, rest are mostly empty)
-  const firstRow = rows[0];
-  const isCommentRow = firstRow.length > 0 && 
-    firstRow[0].trim().length > 0 && 
-    firstRow.slice(1).every(cell => cell.trim().length === 0) &&
-    (firstRow[0].toLowerCase().includes("instruction") || 
-     firstRow[0].toLowerCase().includes("template") ||
-     firstRow[0].toLowerCase().includes("comment"));
+  const headerLine = parseCSVLine(lines[0]);
+  const headers = headerLine.map((h) => h.trim().toLowerCase());
 
-  // Skip comment row if present
-  const headerRowIndex = isCommentRow ? 1 : 0;
-  const dataStartIndex = headerRowIndex + 1;
-
-  if (rows.length <= headerRowIndex) {
-    throw new Error("CSV file must contain at least a header row");
-  }
-
-  // Normalize headers: remove asterisks, convert to lowercase, handle spaces
-  const normalizeHeader = (header: string): string => {
-    return header
-      .trim()
-      .replace(/\*/g, "") // Remove asterisks
-      .toLowerCase()
-      .replace(/\s+/g, ""); // Remove spaces
-  };
-
-  const headers = rows[headerRowIndex].map((h) => normalizeHeader(h));
-
-  // Required fields - check for both old and new header names
+  const nameIndex = headers.indexOf("name");
   const brandIndex = headers.indexOf("brand");
-  const nameIndex = headers.findIndex(h => h === "name" || h === "devicename");
-  const hardwareTypeIndex = headers.findIndex(h => h === "hardwaretype" || h === "hardware");
-  const displaySizeIndex = headers.findIndex(h => h === "displaysize" || h === "displaysize");
-  const ramIndex = headers.indexOf("ram");
-  const diskSpaceIndex = headers.findIndex(h => h === "diskspace" || h === "disk" || h === "storage");
-  const processorIndex = headers.indexOf("processor");
-  const priceIndex = headers.findIndex(h => h === "price" || h === "monthlyprice" || h === "monthly");
+  const hardwareTypeIndex = headers.indexOf("hardwaretype");
+  const platformIndex = headers.indexOf("platform");
+  const companyNameIndex = headers.indexOf("companyname");
   const countryIndex = headers.indexOf("country");
+  const deliveryCountriesIndex = headers.indexOf("deliverycountries");
 
-  // Validate all required columns are present
+  const displaySizeIndex = headers.indexOf("displaysize");
+  const ramIndex = headers.indexOf("ram");
+  const diskSpaceIndex = headers.indexOf("diskspace");
+  const processorIndex = headers.indexOf("processor");
+  const priceIndex = headers.indexOf("price");
+
   if (
     nameIndex === -1 ||
     brandIndex === -1 ||
     hardwareTypeIndex === -1 ||
-    displaySizeIndex === -1 ||
-    ramIndex === -1 ||
-    diskSpaceIndex === -1 ||
-    processorIndex === -1 ||
-    priceIndex === -1 ||
-    countryIndex === -1
+    platformIndex === -1 ||
+    companyNameIndex === -1
   ) {
     throw new Error(
-      "CSV is missing required columns. Required: Brand*, Device Name*, Hardware Type*, Display Size*, Ram*, Disk Space*, Processor*, Monthly Price*, Country*"
+      "CSV is missing required columns. Required: name, brand, hardwareType, platform, companyName"
     );
   }
 
   const devices: CSVDeviceRow[] = [];
   const skippedRows: Array<{ row: number; reason: string }> = [];
 
-  for (let i = dataStartIndex; i < rows.length; i++) {
-    const row = rows[i];
-    if (!row || row.length === 0) {
-      skippedRows.push({ row: i + 1, reason: "Empty row" });
+  for (let i = 1; i < lines.length; i++) {
+    const line = lines[i];
+    if (!line || !line.trim()) {
+      skippedRows.push({ row: i + 1, reason: "Empty line" });
       continue;
     }
 
-    // Pad row to match header length
-    const values = [...row];
+    let values: string[];
+    try {
+      values = parseCSVLine(line);
+    } catch (error) {
+      skippedRows.push({
+        row: i + 1,
+        reason: `Parse error: ${
+          error instanceof Error ? error.message : "Unknown"
+        }`,
+      });
+      continue;
+    }
+
     while (values.length < headers.length) {
       values.push("");
     }
 
     const trimmedValues = values.map((v) => v.trim());
 
-    // Extract required fields
     const name =
       nameIndex >= 0 && nameIndex < trimmedValues.length
         ? trimmedValues[nameIndex]
@@ -261,43 +110,26 @@ export function parseCSV(csvText: string, countries: Country[] = []): CSVDeviceR
       hardwareTypeIndex >= 0 && hardwareTypeIndex < trimmedValues.length
         ? trimmedValues[hardwareTypeIndex]
         : "";
-    const displaySize =
-      displaySizeIndex >= 0 && displaySizeIndex < trimmedValues.length
-        ? trimmedValues[displaySizeIndex]
+    const platform =
+      platformIndex >= 0 && platformIndex < trimmedValues.length
+        ? trimmedValues[platformIndex]
         : "";
-    const ram =
-      ramIndex >= 0 && ramIndex < trimmedValues.length
-        ? trimmedValues[ramIndex]
+    const companyName =
+      companyNameIndex >= 0 && companyNameIndex < trimmedValues.length
+        ? trimmedValues[companyNameIndex]
         : "";
-    const diskSpace =
-      diskSpaceIndex >= 0 && diskSpaceIndex < trimmedValues.length
-        ? trimmedValues[diskSpaceIndex]
-        : "";
-    const processor =
-      processorIndex >= 0 && processorIndex < trimmedValues.length
-        ? trimmedValues[processorIndex]
-        : "";
-    const price =
-      priceIndex >= 0 && priceIndex < trimmedValues.length
-        ? trimmedValues[priceIndex]
-        : "";
-    const countryInput =
+    const country =
       countryIndex >= 0 && countryIndex < trimmedValues.length
-        ? trimmedValues[countryIndex]
+        ? trimmedValues[countryIndex].toUpperCase().trim()
         : "";
 
-    // Validate all required fields are present
-    if (!name || !brand || !hardwareType || !displaySize || !ram || !diskSpace || !processor || !price || !countryInput) {
+    if (!name || !brand || !hardwareType || !platform || !companyName) {
       const missingFields = [];
       if (!name) missingFields.push("name");
       if (!brand) missingFields.push("brand");
       if (!hardwareType) missingFields.push("hardwareType");
-      if (!displaySize) missingFields.push("displaySize");
-      if (!ram) missingFields.push("ram");
-      if (!diskSpace) missingFields.push("diskSpace");
-      if (!processor) missingFields.push("processor");
-      if (!price) missingFields.push("price");
-      if (!countryInput) missingFields.push("country");
+      if (!platform) missingFields.push("platform");
+      if (!companyName) missingFields.push("companyName");
       skippedRows.push({
         row: i + 1,
         reason: `Missing required fields: ${missingFields.join(", ")}`,
@@ -305,80 +137,122 @@ export function parseCSV(csvText: string, countries: Country[] = []): CSVDeviceR
       continue;
     }
 
-    // Handle multiple countries in a single cell (comma-separated)
-    // Split by comma and trim each country
-    const countryInputs = countryInput
-      .split(",")
-      .map((c) => c.trim())
-      .filter((c) => c.length > 0);
-
-    if (countryInputs.length === 0) {
+    if (country && !ALLOWED_COUNTRIES.includes(country as AllowedCountry)) {
       skippedRows.push({
         row: i + 1,
-        reason: `Invalid country: "${countryInput}". Please enter at least one country code or name.`,
+        reason: `Invalid country code: ${country}. Allowed countries: ${ALLOWED_COUNTRIES.join(
+          ", "
+        )}`,
       });
       continue;
     }
 
-    // Normalize each country (accepts both country codes and country names)
-    const normalizedCountries: string[] = [];
-    const invalidCountries: string[] = [];
+    let deliveryCountries:
+      | Array<{ country: string; estimatedDays: string }>
+      | undefined;
 
-    for (const countryInputItem of countryInputs) {
-      const countryCode = normalizeCountry(countryInputItem, countryNameMapping);
-      if (countryCode) {
-        // Avoid duplicates
-        if (!normalizedCountries.includes(countryCode)) {
-          normalizedCountries.push(countryCode);
+    if (country) {
+      deliveryCountries = [
+        {
+          country,
+          estimatedDays: DEFAULT_DELIVERY_TIME,
+        },
+      ];
+    } else if (
+      deliveryCountriesIndex !== -1 &&
+      deliveryCountriesIndex < trimmedValues.length &&
+      trimmedValues[deliveryCountriesIndex]
+    ) {
+      const countriesStr = trimmedValues[deliveryCountriesIndex];
+      if (countriesStr) {
+        deliveryCountries = parseDeliveryCountries(countriesStr);
+        const invalidCountries = deliveryCountries.filter(
+          (dc) =>
+            !ALLOWED_COUNTRIES.includes(
+              dc.country.toUpperCase() as AllowedCountry
+            )
+        );
+        if (invalidCountries.length > 0) {
+          skippedRows.push({
+            row: i + 1,
+            reason: `Invalid country codes: ${invalidCountries
+              .map((c) => c.country)
+              .join(", ")}. Allowed countries: ${ALLOWED_COUNTRIES.join(", ")}`,
+          });
+          continue;
         }
-      } else {
-        invalidCountries.push(countryInputItem);
+        deliveryCountries = deliveryCountries.map((dc) => ({
+          country: dc.country.toUpperCase(),
+          estimatedDays: DEFAULT_DELIVERY_TIME,
+        }));
       }
+    } else {
+      deliveryCountries = [
+        {
+          country: ALLOWED_COUNTRIES[0],
+          estimatedDays: DEFAULT_DELIVERY_TIME,
+        },
+      ];
     }
-
-    // If any country is invalid, skip the row
-    if (invalidCountries.length > 0) {
-      skippedRows.push({
-        row: i + 1,
-        reason: `Invalid country(ies): "${invalidCountries.join(", ")}". Please use valid 2-letter country codes (e.g., IN, US, AU, GB) or country names (e.g., India, USA, Australia).`,
-      });
-      continue;
-    }
-
-    if (normalizedCountries.length === 0) {
-      skippedRows.push({
-        row: i + 1,
-        reason: `No valid countries found. Please use valid 2-letter country codes (e.g., IN, US, AU, GB) or country names (e.g., India, USA, Australia).`,
-      });
-      continue;
-    }
-
-    // Create delivery countries array for all countries
-    const deliveryCountries: Array<{ country: string; estimatedDays: string }> =
-      normalizedCountries.map((countryCode) => ({
-        country: countryCode,
-        estimatedDays: DEFAULT_DELIVERY_TIME,
-      }));
 
     // Extract unique country codes for devicesAvailableIn
-    const devicesAvailableIn: string[] = normalizedCountries;
-
-    // Use first country as primary country for backward compatibility
-    const primaryCountry = normalizedCountries[0];
+    const devicesAvailableIn: string[] = [];
+    if (country) {
+      devicesAvailableIn.push(country);
+    } else if (deliveryCountries && deliveryCountries.length > 0) {
+      deliveryCountries.forEach((dc) => {
+        if (!devicesAvailableIn.includes(dc.country.toUpperCase())) {
+          devicesAvailableIn.push(dc.country.toUpperCase());
+        }
+      });
+    }
 
     const device: CSVDeviceRow = {
       name,
       brand,
       hardwareType,
-      displaySize,
-      ram,
-      diskSpace,
-      processor,
-      price,
-      country: primaryCountry,
-      devicesAvailableIn,
+      platform,
+      companyName,
+      country: country || deliveryCountries?.[0]?.country,
+      devicesAvailableIn: devicesAvailableIn.length > 0 ? devicesAvailableIn : undefined,
       deliveryCountries,
     };
+
+    if (
+      displaySizeIndex >= 0 &&
+      displaySizeIndex < trimmedValues.length &&
+      trimmedValues[displaySizeIndex]
+    ) {
+      device.displaySize = trimmedValues[displaySizeIndex];
+    }
+    if (
+      ramIndex >= 0 &&
+      ramIndex < trimmedValues.length &&
+      trimmedValues[ramIndex]
+    ) {
+      device.ram = trimmedValues[ramIndex];
+    }
+    if (
+      diskSpaceIndex >= 0 &&
+      diskSpaceIndex < trimmedValues.length &&
+      trimmedValues[diskSpaceIndex]
+    ) {
+      device.diskSpace = trimmedValues[diskSpaceIndex];
+    }
+    if (
+      processorIndex >= 0 &&
+      processorIndex < trimmedValues.length &&
+      trimmedValues[processorIndex]
+    ) {
+      device.processor = trimmedValues[processorIndex];
+    }
+    if (
+      priceIndex >= 0 &&
+      priceIndex < trimmedValues.length &&
+      trimmedValues[priceIndex]
+    ) {
+      device.price = trimmedValues[priceIndex];
+    }
 
     devices.push(device);
   }
@@ -399,7 +273,7 @@ export function parseCSV(csvText: string, countries: Country[] = []): CSVDeviceR
   return devices;
 }
 
-function _parseCSVLine(line: string): string[] {
+function parseCSVLine(line: string): string[] {
   const values: string[] = [];
   let current = "";
   let inQuotes = false;
@@ -451,7 +325,7 @@ function _parseCSVLine(line: string): string[] {
   return values;
 }
 
-function _parseDeliveryCountries(
+function parseDeliveryCountries(
   countriesStr: string
 ): Array<{ country: string; estimatedDays: string }> {
   const countries: Array<{ country: string; estimatedDays: string }> = [];
