@@ -1,38 +1,81 @@
-export const ALLOWED_COUNTRIES = ["IN", "ES", "SG", "AE", "US", "CA"] as const;
-export type AllowedCountry = (typeof ALLOWED_COUNTRIES)[number];
-
 export const DEFAULT_DELIVERY_TIME = "10-14 days";
 
-// Country name to code mapping
-const COUNTRY_NAME_TO_CODE: Record<string, string> = {
-  india: "IN",
-  spain: "ES",
-  singapore: "SG",
-  uae: "AE",
-  dubai: "AE",
-  "united arab emirates": "AE",
-  usa: "US",
-  "united states": "US",
-  "united states of america": "US",
-  canada: "CA",
-};
+export interface Country {
+  code: string;
+  name: string;
+}
+
+// Build country name to code mapping from API countries
+function buildCountryNameMapping(countries: Country[]): Record<string, string> {
+  const mapping: Record<string, string> = {};
+  
+  for (const country of countries) {
+    const normalizedName = country.name.toLowerCase();
+    const code = country.code.toUpperCase();
+    
+    // Map country name to code
+    mapping[normalizedName] = code;
+    
+    // Map common aliases
+    if (normalizedName.includes("united states")) {
+      mapping.usa = code;
+      mapping.us = code;
+    }
+    if (normalizedName.includes("united kingdom")) {
+      mapping.uk = code;
+      mapping["great britain"] = code;
+      mapping.britain = code;
+    }
+    if (normalizedName.includes("united arab emirates")) {
+      mapping.uae = code;
+      mapping.dubai = code;
+    }
+    if (normalizedName.includes("south korea")) {
+      mapping.korea = code;
+    }
+    if (normalizedName.includes("south africa")) {
+      mapping.southafrica = code;
+    }
+  }
+  
+  return mapping;
+}
 
 // Function to normalize country input (name or code) to country code
-function normalizeCountry(countryInput: string): string | null {
+// Accepts any valid 2-letter ISO country code or country names from API
+function normalizeCountry(
+  countryInput: string,
+  countryNameMapping: Record<string, string>
+): string | null {
   if (!countryInput) return null;
   
-  const normalized = countryInput.trim().toLowerCase();
+  const trimmed = countryInput.trim();
+  if (trimmed.length === 0) return null;
   
-  // Check if it's already a valid country code
-  const upperCode = normalized.toUpperCase();
-  if (ALLOWED_COUNTRIES.includes(upperCode as AllowedCountry)) {
+  const normalized = trimmed.toLowerCase();
+  
+  // Check if it's a known country name from API
+  const codeFromName = countryNameMapping[normalized];
+  if (codeFromName) {
+    return codeFromName;
+  }
+  
+  // Check if it's already a valid 2-letter country code (ISO 3166-1 alpha-2)
+  // Accept any 2 uppercase letters as a valid country code
+  const upperCode = trimmed.toUpperCase();
+  if (upperCode.length === 2 && /^[A-Z]{2}$/.test(upperCode)) {
     return upperCode;
   }
   
-  // Check if it's a country name
-  const code = COUNTRY_NAME_TO_CODE[normalized];
-  if (code) {
-    return code;
+  // If it's 2 letters but lowercase, convert to uppercase
+  if (normalized.length === 2 && /^[a-z]{2}$/.test(normalized)) {
+    return normalized.toUpperCase();
+  }
+  
+  // Return the input as-is if it looks like a valid code (uppercase, 2-3 chars)
+  // This allows flexibility for any country code format
+  if (trimmed.length >= 2 && trimmed.length <= 3 && /^[A-Z]+$/.test(trimmed)) {
+    return trimmed;
   }
   
   return null;
@@ -113,12 +156,15 @@ function parseCSVRows(csvText: string): string[][] {
   return rows;
 }
 
-export function parseCSV(csvText: string): CSVDeviceRow[] {
+export function parseCSV(csvText: string, countries: Country[] = []): CSVDeviceRow[] {
   const normalizedText = csvText.trim();
 
   if (!normalizedText) {
     throw new Error("CSV file is empty");
   }
+
+  // Build country name mapping from API countries
+  const countryNameMapping = buildCountryNameMapping(countries);
 
   const rows = parseCSVRows(normalizedText);
 
@@ -279,7 +325,7 @@ export function parseCSV(csvText: string): CSVDeviceRow[] {
     const invalidCountries: string[] = [];
 
     for (const countryInputItem of countryInputs) {
-      const countryCode = normalizeCountry(countryInputItem);
+      const countryCode = normalizeCountry(countryInputItem, countryNameMapping);
       if (countryCode) {
         // Avoid duplicates
         if (!normalizedCountries.includes(countryCode)) {
@@ -294,7 +340,7 @@ export function parseCSV(csvText: string): CSVDeviceRow[] {
     if (invalidCountries.length > 0) {
       skippedRows.push({
         row: i + 1,
-        reason: `Invalid country(ies): "${invalidCountries.join(", ")}". Allowed countries: ${ALLOWED_COUNTRIES.join(", ")} or country names like India, USA, etc.`,
+        reason: `Invalid country(ies): "${invalidCountries.join(", ")}". Please use valid 2-letter country codes (e.g., IN, US, AU, GB) or country names (e.g., India, USA, Australia).`,
       });
       continue;
     }
@@ -302,7 +348,7 @@ export function parseCSV(csvText: string): CSVDeviceRow[] {
     if (normalizedCountries.length === 0) {
       skippedRows.push({
         row: i + 1,
-        reason: `No valid countries found. Allowed countries: ${ALLOWED_COUNTRIES.join(", ")} or country names like India, USA, etc.`,
+        reason: `No valid countries found. Please use valid 2-letter country codes (e.g., IN, US, AU, GB) or country names (e.g., India, USA, Australia).`,
       });
       continue;
     }

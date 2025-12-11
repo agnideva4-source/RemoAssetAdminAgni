@@ -26,6 +26,7 @@ import { apiClient } from "@/lib/api/client";
 import { deviceKeys } from "@/lib/hooks/useDevices";
 import { toast } from "sonner";
 import { parseCSV, type CSVDeviceRow } from "@/lib/utils/csvParser";
+import { useCountries } from "@/lib/hooks/useCountries";
 import Image from "next/image";
 import {
   uploadImageToS3,
@@ -67,6 +68,9 @@ export default function BulkUploadDialog({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const imageInputRefs = useRef<Record<number, HTMLInputElement | null>>({});
   const queryClient = useQueryClient();
+  
+  // Fetch countries from API for CSV parsing
+  const { data: countries = [] } = useCountries();
 
   const loadAvailableImages = useCallback(async () => {
     setIsLoadingImages(true);
@@ -120,7 +124,7 @@ export default function BulkUploadDialog({
 
         let parsedDevices: CSVDeviceRow[];
         try {
-          parsedDevices = parseCSV(text);
+          parsedDevices = parseCSV(text, countries);
         } catch (parseError) {
           // If parsing fails, provide more detailed error
           const errorMsg =
@@ -314,10 +318,10 @@ Instructions:
 - Disk Space*: Enter storage size with unit (e.g., "512GB", "256GB", "1TB")
 - Processor*: Enter processor name/model (e.g., "Apple M2 Pro", "Intel i7", "AMD Ryzen 9")
 - Monthly Price*: Enter the monthly rental price as a number (e.g., "299", "199", "249")
-- Country*: Enter one or more countries separated by commas. You can use country codes (IN, ES, SG, AE, US, CA) or country names (India, Spain, Singapore, UAE/Dubai, USA, Canada)
-  Examples for single country: "IN" or "India", "US" or "USA", "AE" or "UAE" or "Dubai"
-  Examples for multiple countries: "IN,US" or "India,United States" or "IN,USA,CA" or "India,USA,Canada"
-  You can mix codes and names: "IN,United States,CA" or "India,US,Canada"
+- Country*: Enter one or more countries separated by commas. You can use any 2-letter country code (ISO 3166-1 alpha-2 format, e.g., IN, US, AU, GB, FR, DE) or common country names (e.g., India, USA, Australia, United Kingdom, France, Germany)
+  Examples for single country: "IN" or "India", "US" or "USA", "AU" or "Australia", "GB" or "United Kingdom"
+  Examples for multiple countries: "IN,US" or "India,United States" or "IN,USA,CA" or "India,USA,Canada" or "IN,AU,GB"
+  You can mix codes and names: "IN,United States,CA" or "India,US,Canada" or "IN,Australia,GB"
 
 Remove this comment cell above when filling in your data start entering from the first row`;
 
@@ -506,8 +510,8 @@ Apple,MacBook Pro 14",MacBook,14",16GB,512GB,Apple M2,250,"IN,AU,AE"`;
           <DialogDescription>
             Upload multiple rental devices at once using a CSV file. Add images
             for each device before uploading. Required fields: Brand*, Device Name*, Hardware Type*, Display Size*, Ram*, Disk Space*, Processor*, Monthly Price*, Country*. 
-            Country can be entered as code (IN, ES, SG, AE, US, CA) or name (India, Spain, Singapore, UAE/Dubai, USA, Canada). 
-            For multiple countries, separate them with commas (e.g., "IN,US" or "India,United States").
+            Country can be entered as any 2-letter country code (e.g., IN, US, AU, GB, FR, DE) or common country name (e.g., India, USA, Australia, United Kingdom). 
+            For multiple countries, separate them with commas (e.g., "IN,US" or "India,United States" or "IN,AU,GB").
           </DialogDescription>
         </DialogHeader>
 
@@ -525,8 +529,8 @@ Apple,MacBook Pro 14",MacBook,14",16GB,512GB,Apple M2,250,"IN,AU,AE"`;
                     Download our sample CSV file to see the correct format.
                     Note: Images are added separately after uploading the CSV.
                     Required fields: Brand*, Device Name*, Hardware Type*, Display Size*, Ram*, Disk Space*, Processor*, Monthly Price*, Country*.
-                    Country can be entered as code (IN, ES, SG, AE, US, CA) or name (India, Spain, Singapore, UAE/Dubai, USA, Canada).
-                    For multiple countries, separate them with commas (e.g., "IN,US" or "India,United States").
+                    Country can be entered as any 2-letter country code (e.g., IN, US, AU, GB, FR, DE) or common country name (e.g., India, USA, Australia, United Kingdom).
+                    For multiple countries, separate them with commas (e.g., "IN,US" or "India,United States" or "IN,AU,GB").
                   </p>
                   <Button
                     type="button"
