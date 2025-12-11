@@ -1,9 +1,9 @@
 "use client";
 
-import { Building2, FileText, type LucideIcon } from "lucide-react";
-import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Building2, FileText, type LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
 
 export interface StatItem {
   icon: LucideIcon;
@@ -20,7 +20,6 @@ export interface ViewModeOption {
 interface PageHeaderProps {
   title: string;
   description: string;
-  icon: ReactNode;
   stats?: StatItem[];
   viewMode?: string;
   onViewModeChange?: (mode: string) => void;
@@ -45,7 +44,6 @@ const defaultViewModeOptions: ViewModeOption[] = [
 export default function PageHeader({
   title,
   description,
-  icon,
   stats,
   viewMode,
   onViewModeChange,

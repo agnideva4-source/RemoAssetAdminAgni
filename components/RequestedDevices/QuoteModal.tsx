@@ -7,7 +7,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NotesSection } from "@/components/ui/NotesSection";
 import { SectionHeader } from "@/components/ui/SectionHeader";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { useCountries } from "@/lib/hooks/useCountries";
 import { useDevices } from "@/lib/hooks/useDevices";
 import type { DeviceRequestWithUser } from "@/lib/interface/device-requests";
 import {
@@ -21,7 +29,7 @@ import {
   Monitor,
   Package,
   Percent,
-  User
+  User,
 } from "lucide-react";
 import { useRef, useState } from "react";
 
@@ -33,6 +41,7 @@ interface QuoteModalProps {
     quoteValidUntil?: string;
     quoteNotes?: string;
     vatPercentage?: number;
+    country?: string;
     request?: DeviceRequestWithUser;
   }) => void;
   onClose: () => void;
@@ -49,15 +58,20 @@ export default function QuoteModal({
   const [quoteValidUntil, setQuoteValidUntil] = useState("");
   const [quoteNotes, setQuoteNotes] = useState("");
   const [vatPercentage, setVatPercentage] = useState("0");
+  const [country, setCountry] = useState<string>(
+    request.country || request.employeeCountry || ""
+  );
   const [errors, setErrors] = useState<{
     price?: string;
     validUntil?: string;
     notes?: string;
     vat?: string;
+    country?: string;
   }>({});
   const dateInputRef = useRef<HTMLInputElement>(null);
 
   const { data: allDevices } = useDevices();
+  const { data: countries = [], isLoading: countriesLoading } = useCountries();
   const devicesById = new Map(
     allDevices?.map((device) => [device.id, device]) || []
   );
@@ -68,6 +82,7 @@ export default function QuoteModal({
       validUntil?: string;
       notes?: string;
       vat?: string;
+      country?: string;
     } = {};
 
     const price = parseFloat(quotedPrice);
@@ -103,6 +118,12 @@ export default function QuoteModal({
       }
     }
 
+    // Validate country if assignmentType is inventory
+    if (request.assignmentType === "inventory" && !country.trim()) {
+      newErrors.country =
+        "Country is required for Remoasset Inventory requests";
+    }
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -124,6 +145,10 @@ export default function QuoteModal({
         : undefined,
       quoteNotes: quoteNotes.trim() || undefined,
       vatPercentage: vat,
+      country:
+        request.assignmentType === "inventory"
+          ? country.trim() || undefined
+          : undefined,
       request: request, // Pass full request data for email
     });
 
@@ -604,6 +629,50 @@ export default function QuoteModal({
                 </div>
               )}
             </div>
+
+            {request.assignmentType === "inventory" && (
+              <div className="space-y-3">
+                <Label htmlFor="country" className="text-base font-semibold">
+                  Country *
+                </Label>
+                <Select
+                  value={country}
+                  onValueChange={(value) => {
+                    setCountry(value);
+                    if (errors.country) {
+                      setErrors({ ...errors, country: undefined });
+                    }
+                  }}
+                  disabled={countriesLoading}
+                >
+                  <SelectTrigger
+                    className={`h-12! w-full ${
+                      errors.country
+                        ? "border-red-500 focus:border-red-500"
+                        : ""
+                    }`}
+                  >
+                    <SelectValue placeholder="Select a country" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {countries.map((countryOption) => (
+                      <SelectItem
+                        key={countryOption.code}
+                        value={countryOption.code}
+                      >
+                        {countryOption.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {errors.country && (
+                  <div className="flex items-center gap-2 text-sm text-red-600">
+                    <AlertCircle className="h-4 w-4" />
+                    {errors.country}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Notes Input */}
@@ -650,7 +719,10 @@ export default function QuoteModal({
             <Button
               type="submit"
               disabled={
-                isLoading || !quotedPrice.trim() || !quoteValidUntil.trim()
+                isLoading ||
+                !quotedPrice.trim() ||
+                !quoteValidUntil.trim() ||
+                (request.assignmentType === "inventory" && !country.trim())
               }
               className="flex-1 h-12 bg-primary hover:bg-primary/90 transition-all duration-200 hover:shadow-lg"
             >

@@ -159,6 +159,7 @@ export interface QuoteRequest {
   quotedAt?: string;
   quotedBy?: string;
   vatPercentage?: number; // VAT percentage (0-100)
+  country?: string; // Country for inventory assignment type
   request?: DeviceRequestWithUser; // Optional: full request data for email sending
 }
 

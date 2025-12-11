@@ -1,6 +1,13 @@
+import { AssignmentTypeBadge } from "@/components/ui/AssignmentTypeBadge";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Image } from "@/components/ui/image";
+import { NotesSection } from "@/components/ui/NotesSection";
+import { SectionHeader } from "@/components/ui/SectionHeader";
+import { useDevices } from "@/lib/hooks/useDevices";
+import type { DeviceRequestWithUser } from "@/lib/interface/device-requests";
 import {
-  AlertCircle,
-  Building2,
   Calendar,
   CheckCircle,
   Clock,
@@ -10,17 +17,8 @@ import {
   Monitor,
   Package,
   User,
-  XCircle,
+  XCircle
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Image } from "@/components/ui/image";
-import { AssignmentTypeBadge } from "@/components/ui/AssignmentTypeBadge";
-import { NotesSection } from "@/components/ui/NotesSection";
-import { SectionHeader } from "@/components/ui/SectionHeader";
-import { useDevices } from "@/lib/hooks/useDevices";
-import type { DeviceRequestWithUser } from "@/lib/interface/device-requests";
 
 interface DeviceRequestCardProps {
   request: DeviceRequestWithUser;

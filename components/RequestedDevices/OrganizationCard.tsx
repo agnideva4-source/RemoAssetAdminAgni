@@ -1,16 +1,8 @@
-import {
-  Building2,
-  Calendar,
-  CheckCircle,
-  Clock,
-  DollarSign,
-  Users,
-  XCircle,
-} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { DeviceRequest } from "@/lib/interface/device-requests";
 import type { Organization } from "@/lib/interface/organizations";
+import { Building2, Calendar, Users } from "lucide-react";
 
 interface OrganizationCardProps {
   organization: Organization;
@@ -71,9 +63,7 @@ export default function OrganizationCard({
 
   return (
     <Card
-      className={`h-full group ${
-        onCardClick ? "cursor-pointer" : ""
-      }`}
+      className={`h-full group ${onCardClick ? "cursor-pointer" : ""}`}
       onClick={onCardClick}
     >
       <CardHeader className="pb-4">

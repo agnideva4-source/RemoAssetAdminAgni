@@ -1,21 +1,9 @@
 "use client";
 
-import {
-  AlertCircle,
-  Building2,
-  FileText,
-  Filter,
-  Search,
-  TrendingUp,
-  Users,
-  XCircle,
-} from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
-import { toast } from "sonner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -36,6 +24,17 @@ import {
 import { useDevices } from "@/lib/hooks/useDevices";
 import { useOrganizations } from "@/lib/hooks/useOrganizations";
 import type { DeviceRequestWithUser } from "@/lib/interface/device-requests";
+import {
+  AlertCircle,
+  Building2,
+  FileText,
+  Search,
+  TrendingUp,
+  Users,
+  XCircle,
+} from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
 import DeviceRequestCard from "./DeviceRequestCard";
 import OrganizationCard from "./OrganizationCard";
 import QuoteModal from "./QuoteModal";
@@ -175,6 +174,7 @@ export default function RequestedDevices() {
     quoteValidUntil?: string;
     quoteNotes?: string;
     vatPercentage?: number;
+    country?: string;
     request?: DeviceRequestWithUser;
   }) => {
     // Find the request from selectedRequest or from deviceRequests
@@ -186,6 +186,7 @@ export default function RequestedDevices() {
       quoteValidUntil: quoteData.quoteValidUntil,
       quoteNotes: quoteData.quoteNotes,
       vatPercentage: quoteData.vatPercentage ?? 0,
+      country: quoteData.country,
       quotedBy: "Admin",
       request: requestToUse, // Pass full request data for email
     });
@@ -313,7 +314,6 @@ export default function RequestedDevices() {
       <PageHeader
         title="Device Requests"
         description="Manage and track device requests across all organizations"
-        icon={<FileText className="h-6 w-6 text-primary" />}
         stats={[
           {
             icon: Users,
