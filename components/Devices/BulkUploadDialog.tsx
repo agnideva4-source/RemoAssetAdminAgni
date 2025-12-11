@@ -26,6 +26,7 @@ import { apiClient } from "@/lib/api/client";
 import { deviceKeys } from "@/lib/hooks/useDevices";
 import { toast } from "sonner";
 import { parseCSV, type CSVDeviceRow } from "@/lib/utils/csvParser";
+import { useCountries } from "@/lib/hooks/useCountries";
 import Image from "next/image";
 import {
   uploadImageToS3,
@@ -67,6 +68,9 @@ export default function BulkUploadDialog({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const imageInputRefs = useRef<Record<number, HTMLInputElement | null>>({});
   const queryClient = useQueryClient();
+  
+  // Fetch countries from API for CSV parsing
+  const { data: countries = [] } = useCountries();
 
   const loadAvailableImages = useCallback(async () => {
     setIsLoadingImages(true);
@@ -120,7 +124,7 @@ export default function BulkUploadDialog({
 
         let parsedDevices: CSVDeviceRow[];
         try {
-          parsedDevices = parseCSV(text);
+          parsedDevices = parseCSV(text, countries);
         } catch (parseError) {
           // If parsing fails, provide more detailed error
           const errorMsg =
@@ -148,33 +152,39 @@ export default function BulkUploadDialog({
           return;
         }
 
-        // Validate devices
+        // Validate devices - only check required fields
         const validationErrors: string[] = [];
         parsedDevices.forEach((device, index) => {
-          if (!device.name) {
-            validationErrors.push(`Row ${index + 2}: Device name is required`);
-          }
           if (!device.brand) {
-            validationErrors.push(`Row ${index + 2}: Brand is required`);
+            validationErrors.push(`Row ${index + 2}: Brand* is required`);
+          }
+          if (!device.name) {
+            validationErrors.push(`Row ${index + 2}: Device Name* is required`);
           }
           if (!device.hardwareType) {
             validationErrors.push(
-              `Row ${index + 2}: Hardware type is required`
+              `Row ${index + 2}: Hardware Type* is required`
             );
           }
-          if (!device.platform) {
-            validationErrors.push(`Row ${index + 2}: Platform is required`);
+          if (!device.displaySize) {
+            validationErrors.push(`Row ${index + 2}: Display Size* is required`);
           }
-          if (!device.companyName) {
-            validationErrors.push(`Row ${index + 2}: Company name is required`);
+          if (!device.ram) {
+            validationErrors.push(`Row ${index + 2}: Ram* is required`);
           }
-          // Country validation - ensure devicesAvailableIn is set
-          if (
-            !device.devicesAvailableIn ||
-            device.devicesAvailableIn.length === 0
-          ) {
+          if (!device.diskSpace) {
+            validationErrors.push(`Row ${index + 2}: Disk Space* is required`);
+          }
+          if (!device.processor) {
+            validationErrors.push(`Row ${index + 2}: Processor* is required`);
+          }
+          if (!device.price) {
+            validationErrors.push(`Row ${index + 2}: Monthly Price* is required`);
+          }
+          // Country validation - ensure country is set
+          if (!device.country) {
             validationErrors.push(
-              `Row ${index + 2}: Country information is missing or invalid`
+              `Row ${index + 2}: Country* is required`
             );
           }
         });
@@ -296,13 +306,34 @@ export default function BulkUploadDialog({
   };
 
   const handleDownloadSample = () => {
-    // Create sample CSV content with country and price fields
-    // Allowed countries: IN (India), ES (Spain), SG (Singapore), AE (Dubai/UAE), US (USA), CA (Canada)
-    // Default delivery time: 10-14 days for all countries
-    const sampleCSV = `name,brand,displaySize,ram,diskSpace,processor,hardwareType,platform,companyName,country,price
-MacBook Pro 16",Apple,16",16GB,512GB,Apple M2 Pro,MacBook,apple,apple,IN,299
-MacBook Air M2,Apple,13.6",8GB,256GB,Apple M2,MacBook,apple,apple,US,199
-iMac 24",Apple,24",8GB,256GB,Apple M1,iMac,apple,apple,SG,249`;
+    // Create sample CSV content with only required fields and comments in a single cell
+    const comments = `Bulk Upload Rental Devices CSV Template
+
+Instructions:
+- Brand*: Enter the brand name (e.g., "Apple", "Dell", "HP")
+- Device Name*: Enter the full name of the device (e.g., "MacBook Pro 16"")
+- Hardware Type*: Enter the hardware category (e.g., "MacBook", "Laptop", "Desktop", "Tablet", "Monitor", "Ipad", "Iphone", "Accessories")
+- Display Size*: Enter the screen size with unit (e.g., "16"", "13.6"", "24"")
+- Ram*: Enter RAM size with unit (e.g., "16GB", "8GB", "32GB")
+- Disk Space*: Enter storage size with unit (e.g., "512GB", "256GB", "1TB")
+- Processor*: Enter processor name/model (e.g., "Apple M2 Pro", "Intel i7", "AMD Ryzen 9")
+- Monthly Price*: Enter the monthly rental price as a number (e.g., "299", "199", "249")
+- Country*: Enter one or more countries separated by commas. You can use any 2-letter country code (ISO 3166-1 alpha-2 format, e.g., IN, US, AU, GB, FR, DE) or common country names (e.g., India, USA, Australia, United Kingdom, France, Germany)
+  Examples for single country: "IN" or "India", "US" or "USA", "AU" or "Australia", "GB" or "United Kingdom"
+  Examples for multiple countries: "IN,US" or "India,United States" or "IN,USA,CA" or "India,USA,Canada" or "IN,AU,GB"
+  You can mix codes and names: "IN,United States,CA" or "India,US,Canada" or "IN,Australia,GB"
+
+Remove this comment cell above when filling in your data start entering from the first row`;
+
+    // Escape double quotes in comments for CSV format
+    const escapedComments = comments.replace(/"/g, '""');
+    
+    const sampleCSV = `"${escapedComments}",,,,,,,,
+Brand*,Device Name*,Hardware Type*,Display Size*,Ram*,Disk Space*,Processor*,Monthly Price*,Country*
+Apple,MacBook Pro 16",MacBook,16",16GB,512GB,Apple M2 Pro,299,IN
+Apple,MacBook Air M2,MacBook,13.6",8GB,256GB,Apple M2,199,USA
+Apple,iMac 24",iMac,24",8GB,256GB,Apple M1,249,"India,United States,Canada"
+Apple,MacBook Pro 14",MacBook,14",16GB,512GB,Apple M2,250,"IN,AU,AE"`;
 
     const blob = new Blob([sampleCSV], { type: "text/csv" });
     const url = window.URL.createObjectURL(blob);
@@ -390,19 +421,18 @@ iMac 24",Apple,24",8GB,256GB,Apple M1,iMac,apple,apple,SG,249`;
           continue;
         }
 
+        // Only send required fields
         const payload = {
           name: device.name,
           brand: device.brand,
-          displaySize: device.displaySize || "",
-          ram: device.ram || "",
-          diskSpace: device.diskSpace || "",
-          processor: device.processor || "",
-          image: imageUrl,
           hardwareType: device.hardwareType,
-          status: "rental" as const,
-          companyName: device.companyName,
-          platform: device.platform,
+          displaySize: device.displaySize,
+          ram: device.ram,
+          diskSpace: device.diskSpace,
+          processor: device.processor,
           price: device.price,
+          image: imageUrl,
+          status: "rental" as const,
           devicesAvailableIn: device.devicesAvailableIn || [],
           deliveryCountries: device.deliveryCountries,
         };
@@ -479,8 +509,9 @@ iMac 24",Apple,24",8GB,256GB,Apple M1,iMac,apple,apple,SG,249`;
           </div>
           <DialogDescription>
             Upload multiple rental devices at once using a CSV file. Add images
-            for each device before uploading. Country and price fields are
-            required. Allowed countries: IN, ES, SG, AE, US, CA.
+            for each device before uploading. Required fields: Brand*, Device Name*, Hardware Type*, Display Size*, Ram*, Disk Space*, Processor*, Monthly Price*, Country*. 
+            Country can be entered as any 2-letter country code (e.g., IN, US, AU, GB, FR, DE) or common country name (e.g., India, USA, Australia, United Kingdom). 
+            For multiple countries, separate them with commas (e.g., "IN,US" or "India,United States" or "IN,AU,GB").
           </DialogDescription>
         </DialogHeader>
 
@@ -497,8 +528,9 @@ iMac 24",Apple,24",8GB,256GB,Apple M1,iMac,apple,apple,SG,249`;
                   <p className="text-sm text-blue-700 mb-3">
                     Download our sample CSV file to see the correct format.
                     Note: Images are added separately after uploading the CSV.
-                    Country and price fields are required. Allowed countries:
-                    IN, ES, SG, AE, US, CA.
+                    Required fields: Brand*, Device Name*, Hardware Type*, Display Size*, Ram*, Disk Space*, Processor*, Monthly Price*, Country*.
+                    Country can be entered as any 2-letter country code (e.g., IN, US, AU, GB, FR, DE) or common country name (e.g., India, USA, Australia, United Kingdom).
+                    For multiple countries, separate them with commas (e.g., "IN,US" or "India,United States" or "IN,AU,GB").
                   </p>
                   <Button
                     type="button"
