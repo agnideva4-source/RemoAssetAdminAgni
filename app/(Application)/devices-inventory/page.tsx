@@ -7,6 +7,7 @@ import { HARDWARE_TYPES } from "@/components/Devices/deviceConstants";
 import DevicesInventoryHeader from "@/components/Devices/DevicesInventoryHeader";
 import DevicesTable from "@/components/Devices/DevicesTable";
 import PurchaseDevicesTable from "@/components/Devices/PurchaseDevicesTable";
+import { type DeviceFilters } from "@/components/Devices/DeviceFilters";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useDevices } from "@/lib/hooks/useDevices";
@@ -50,12 +51,38 @@ export default function DevicesInventoryPage() {
   const { data: devices, isLoading, error } = useDevices();
 
   const rentalDevices = useMemo(
-    () => devices?.filter((device) => device.status === "rental" || device.status === "disabled" || device.status === "deleted") || [],
+    () => devices?.filter((device) => {
+      // Include active rental devices
+      if (device.status === "rental") {
+        return true;
+      }
+      // Include disabled/deleted devices that have a price field (indicating they were rental devices)
+      if ((device.status === "disabled" || device.status === "deleted") && device.price) {
+        return true;
+      }
+      return false;
+    }) || [],
     [devices]
   );
 
   const purchaseDevices = useMemo(
-    () => devices?.filter((device) => device.status === "purchase") || [],
+    () => devices?.filter((device) => {
+      // Exclude rental devices: status === "rental" OR has price field (rental devices have price)
+      if (device.status === "rental" || device.price) {
+        return false;
+      }
+      // Include purchase devices (status === "purchase")
+      if (device.status === "purchase") {
+        return true;
+      }
+      // Include disabled/deleted devices that don't have a price field
+      // (these are purchase devices, not rental devices)
+      // Note: We already excluded devices with price field above, so this is safe
+      if (device.status === "disabled" || device.status === "deleted") {
+        return true;
+      }
+      return false;
+    }) || [],
     [devices]
   );
 
@@ -81,22 +108,82 @@ export default function DevicesInventoryPage() {
 
   const handleEditDevice = (device: Device) => {
     setEditDevice(device);
-    setDeviceType("rental"); // Always rental for devices in rental tab
+    // Set device type based on device status
+    // For disabled/deleted devices, check if they have a price field to determine original type
+    // Rental devices have price field, purchase devices don't
+    if (device.status === "purchase") {
+      setDeviceType("normal");
+    } else if (device.status === "disabled" || device.status === "deleted") {
+      // Check if device has price field - if yes, it was originally a rental device
+      // If no price field, it was originally a purchase device
+      if (device.price) {
+        setDeviceType("rental");
+      } else {
+        setDeviceType("normal");
+      }
+    } else {
+      // status === "rental"
+      setDeviceType("rental");
+    }
     setIsAddDialogOpen(true);
   };
 
   const [searchTerm, setSearchTerm] = useState("");
+  
+  // Separate filter states for rental and purchase devices
+  const [rentalFilters, setRentalFilters] = useState<DeviceFilters>({
+    brand: "",
+    hardwareType: "",
+    ram: "",
+    diskSpace: "",
+    status: "",
+    processor: "",
+  });
 
-  // Filter devices based on active tab and search term
+  const [purchaseFilters, setPurchaseFilters] = useState<DeviceFilters>({
+    brand: "",
+    hardwareType: "",
+    ram: "",
+    diskSpace: "",
+    status: "",
+    processor: "",
+  });
+
+  // Filter devices based on active tab, search term, and filters
   const filteredRentalDevices = useMemo(() => {
-    const filtered = rentalDevices.filter((device) => {
+    let filtered = rentalDevices.filter((device) => {
       const hardwareTypeName = getHardwareTypeName(device);
-      return (
+      
+      // Search term filter
+      const matchesSearch =
         device.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         device.brand?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         hardwareTypeName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        device.processor?.toLowerCase().includes(searchTerm.toLowerCase())
-      );
+        device.processor?.toLowerCase().includes(searchTerm.toLowerCase());
+
+      if (!matchesSearch) return false;
+
+      // Apply filters
+      if (rentalFilters.brand && device.brand !== rentalFilters.brand) {
+        return false;
+      }
+      if (rentalFilters.hardwareType && hardwareTypeName !== rentalFilters.hardwareType) {
+        return false;
+      }
+      if (rentalFilters.ram && device.ram !== rentalFilters.ram) {
+        return false;
+      }
+      if (rentalFilters.diskSpace && device.diskSpace !== rentalFilters.diskSpace) {
+        return false;
+      }
+      if (rentalFilters.status && device.status !== rentalFilters.status) {
+        return false;
+      }
+      if (rentalFilters.processor && device.processor !== rentalFilters.processor) {
+        return false;
+      }
+
+      return true;
     });
     
     // Sort: deleted devices to the end
@@ -105,17 +192,42 @@ export default function DevicesInventoryPage() {
       if (a.status !== "deleted" && b.status === "deleted") return -1;
       return 0;
     });
-  }, [rentalDevices, searchTerm]);
+  }, [rentalDevices, searchTerm, rentalFilters]);
 
   const filteredPurchaseDevices = useMemo(() => {
-    const filtered = purchaseDevices.filter((device) => {
+    let filtered = purchaseDevices.filter((device) => {
       const hardwareTypeName = getHardwareTypeName(device);
-      return (
+      
+      // Search term filter
+      const matchesSearch =
         device.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         device.brand?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         hardwareTypeName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        device.processor?.toLowerCase().includes(searchTerm.toLowerCase())
-      );
+        device.processor?.toLowerCase().includes(searchTerm.toLowerCase());
+
+      if (!matchesSearch) return false;
+
+      // Apply filters
+      if (purchaseFilters.brand && device.brand !== purchaseFilters.brand) {
+        return false;
+      }
+      if (purchaseFilters.hardwareType && hardwareTypeName !== purchaseFilters.hardwareType) {
+        return false;
+      }
+      if (purchaseFilters.ram && device.ram !== purchaseFilters.ram) {
+        return false;
+      }
+      if (purchaseFilters.diskSpace && device.diskSpace !== purchaseFilters.diskSpace) {
+        return false;
+      }
+      if (purchaseFilters.status && device.status !== purchaseFilters.status) {
+        return false;
+      }
+      if (purchaseFilters.processor && device.processor !== purchaseFilters.processor) {
+        return false;
+      }
+
+      return true;
     });
     
     // Sort: deleted devices to the end
@@ -124,7 +236,29 @@ export default function DevicesInventoryPage() {
       if (a.status !== "deleted" && b.status === "deleted") return -1;
       return 0;
     });
-  }, [purchaseDevices, searchTerm]);
+  }, [purchaseDevices, searchTerm, purchaseFilters]);
+
+  const clearRentalFilters = () => {
+    setRentalFilters({
+      brand: "",
+      hardwareType: "",
+      ram: "",
+      diskSpace: "",
+      status: "",
+      processor: "",
+    });
+  };
+
+  const clearPurchaseFilters = () => {
+    setPurchaseFilters({
+      brand: "",
+      hardwareType: "",
+      ram: "",
+      diskSpace: "",
+      status: "",
+      processor: "",
+    });
+  };
 
   const hasNoDevices =
     !isLoading && !error && (!devices || devices.length === 0);
@@ -189,6 +323,9 @@ export default function DevicesInventoryPage() {
               devices={rentalDevices}
               isLoading={isLoading}
               error={error}
+              filters={rentalFilters}
+              onFiltersChange={setRentalFilters}
+              onClearFilters={clearRentalFilters}
               onAddRentalDevice={handleAddRentalDevice}
               onAddNormalDevice={handleAddNormalDevice}
               isDropdownOpen={isEmptyStateDropdownOpen}
@@ -205,10 +342,14 @@ export default function DevicesInventoryPage() {
               devices={purchaseDevices}
               isLoading={isLoading}
               error={error}
+              filters={purchaseFilters}
+              onFiltersChange={setPurchaseFilters}
+              onClearFilters={clearPurchaseFilters}
               onAddRentalDevice={handleAddRentalDevice}
               onAddNormalDevice={handleAddNormalDevice}
               isDropdownOpen={isEmptyStateDropdownOpen}
               setIsDropdownOpen={setIsEmptyStateDropdownOpen}
+              onEditDevice={handleEditDevice}
             />
           </TabsContent>
         </Tabs>

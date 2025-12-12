@@ -2,6 +2,7 @@
 
 import { getHardwareTypeName } from "@/app/(Application)/devices-inventory/page";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
@@ -21,12 +22,28 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import type { Device } from "@/lib/interface/devices";
-import { Search } from "lucide-react";
+import { Search, MoreVertical, Pencil, Ban, CheckCircle, Trash2, Loader2 } from "lucide-react";
 import type { Dispatch, SetStateAction } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MdDevicesFold } from "react-icons/md";
 import AddDeviceDropdown from "./AddDeviceDropdown";
+import DeviceFiltersComponent, { type DeviceFilters } from "./DeviceFilters";
+import { useDisableDevice, useEnableDevice, useDeleteDevice } from "@/lib/hooks/useDevices";
 
 interface PurchaseDevicesTableProps {
   devices?: Device[];
@@ -35,10 +52,14 @@ interface PurchaseDevicesTableProps {
   searchTerm: string;
   setSearchTerm: Dispatch<SetStateAction<string>>;
   filteredDevices: Device[];
+  filters?: DeviceFilters;
+  onFiltersChange?: (filters: DeviceFilters) => void;
+  onClearFilters?: () => void;
   onAddRentalDevice?: () => void;
   onAddNormalDevice?: () => void;
   isDropdownOpen?: boolean;
   setIsDropdownOpen?: (open: boolean) => void;
+  onEditDevice?: (device: Device) => void;
 }
 
 const ITEMS_PER_PAGE = 10;
@@ -50,13 +71,23 @@ export default function PurchaseDevicesTable({
   devices = [],
   isLoading = false,
   error = null,
+  filters,
+  onFiltersChange,
+  onClearFilters,
   onAddRentalDevice,
   onAddNormalDevice,
   isDropdownOpen = false,
   setIsDropdownOpen,
+  onEditDevice,
 }: PurchaseDevicesTableProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const prevSearchTermRef = useRef(searchTerm);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deviceToDelete, setDeviceToDelete] = useState<Device | null>(null);
+  
+  const disableDeviceMutation = useDisableDevice();
+  const enableDeviceMutation = useEnableDevice();
+  const deleteDeviceMutation = useDeleteDevice();
 
   // Reset to page 1 when search term changes
   useEffect(() => {
@@ -158,31 +189,51 @@ export default function PurchaseDevicesTable({
 
   return (
     <div className="space-y-6">
-      {/* Search Bar - only show if there are devices */}
+      {/* Search Bar and Filters - only show if there are devices */}
       {!hasNoDevices && (
-        <div className="flex items-center gap-4">
-          <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-              placeholder="Search devices by name, brand, type, or processor..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10"
-            />
-          </div>
-          <div className="text-sm text-muted-foreground">
-            {filteredDevices.length === 0
-              ? "No devices"
-              : totalPages > 1
-              ? `Showing ${startIndex + 1}-${Math.min(
-                  endIndex,
-                  filteredDevices.length
-                )} of ${filteredDevices.length} devices`
-              : `${filteredDevices.length} ${
-                  filteredDevices.length === 1 ? "device" : "devices"
-                }`}
-          </div>
-        </div>
+        <Card className="bg-white rounded-lg border border-gray-200 shadow-sm">
+          <CardContent className="p-4">
+            <div className="space-y-4">
+              {/* Search Bar Row */}
+              <div className="flex items-center gap-4 flex-wrap">
+                <div className="relative flex-1 min-w-[280px]">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    placeholder="Search devices by name, brand, type, or processor..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="pl-10 h-9 border-gray-200 focus:border-primary-orange focus:ring-primary-orange"
+                  />
+                </div>
+                <div className="text-sm text-muted-foreground whitespace-nowrap">
+                  {filteredDevices.length === 0
+                    ? "No devices"
+                    : totalPages > 1
+                    ? `Showing ${startIndex + 1}-${Math.min(
+                        endIndex,
+                        filteredDevices.length
+                      )} of ${filteredDevices.length} devices`
+                    : `${filteredDevices.length} ${
+                        filteredDevices.length === 1 ? "device" : "devices"
+                      }`}
+                </div>
+              </div>
+
+              {/* Filters Row */}
+              {filters && onFiltersChange && onClearFilters && (
+                <div className="pt-3 border-t border-gray-100">
+                  <DeviceFiltersComponent
+                    devices={devices}
+                    filters={filters}
+                    onFiltersChange={onFiltersChange}
+                    onClearFilters={onClearFilters}
+                    compact={true}
+                  />
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
       )}
 
       {/* Table or Empty State */}
@@ -220,11 +271,15 @@ export default function PurchaseDevicesTable({
                     <TableHead className="p-4 text-sm font-semibold text-gray-900 w-[100px]">
                       Created
                     </TableHead>
+                    <TableHead className="p-4 text-sm font-semibold text-gray-900 w-[180px]">
+                      Actions
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {paginatedDevices.map((device) => {
                     const isDeleted = device.status === "deleted";
+                    const isDisabled = device.status === "disabled";
                     
                     return (
                     <TableRow 
@@ -291,6 +346,57 @@ export default function PurchaseDevicesTable({
                         <div className="text-sm text-gray-700 whitespace-nowrap">
                           {formatDate(device.createdAt)}
                         </div>
+                      </TableCell>
+                      <TableCell className="p-4 max-w-[180px]">
+                        {!isDeleted && (
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-8 w-8 p-0"
+                              >
+                                <MoreVertical className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem
+                                onClick={() => onEditDevice?.(device)}
+                                className="cursor-pointer"
+                              >
+                                <Pencil className="h-4 w-4 mr-2" />
+                                Edit
+                              </DropdownMenuItem>
+                              {isDisabled ? (
+                                <DropdownMenuItem
+                                  onClick={() => enableDeviceMutation.mutate({ id: device.id, originalStatus: "purchase" })}
+                                  className="cursor-pointer text-green-600"
+                                >
+                                  <CheckCircle className="h-4 w-4 mr-2" />
+                                  Enable
+                                </DropdownMenuItem>
+                              ) : (
+                                <DropdownMenuItem
+                                  onClick={() => disableDeviceMutation.mutate(device.id)}
+                                  className="cursor-pointer text-orange-600"
+                                >
+                                  <Ban className="h-4 w-4 mr-2" />
+                                  Disable
+                                </DropdownMenuItem>
+                              )}
+                              <DropdownMenuItem
+                                onClick={() => {
+                                  setDeviceToDelete(device);
+                                  setDeleteDialogOpen(true);
+                                }}
+                                className="cursor-pointer text-red-600"
+                              >
+                                <Trash2 className="h-4 w-4 mr-2" />
+                                Delete
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        )}
                       </TableCell>
                     </TableRow>
                     );
@@ -390,6 +496,65 @@ export default function PurchaseDevicesTable({
           </CardContent>
         </Card>
       )}
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <div className="p-2 rounded-full bg-red-100">
+                <Trash2 className="h-5 w-5 text-red-600" />
+              </div>
+              Delete Device
+            </DialogTitle>
+            <DialogDescription className="pt-2">
+              Are you sure you want to delete{" "}
+              <span className="font-semibold text-gray-900">
+                "{deviceToDelete?.name}"
+              </span>
+              ? This action cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setDeleteDialogOpen(false);
+                setDeviceToDelete(null);
+              }}
+              disabled={deleteDeviceMutation.isPending}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={() => {
+                if (deviceToDelete) {
+                  deleteDeviceMutation.mutate(deviceToDelete.id, {
+                    onSuccess: () => {
+                      setDeleteDialogOpen(false);
+                      setDeviceToDelete(null);
+                    },
+                  });
+                }
+              }}
+              disabled={deleteDeviceMutation.isPending}
+              className="bg-red-600 hover:bg-red-700 text-white"
+            >
+              {deleteDeviceMutation.isPending ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Deleting...
+                </>
+              ) : (
+                <>
+                  <Trash2 className="h-4 w-4 mr-2" />
+                  Delete
+                </>
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

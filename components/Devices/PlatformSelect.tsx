@@ -25,8 +25,9 @@ interface PlatformSelectProps {
 const PLATFORMS = [
   { value: "apple", label: "Apple", icon: FaApple },
   { value: "windows", label: "Windows", icon: FaWindows },
-  { value: "android", label: "Android", icon: FaAndroid },
-  { value: "linux", label: "Linux", icon: FaLinux },
+  // Android and Linux commented out - may use later
+  // { value: "android", label: "Android", icon: FaAndroid },
+  // { value: "linux", label: "Linux", icon: FaLinux },
   { value: "accessories", label: "Accessories", icon: FaHeadphones },
 ];
 
