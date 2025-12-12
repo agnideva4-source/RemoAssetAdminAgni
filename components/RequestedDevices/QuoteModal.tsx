@@ -477,7 +477,7 @@ export default function QuoteModal({
             {/* Price Input */}
             <div className="space-y-3">
               <Label htmlFor="quotedPrice" className="text-base font-semibold">
-                Quote Price (USD)
+                Quote Price (USD) <span className="text-red-500">*</span>
               </Label>
               <div className="relative">
                 <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
@@ -551,7 +551,7 @@ export default function QuoteModal({
                 htmlFor="quoteValidUntil"
                 className="text-base font-semibold"
               >
-                Quote Valid Until *
+                Quote Valid Until <span className="text-red-500">*</span>
               </Label>
               <button
                 type="button"
