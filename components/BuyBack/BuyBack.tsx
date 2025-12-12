@@ -298,7 +298,6 @@ export default function BuyBack() {
       <PageHeader
         title="Buy Back Management"
         description="Manage device buyback requests and provide quotes"
-        icon={<DollarSign className="h-6 w-6 text-primary" />}
         stats={[
           {
             icon: Users,

@@ -47,6 +47,11 @@ export interface DeviceRequest {
   specifications?: Record<string, unknown>;
   employeeCountry?: string;
   employeeId?: string;
+  // Assignment type fields
+  assignmentType?: "inventory" | "employee" | "office_location" | "custom";
+  country?: string;
+  selectedOfficeLocationId?: string;
+  officeAddress?: string;
   // Quote fields (added by admin)
   quotedPrice?: number;
   quotedAt?: string;
@@ -74,6 +79,10 @@ export interface DeviceRequestWithUser extends DeviceRequest {
   vatPercentage?: number; // VAT percentage (0-100)
   employeeCountry?: string;
   country?: string;
+  // Assignment type fields
+  assignmentType?: "inventory" | "employee" | "office_location" | "custom";
+  selectedOfficeLocationId?: string;
+  officeAddress?: string;
 }
 
 // API response structure - requests grouped by user
@@ -150,6 +159,7 @@ export interface QuoteRequest {
   quotedAt?: string;
   quotedBy?: string;
   vatPercentage?: number; // VAT percentage (0-100)
+  country?: string; // Country for inventory assignment type
   request?: DeviceRequestWithUser; // Optional: full request data for email sending
 }
 
