@@ -1,9 +1,9 @@
 "use client";
 
-import { MdDevicesFold } from "react-icons/md";
 import { Badge } from "@/components/ui/badge";
 import PageHeader from "@/components/ui/PageHeader";
 import type { Device } from "@/lib/interface/devices";
+import { MdDevicesFold } from "react-icons/md";
 import AddDeviceDropdown from "./AddDeviceDropdown";
 
 interface DevicesInventoryHeaderProps {
@@ -37,7 +37,6 @@ export default function DevicesInventoryHeader({
     <PageHeader
       title="Devices Inventory"
       description="Manage and track all devices in your inventory"
-      icon={<MdDevicesFold className="h-6 w-6 text-primary" />}
       rightContent={
         !hideDropdown ? (
           <AddDeviceDropdown

@@ -1,7 +1,7 @@
-import { TbReceipt } from "react-icons/tb";
 import { Badge } from "@/components/ui/badge";
 import PageHeader from "@/components/ui/PageHeader";
 import { useInvoices } from "@/lib/hooks/useInvoices";
+import { TbReceipt } from "react-icons/tb";
 
 export default function InvoicesHeader() {
   const { data: allInvoices } = useInvoices();
@@ -18,7 +18,6 @@ export default function InvoicesHeader() {
     <PageHeader
       title="Invoice Management"
       description="View and manage all invoices, accept invoices to assign devices"
-      icon={<TbReceipt className="h-6 w-6 text-primary" />}
       bottomContent={
         <div className="flex gap-6 flex-wrap">
           <Badge variant={"outline2"} className="flex items-center gap-2">
