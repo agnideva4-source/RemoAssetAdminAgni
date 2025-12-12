@@ -7,6 +7,7 @@ import { useEffect, useRef } from "react";
 interface AddDeviceDropdownProps {
   onAddRentalDevice: () => void;
   onAddNormalDevice: () => void;
+  onAddRefurbishedDevice?: () => void;
   onBulkUpload?: () => void;
   isDropdownOpen: boolean;
   setIsDropdownOpen: (open: boolean) => void;
@@ -15,6 +16,7 @@ interface AddDeviceDropdownProps {
 export default function AddDeviceDropdown({
   onAddRentalDevice,
   onAddNormalDevice,
+  onAddRefurbishedDevice,
   onBulkUpload,
   isDropdownOpen,
   setIsDropdownOpen,
@@ -86,6 +88,18 @@ export default function AddDeviceDropdown({
             >
               Add Purchase Device
             </button>
+            {onAddRefurbishedDevice && (
+              <button
+                type="button"
+                onClick={() => {
+                  onAddRefurbishedDevice();
+                  setIsDropdownOpen(false);
+                }}
+                className="w-full text-left px-4 py-2 text-sm hover:bg-gray-100 transition-colors border-t border-gray-200"
+              >
+                Add Refurbished Device
+              </button>
+            )}
           </div>
         </div>
       )}

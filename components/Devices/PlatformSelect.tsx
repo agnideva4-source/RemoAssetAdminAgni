@@ -11,8 +11,6 @@ import { Label } from "@/components/ui/label";
 import {
   FaApple,
   FaWindows,
-  FaAndroid,
-  FaLinux,
   FaHeadphones,
 } from "react-icons/fa";
 

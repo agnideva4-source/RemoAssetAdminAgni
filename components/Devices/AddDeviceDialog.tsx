@@ -46,7 +46,7 @@ export interface AddDeviceFormData {
   processor: string;
   image: string;
   hardwareTypeId: string;
-  status: "rental" | "purchase";
+  status: "rental" | "purchase" | "refurbished";
   companyName: string;
   price?: string;
   platform?: string;
@@ -60,7 +60,7 @@ export interface AddDeviceFormData {
 interface AddDeviceDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  deviceType?: "rental" | "normal";
+  deviceType?: "rental" | "normal" | "refurbished";
   editDevice?: Device | null;
 }
 
@@ -163,7 +163,7 @@ export default function AddDeviceDialog({
     if (!isEditMode) {
     setFormData((prev) => ({
       ...prev,
-      status: deviceType === "rental" ? "rental" : "purchase",
+      status: deviceType === "rental" ? "rental" : deviceType === "refurbished" ? "refurbished" : "purchase",
     }));
     }
   }, [deviceType, isEditMode]);
@@ -270,12 +270,13 @@ export default function AddDeviceDialog({
       setActiveTab(platform);
       // Map status to valid form status
       // For disabled/deleted devices, determine original type by checking price field
-      // Rental devices have price field, purchase devices don't
-      const formStatus: "rental" | "purchase" =
-        editDevice.status === "rental" || editDevice.status === "purchase"
+      // Rental devices have price field, purchase/refurbished devices don't
+      // Note: We can't reliably distinguish between purchase and refurbished when disabled
+      const formStatus: "rental" | "purchase" | "refurbished" =
+        editDevice.status === "rental" || editDevice.status === "purchase" || editDevice.status === "refurbished"
           ? editDevice.status
           : editDevice.status === "disabled" || editDevice.status === "deleted"
-          ? (editDevice.price ? "rental" : "purchase")
+          ? (editDevice.price ? "rental" : "purchase") // Default to purchase if no price (could be purchase or refurbished)
           : "rental";
 
       setFormData({
@@ -532,7 +533,7 @@ export default function AddDeviceDialog({
           processor: string;
           image: string;
           hardwareType: string;
-          status: "rental" | "purchase";
+          status: "rental" | "purchase" | "refurbished";
           companyName: string;
           platform: string;
           price?: string;
@@ -607,7 +608,7 @@ export default function AddDeviceDialog({
       image: "",
       hardwareTypeId: "",
       price: "",
-      status: deviceType === "rental" ? "rental" : "purchase",
+      status: deviceType === "rental" ? "rental" : deviceType === "refurbished" ? "refurbished" : "purchase",
       companyName: "apple",
       platform: "apple",
       devicesAvailableIn: [],
@@ -638,16 +639,16 @@ export default function AddDeviceDialog({
       processor: isAccessories ? "" : prev.processor,
       image: prev.image,
       hardwareTypeId: "",
-      status: deviceType === "rental" ? "rental" : "purchase",
+      status: deviceType === "rental" ? "rental" : deviceType === "refurbished" ? "refurbished" : "purchase",
       companyName: value,
       platform: value,
     }));
     setErrors({});
   };
 
-  const deviceTypeLabel = deviceType === "rental" ? "Rental" : "Purchase";
+  const deviceTypeLabel = deviceType === "rental" ? "Rental" : deviceType === "refurbished" ? "Refurbished" : "Purchase";
   const deviceTypeColor =
-    deviceType === "rental" ? "bg-blue-500" : "bg-green-500";
+    deviceType === "rental" ? "bg-blue-500" : deviceType === "refurbished" ? "bg-purple-500" : "bg-green-500";
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
@@ -669,7 +670,7 @@ export default function AddDeviceDialog({
             </div>
           </div>
           <DialogDescription>
-            Add a new {deviceType === "rental" ? "rental" : "purchase"} device
+            Add a new {deviceType === "rental" ? "rental" : deviceType === "refurbished" ? "refurbished" : "purchase"} device
             to your inventory. Select a platform and fill in all required
             fields.
           </DialogDescription>

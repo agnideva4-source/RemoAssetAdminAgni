@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -249,12 +250,12 @@ export default function DeviceFiltersComponent({
       <div className="flex flex-wrap items-end gap-3">
         {/* Brand Filter */}
         <div className="space-y-1.5 min-w-[140px]">
-          <label className="text-xs font-medium text-gray-700">Brand</label>
+          <Label htmlFor="brand-filter" className="text-xs font-medium text-gray-700">Brand</Label>
           <Select
             value={filters.brand || "all"}
             onValueChange={(value) => handleFilterChange("brand", value)}
           >
-            <SelectTrigger className="h-9">
+            <SelectTrigger id="brand-filter" className="h-9">
               <SelectValue placeholder="All Brands" />
             </SelectTrigger>
             <SelectContent>
@@ -270,14 +271,14 @@ export default function DeviceFiltersComponent({
 
         {/* Hardware Type Filter */}
         <div className="space-y-1.5 min-w-[160px]">
-          <label className="text-xs font-medium text-gray-700">
+          <Label htmlFor="hardware-type-filter" className="text-xs font-medium text-gray-700">
             Hardware Type
-          </label>
+          </Label>
           <Select
             value={filters.hardwareType || "all"}
             onValueChange={(value) => handleFilterChange("hardwareType", value)}
           >
-            <SelectTrigger className="h-9">
+            <SelectTrigger id="hardware-type-filter" className="h-9">
               <SelectValue placeholder="All Types" />
             </SelectTrigger>
             <SelectContent>
@@ -293,12 +294,12 @@ export default function DeviceFiltersComponent({
 
         {/* RAM Filter */}
         <div className="space-y-1.5 min-w-[140px]">
-          <label className="text-xs font-medium text-gray-700">RAM</label>
+          <Label htmlFor="ram-filter" className="text-xs font-medium text-gray-700">RAM</Label>
           <Select
             value={filters.ram || "all"}
             onValueChange={(value) => handleFilterChange("ram", value)}
           >
-            <SelectTrigger className="h-9">
+            <SelectTrigger id="ram-filter" className="h-9">
               <SelectValue placeholder="All RAM" />
             </SelectTrigger>
             <SelectContent>
@@ -314,12 +315,12 @@ export default function DeviceFiltersComponent({
 
         {/* Disk Space Filter */}
         <div className="space-y-1.5 min-w-[160px]">
-          <label className="text-xs font-medium text-gray-700">Disk Space</label>
+          <Label htmlFor="disk-space-filter" className="text-xs font-medium text-gray-700">Disk Space</Label>
           <Select
             value={filters.diskSpace || "all"}
             onValueChange={(value) => handleFilterChange("diskSpace", value)}
           >
-            <SelectTrigger className="h-9">
+            <SelectTrigger id="disk-space-filter" className="h-9">
               <SelectValue placeholder="All Storage" />
             </SelectTrigger>
             <SelectContent>
@@ -335,12 +336,12 @@ export default function DeviceFiltersComponent({
 
         {/* Status Filter */}
         <div className="space-y-1.5 min-w-[140px]">
-          <label className="text-xs font-medium text-gray-700">Status</label>
+          <Label htmlFor="status-filter" className="text-xs font-medium text-gray-700">Status</Label>
           <Select
             value={filters.status || "all"}
             onValueChange={(value) => handleFilterChange("status", value)}
           >
-            <SelectTrigger className="h-9">
+            <SelectTrigger id="status-filter" className="h-9">
               <SelectValue placeholder="All Statuses" />
             </SelectTrigger>
             <SelectContent>
@@ -356,12 +357,12 @@ export default function DeviceFiltersComponent({
 
         {/* Processor Filter */}
         <div className="space-y-1.5 min-w-[180px] flex-1">
-          <label className="text-xs font-medium text-gray-700">Processor</label>
+          <Label htmlFor="processor-filter" className="text-xs font-medium text-gray-700">Processor</Label>
           <Select
             value={filters.processor || "all"}
             onValueChange={(value) => handleFilterChange("processor", value)}
           >
-            <SelectTrigger className="h-9">
+            <SelectTrigger id="processor-filter" className="h-9">
               <SelectValue placeholder="All Processors" />
             </SelectTrigger>
             <SelectContent>

@@ -68,7 +68,7 @@ export interface CreateDevicePayload {
   processor: string;
   image: string;
   hardwareType: string;
-  status: "rental" | "purchase";
+  status: "rental" | "purchase" | "refurbished";
   companyName: string;
   price?: string;
   platform?: string;
@@ -183,11 +183,11 @@ export function useDisableDevice() {
   });
 }
 
-// Hook to enable a device (restore original status: rental or purchase)
+// Hook to enable a device (restore original status: rental, purchase, or refurbished)
 export function useEnableDevice() {
   const queryClient = useQueryClient();
 
-  return useMutation<UpdateDeviceResponse, Error, { id: string; originalStatus: "rental" | "purchase" }>({
+  return useMutation<UpdateDeviceResponse, Error, { id: string; originalStatus: "rental" | "purchase" | "refurbished" }>({
     mutationFn: async ({ id, originalStatus }) => {
       const response = await apiClient.patch<UpdateDeviceResponse>(
         `/devices/${id}`,

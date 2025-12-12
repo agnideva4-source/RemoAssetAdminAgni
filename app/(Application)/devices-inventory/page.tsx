@@ -7,7 +7,8 @@ import { HARDWARE_TYPES } from "@/components/Devices/deviceConstants";
 import DevicesInventoryHeader from "@/components/Devices/DevicesInventoryHeader";
 import DevicesTable from "@/components/Devices/DevicesTable";
 import PurchaseDevicesTable from "@/components/Devices/PurchaseDevicesTable";
-import { type DeviceFilters } from "@/components/Devices/DeviceFilters";
+import RefurbishedDevicesTable from "@/components/Devices/RefurbishedDevicesTable";
+import type { DeviceFilters } from "@/components/Devices/DeviceFilters";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useDevices } from "@/lib/hooks/useDevices";
@@ -15,7 +16,7 @@ import type { Device } from "@/lib/interface/devices";
 import { useMemo, useState } from "react";
 import { MdDevicesFold } from "react-icons/md";
 
-type DeviceType = "rental" | "normal";
+type DeviceType = "rental" | "normal" | "refurbished";
 
 export const getHardwareTypeName = (device: Device): string => {
   if (device.hardwareType && typeof device.hardwareType === "object") {
@@ -47,7 +48,7 @@ export default function DevicesInventoryPage() {
   const [editDevice, setEditDevice] = useState<Device | null>(null);
 
   const [deviceType, setDeviceType] = useState<DeviceType>("normal");
-  const [activeTab, setActiveTab] = useState<"rental" | "purchase">("rental");
+  const [activeTab, setActiveTab] = useState<"rental" | "purchase" | "refurbished">("rental");
   const { data: devices, isLoading, error } = useDevices();
 
   const rentalDevices = useMemo(
@@ -67,8 +68,8 @@ export default function DevicesInventoryPage() {
 
   const purchaseDevices = useMemo(
     () => devices?.filter((device) => {
-      // Exclude rental devices: status === "rental" OR has price field (rental devices have price)
-      if (device.status === "rental" || device.price) {
+      // Exclude rental and refurbished devices: status === "rental" OR status === "refurbished" OR has price field (rental devices have price)
+      if (device.status === "rental" || device.status === "refurbished" || device.price) {
         return false;
       }
       // Include purchase devices (status === "purchase")
@@ -76,11 +77,26 @@ export default function DevicesInventoryPage() {
         return true;
       }
       // Include disabled/deleted devices that don't have a price field
-      // (these are purchase devices, not rental devices)
-      // Note: We already excluded devices with price field above, so this is safe
+      // (these are purchase devices, not rental or refurbished devices)
+      // Note: We already excluded devices with price field and refurbished status above
       if (device.status === "disabled" || device.status === "deleted") {
         return true;
       }
+      return false;
+    }) || [],
+    [devices]
+  );
+
+  const refurbishedDevices = useMemo(
+    () => devices?.filter((device) => {
+      // Include active refurbished devices
+      if (device.status === "refurbished") {
+        return true;
+      }
+      // Include disabled/deleted devices that don't have price field and are not rental
+      // Note: We can't perfectly distinguish between purchase and refurbished when disabled,
+      // but we'll include them here. Users can edit to set the correct type.
+      // For now, we'll only show devices with status "refurbished" to avoid confusion
       return false;
     }) || [],
     [devices]
@@ -100,6 +116,13 @@ export default function DevicesInventoryPage() {
     setIsAddDialogOpen(true);
   };
 
+  const handleAddRefurbishedDevice = () => {
+    setDeviceType("refurbished");
+    setIsHeaderDropdownOpen(false);
+    setIsEmptyStateDropdownOpen(false);
+    setIsAddDialogOpen(true);
+  };
+
   const handleBulkUpload = () => {
     setIsHeaderDropdownOpen(false);
     setIsEmptyStateDropdownOpen(false);
@@ -110,15 +133,19 @@ export default function DevicesInventoryPage() {
     setEditDevice(device);
     // Set device type based on device status
     // For disabled/deleted devices, check if they have a price field to determine original type
-    // Rental devices have price field, purchase devices don't
+    // Rental devices have price field, purchase/refurbished devices don't
     if (device.status === "purchase") {
       setDeviceType("normal");
+    } else if (device.status === "refurbished") {
+      setDeviceType("refurbished");
     } else if (device.status === "disabled" || device.status === "deleted") {
       // Check if device has price field - if yes, it was originally a rental device
-      // If no price field, it was originally a purchase device
+      // If no price field, check if it was refurbished (we can't reliably determine this)
+      // For now, default to purchase if no price field
       if (device.price) {
         setDeviceType("rental");
       } else {
+        // Could be purchase or refurbished, default to purchase
         setDeviceType("normal");
       }
     } else {
@@ -149,9 +176,18 @@ export default function DevicesInventoryPage() {
     processor: "",
   });
 
+  const [refurbishedFilters, setRefurbishedFilters] = useState<DeviceFilters>({
+    brand: "",
+    hardwareType: "",
+    ram: "",
+    diskSpace: "",
+    status: "",
+    processor: "",
+  });
+
   // Filter devices based on active tab, search term, and filters
   const filteredRentalDevices = useMemo(() => {
-    let filtered = rentalDevices.filter((device) => {
+    const filtered = rentalDevices.filter((device) => {
       const hardwareTypeName = getHardwareTypeName(device);
       
       // Search term filter
@@ -195,7 +231,7 @@ export default function DevicesInventoryPage() {
   }, [rentalDevices, searchTerm, rentalFilters]);
 
   const filteredPurchaseDevices = useMemo(() => {
-    let filtered = purchaseDevices.filter((device) => {
+    const filtered = purchaseDevices.filter((device) => {
       const hardwareTypeName = getHardwareTypeName(device);
       
       // Search term filter
@@ -260,6 +296,61 @@ export default function DevicesInventoryPage() {
     });
   };
 
+  const filteredRefurbishedDevices = useMemo(() => {
+    const filtered = refurbishedDevices.filter((device) => {
+      const hardwareTypeName = getHardwareTypeName(device);
+      
+      // Search term filter
+      const matchesSearch =
+        device.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        device.brand?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        hardwareTypeName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        device.processor?.toLowerCase().includes(searchTerm.toLowerCase());
+
+      if (!matchesSearch) return false;
+
+      // Apply filters
+      if (refurbishedFilters.brand && device.brand !== refurbishedFilters.brand) {
+        return false;
+      }
+      if (refurbishedFilters.hardwareType && hardwareTypeName !== refurbishedFilters.hardwareType) {
+        return false;
+      }
+      if (refurbishedFilters.ram && device.ram !== refurbishedFilters.ram) {
+        return false;
+      }
+      if (refurbishedFilters.diskSpace && device.diskSpace !== refurbishedFilters.diskSpace) {
+        return false;
+      }
+      if (refurbishedFilters.status && device.status !== refurbishedFilters.status) {
+        return false;
+      }
+      if (refurbishedFilters.processor && device.processor !== refurbishedFilters.processor) {
+        return false;
+      }
+
+      return true;
+    });
+    
+    // Sort: deleted devices to the end
+    return filtered.sort((a, b) => {
+      if (a.status === "deleted" && b.status !== "deleted") return 1;
+      if (a.status !== "deleted" && b.status === "deleted") return -1;
+      return 0;
+    });
+  }, [refurbishedDevices, searchTerm, refurbishedFilters]);
+
+  const clearRefurbishedFilters = () => {
+    setRefurbishedFilters({
+      brand: "",
+      hardwareType: "",
+      ram: "",
+      diskSpace: "",
+      status: "",
+      processor: "",
+    });
+  };
+
   const hasNoDevices =
     !isLoading && !error && (!devices || devices.length === 0);
 
@@ -269,8 +360,10 @@ export default function DevicesInventoryPage() {
         devices={devices}
         rentalDevices={rentalDevices}
         purchaseDevices={purchaseDevices}
+        refurbishedDevices={refurbishedDevices}
         onAddRentalDevice={handleAddRentalDevice}
         onAddNormalDevice={handleAddNormalDevice}
+        onAddRefurbishedDevice={handleAddRefurbishedDevice}
         onBulkUpload={handleBulkUpload}
         isDropdownOpen={isHeaderDropdownOpen}
         setIsDropdownOpen={setIsHeaderDropdownOpen}
@@ -295,6 +388,7 @@ export default function DevicesInventoryPage() {
               <AddDeviceDropdown
                 onAddRentalDevice={handleAddRentalDevice}
                 onAddNormalDevice={handleAddNormalDevice}
+                onAddRefurbishedDevice={handleAddRefurbishedDevice}
                 onBulkUpload={handleBulkUpload}
                 isDropdownOpen={isEmptyStateDropdownOpen}
                 setIsDropdownOpen={setIsEmptyStateDropdownOpen}
@@ -306,13 +400,14 @@ export default function DevicesInventoryPage() {
         <Tabs
           value={activeTab}
           onValueChange={(value) =>
-            setActiveTab(value as "rental" | "purchase")
+            setActiveTab(value as "rental" | "purchase" | "refurbished")
           }
           className="w-full"
         >
-          <TabsList className="grid w-full max-w-md grid-cols-2">
+          <TabsList className="grid w-full max-w-lg grid-cols-3">
             <TabsTrigger value="rental">Rental Devices</TabsTrigger>
             <TabsTrigger value="purchase">Purchase Devices</TabsTrigger>
+            <TabsTrigger value="refurbished">Refurbished Devices</TabsTrigger>
           </TabsList>
 
           <TabsContent value="rental" className="mt-6">
@@ -347,6 +442,26 @@ export default function DevicesInventoryPage() {
               onClearFilters={clearPurchaseFilters}
               onAddRentalDevice={handleAddRentalDevice}
               onAddNormalDevice={handleAddNormalDevice}
+              isDropdownOpen={isEmptyStateDropdownOpen}
+              setIsDropdownOpen={setIsEmptyStateDropdownOpen}
+              onEditDevice={handleEditDevice}
+            />
+          </TabsContent>
+
+          <TabsContent value="refurbished" className="mt-6">
+            <RefurbishedDevicesTable
+              searchTerm={searchTerm}
+              setSearchTerm={setSearchTerm}
+              filteredDevices={filteredRefurbishedDevices}
+              devices={refurbishedDevices}
+              isLoading={isLoading}
+              error={error}
+              filters={refurbishedFilters}
+              onFiltersChange={setRefurbishedFilters}
+              onClearFilters={clearRefurbishedFilters}
+              onAddRentalDevice={handleAddRentalDevice}
+              onAddNormalDevice={handleAddNormalDevice}
+              onAddRefurbishedDevice={handleAddRefurbishedDevice}
               isDropdownOpen={isEmptyStateDropdownOpen}
               setIsDropdownOpen={setIsEmptyStateDropdownOpen}
               onEditDevice={handleEditDevice}
