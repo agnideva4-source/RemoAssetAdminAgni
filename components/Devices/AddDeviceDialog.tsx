@@ -46,7 +46,7 @@ export interface AddDeviceFormData {
   processor: string;
   image: string;
   hardwareTypeId: string;
-  status: "rental" | "purchase";
+  status: "rental" | "purchase" | "refurbished";
   companyName: string;
   price?: string;
   platform?: string;
@@ -60,7 +60,7 @@ export interface AddDeviceFormData {
 interface AddDeviceDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  deviceType?: "rental" | "normal";
+  deviceType?: "rental" | "normal" | "refurbished";
   editDevice?: Device | null;
 }
 
@@ -158,13 +158,15 @@ export default function AddDeviceDialog({
     }
   }, [activeTab]);
 
-  // Update status when deviceType changes
+  // Update status when deviceType changes (but not when editing, as edit useEffect will set it correctly)
   useEffect(() => {
+    if (!isEditMode) {
     setFormData((prev) => ({
       ...prev,
-      status: deviceType === "rental" ? "rental" : "purchase",
+      status: deviceType === "rental" ? "rental" : deviceType === "refurbished" ? "refurbished" : "purchase",
     }));
-  }, [deviceType]);
+    }
+  }, [deviceType, isEditMode]);
 
   // Populate form when editing a device
   useEffect(() => {
@@ -191,15 +193,18 @@ export default function AddDeviceDialog({
 
         if (brand.includes("apple")) {
           platform = "apple";
-        } else if (
-          brand.includes("samsung") ||
-          brand.includes("google") ||
-          brand.includes("lg") ||
-          brand.includes("oneplus") ||
-          brand.includes("xiaomi")
-        ) {
-          platform = "android";
-        } else if (
+        } 
+        // Android and Linux platform detection commented out - may use later
+        // else if (
+        //   brand.includes("samsung") ||
+        //   brand.includes("google") ||
+        //   brand.includes("lg") ||
+        //   brand.includes("oneplus") ||
+        //   brand.includes("xiaomi")
+        // ) {
+        //   platform = "android";
+        // } 
+        else if (
           brand.includes("microsoft") ||
           brand.includes("dell") ||
           brand.includes("hp") ||
@@ -209,13 +214,15 @@ export default function AddDeviceDialog({
           brand.includes("msi")
         ) {
           platform = "windows";
-        } else if (
-          brand.includes("linux") ||
-          brand.includes("system76") ||
-          brand.includes("ubuntu")
-        ) {
-          platform = "linux";
-        } else if (
+        } 
+        // else if (
+        //   brand.includes("linux") ||
+        //   brand.includes("system76") ||
+        //   brand.includes("ubuntu")
+        // ) {
+        //   platform = "linux";
+        // } 
+        else if (
           hardwareTypeName.includes("accessory") ||
           hardwareTypeName.includes("headphone") ||
           hardwareTypeName.includes("mouse") ||
@@ -261,10 +268,15 @@ export default function AddDeviceDialog({
       }
 
       setActiveTab(platform);
-      // Map status to valid form status (disabled/deleted -> rental)
-      const formStatus: "rental" | "purchase" =
-        editDevice.status === "rental" || editDevice.status === "purchase"
+      // Map status to valid form status
+      // For disabled/deleted devices, determine original type by checking price field
+      // Rental devices have price field, purchase/refurbished devices don't
+      // Note: We can't reliably distinguish between purchase and refurbished when disabled
+      const formStatus: "rental" | "purchase" | "refurbished" =
+        editDevice.status === "rental" || editDevice.status === "purchase" || editDevice.status === "refurbished"
           ? editDevice.status
+          : editDevice.status === "disabled" || editDevice.status === "deleted"
+          ? (editDevice.price ? "rental" : "purchase") // Default to purchase if no price (could be purchase or refurbished)
           : "rental";
 
       setFormData({
@@ -432,11 +444,15 @@ export default function AddDeviceDialog({
       newErrors.hardwareTypeId = "Hardware type is required";
     }
 
+    // Country flow - commented out for purchase devices, may use later
+    // Only validate countries for rental devices
+    if (formData.status === "rental") {
     if (
       !formData.devicesAvailableIn ||
       formData.devicesAvailableIn.length === 0
     ) {
       newErrors.devicesAvailableIn = "At least one country is required";
+      }
     }
 
     if (requiresTechnicalSpecs) {
@@ -517,7 +533,7 @@ export default function AddDeviceDialog({
           processor: string;
           image: string;
           hardwareType: string;
-          status: "rental" | "purchase";
+          status: "rental" | "purchase" | "refurbished";
           companyName: string;
           platform: string;
           price?: string;
@@ -535,7 +551,11 @@ export default function AddDeviceDialog({
           status: formData.status,
           companyName: formData.companyName,
           platform: activeTab,
-          devicesAvailableIn: formData.devicesAvailableIn || [],
+          // Country flow - commented out for purchase devices, may use later
+          // Only include countries for rental devices
+          devicesAvailableIn: formData.status === "rental" 
+            ? (formData.devicesAvailableIn || [])
+            : undefined,
         };
 
         // Add price for rental devices
@@ -544,6 +564,7 @@ export default function AddDeviceDialog({
         }
 
         // Add delivery data for rental devices
+        // Country flow - commented out for purchase devices, may use later
         if (
           formData.status === "rental" &&
           formData.deliveryCountries &&
@@ -587,7 +608,7 @@ export default function AddDeviceDialog({
       image: "",
       hardwareTypeId: "",
       price: "",
-      status: deviceType === "rental" ? "rental" : "purchase",
+      status: deviceType === "rental" ? "rental" : deviceType === "refurbished" ? "refurbished" : "purchase",
       companyName: "apple",
       platform: "apple",
       devicesAvailableIn: [],
@@ -618,16 +639,16 @@ export default function AddDeviceDialog({
       processor: isAccessories ? "" : prev.processor,
       image: prev.image,
       hardwareTypeId: "",
-      status: deviceType === "rental" ? "rental" : "purchase",
+      status: deviceType === "rental" ? "rental" : deviceType === "refurbished" ? "refurbished" : "purchase",
       companyName: value,
       platform: value,
     }));
     setErrors({});
   };
 
-  const deviceTypeLabel = deviceType === "rental" ? "Rental" : "Purchase";
+  const deviceTypeLabel = deviceType === "rental" ? "Rental" : deviceType === "refurbished" ? "Refurbished" : "Purchase";
   const deviceTypeColor =
-    deviceType === "rental" ? "bg-blue-500" : "bg-green-500";
+    deviceType === "rental" ? "bg-blue-500" : deviceType === "refurbished" ? "bg-purple-500" : "bg-green-500";
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
@@ -649,7 +670,7 @@ export default function AddDeviceDialog({
             </div>
           </div>
           <DialogDescription>
-            Add a new {deviceType === "rental" ? "rental" : "purchase"} device
+            Add a new {deviceType === "rental" ? "rental" : deviceType === "refurbished" ? "refurbished" : "purchase"} device
             to your inventory. Select a platform and fill in all required
             fields.
           </DialogDescription>
@@ -658,7 +679,8 @@ export default function AddDeviceDialog({
         <form onSubmit={handleSubmit} className="space-y-4">
           <PlatformSelect value={activeTab} onValueChange={handleTabChange} />
 
-          {/* Country Multi-Select */}
+          {/* Country Multi-Select - Commented out for purchase devices, may use later */}
+          {formData.status === "rental" && (
           <div className="space-y-2">
             <Label>
               Available Countries <span className="text-red-500">*</span>
@@ -732,6 +754,7 @@ export default function AddDeviceDialog({
               </p>
             )}
           </div>
+          )}
 
           <div className="grid grid-cols-2 gap-4">
             <DeviceFormFields

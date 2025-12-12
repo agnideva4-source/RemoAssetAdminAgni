@@ -68,7 +68,7 @@ export interface CreateDevicePayload {
   processor: string;
   image: string;
   hardwareType: string;
-  status: "rental" | "purchase";
+  status: "rental" | "purchase" | "refurbished";
   companyName: string;
   price?: string;
   platform?: string;
@@ -183,15 +183,15 @@ export function useDisableDevice() {
   });
 }
 
-// Hook to enable a device (change status back to rental)
+// Hook to enable a device (restore original status: rental, purchase, or refurbished)
 export function useEnableDevice() {
   const queryClient = useQueryClient();
 
-  return useMutation<UpdateDeviceResponse, Error, string>({
-    mutationFn: async (id: string) => {
+  return useMutation<UpdateDeviceResponse, Error, { id: string; originalStatus: "rental" | "purchase" | "refurbished" }>({
+    mutationFn: async ({ id, originalStatus }) => {
       const response = await apiClient.patch<UpdateDeviceResponse>(
         `/devices/${id}`,
-        { status: "rental" }
+        { status: originalStatus }
       );
       return response.data;
     },
@@ -199,7 +199,7 @@ export function useEnableDevice() {
       queryClient.invalidateQueries({ queryKey: deviceKeys.lists() });
       const deviceName = data?.data?.name || "Device";
       toast.success("Device enabled successfully!", {
-        description: `${deviceName} is now visible in DaaS.`,
+        description: `${deviceName} is now visible.`,
       });
     },
     onError: (error) => {
