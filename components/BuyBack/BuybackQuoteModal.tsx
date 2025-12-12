@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { NotesSection } from "@/components/ui/NotesSection";
 import type { BuybackRequestWithOrg } from "@/lib/interface/buyback";
 import StatusWorkflow from "./StatusWorkflow";
 
@@ -494,17 +495,7 @@ export default function BuybackQuoteModal({
 
         {/* Additional Notes */}
         {request.additionalNotes && (
-          <div className="space-y-3">
-            <div className="flex items-center gap-2">
-              <FileText className="h-5 w-5 text-primary" />
-              <span className="text-lg font-semibold text-gray-900">
-                Additional Notes
-              </span>
-            </div>
-            <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-xl">
-              <p className="text-yellow-800">{request.additionalNotes}</p>
-            </div>
-          </div>
+          <NotesSection notes={request.additionalNotes} />
         )}
       </div>
 

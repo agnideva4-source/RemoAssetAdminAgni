@@ -1,17 +1,15 @@
-import Link from "next/link";
-import { FiFilePlus, FiMessageSquare } from "react-icons/fi";
-import { PiFileDashed, PiInvoice, PiSealCheck } from "react-icons/pi";
-import { TbFileInvoice } from "react-icons/tb";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import PageHeader from "@/components/ui/PageHeader";
+import Link from "next/link";
+import { FiFilePlus, FiMessageSquare } from "react-icons/fi";
+import { PiFileDashed, PiInvoice, PiSealCheck } from "react-icons/pi";
 
 export default function QuotesHeader() {
   return (
     <PageHeader
       title="Quotes Management"
       description="Manage device buyback requests and provide quotes"
-      icon={<TbFileInvoice className="h-6 w-6 text-primary" />}
       rightContent={
         <Link href="/quotes/create-quotes">
           <Button>

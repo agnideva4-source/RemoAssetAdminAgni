@@ -1,18 +1,5 @@
 "use client";
 
-import {
-  Building2,
-  Calendar,
-  ChevronRight,
-  Mail,
-  Phone,
-  Search,
-  User,
-  Users,
-  XCircle,
-} from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import PageHeader from "@/components/ui/PageHeader";
@@ -26,6 +13,19 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useUsers } from "@/lib/hooks/useUsers";
+import {
+  Building2,
+  Calendar,
+  ChevronRight,
+  Mail,
+  Phone,
+  Search,
+  User,
+  Users,
+  XCircle,
+} from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useMemo, useState } from "react";
 
 function formatDate(dateString: string) {
   return new Date(dateString).toLocaleDateString("en-US", {
@@ -118,7 +118,6 @@ export default function Organizations() {
       <PageHeader
         title="Organizations"
         description="View and manage all registered organizations"
-        icon={<Building2 className="h-6 w-6 text-primary" />}
         stats={[
           {
             icon: Users,

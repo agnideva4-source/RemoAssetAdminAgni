@@ -151,7 +151,7 @@ export default function SignInFormFields() {
   }
 
   return (
-    <div>
+    <div className="w-120">
       <div className="text-center mb-8">
         <h1 className="text-[20px] leading-[28px] font-bold text-dark-text-inverse mb-2">
           Admin Portal Access
@@ -159,22 +159,6 @@ export default function SignInFormFields() {
         <p className="text-gray-graphite text-[16px] leading-[24px]">
           Sign in to your admin account to continue
         </p>
-        <div className="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-lg">
-          <div className="flex items-center space-x-2">
-            <div className="w-5 h-5 bg-amber-100 rounded-full flex items-center justify-center">
-              <span className="text-amber-600 text-xs font-bold">!</span>
-            </div>
-            <div>
-              <p className="text-amber-800 text-sm font-medium">
-                Admin Access Only
-              </p>
-              <p className="text-amber-700 text-xs mt-1">
-                This portal is restricted to authorized administrators only.
-                Please use your AWS Cognito admin credentials.
-              </p>
-            </div>
-          </div>
-        </div>
       </div>
 
       <Form {...signInForm}>

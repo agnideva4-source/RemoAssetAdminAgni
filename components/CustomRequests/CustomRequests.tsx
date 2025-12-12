@@ -1,16 +1,5 @@
 "use client";
 
-import {
-  AlertCircle,
-  Building2,
-  Filter,
-  Search,
-  Settings,
-  TrendingUp,
-  Users,
-  XCircle,
-} from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -35,6 +24,17 @@ import {
 import { useDevices } from "@/lib/hooks/useDevices";
 import { useOrganizations } from "@/lib/hooks/useOrganizations";
 import type { DeviceRequestWithUser } from "@/lib/interface/device-requests";
+import {
+  AlertCircle,
+  Building2,
+  Filter,
+  Search,
+  Settings,
+  TrendingUp,
+  Users,
+  XCircle,
+} from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import DeviceRequestCard from "../RequestedDevices/DeviceRequestCard";
 import OrganizationCard from "../RequestedDevices/OrganizationCard";
 import QuoteModal from "../RequestedDevices/QuoteModal";
@@ -308,7 +308,6 @@ export default function CustomRequests() {
       <PageHeader
         title="Custom Requests"
         description="Manage custom device requests across all organizations"
-        icon={<Settings className="h-6 w-6 text-primary" />}
         stats={[
           {
             icon: Users,

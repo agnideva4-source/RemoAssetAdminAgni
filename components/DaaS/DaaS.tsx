@@ -1,18 +1,18 @@
 "use client";
 
-import { useState, useMemo } from "react";
-import { useOrganizations } from "@/lib/hooks/useOrganizations";
-import { useDaasOrganizations } from "@/lib/hooks/useDaas";
-import { useUsers } from "@/lib/hooks/useUsers";
-import DaaSHeader from "./DaaSHeader";
-import { InvoicesTab } from "./InvoicesTab";
-import { ReplacementRequestsTab } from "./ReplacementRequestsTab";
-import { CancelContractTab } from "./CancelContractTab";
 import { Card, CardContent } from "@/components/ui/card";
 import PageHeader from "@/components/ui/PageHeader";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { FileText, RefreshCw, XCircle, Calendar } from "lucide-react";
+import { useDaasOrganizations } from "@/lib/hooks/useDaas";
+import { useOrganizations } from "@/lib/hooks/useOrganizations";
+import { useUsers } from "@/lib/hooks/useUsers";
 import type { User } from "@/lib/interface/users";
+import { Calendar, FileText, RefreshCw, XCircle } from "lucide-react";
+import { useMemo, useState } from "react";
+import { CancelContractTab } from "./CancelContractTab";
+import DaaSHeader from "./DaaSHeader";
+import { InvoicesTab } from "./InvoicesTab";
+import { ReplacementRequestsTab } from "./ReplacementRequestsTab";
 
 type TabType = "invoices" | "replacements" | "cancel";
 
@@ -147,7 +147,6 @@ export function DaaS() {
         <PageHeader
           title="DaaS Rentals"
           description="Manage device rental contracts and invoices"
-          icon={<Calendar className="h-6 w-6 text-primary" />}
           rightContent={
             <DaaSHeader
               selectedOrganizationId={selectedOrganizationId}
@@ -188,7 +187,6 @@ export function DaaS() {
         <PageHeader
           title="DaaS Rentals"
           description={allOrganizations?.find((o) => o.id === selectedOrganizationId)?.name || "Organization"}
-          icon={<Calendar className="h-6 w-6 text-primary" />}
           rightContent={
             <DaaSHeader
               selectedOrganizationId={selectedOrganizationId}
@@ -230,7 +228,6 @@ export function DaaS() {
       <PageHeader
         title="DaaS Rentals"
         description={selectedOrganization.companyName}
-        icon={<Calendar className="h-6 w-6 text-primary" />}
         rightContent={
           <DaaSHeader
             selectedOrganizationId={selectedOrganizationId}
