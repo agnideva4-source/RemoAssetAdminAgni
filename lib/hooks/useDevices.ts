@@ -5,7 +5,7 @@ import type {
   Device,
   DeviceQueryParams,
   DevicesListResponse,
-} from "@/lib/interface/devices";
+} from "@/lib/interface";
 
 // Query keys for consistent caching
 export const deviceKeys = {
@@ -187,7 +187,11 @@ export function useDisableDevice() {
 export function useEnableDevice() {
   const queryClient = useQueryClient();
 
-  return useMutation<UpdateDeviceResponse, Error, { id: string; originalStatus: "rental" | "purchase" | "refurbished" }>({
+  return useMutation<
+    UpdateDeviceResponse,
+    Error,
+    { id: string; originalStatus: "rental" | "purchase" | "refurbished" }
+  >({
     mutationFn: async ({ id, originalStatus }) => {
       const response = await apiClient.patch<UpdateDeviceResponse>(
         `/devices/${id}`,

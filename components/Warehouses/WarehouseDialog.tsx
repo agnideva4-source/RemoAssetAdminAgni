@@ -4,7 +4,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { RefreshCw, Warehouse as WarehouseIcon } from "lucide-react";
 import { useCallback, useEffect } from "react";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -42,37 +41,7 @@ import {
   useCreateWarehouse,
   useUpdateWarehouse,
 } from "@/lib/hooks/useWarehouses";
-
-const warehouseFormSchema = z.object({
-  name: z.string().min(1, "Name is required").max(200),
-  code: z.string().min(1, "Warehouse code is required").max(20),
-  address: z.string().min(1, "Address is required").max(500),
-  city: z.string().min(1, "City is required").max(100),
-  state: z.string().max(100).optional(),
-  country: z.string().min(1, "Country is required").max(100),
-  postalCode: z.string().min(1, "Postal code is required").max(20),
-  region: z.string().min(1, "Region is required"),
-  contactEmail: z.string().email("Valid email is required"),
-  contactPhone: z.string().min(1, "Contact phone is required"),
-  managerName: z.string().max(200).optional(),
-  totalCapacity: z.preprocess((val) => Number(val), z.number().min(0, "Capacity must be non-negative")),
-  currentUtilization: z.preprocess((val) => Number(val), z.number().min(0)).optional(),
-  capacityLaptops: z.preprocess((val) => Number(val), z.number().min(0)).optional(),
-  capacityDesktops: z.preprocess((val) => Number(val), z.number().min(0)).optional(),
-  capacityMobiles: z.preprocess((val) => Number(val), z.number().min(0)).optional(),
-  capacityTablets: z.preprocess((val) => Number(val), z.number().min(0)).optional(),
-  capacityMonitors: z.preprocess((val) => Number(val), z.number().min(0)).optional(),
-  capacityPeripherals: z.preprocess((val) => Number(val), z.number().min(0)).optional(),
-  capacityAccessories: z.preprocess((val) => Number(val), z.number().min(0)).optional(),
-  capacityOther: z.preprocess((val) => Number(val), z.number().min(0)).optional(),
-  features: z.array(z.string()).optional(),
-  status: z.enum(["active", "inactive", "maintenance"]).optional(),
-  operatingHours: z.string().max(200).optional(),
-  timezone: z.string().max(50).optional(),
-  notes: z.string().max(1000).optional(),
-});
-
-type WarehouseFormValues = z.output<typeof warehouseFormSchema>;
+import { warehouseFormSchema, type WarehouseFormValues } from "@/lib/schemas";
 
 interface WarehouseDialogProps {
   open: boolean;
@@ -98,7 +67,10 @@ export default function WarehouseDialog({
     for (let i = 0; i < 5; i++) {
       randomChars += chars.charAt(Math.floor(Math.random() * chars.length));
     }
-    const randomNumber = String(Math.floor(Math.random() * 99) + 1).padStart(2, "0");
+    const randomNumber = String(Math.floor(Math.random() * 99) + 1).padStart(
+      2,
+      "0"
+    );
     return `RA-HUB-${randomChars}-${randomNumber}`;
   }, []);
 
@@ -303,14 +275,16 @@ export default function WarehouseDialog({
                           <FormLabel>Warehouse Code *</FormLabel>
                           <FormControl>
                             <div className="relative">
-                              <Input 
-                                placeholder="e.g., RA-HUB-QWERTY-01" 
-                                {...field} 
+                              <Input
+                                placeholder="e.g., RA-HUB-QWERTY-01"
+                                {...field}
                                 className="pr-10"
                               />
                               <button
                                 type="button"
-                                onClick={() => form.setValue("code", generateWarehouseCode())}
+                                onClick={() =>
+                                  form.setValue("code", generateWarehouseCode())
+                                }
                                 title="Generate new code"
                                 className="absolute right-2 top-1/2 -translate-y-1/2 p-1 hover:bg-gray-100 rounded-md transition-colors"
                               >
@@ -328,7 +302,10 @@ export default function WarehouseDialog({
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>Region *</FormLabel>
-                          <Select onValueChange={field.onChange} value={field.value}>
+                          <Select
+                            onValueChange={field.onChange}
+                            value={field.value}
+                          >
                             <FormControl>
                               <SelectTrigger>
                                 <SelectValue placeholder="Select region" />
@@ -353,7 +330,10 @@ export default function WarehouseDialog({
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Status</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value}>
+                        <Select
+                          onValueChange={field.onChange}
+                          value={field.value}
+                        >
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="Select status" />
@@ -362,7 +342,9 @@ export default function WarehouseDialog({
                           <SelectContent>
                             <SelectItem value="active">Active</SelectItem>
                             <SelectItem value="inactive">Inactive</SelectItem>
-                            <SelectItem value="maintenance">Maintenance</SelectItem>
+                            <SelectItem value="maintenance">
+                              Maintenance
+                            </SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -383,7 +365,10 @@ export default function WarehouseDialog({
                       <FormItem>
                         <FormLabel>Street Address *</FormLabel>
                         <FormControl>
-                          <Input placeholder="e.g., 789 Warehouse Boulevard" {...field} />
+                          <Input
+                            placeholder="e.g., 789 Warehouse Boulevard"
+                            {...field}
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -397,7 +382,10 @@ export default function WarehouseDialog({
                         <FormItem>
                           <FormLabel>City *</FormLabel>
                           <FormControl>
-                            <Input placeholder="e.g., San Francisco" {...field} />
+                            <Input
+                              placeholder="e.g., San Francisco"
+                              {...field}
+                            />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -425,7 +413,10 @@ export default function WarehouseDialog({
                         <FormItem>
                           <FormLabel>Country *</FormLabel>
                           <FormControl>
-                            <Input placeholder="e.g., United States" {...field} />
+                            <Input
+                              placeholder="e.g., United States"
+                              {...field}
+                            />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -463,7 +454,11 @@ export default function WarehouseDialog({
                         <FormItem>
                           <FormLabel>Contact Email *</FormLabel>
                           <FormControl>
-                            <Input type="email" placeholder="e.g., warehouse@remoasset.com" {...field} />
+                            <Input
+                              type="email"
+                              placeholder="e.g., warehouse@remoasset.com"
+                              {...field}
+                            />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -476,7 +471,10 @@ export default function WarehouseDialog({
                         <FormItem>
                           <FormLabel>Contact Phone *</FormLabel>
                           <FormControl>
-                            <Input placeholder="e.g., +1 (555) 123-4567" {...field} />
+                            <Input
+                              placeholder="e.g., +1 (555) 123-4567"
+                              {...field}
+                            />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -504,7 +502,10 @@ export default function WarehouseDialog({
                         <FormItem>
                           <FormLabel>Operating Hours</FormLabel>
                           <FormControl>
-                            <Input placeholder="e.g., Mon-Fri: 9AM-6PM" {...field} />
+                            <Input
+                              placeholder="e.g., Mon-Fri: 9AM-6PM"
+                              {...field}
+                            />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -517,7 +518,10 @@ export default function WarehouseDialog({
                         <FormItem>
                           <FormLabel>Timezone</FormLabel>
                           <FormControl>
-                            <Input placeholder="e.g., America/Los_Angeles" {...field} />
+                            <Input
+                              placeholder="e.g., America/Los_Angeles"
+                              {...field}
+                            />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -559,7 +563,9 @@ export default function WarehouseDialog({
                       )}
                     />
                   </div>
-                  <p className="text-xs text-muted-foreground">Breakdown by device type:</p>
+                  <p className="text-xs text-muted-foreground">
+                    Breakdown by device type:
+                  </p>
                   <div className="grid grid-cols-4 gap-2">
                     <FormField
                       control={form.control}
@@ -568,7 +574,12 @@ export default function WarehouseDialog({
                         <FormItem>
                           <FormLabel className="text-xs">Laptops</FormLabel>
                           <FormControl>
-                            <Input type="number" min="0" className="h-8" {...field} />
+                            <Input
+                              type="number"
+                              min="0"
+                              className="h-8"
+                              {...field}
+                            />
                           </FormControl>
                         </FormItem>
                       )}
@@ -580,7 +591,12 @@ export default function WarehouseDialog({
                         <FormItem>
                           <FormLabel className="text-xs">Desktops</FormLabel>
                           <FormControl>
-                            <Input type="number" min="0" className="h-8" {...field} />
+                            <Input
+                              type="number"
+                              min="0"
+                              className="h-8"
+                              {...field}
+                            />
                           </FormControl>
                         </FormItem>
                       )}
@@ -592,7 +608,12 @@ export default function WarehouseDialog({
                         <FormItem>
                           <FormLabel className="text-xs">Mobiles</FormLabel>
                           <FormControl>
-                            <Input type="number" min="0" className="h-8" {...field} />
+                            <Input
+                              type="number"
+                              min="0"
+                              className="h-8"
+                              {...field}
+                            />
                           </FormControl>
                         </FormItem>
                       )}
@@ -604,7 +625,12 @@ export default function WarehouseDialog({
                         <FormItem>
                           <FormLabel className="text-xs">Tablets</FormLabel>
                           <FormControl>
-                            <Input type="number" min="0" className="h-8" {...field} />
+                            <Input
+                              type="number"
+                              min="0"
+                              className="h-8"
+                              {...field}
+                            />
                           </FormControl>
                         </FormItem>
                       )}
@@ -618,7 +644,12 @@ export default function WarehouseDialog({
                         <FormItem>
                           <FormLabel className="text-xs">Monitors</FormLabel>
                           <FormControl>
-                            <Input type="number" min="0" className="h-8" {...field} />
+                            <Input
+                              type="number"
+                              min="0"
+                              className="h-8"
+                              {...field}
+                            />
                           </FormControl>
                         </FormItem>
                       )}
@@ -630,7 +661,12 @@ export default function WarehouseDialog({
                         <FormItem>
                           <FormLabel className="text-xs">Peripherals</FormLabel>
                           <FormControl>
-                            <Input type="number" min="0" className="h-8" {...field} />
+                            <Input
+                              type="number"
+                              min="0"
+                              className="h-8"
+                              {...field}
+                            />
                           </FormControl>
                         </FormItem>
                       )}
@@ -642,7 +678,12 @@ export default function WarehouseDialog({
                         <FormItem>
                           <FormLabel className="text-xs">Accessories</FormLabel>
                           <FormControl>
-                            <Input type="number" min="0" className="h-8" {...field} />
+                            <Input
+                              type="number"
+                              min="0"
+                              className="h-8"
+                              {...field}
+                            />
                           </FormControl>
                         </FormItem>
                       )}
@@ -654,7 +695,12 @@ export default function WarehouseDialog({
                         <FormItem>
                           <FormLabel className="text-xs">Other</FormLabel>
                           <FormControl>
-                            <Input type="number" min="0" className="h-8" {...field} />
+                            <Input
+                              type="number"
+                              min="0"
+                              className="h-8"
+                              {...field}
+                            />
                           </FormControl>
                         </FormItem>
                       )}
@@ -692,8 +738,15 @@ export default function WarehouseDialog({
                                     checked={field.value?.includes(feature)}
                                     onCheckedChange={(checked) => {
                                       return checked
-                                        ? field.onChange([...(field.value || []), feature])
-                                        : field.onChange(field.value?.filter((value) => value !== feature));
+                                        ? field.onChange([
+                                            ...(field.value || []),
+                                            feature,
+                                          ])
+                                        : field.onChange(
+                                            field.value?.filter(
+                                              (value) => value !== feature
+                                            )
+                                          );
                                     }}
                                   />
                                 </FormControl>
@@ -769,4 +822,3 @@ export default function WarehouseDialog({
     </Dialog>
   );
 }
-
