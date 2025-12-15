@@ -19,7 +19,7 @@ export const REQUEST_STATUSES = [
   "completed",
 ] as const;
 
-export const URGENCY_LEVELS = [
+export const DEVICE_REQUEST_URGENCY_LEVELS = [
   "Low - Within 2 weeks",
   "Medium - Within 1 week",
   "High - Within 3 days",
@@ -123,7 +123,7 @@ export interface LegacyDeviceRequest {
   screenSize: string;
   operatingSystem: string;
   budget: string;
-  urgency: (typeof URGENCY_LEVELS)[number];
+  urgency: (typeof DEVICE_REQUEST_URGENCY_LEVELS)[number];
   additionalRequirements?: string;
   justification: string;
   status: (typeof REQUEST_STATUSES)[number];

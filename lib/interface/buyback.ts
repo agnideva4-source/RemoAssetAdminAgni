@@ -33,7 +33,7 @@ export const BUYBACK_METHODS = [
   "Donation",
 ] as const;
 
-export const URGENCY_LEVELS = [
+export const BUYBACK_URGENCY_LEVELS = [
   "Low - Within 2 weeks",
   "Medium - Within 1 week",
   "High - Within 3 days",
@@ -81,7 +81,7 @@ export interface BuybackRequest {
 
   // Request Details
   reason: string;
-  urgency?: (typeof URGENCY_LEVELS)[number];
+  urgency?: (typeof BUYBACK_URGENCY_LEVELS)[number];
   preferredBuybackMethod: string; // Can be any string from user
   additionalNotes?: string;
   country?: string;
