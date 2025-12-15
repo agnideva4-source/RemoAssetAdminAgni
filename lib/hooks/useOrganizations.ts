@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
-import type { Organization } from "@/lib/interface/organizations";
+import type { Organization } from "@/lib/interface";
 import { useDeviceRequests } from "./useDeviceRequests";
 import { logOrganizationsKeys } from "./useLogs";
 import apiClient from "@/lib/api/client";

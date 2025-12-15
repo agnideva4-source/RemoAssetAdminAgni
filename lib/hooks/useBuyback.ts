@@ -9,8 +9,8 @@ import type {
   BuybackRequestWithOrg,
   BuybackSchedulePickupRequest,
   BuybackStatusUpdate,
-} from "@/lib/interface/buyback";
-import type { User } from "@/lib/interface/users";
+  User,
+} from "@/lib/interface";
 
 // Query keys for consistent caching
 export const buybackKeys = {

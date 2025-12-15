@@ -42,6 +42,7 @@ import type { Dispatch, SetStateAction } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MdDevicesFold } from "react-icons/md";
 import AddDeviceDropdown from "./AddDeviceDropdown";
+import DeviceFiltersComponent, { type DeviceFilters } from "./DeviceFilters";
 import { useDisableDevice, useEnableDevice, useDeleteDevice } from "@/lib/hooks/useDevices";
 import { useCountries } from "@/lib/hooks/useCountries";
 
@@ -157,6 +158,9 @@ interface DevicesTableProps {
   searchTerm: string;
   setSearchTerm: Dispatch<SetStateAction<string>>;
   filteredDevices: Device[];
+  filters?: DeviceFilters;
+  onFiltersChange?: (filters: DeviceFilters) => void;
+  onClearFilters?: () => void;
   onAddRentalDevice?: () => void;
   onAddNormalDevice?: () => void;
   isDropdownOpen?: boolean;
@@ -173,6 +177,9 @@ export default function DevicesTable({
   devices = [],
   isLoading = false,
   error = null,
+  filters,
+  onFiltersChange,
+  onClearFilters,
   onAddRentalDevice,
   onAddNormalDevice,
   isDropdownOpen = false,
@@ -303,31 +310,51 @@ export default function DevicesTable({
 
   return (
     <div className="space-y-6">
-      {/* Search Bar - only show if there are devices */}
+      {/* Search Bar and Filters - only show if there are devices */}
       {!hasNoDevices && (
-        <div className="flex items-center gap-4">
-          <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-              placeholder="Search devices by name, brand, type, or processor..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10"
-            />
-          </div>
-          <div className="text-sm text-muted-foreground">
-            {filteredDevices.length === 0
-              ? "No devices"
-              : totalPages > 1
-              ? `Showing ${startIndex + 1}-${Math.min(
-                  endIndex,
-                  filteredDevices.length
-                )} of ${filteredDevices.length} devices`
-              : `${filteredDevices.length} ${
-                  filteredDevices.length === 1 ? "device" : "devices"
-                }`}
-          </div>
-        </div>
+        <Card className="bg-white rounded-lg border border-gray-200 shadow-sm">
+          <CardContent className="p-4">
+            <div className="space-y-4">
+              {/* Search Bar Row */}
+              <div className="flex items-center gap-4 flex-wrap">
+                <div className="relative flex-1 min-w-[280px]">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    placeholder="Search devices by name, brand, type, or processor..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="pl-10 h-9 border-gray-200 focus:border-primary-orange focus:ring-primary-orange"
+                  />
+                </div>
+                <div className="text-sm text-muted-foreground whitespace-nowrap">
+                  {filteredDevices.length === 0
+                    ? "No devices"
+                    : totalPages > 1
+                    ? `Showing ${startIndex + 1}-${Math.min(
+                        endIndex,
+                        filteredDevices.length
+                      )} of ${filteredDevices.length} devices`
+                    : `${filteredDevices.length} ${
+                        filteredDevices.length === 1 ? "device" : "devices"
+                      }`}
+                </div>
+              </div>
+
+              {/* Filters Row */}
+              {filters && onFiltersChange && onClearFilters && (
+                <div className="pt-3 border-t border-gray-100">
+                  <DeviceFiltersComponent
+                    devices={devices}
+                    filters={filters}
+                    onFiltersChange={onFiltersChange}
+                    onClearFilters={onClearFilters}
+                    compact={true}
+                  />
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
       )}
 
       {/* Table or Empty State */}
@@ -497,7 +524,7 @@ export default function DevicesTable({
                               </DropdownMenuItem>
                               {isDisabled ? (
                                 <DropdownMenuItem
-                                  onClick={() => enableDeviceMutation.mutate(device.id)}
+                                  onClick={() => enableDeviceMutation.mutate({ id: device.id, originalStatus: "rental" })}
                                   className="cursor-pointer text-green-600"
                                 >
                                   <CheckCircle className="h-4 w-4 mr-2" />
