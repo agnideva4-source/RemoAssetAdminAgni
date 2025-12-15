@@ -1,28 +1,5 @@
 "use client";
 
-import {
-  Building2,
-  CheckCircle2,
-  Edit,
-  FileText,
-  Globe,
-  Mail,
-  MapPin,
-  Monitor,
-  MoreHorizontal,
-  Package,
-  Phone,
-  Plus,
-  Search,
-  Smartphone,
-  Trash2,
-  User,
-  Warehouse as WarehouseIcon,
-  Wrench,
-  XCircle,
-} from "lucide-react";
-import { useState } from "react";
-import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -57,6 +34,29 @@ import {
   useUpdateWarehouse,
   useWarehouses,
 } from "@/lib/hooks/useWarehouses";
+import {
+  Building2,
+  CheckCircle2,
+  Edit,
+  FileText,
+  Globe,
+  Mail,
+  MapPin,
+  Monitor,
+  MoreHorizontal,
+  Package,
+  Phone,
+  Plus,
+  Search,
+  Smartphone,
+  Trash2,
+  User,
+  Warehouse as WarehouseIcon,
+  Wrench,
+  XCircle,
+} from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
 import WarehouseDialog from "./WarehouseDialog";
 
 interface WarehousesProps {
@@ -157,7 +157,6 @@ export default function Warehouses({ showHeader = true }: WarehousesProps) {
     return "bg-green-500";
   };
 
-
   if (isLoading) {
     return (
       <div className="space-y-6">
@@ -186,7 +185,6 @@ export default function Warehouses({ showHeader = true }: WarehousesProps) {
         <PageHeader
           title="Remoasset Warehouses"
           description="Manage warehouse locations and device storage capacity"
-          icon={<WarehouseIcon className="h-6 w-6 text-primary" />}
           rightContent={
             <Button
               onClick={() => {
@@ -358,7 +356,11 @@ export default function Warehouses({ showHeader = true }: WarehousesProps) {
 
                   {/* Status & Region */}
                   <div className="flex items-center gap-2">
-                    <Badge className={`px-2 rounded-full h-fit ${getStatusColor(warehouse.status)}`}>
+                    <Badge
+                      className={`px-2 rounded-full h-fit ${getStatusColor(
+                        warehouse.status
+                      )}`}
+                    >
                       {warehouse.status}
                     </Badge>
                     <Badge
@@ -401,7 +403,9 @@ export default function Warehouses({ showHeader = true }: WarehousesProps) {
                   {warehouse.managerName && (
                     <div className="flex items-center gap-2 text-sm text-muted-foreground pt-2 border-t">
                       <User className="h-3.5 w-3.5 text-primary-orange" />
-                      <span className="font-medium text-gray-700">Manager:</span>
+                      <span className="font-medium text-gray-700">
+                        Manager:
+                      </span>
                       <span>{warehouse.managerName}</span>
                     </div>
                   )}
@@ -451,11 +455,10 @@ export default function Warehouses({ showHeader = true }: WarehousesProps) {
                     <div className="flex flex-wrap gap-2 pt-2">
                       {warehouse.capacityBreakdown.laptops !== undefined &&
                         warehouse.capacityBreakdown.laptops > 0 && (
-                          <Badge
-                            className="text-sm font-medium bg-blue-50 text-blue-700 border border-blue-200 flex items-center gap-2 px-2 rounded-full h-fit"
-                          >
+                          <Badge className="text-sm font-medium bg-blue-50 text-blue-700 border border-blue-200 flex items-center gap-2 px-2 rounded-full h-fit">
                             <Monitor className="h-3 w-3 text-blue-600" />
-                            {warehouse.capacityBreakdown.laptops.toLocaleString()} Laptops
+                            {warehouse.capacityBreakdown.laptops.toLocaleString()}{" "}
+                            Laptops
                           </Badge>
                         )}
                       {warehouse.capacityBreakdown.mobiles !== undefined &&

@@ -1,5 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import type { LogUnion, LogQueryParams, LogsListResponse } from "@/lib/interface/logs";
+import type {
+  LogUnion,
+  LogQueryParams,
+  LogsListResponse,
+} from "@/lib/interface";
 import apiClient from "@/lib/api/client";
 
 export const logKeys = {
@@ -28,20 +32,17 @@ export function useLogs(params?: LogQueryParams) {
       // Build query string from params
       const queryString = params
         ? `?${new URLSearchParams(
-            Object.entries(params).reduce(
-              (acc, [key, value]) => {
-                if (value !== undefined && value !== null && value !== "") {
-                  acc[key] = String(value);
-                }
-                return acc;
-              },
-              {} as Record<string, string>,
-            ),
+            Object.entries(params).reduce((acc, [key, value]) => {
+              if (value !== undefined && value !== null && value !== "") {
+                acc[key] = String(value);
+              }
+              return acc;
+            }, {} as Record<string, string>)
           ).toString()}`
         : "";
 
       const response = await apiClient.get<LogsListResponse>(
-        `/logs/admin${queryString}`,
+        `/logs/admin${queryString}`
       );
 
       if (response.data.success) {
@@ -53,13 +54,16 @@ export function useLogs(params?: LogQueryParams) {
     staleTime: 1 * 60 * 1000, // 1 minute
     retry: (failureCount, error) => {
       // Don't retry on 404 errors (endpoint doesn't exist)
-      if (error && typeof error === 'object' && 'response' in error) {
+      if (error && typeof error === "object" && "response" in error) {
         const axiosError = error as { response?: { status?: number } };
         if (axiosError.response?.status === 404) {
           return false;
         }
         // Don't retry on auth/authorization errors
-        if (axiosError.response?.status === 401 || axiosError.response?.status === 403) {
+        if (
+          axiosError.response?.status === 401 ||
+          axiosError.response?.status === 403
+        ) {
           return false;
         }
       }
@@ -69,13 +73,9 @@ export function useLogs(params?: LogQueryParams) {
 }
 
 // Hook to fetch logs by type
-export function useLogsByType(
-  type: LogUnion["type"],
-  organizationId?: string,
-) {
+export function useLogsByType(type: LogUnion["type"], organizationId?: string) {
   return useLogs({
     type,
     organizationId,
   });
 }
-

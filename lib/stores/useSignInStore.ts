@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import type { SignInData, SignInState } from "@/lib/interface/auth";
+import type { SignInData, SignInState } from "@/lib/interface";
 import { authCookieStorage } from "@/lib/utils/cookieStorage";
 
 const initialSignInData: Partial<SignInData> = {
@@ -95,6 +95,6 @@ export const useSignInStore = create<SignInState>()(
           }
         }
       },
-    },
-  ),
+    }
+  )
 );

@@ -1,18 +1,18 @@
 "use client";
 
-import {
-  FileText,
-  Package,
-  Laptop,
-} from "lucide-react";
-import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import PageHeader from "@/components/ui/PageHeader";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useOrganizations } from "@/lib/hooks/useOrganizations";
+import {
+  FileText,
+  Laptop,
+  Package,
+} from "lucide-react";
+import { useState } from "react";
 import LogsHeader from "./LogsHeader";
-import RequestedDevicesLogsView from "./RequestedDevicesLogsView";
 import RentalDevicesLogsView from "./RentalDevicesLogsView";
+import RequestedDevicesLogsView from "./RequestedDevicesLogsView";
 
 type MainNavType = "requested" | "rental";
 
@@ -33,7 +33,6 @@ export default function Logs() {
         <PageHeader
           title="Logs"
           description="View activity logs and audit trails across organizations"
-          icon={<FileText className="h-6 w-6 text-primary" />}
         />
 
         {/* Organization Selector */}
@@ -73,7 +72,6 @@ export default function Logs() {
       <PageHeader
         title="Logs"
         description="View activity logs and audit trails"
-        icon={<FileText className="h-6 w-6 text-primary" />}
       />
 
       {/* Organization Selector and Search */}

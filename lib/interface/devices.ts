@@ -18,7 +18,7 @@ export interface Device {
   sortOrder: number;
   recommended: boolean;
   hardwareType?: HardwareType | string | null;
-  status?: "rental" | "purchase" | "disabled" | "deleted";
+  status?: "rental" | "purchase" | "refurbished" | "disabled" | "deleted";
   price?: string;
   platform?: string;
   companyName?: string;

@@ -1,16 +1,8 @@
-import {
-  Building2,
-  Calendar,
-  CheckCircle,
-  Clock,
-  DollarSign,
-  Users,
-  XCircle,
-} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { DeviceRequest } from "@/lib/interface/device-requests";
 import type { Organization } from "@/lib/interface/organizations";
+import { Building2, Calendar, Users } from "lucide-react";
 
 interface OrganizationCardProps {
   organization: Organization;
@@ -41,8 +33,10 @@ export default function OrganizationCard({
   );
 
   // Calculate completion rate
-  const totalCompletedRequests = quotedRequests.length + completedRequests.length;
-  const totalProcessedRequests = totalCompletedRequests + rejectedRequests.length;
+  const totalCompletedRequests =
+    quotedRequests.length + completedRequests.length;
+  const totalProcessedRequests =
+    totalCompletedRequests + rejectedRequests.length;
   const completionRate =
     totalProcessedRequests > 0
       ? Math.round((totalCompletedRequests / totalProcessedRequests) * 100)
@@ -52,40 +46,24 @@ export default function OrganizationCard({
     {
       label: "Pending",
       count: pendingRequests.length,
-      icon: Clock,
-      color: "text-yellow-600",
-      bgColor: "bg-yellow-50",
-      borderColor: "border-yellow-200",
     },
     {
       label: "Quoted",
       count: quotedRequests.length,
-      icon: DollarSign,
-      color: "text-blue-600",
-      bgColor: "bg-blue-50",
-      borderColor: "border-blue-200",
     },
     {
       label: "Rejected",
       count: rejectedRequests.length,
-      icon: XCircle,
-      color: "text-red-600",
-      bgColor: "bg-red-50",
-      borderColor: "border-red-200",
     },
     {
       label: "Completed",
       count: completedRequests.length,
-      icon: CheckCircle,
-      color: "text-green-600",
-      bgColor: "bg-green-50",
-      borderColor: "border-green-200",
     },
   ];
 
   return (
     <Card
-      className={`h-full group border-0 shadow-lg bg-linear-to-br from-white to-gray-50/30 hover:shadow-xl transition-all duration-300 hover:scale-[1.02] backdrop-blur-sm ${onCardClick ? 'cursor-pointer' : ''}`}
+      className={`h-full group ${onCardClick ? "cursor-pointer" : ""}`}
       onClick={onCardClick}
     >
       <CardHeader className="pb-4">
@@ -123,21 +101,15 @@ export default function OrganizationCard({
         {/* Enhanced Statistics */}
         <div className="grid grid-cols-2 gap-3">
           {statusData.map((status) => {
-            const Icon = status.icon;
             return (
               <div
                 key={status.label}
-                className={`p-3 rounded-lg border ${status.bgColor} ${status.borderColor} transition-all duration-200 hover:scale-105`}
+                className="p-3 rounded-lg border bg-white text-primary-orange"
               >
                 <div className="flex items-center gap-2">
-                  <Icon className={`h-4 w-4 ${status.color}`} />
                   <div className="flex-1">
-                    <div className={`text-lg font-bold ${status.color}`}>
-                      {status.count}
-                    </div>
-                    <div className="text-xs text-muted-foreground">
-                      {status.label}
-                    </div>
+                    <div className="text-lg font-bold">{status.count}</div>
+                    <div className="text-xs">{status.label}</div>
                   </div>
                 </div>
               </div>
@@ -166,7 +138,6 @@ export default function OrganizationCard({
             </span>
           </div>
         </div>
-
       </CardContent>
     </Card>
   );

@@ -1,14 +1,14 @@
 "use client";
 
-import { Settings as SettingsIcon, Users, Shield, CheckCircle2, Wrench, XCircle } from "lucide-react";
-import { useMemo, useState } from "react";
-import { LuUsers, LuWarehouse } from "react-icons/lu";
 import PageHeader from "@/components/ui/PageHeader";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useUserManagement } from "@/lib/hooks/useUserManagement";
 import { useWarehouses } from "@/lib/hooks/useWarehouses";
-import UserManagement from "./UserManagement";
+import { CheckCircle2, Shield, Users, Wrench, XCircle } from "lucide-react";
+import { useMemo, useState } from "react";
+import { LuUsers, LuWarehouse } from "react-icons/lu";
 import Warehouses from "../Warehouses/Warehouses";
+import UserManagement from "./UserManagement";
 
 export default function Settings() {
   const [activeTab, setActiveTab] = useState("user-management");
@@ -65,7 +65,6 @@ export default function Settings() {
       <PageHeader
         title="Settings"
         description="Manage users and system settings"
-        icon={<SettingsIcon className="h-6 w-6 text-primary" />}
         stats={stats}
       />
 

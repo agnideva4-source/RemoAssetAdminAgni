@@ -1,10 +1,29 @@
+import { AssignmentTypeBadge } from "@/components/ui/AssignmentTypeBadge";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Image } from "@/components/ui/image";
+import { InfoCard } from "@/components/ui/InfoCard";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NotesSection } from "@/components/ui/NotesSection";
+import { SectionHeader } from "@/components/ui/SectionHeader";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { useCountries } from "@/lib/hooks/useCountries";
+import { useDevices } from "@/lib/hooks/useDevices";
+import type { DeviceRequestWithUser } from "@/lib/interface/device-requests";
 import {
   AlertCircle,
   Building2,
   Calendar,
   CheckCircle,
   DollarSign,
-  FileText,
   HardDrive,
   Loader2,
   Monitor,
@@ -13,14 +32,6 @@ import {
   User,
 } from "lucide-react";
 import { useRef, useState } from "react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Image } from "@/components/ui/image";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { useDevices } from "@/lib/hooks/useDevices";
-import type { DeviceRequestWithUser } from "@/lib/interface/device-requests";
 
 interface QuoteModalProps {
   request: DeviceRequestWithUser;
@@ -30,6 +41,7 @@ interface QuoteModalProps {
     quoteValidUntil?: string;
     quoteNotes?: string;
     vatPercentage?: number;
+    country?: string;
     request?: DeviceRequestWithUser;
   }) => void;
   onClose: () => void;
@@ -46,15 +58,20 @@ export default function QuoteModal({
   const [quoteValidUntil, setQuoteValidUntil] = useState("");
   const [quoteNotes, setQuoteNotes] = useState("");
   const [vatPercentage, setVatPercentage] = useState("0");
+  const [country, setCountry] = useState<string>(
+    request.country || request.employeeCountry || ""
+  );
   const [errors, setErrors] = useState<{
     price?: string;
     validUntil?: string;
     notes?: string;
     vat?: string;
+    country?: string;
   }>({});
   const dateInputRef = useRef<HTMLInputElement>(null);
 
   const { data: allDevices } = useDevices();
+  const { data: countries = [], isLoading: countriesLoading } = useCountries();
   const devicesById = new Map(
     allDevices?.map((device) => [device.id, device]) || []
   );
@@ -65,6 +82,7 @@ export default function QuoteModal({
       validUntil?: string;
       notes?: string;
       vat?: string;
+      country?: string;
     } = {};
 
     const price = parseFloat(quotedPrice);
@@ -100,6 +118,12 @@ export default function QuoteModal({
       }
     }
 
+    // Validate country if assignmentType is inventory
+    if (request.assignmentType === "inventory" && !country.trim()) {
+      newErrors.country =
+        "Country is required for Remoasset Inventory requests";
+    }
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -121,6 +145,10 @@ export default function QuoteModal({
         : undefined,
       quoteNotes: quoteNotes.trim() || undefined,
       vatPercentage: vat,
+      country:
+        request.assignmentType === "inventory"
+          ? country.trim() || undefined
+          : undefined,
       request: request, // Pass full request data for email
     });
 
@@ -196,16 +224,13 @@ export default function QuoteModal({
             {/* Enhanced Device Image */}
             <div className="relative">
               {deviceInfo.image ? (
-                <div className="relative">
-                  <Image
-                    src={deviceInfo.image}
-                    alt={deviceInfo.title}
-                    width={80}
-                    height={80}
-                    className="rounded-xl object-cover shadow-lg"
-                  />
-                  <div className="absolute -top-1 -right-1 w-5 h-5 bg-primary/20 rounded-full border-2 border-white"></div>
-                </div>
+                <Image
+                  src={deviceInfo.image}
+                  alt={deviceInfo.title}
+                  width={80}
+                  height={80}
+                  className="rounded-xl object-cover shadow-lg"
+                />
               ) : (
                 <div className="w-20 h-20 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
                   <Monitor className="h-10 w-10 text-primary" />
@@ -259,78 +284,75 @@ export default function QuoteModal({
 
         {/* Enhanced Request Information */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="p-4 bg-white border border-gray-200 rounded-lg hover:border-primary/30 transition-all duration-200">
-            <div className="flex items-center gap-2 mb-2">
-              <Building2 className="h-4 w-4 text-primary" />
-              <span className="text-xs font-medium text-muted-foreground">
-                Organization
-              </span>
-            </div>
-            <div className="font-semibold text-sm">
-              {request.organizationName}
-            </div>
-          </div>
+          <InfoCard
+            icon={Building2}
+            label="Organization"
+            value={request.organizationName || "N/A"}
+          />
 
           {request.requestedByName &&
             request.requestedByName !== "Employee Not Yet Assigned" && (
-              <div className="p-4 bg-white border border-gray-200 rounded-lg hover:border-primary/30 transition-all duration-200">
-                <div className="flex items-center gap-2 mb-2">
-                  <User className="h-4 w-4 text-primary" />
-                  <span className="text-xs font-medium text-muted-foreground">
-                    Requested By
-                  </span>
-                </div>
-                <div className="font-semibold text-sm">
-                  {request.requestedByName}
-                </div>
-              </div>
+              <InfoCard
+                icon={User}
+                label="Requested By"
+                value={request.requestedByName}
+              />
             )}
 
-          <div className="p-4 bg-white border border-gray-200 rounded-lg hover:border-primary/30 transition-all duration-200">
-            <div className="flex items-center gap-2 mb-2">
-              <Calendar className="h-4 w-4 text-primary" />
-              <span className="text-xs font-medium text-muted-foreground">
-                Delivery Date
-              </span>
-            </div>
-            <div className="font-semibold text-sm">
-              {new Date(request.deliveryDate || "").toLocaleDateString()}
-            </div>
-          </div>
+          {request.deliveryDate && (
+            <InfoCard
+              icon={Calendar}
+              label="Delivery Date"
+              value={new Date(request.deliveryDate).toLocaleDateString()}
+            />
+          )}
 
-          <div className="p-4 bg-white border border-gray-200 rounded-lg hover:border-primary/30 transition-all duration-200">
-            <div className="flex items-center gap-2 mb-2">
-              <Package className="h-4 w-4 text-primary" />
-              <span className="text-xs font-medium text-muted-foreground">
-                Devices
-              </span>
-            </div>
-            <div className="font-semibold text-sm">
-              {request.selectedDevices?.length || 1} device(s)
-            </div>
-          </div>
-          <div className="p-4 bg-white border border-gray-200 rounded-lg hover:border-primary/30 transition-all duration-200">
-            <div className="flex items-center gap-2 mb-2">
-              <Package className="h-4 w-4 text-primary" />
-              <span className="text-xs font-medium text-muted-foreground">
-                Country
-              </span>
-            </div>
-            <div className="font-semibold text-sm">
-              {request.employeeCountry || request.country || "Not specified"}
-            </div>
-          </div>
+          {request.selectedDevices && request.selectedDevices.length > 0 && (
+            <InfoCard
+              icon={Package}
+              label="Devices"
+              value={`${request.selectedDevices.length} device(s)`}
+            />
+          )}
+
+          {/* Assignment Type Display */}
+          {request.assignmentType && (
+            <InfoCard
+              icon={Package}
+              label="Assignment Type"
+              value={
+                <AssignmentTypeBadge assignmentType={request.assignmentType} />
+              }
+            />
+          )}
+
+          {/* Show employee country only if assignmentType is employee */}
+          {request.assignmentType === "employee" && request.employeeCountry && (
+            <InfoCard
+              icon={Package}
+              label="Employee Country"
+              value={request.employeeCountry}
+            />
+          )}
+
+          {/* Show office address only if assignmentType is office_location */}
+          {request.assignmentType === "office_location" &&
+            request.officeAddress && (
+              <InfoCard
+                icon={Building2}
+                label="Office Address"
+                value={request.officeAddress}
+              />
+            )}
         </div>
 
         {/* Enhanced Device Selection Details */}
         {request.selectedDevices && request.selectedDevices.length > 0 && (
           <div className="space-y-4">
-            <div className="flex items-center gap-2">
-              <Package className="h-5 w-5 text-primary" />
-              <span className="text-lg font-semibold text-gray-900">
-                Selected Devices ({request.selectedDevices.length})
-              </span>
-            </div>
+            <SectionHeader
+              icon={Package}
+              title={`Quoted Devices (${request.selectedDevices.length})`}
+            />
             <div className="grid gap-3 w-full">
               {request.selectedDevices.map((selectedDevice, index) => {
                 const device = devicesById.get(selectedDevice.deviceId);
@@ -389,12 +411,7 @@ export default function QuoteModal({
           request.specifications &&
           Object.keys(request.specifications).length > 0 && (
             <div className="space-y-4">
-              <div className="flex items-center gap-2">
-                <HardDrive className="h-5 w-5 text-primary" />
-                <span className="text-lg font-semibold text-gray-900">
-                  Custom Specifications
-                </span>
-              </div>
+              <SectionHeader icon={HardDrive} title="Custom Specifications" />
               <div className="grid gap-3">
                 {Object.entries(request.specifications).map(([key, value]) => (
                   <div
@@ -415,29 +432,17 @@ export default function QuoteModal({
 
         {/* Enhanced Additional Notes */}
         {request.additionalNotes && (
-          <div className="space-y-3">
-            <div className="flex items-center gap-2">
-              <FileText className="h-5 w-5 text-primary" />
-              <span className="text-lg font-semibold text-gray-900">
-                Additional Notes
-              </span>
-            </div>
-            <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-xl">
-              <p className="text-yellow-800">{request.additionalNotes}</p>
-            </div>
-          </div>
+          <NotesSection notes={request.additionalNotes} />
         )}
 
         {/* Enhanced Configuration Options */}
         {(request.extractWindowsHash ||
           request.enrollInAppleBusinessManager) && (
           <div className="space-y-3">
-            <div className="flex items-center gap-2">
-              <CheckCircle className="h-5 w-5 text-primary" />
-              <span className="text-lg font-semibold text-gray-900">
-                Configuration Requirements
-              </span>
-            </div>
+            <SectionHeader
+              icon={CheckCircle}
+              title="Configuration Requirements"
+            />
             <div className="flex flex-wrap gap-3">
               {request.extractWindowsHash && (
                 <Badge
@@ -462,124 +467,97 @@ export default function QuoteModal({
 
       {/* Enhanced Quote Form */}
       <div className="space-y-6">
-        <div className="flex items-center gap-2 pb-2 border-b">
-          <div className="p-2 rounded-lg bg-green-50 border border-green-200">
-            <DollarSign className="h-5 w-5 text-green-600" />
-          </div>
-          <span className="text-lg font-semibold text-gray-900">
-            Provide Quote
-          </span>
+        <div className="flex items-center gap-2 border-b pb-1">
+          <DollarSign className="size-5" />
+          <span className="text-lg font-semibold">Provide Quote</span>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Price Input */}
-          <div className="space-y-3">
-            <Label htmlFor="quotedPrice" className="text-base font-semibold">
-              Quoted Price (USD)
-            </Label>
-            <div className="relative">
-              <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
-              <Input
-                id="quotedPrice"
-                type="number"
-                step="0.01"
-                min="0"
-                value={quotedPrice}
-                onChange={(e) => {
-                  setQuotedPrice(e.target.value);
-                  if (errors.price) {
-                    setErrors({ ...errors, price: undefined });
-                  }
-                }}
-                placeholder="0.00"
-                className={`pl-11 h-12 text-lg font-medium ${
-                  errors.price ? "border-red-500 focus:border-red-500" : ""
-                }`}
-                required
-              />
-            </div>
-            {errors.price && (
-              <div className="flex items-center gap-2 text-sm text-red-600">
-                <AlertCircle className="h-4 w-4" />
-                {errors.price}
-              </div>
-            )}
-            <div className="text-xs text-muted-foreground">
-              Enter the total price for this device request
-            </div>
-          </div>
-
-          {/* VAT Percentage Input */}
-          <div className="space-y-3">
-            <Label htmlFor="vatPercentage" className="text-base font-semibold">
-              VAT Percentage (%) (Optional)
-            </Label>
-            <div className="relative">
-              <Percent className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
-              <Input
-                id="vatPercentage"
-                type="number"
-                step="0.01"
-                min="0"
-                max="100"
-                value={vatPercentage}
-                onChange={(e) => {
-                  setVatPercentage(e.target.value);
-                  if (errors.vat) {
-                    setErrors({ ...errors, vat: undefined });
-                  }
-                }}
-                placeholder="8"
-                className={`pl-11 h-12 text-lg font-medium ${
-                  errors.vat ? "border-red-500 focus:border-red-500" : ""
-                }`}
-              />
-            </div>
-            {errors.vat && (
-              <div className="flex items-center gap-2 text-sm text-red-600">
-                <AlertCircle className="h-4 w-4" />
-                {errors.vat}
-              </div>
-            )}
-            <div className="text-xs text-muted-foreground">
-              Enter the VAT percentage to apply (e.g., 8 for 8% VAT). Defaults
-              to 0% if not provided.
-            </div>
-          </div>
-
-          {/* Quote Valid Until Input */}
-          <div className="space-y-3">
-            <Label
-              htmlFor="quoteValidUntil"
-              className="text-base font-semibold"
-            >
-              Quote Valid Until *
-            </Label>
-            <button
-              type="button"
-              className="relative w-full cursor-pointer border-0 bg-transparent p-0 focus:outline-none"
-              onClick={() => {
-                // Try to open the date picker when clicking anywhere on the container
-                if (dateInputRef.current) {
-                  try {
-                    // Modern browsers support showPicker()
-                    if (typeof dateInputRef.current.showPicker === "function") {
-                      dateInputRef.current.showPicker();
-                    } else {
-                      // Fallback: focus and click the input
-                      dateInputRef.current.focus();
-                      dateInputRef.current.click();
+          <div className="grid grid-cols-2 gap-4">
+            {/* Price Input */}
+            <div className="space-y-3">
+              <Label htmlFor="quotedPrice" className="text-base font-semibold">
+                Quote Price (USD) <span className="text-red-500">*</span>
+              </Label>
+              <div className="relative">
+                <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                <Input
+                  id="quotedPrice"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  value={quotedPrice}
+                  onChange={(e) => {
+                    setQuotedPrice(e.target.value);
+                    if (errors.price) {
+                      setErrors({ ...errors, price: undefined });
                     }
-                  } catch (_error) {
-                    // Final fallback: just focus the input
-                    dateInputRef.current.focus();
-                  }
-                }
-              }}
-              onKeyDown={(e) => {
-                // Handle keyboard activation (Enter or Space)
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
+                  }}
+                  placeholder="0.00"
+                  className={`pl-11 h-12 text-lg font-medium ${
+                    errors.price ? "border-red-500 focus:border-red-500" : ""
+                  }`}
+                  required
+                />
+              </div>
+              {errors.price && (
+                <div className="flex items-center gap-2 text-sm text-red-600">
+                  <AlertCircle className="h-4 w-4" />
+                  {errors.price}
+                </div>
+              )}
+            </div>
+
+            {/* VAT Percentage Input */}
+            <div className="space-y-3">
+              <Label
+                htmlFor="vatPercentage"
+                className="text-base font-semibold"
+              >
+                VAT Percentage (%) (Optional)
+              </Label>
+              <div className="relative">
+                <Percent className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                <Input
+                  id="vatPercentage"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  max="100"
+                  value={vatPercentage}
+                  onChange={(e) => {
+                    setVatPercentage(e.target.value);
+                    if (errors.vat) {
+                      setErrors({ ...errors, vat: undefined });
+                    }
+                  }}
+                  placeholder="8"
+                  className={`pl-11 h-12 text-lg font-medium ${
+                    errors.vat ? "border-red-500 focus:border-red-500" : ""
+                  }`}
+                />
+              </div>
+              {errors.vat && (
+                <div className="flex items-center gap-2 text-sm text-red-600">
+                  <AlertCircle className="h-4 w-4" />
+                  {errors.vat}
+                </div>
+              )}
+            </div>
+
+            {/* Quote Valid Until Input */}
+            <div className="space-y-3">
+              <Label
+                htmlFor="quoteValidUntil"
+                className="text-base font-semibold"
+              >
+                Quote Valid Until <span className="text-red-500">*</span>
+              </Label>
+              <button
+                type="button"
+                className="relative w-full cursor-pointer border-0 bg-transparent p-0 focus:outline-none"
+                onClick={() => {
+                  // Try to open the date picker when clicking anywhere on the container
                   if (dateInputRef.current) {
                     try {
                       // Modern browsers support showPicker()
@@ -597,38 +575,104 @@ export default function QuoteModal({
                       dateInputRef.current.focus();
                     }
                   }
-                }
-              }}
-              aria-label="Open date picker for quote validity"
-            >
-              <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400 z-10" />
-              <Input
-                ref={dateInputRef}
-                id="quoteValidUntil"
-                type="date"
-                value={quoteValidUntil}
-                onChange={(e) => {
-                  setQuoteValidUntil(e.target.value);
-                  if (errors.validUntil) {
-                    setErrors({ ...errors, validUntil: undefined });
+                }}
+                onKeyDown={(e) => {
+                  // Handle keyboard activation (Enter or Space)
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    if (dateInputRef.current) {
+                      try {
+                        // Modern browsers support showPicker()
+                        if (
+                          typeof dateInputRef.current.showPicker === "function"
+                        ) {
+                          dateInputRef.current.showPicker();
+                        } else {
+                          // Fallback: focus and click the input
+                          dateInputRef.current.focus();
+                          dateInputRef.current.click();
+                        }
+                      } catch (_error) {
+                        // Final fallback: just focus the input
+                        dateInputRef.current.focus();
+                      }
+                    }
                   }
                 }}
-                className={`pl-11 h-12 ${
-                  errors.validUntil ? "border-red-500 focus:border-red-500" : ""
-                }`}
-                min={new Date().toISOString().split("T")[0]}
-                required
-              />
-            </button>
-            {errors.validUntil && (
-              <div className="flex items-center gap-2 text-sm text-red-600">
-                <AlertCircle className="h-4 w-4" />
-                {errors.validUntil}
+                aria-label="Open date picker for quote validity"
+              >
+                <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400 z-10" />
+                <Input
+                  ref={dateInputRef}
+                  id="quoteValidUntil"
+                  type="date"
+                  value={quoteValidUntil}
+                  onChange={(e) => {
+                    setQuoteValidUntil(e.target.value);
+                    if (errors.validUntil) {
+                      setErrors({ ...errors, validUntil: undefined });
+                    }
+                  }}
+                  className={`pl-11 h-12 ${
+                    errors.validUntil
+                      ? "border-red-500 focus:border-red-500"
+                      : ""
+                  }`}
+                  min={new Date().toISOString().split("T")[0]}
+                  required
+                />
+              </button>
+              {errors.validUntil && (
+                <div className="flex items-center gap-2 text-sm text-red-600">
+                  <AlertCircle className="h-4 w-4" />
+                  {errors.validUntil}
+                </div>
+              )}
+            </div>
+
+            {request.assignmentType === "inventory" && (
+              <div className="space-y-3">
+                <Label htmlFor="country" className="text-base font-semibold">
+                  Country *
+                </Label>
+                <Select
+                  value={country}
+                  onValueChange={(value) => {
+                    setCountry(value);
+                    if (errors.country) {
+                      setErrors({ ...errors, country: undefined });
+                    }
+                  }}
+                  disabled={countriesLoading}
+                >
+                  <SelectTrigger
+                    className={`h-12! w-full ${
+                      errors.country
+                        ? "border-red-500 focus:border-red-500"
+                        : ""
+                    }`}
+                  >
+                    <SelectValue placeholder="Select a country" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {countries.map((countryOption) => (
+                      <SelectItem
+                        key={countryOption.code}
+                        value={countryOption.code}
+                      >
+                        {countryOption.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {errors.country && (
+                  <div className="flex items-center gap-2 text-sm text-red-600">
+                    <AlertCircle className="h-4 w-4" />
+                    {errors.country}
+                  </div>
+                )}
               </div>
             )}
-            <div className="text-xs text-muted-foreground">
-              Set the expiration date for this quote
-            </div>
           </div>
 
           {/* Notes Input */}
@@ -661,7 +705,6 @@ export default function QuoteModal({
               {quoteNotes.length}/1000 characters
             </div>
           </div>
-
           {/* Form Actions */}
           <div className="flex gap-4 pt-6 border-t">
             <Button
@@ -676,7 +719,10 @@ export default function QuoteModal({
             <Button
               type="submit"
               disabled={
-                isLoading || !quotedPrice.trim() || !quoteValidUntil.trim()
+                isLoading ||
+                !quotedPrice.trim() ||
+                !quoteValidUntil.trim() ||
+                (request.assignmentType === "inventory" && !country.trim())
               }
               className="flex-1 h-12 bg-primary hover:bg-primary/90 transition-all duration-200 hover:shadow-lg"
             >

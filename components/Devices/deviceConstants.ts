@@ -26,17 +26,18 @@ export const PLATFORM_HARDWARE_TYPES: Record<
     { id: "5", name: "Monitor" },
     { id: "6", name: "Accessories" },
   ],
-  android: [
-    { id: "3", name: "Tablet" },
-    { id: "4", name: "Smartphone" },
-    { id: "6", name: "Accessories" },
-  ],
-  linux: [
-    { id: "1", name: "Laptop" },
-    { id: "2", name: "Desktop" },
-    { id: "5", name: "Monitor" },
-    { id: "6", name: "Accessories" },
-  ],
+  // Android and Linux commented out - may use later
+  // android: [
+  //   { id: "3", name: "Tablet" },
+  //   { id: "4", name: "Smartphone" },
+  //   { id: "6", name: "Accessories" },
+  // ],
+  // linux: [
+  //   { id: "1", name: "Laptop" },
+  //   { id: "2", name: "Desktop" },
+  //   { id: "5", name: "Monitor" },
+  //   { id: "6", name: "Accessories" },
+  // ],
   accessories: [
     { id: "6", name: "Keyboard" },
     { id: "7", name: "Mouse" },

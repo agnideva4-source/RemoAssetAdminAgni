@@ -26,18 +26,18 @@ type RequestWithNotes = DeviceRequest | LegacyDeviceRequest;
 
 // Helper function to safely extract additional notes from either format
 function getAdditionalNotes(request: RequestWithNotes): string {
-  if ('additionalNotes' in request && request.additionalNotes) {
+  if ("additionalNotes" in request && request.additionalNotes) {
     return request.additionalNotes;
   }
-  if ('additionalRequirements' in request && request.additionalRequirements) {
+  if ("additionalRequirements" in request && request.additionalRequirements) {
     return request.additionalRequirements;
   }
-  return '';
+  return "";
 }
 
 // Helper function to flatten grouped device requests
 function flattenDeviceRequests(
-  groups: DeviceRequestGroup[],
+  groups: DeviceRequestGroup[]
 ): DeviceRequestWithUser[] {
   return groups.flatMap((group) =>
     group.requests.map((request) => ({
@@ -48,7 +48,7 @@ function flattenDeviceRequests(
       requestedByName: group.requestedByName || "Employee Not Yet Assigned",
       // Map legacy field to current interface
       additionalNotes: getAdditionalNotes(request),
-    })),
+    }))
   );
 }
 
@@ -72,7 +72,7 @@ export function useDeviceRequests(params?: DeviceRequestQueryParams) {
         ? usersResponse.data
         : usersResponse.data?.data || [];
       const usersById = new Map(
-        users.map((user: User) => [user.cognitoUserId, user]),
+        users.map((user: User) => [user.cognitoUserId, user])
       );
 
       // Populate organization data in the groups
@@ -145,7 +145,7 @@ export function useUpdateDeviceRequestStatus() {
 
       const response = await apiClient.patch(
         `/devices/request/${requestId}/status`,
-        body,
+        body
       );
 
       return response.data;
@@ -181,8 +181,7 @@ export function useUpdateDeviceRequestStatus() {
                 return {
                   ...req,
                   status: status as typeof req.status,
-                  ...(status === "rejected" &&
-                    reviewNotes && { reviewNotes }),
+                  ...(status === "rejected" && reviewNotes && { reviewNotes }),
                   ...(status === "quoted" && {
                     quotedPrice,
                     quoteNotes,
@@ -195,7 +194,7 @@ export function useUpdateDeviceRequestStatus() {
                 };
               }
               return req;
-            }) || [],
+            }) || []
         );
       }
 
@@ -206,7 +205,7 @@ export function useUpdateDeviceRequestStatus() {
       if (context?.previousRequests) {
         queryClient.setQueryData(
           deviceRequestKeys.lists(),
-          context.previousRequests,
+          context.previousRequests
         );
       }
 
@@ -223,9 +222,9 @@ export function useUpdateDeviceRequestStatus() {
           variables.status === "rejected"
             ? "rejected"
             : variables.status === "quoted"
-              ? "quoted"
-              : "updated"
-        } successfully!`,
+            ? "quoted"
+            : "updated"
+        } successfully!`
       );
 
       // IMPORTANT: Email is sent by the backend when status is updated to "rejected" or "quoted"
@@ -255,12 +254,13 @@ export function useSendQuote() {
         quotedAt: quoteData.quotedAt || new Date().toISOString(),
         quotedBy: quoteData.quotedBy || "Admin", // TODO: Get from auth context
         vatPercentage: quoteData.vatPercentage ?? 0, // Default to 0% if not provided
+        country: quoteData.country, // Country for inventory assignment type
         status: "quoted",
       };
 
       const response = await apiClient.patch<QuoteResponse>(
         `/devices/request/${quoteData.requestId}/status`,
-        body,
+        body
       );
 
       return response.data;
@@ -293,7 +293,7 @@ export function useSendQuote() {
                     vatPercentage: quoteData.vatPercentage ?? 0, // Default to 0% if not provided
                   }
                 : req;
-            }) || [],
+            }) || []
         );
       }
 
@@ -304,7 +304,7 @@ export function useSendQuote() {
       if (context?.previousRequests) {
         queryClient.setQueryData(
           deviceRequestKeys.lists(),
-          context.previousRequests,
+          context.previousRequests
         );
       }
 
