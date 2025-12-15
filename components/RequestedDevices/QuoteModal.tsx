@@ -29,6 +29,7 @@ import {
   Monitor,
   Package,
   Percent,
+  Recycle,
   User,
 } from "lucide-react";
 import { useRef, useState } from "react";
@@ -325,6 +326,31 @@ export default function QuoteModal({
               }
             />
           )}
+
+          {/* Order Type Display (Factory New / Refurbished) */}
+          <InfoCard
+            icon={request.orderType === "refurbished" ? Recycle : Package}
+            label="Device Source"
+            value={
+              <Badge
+                variant="outline"
+                className={
+                  request.orderType === "refurbished"
+                    ? "bg-amber-50 text-amber-700 border-amber-200"
+                    : "bg-blue-50 text-blue-700 border-blue-200"
+                }
+              >
+                {request.orderType === "refurbished" ? (
+                  <span className="flex items-center gap-1">
+                    <Recycle className="h-3 w-3" />
+                    Refurbished
+                  </span>
+                ) : (
+                  "Factory New"
+                )}
+              </Badge>
+            }
+          />
 
           {/* Show employee country only if assignmentType is employee */}
           {request.assignmentType === "employee" && request.employeeCountry && (
