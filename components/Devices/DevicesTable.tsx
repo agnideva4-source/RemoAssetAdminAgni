@@ -121,32 +121,18 @@ function getCountryNames(
   return names;
 }
 
-// Component to display countries with wrapping (2 per line)
+// Component to display countries with truncation and hover tooltip
 function CountryDisplay({ countryNames }: { countryNames: string[] }) {
-  if (countryNames.length === 0) return <span>N/A</span>;
+  if (countryNames.length === 0) return <span className="text-gray-400">N/A</span>;
   
-  // Group countries into pairs for display
-  const pairs: Array<{ id: string; countries: string[] }> = [];
-  for (let i = 0; i < countryNames.length; i += 2) {
-    const pairCountries = countryNames.slice(i, i + 2);
-    pairs.push({
-      id: `pair-${pairCountries.join("-")}-${i}`,
-      countries: pairCountries,
-    });
-  }
+  const fullText = countryNames.join(", ");
   
   return (
-    <div className="flex flex-col gap-1">
-      {pairs.map((pair) => (
-        <div key={pair.id} className="flex gap-2 flex-wrap">
-          {pair.countries.map((country, idx) => (
-            <span key={`${pair.id}-${country}`} className="text-sm text-gray-700">
-              {country}
-              {idx < pair.countries.length - 1 && <span className="text-gray-400">,</span>}
-            </span>
-          ))}
-        </div>
-      ))}
+    <div 
+      className="text-sm text-gray-700 max-w-[140px] truncate cursor-default" 
+      title={fullText}
+    >
+      {fullText}
     </div>
   );
 }
@@ -389,6 +375,9 @@ export default function DevicesTable({
                     <TableHead className="p-4 text-sm text-center font-semibold text-gray-900 w-[100px]">
                       Status
                     </TableHead>
+                    <TableHead className="p-4 text-sm font-semibold text-gray-900 w-[120px]">
+                      Serial Number
+                    </TableHead>
                     <TableHead className="p-4 text-sm font-semibold text-gray-900 w-[100px]">
                       Price
                     </TableHead>
@@ -475,6 +464,11 @@ export default function DevicesTable({
                           >
                             {device.status}
                           </Badge>
+                        </div>
+                      </TableCell>
+                      <TableCell className="p-4 max-w-[120px]">
+                        <div className="text-sm text-gray-700 truncate" title={device.serialNumber?.trim() ? device.serialNumber : "Not Set"}>
+                          {device.serialNumber?.trim() ? device.serialNumber : <span className="text-gray-400 italic">Not Set</span>}
                         </div>
                       </TableCell>
                       <TableCell className="p-4 max-w-[100px]">

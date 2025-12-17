@@ -20,6 +20,7 @@ export interface Device {
   hardwareType?: HardwareType | string | null;
   status?: "rental" | "purchase" | "refurbished" | "disabled" | "deleted";
   price?: string;
+  serialNumber?: string; // Serial number for refurbished devices
   platform?: string;
   companyName?: string;
   devicesAvailableIn?: string[];

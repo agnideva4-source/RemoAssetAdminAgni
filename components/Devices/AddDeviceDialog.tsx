@@ -50,6 +50,7 @@ export interface AddDeviceFormData {
   companyName: string;
   price?: string;
   platform?: string;
+  serialNumber?: string; // Serial number for refurbished devices
   devicesAvailableIn?: string[];
   deliveryCountries?: Array<{
     country: string;
@@ -85,6 +86,7 @@ export default function AddDeviceDialog({
     companyName: "apple",
     price: "",
     platform: "apple",
+    serialNumber: "", // Serial number for refurbished devices
     devicesAvailableIn: [],
     deliveryCountries: [],
   });
@@ -292,6 +294,7 @@ export default function AddDeviceDialog({
         companyName: platform,
         price: editDevice.price || "",
         platform: platform,
+        serialNumber: editDevice.serialNumber || "", // Serial number for refurbished devices
         devicesAvailableIn: editDevice.devicesAvailableIn || [],
         deliveryCountries: editDevice.deliveryCountries || [],
       });
@@ -485,6 +488,11 @@ export default function AddDeviceDialog({
       }
     }
 
+    // Serial number is mandatory for all devices
+    if (!formData.serialNumber || !formData.serialNumber.trim()) {
+      newErrors.serialNumber = "Serial number is required";
+    }
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -537,6 +545,7 @@ export default function AddDeviceDialog({
           companyName: string;
           platform: string;
           price?: string;
+          serialNumber?: string;
           devicesAvailableIn?: string[];
           deliveryCountries?: Array<{ country: string; estimatedDays: string }>;
         } = {
@@ -563,6 +572,11 @@ export default function AddDeviceDialog({
           payload.price = formData.price;
         }
 
+        // Add serial number for all device types
+        if (formData.serialNumber) {
+          payload.serialNumber = formData.serialNumber;
+        }
+
         // Add delivery data for rental devices
         // Country flow - commented out for purchase devices, may use later
         if (
@@ -587,8 +601,29 @@ export default function AddDeviceDialog({
           await createDeviceMutation.mutateAsync(payload);
         }
         handleClose();
-      } catch (error) {
-        // Error is handled by the mutation hook's onError callback
+      } catch (error: unknown) {
+        // Extract error message from API response
+        let errorMessage = "Failed to save device. Please try again.";
+        
+        // Check if it's an axios error with response data
+        if (error && typeof error === "object" && "response" in error) {
+          const axiosError = error as { response?: { data?: { message?: string; error?: string } } };
+          if (axiosError.response?.data) {
+            errorMessage = axiosError.response.data.message || 
+                          axiosError.response.data.error || 
+                          errorMessage;
+          }
+        }
+        
+        // Check if error is related to serial number (duplicate)
+        if (errorMessage.toLowerCase().includes("serial number") || 
+            errorMessage.toLowerCase().includes("serialnumber")) {
+          setErrors((prev) => ({
+            ...prev,
+            serialNumber: errorMessage,
+          }));
+        }
+        
         console.error(
           `Failed to ${isEditMode ? "update" : "create"} device:`,
           error
@@ -611,6 +646,7 @@ export default function AddDeviceDialog({
       status: deviceType === "rental" ? "rental" : deviceType === "refurbished" ? "refurbished" : "purchase",
       companyName: "apple",
       platform: "apple",
+      serialNumber: "",
       devicesAvailableIn: [],
       deliveryCountries: [],
     });
@@ -775,6 +811,29 @@ export default function AddDeviceDialog({
                 onFieldChange={handleFieldChange}
               />
             )}
+          </div>
+
+          {/* Serial Number - Mandatory for All Device Types */}
+          <div className="space-y-2">
+            <Label htmlFor="serialNumber">
+              Serial Number <span className="text-red-500">*</span>
+            </Label>
+            <input
+              type="text"
+              id="serialNumber"
+              value={formData.serialNumber || ""}
+              onChange={(e) => handleFieldChange("serialNumber", e.target.value)}
+              placeholder="e.g., C02XK0ABCD1E"
+              className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+                errors.serialNumber ? "border-red-500" : "border-gray-300"
+              }`}
+            />
+            {errors.serialNumber && (
+              <p className="text-xs text-red-500">{errors.serialNumber}</p>
+            )}
+            <p className="text-xs text-gray-500">
+              Enter a unique serial number for this device
+            </p>
           </div>
 
           {formData.status === "rental" && (
