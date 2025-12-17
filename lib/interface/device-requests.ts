@@ -47,6 +47,8 @@ export interface DeviceRequest {
   specifications?: Record<string, unknown>;
   employeeCountry?: string;
   employeeId?: string;
+  // Order type: factory_new (purchase) or refurbished
+  orderType?: "factory_new" | "refurbished";
   // Assignment type fields
   assignmentType?: "inventory" | "employee" | "office_location" | "custom";
   country?: string;
@@ -79,6 +81,8 @@ export interface DeviceRequestWithUser extends DeviceRequest {
   vatPercentage?: number; // VAT percentage (0-100)
   employeeCountry?: string;
   country?: string;
+  // Order type: factory_new (purchase) or refurbished
+  orderType?: "factory_new" | "refurbished";
   // Assignment type fields
   assignmentType?: "inventory" | "employee" | "office_location" | "custom";
   selectedOfficeLocationId?: string;
