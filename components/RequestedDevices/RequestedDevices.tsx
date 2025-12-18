@@ -18,7 +18,6 @@ import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import {
   useDeviceRequests,
-  useSendQuote,
   useUpdateDeviceRequestStatus,
 } from "@/lib/hooks/useDeviceRequests";
 import { useDevices } from "@/lib/hooks/useDevices";
@@ -33,22 +32,21 @@ import {
   Users,
   XCircle,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import DeviceRequestCard from "./DeviceRequestCard";
 import OrganizationCard from "./OrganizationCard";
-import QuoteModal from "./QuoteModal";
 
 type ViewMode = "organizations" | "requests";
 type FilterStatus = "all" | "pending" | "quoted" | "rejected" | "completed";
 
 export default function RequestedDevices() {
+  const router = useRouter();
   const [viewMode, setViewMode] = useState<ViewMode>("organizations");
   const [filterStatus, setFilterStatus] = useState<FilterStatus>("all");
   const [searchTerm, setSearchTerm] = useState("");
   const [expandedOrg, setExpandedOrg] = useState<string | null>(null);
-  const [selectedRequest, setSelectedRequest] =
-    useState<DeviceRequestWithUser | null>(null);
   const [selectedRequestForReject, setSelectedRequestForReject] =
     useState<DeviceRequestWithUser | null>(null);
   const [rejectionReason, setRejectionReason] = useState("");
@@ -64,16 +62,8 @@ export default function RequestedDevices() {
   const { data: organizations, isLoading: orgsLoading } = useOrganizations();
   const { isLoading: devicesLoading } = useDevices();
   const updateStatus = useUpdateDeviceRequestStatus();
-  const sendQuote = useSendQuote();
 
   const isLoading = requestsLoading || orgsLoading || devicesLoading;
-
-  // Close quote dialog when quote is sent successfully
-  useEffect(() => {
-    if (sendQuote.isSuccess) {
-      setSelectedRequest(null);
-    }
-  }, [sendQuote.isSuccess]);
 
   // Filter to only regular (non-custom) device requests and sort by newest first
   const regularDeviceRequests = useMemo(() => {
@@ -165,31 +155,13 @@ export default function RequestedDevices() {
   }, [organizations, searchTerm, filterStatus, regularDeviceRequests]);
 
   const handleQuoteClick = (request: DeviceRequestWithUser) => {
-    setSelectedRequest(request);
+    // Navigate to the quote page instead of opening a dialog
+    router.push(`/requested-devices/${request.id}/quote`);
   };
 
-  const handleSendQuote = (quoteData: {
-    requestId: string;
-    quotedPrice: number;
-    quoteValidUntil?: string;
-    quoteNotes?: string;
-    vatPercentage?: number;
-    country?: string;
-    request?: DeviceRequestWithUser;
-  }) => {
-    // Find the request from selectedRequest or from deviceRequests
-    const requestToUse = quoteData.request || selectedRequest || undefined;
-
-    sendQuote.mutate({
-      requestId: quoteData.requestId,
-      quotedPrice: quoteData.quotedPrice,
-      quoteValidUntil: quoteData.quoteValidUntil,
-      quoteNotes: quoteData.quoteNotes,
-      vatPercentage: quoteData.vatPercentage ?? 0,
-      country: quoteData.country,
-      quotedBy: "Admin",
-      request: requestToUse, // Pass full request data for email
-    });
+  const handleViewDetails = (request: DeviceRequestWithUser) => {
+    // Navigate to the request details/status page
+    router.push(`/requested-devices/${request.id}`);
   };
 
   const handleRejectClick = (request: DeviceRequestWithUser) => {
@@ -279,7 +251,7 @@ export default function RequestedDevices() {
         </Card>
 
         {/* Content Skeleton */}
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid gap-6 grid-cols-3">
           {Array.from({ length: 8 }).map((_, i) => (
             <Card key={`request-card-${i + 1}`} className="h-64">
               <CardHeader>
@@ -396,7 +368,7 @@ export default function RequestedDevices() {
       >
         <TabsContent value="organizations" className="mt-0">
           {/* Enhanced Organizations Grid View */}
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid gap-6 grid-cols-3">
             {filteredOrganizations.map((org) => {
               const orgRequests =
                 regularDeviceRequests?.filter(
@@ -429,7 +401,7 @@ export default function RequestedDevices() {
 
         <TabsContent value="requests" className="mt-0">
           {/* Enhanced All Requests Grid View */}
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid gap-6 grid-cols-2">
             {filteredRequests.map((request) => (
               <div
                 key={request.id}
@@ -439,6 +411,7 @@ export default function RequestedDevices() {
                   request={request}
                   onQuote={handleQuoteClick}
                   onReject={handleRejectClick}
+                  onViewDetails={handleViewDetails}
                   showActions={true}
                 />
               </div>
@@ -454,7 +427,7 @@ export default function RequestedDevices() {
           data-expanded-requests
         >
           <CardContent className="p-0 px-0">
-            <div className="grid gap-4 md:grid-cols-3">
+            <div className="grid gap-4 grid-cols-2">
               {requestsByOrganization[expandedOrg]?.requests.map((request) => (
                 <div
                   key={request.id}
@@ -464,6 +437,7 @@ export default function RequestedDevices() {
                     request={request}
                     onQuote={handleQuoteClick}
                     onReject={handleRejectClick}
+                    onViewDetails={handleViewDetails}
                     showActions={true}
                   />
                 </div>
@@ -553,35 +527,12 @@ export default function RequestedDevices() {
         </>
       )}
 
-      {/* Quote Modal */}
-      <Dialog
-        open={!!selectedRequest}
-        onOpenChange={() => setSelectedRequest(null)}
-      >
-        <DialogContent className="max-w-240! max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="sr-only">Quote Request</DialogTitle>
-            <DialogDescription className="sr-only">
-              Provide a price quote for this device request
-            </DialogDescription>
-          </DialogHeader>
-          {selectedRequest && (
-            <QuoteModal
-              request={selectedRequest}
-              onSendQuote={handleSendQuote}
-              onClose={() => setSelectedRequest(null)}
-              isLoading={sendQuote.isPending}
-            />
-          )}
-        </DialogContent>
-      </Dialog>
-
       {/* Reject Dialog */}
       <Dialog
         open={!!selectedRequestForReject}
         onOpenChange={() => setSelectedRequestForReject(null)}
       >
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-md h-125">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <div className="p-2 rounded-lg bg-red-50 border border-red-200">
