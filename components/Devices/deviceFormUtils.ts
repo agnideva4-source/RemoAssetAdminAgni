@@ -1,0 +1,302 @@
+import type { Device } from "@/lib/interface/devices";
+import { HARDWARE_TYPES, PLATFORM_HARDWARE_TYPES } from "./deviceConstants";
+import type { AddDeviceFormData } from "./AddDeviceDialog";
+
+/**
+ * Detects the platform from device brand and hardware type
+ */
+export function detectPlatformFromDevice(editDevice: Device): string {
+  // Use platform from device if available, otherwise determine from brand/hardwareType
+  // Normalize platform to lowercase
+  let platform = (
+    editDevice.platform ||
+    editDevice.companyName ||
+    "apple"
+  ).toLowerCase();
+
+  // If no platform data, try to determine from brand
+  if (!editDevice.platform && !editDevice.companyName) {
+    const brand = editDevice.brand?.toLowerCase() || "";
+
+    // Get hardware type name (handle both string and object format)
+    let hardwareTypeName = "";
+    if (typeof editDevice.hardwareType === "string") {
+      hardwareTypeName = editDevice.hardwareType.toLowerCase();
+    } else if (editDevice.hardwareType?.name) {
+      hardwareTypeName = editDevice.hardwareType.name.toLowerCase();
+    }
+
+    if (brand.includes("apple")) {
+      platform = "apple";
+    } else if (
+      brand.includes("microsoft") ||
+      brand.includes("dell") ||
+      brand.includes("hp") ||
+      brand.includes("lenovo") ||
+      brand.includes("asus") ||
+      brand.includes("acer") ||
+      brand.includes("msi")
+    ) {
+      platform = "windows";
+    } else if (
+      hardwareTypeName.includes("accessory") ||
+      hardwareTypeName.includes("headphone") ||
+      hardwareTypeName.includes("mouse") ||
+      hardwareTypeName.includes("keyboard")
+    ) {
+      platform = "accessories";
+    } else {
+      // Default to windows for generic laptops
+      platform = "windows";
+    }
+  }
+
+  // Normalize platform to ensure it matches our keys
+  if (platform === "macos") platform = "apple";
+
+  return platform;
+}
+
+/**
+ * Gets hardware type ID from device (handles both string and object formats)
+ */
+export function getHardwareTypeIdFromDevice(
+  editDevice: Device,
+  platform: string
+): string {
+  let hardwareTypeId = "";
+
+  if (typeof editDevice.hardwareType === "string") {
+    // Backend returns string like "Laptop", need to find matching ID
+    const hardwareTypeName = editDevice.hardwareType;
+
+    // First try to find in platform-specific types
+    const platformTypes = PLATFORM_HARDWARE_TYPES[platform] || [];
+    let matchingType = platformTypes.find(
+      (ht) => ht.name.toLowerCase() === hardwareTypeName.toLowerCase()
+    );
+
+    // If not found in platform types, search all types
+    if (!matchingType) {
+      const allHardwareTypes = [
+        ...HARDWARE_TYPES,
+        ...Object.values(PLATFORM_HARDWARE_TYPES).flat(),
+      ];
+      matchingType = allHardwareTypes.find(
+        (ht) => ht.name.toLowerCase() === hardwareTypeName.toLowerCase()
+      );
+    }
+
+    hardwareTypeId = matchingType?.id || "";
+  } else if (editDevice.hardwareType?.id) {
+    // Frontend format with id
+    hardwareTypeId = editDevice.hardwareType.id;
+  }
+
+  return hardwareTypeId;
+}
+
+/**
+ * Determines form status from device status
+ */
+export function getFormStatusFromDevice(
+  editDevice: Device
+): "rental" | "purchase" | "refurbished" {
+  if (
+    editDevice.status === "rental" ||
+    editDevice.status === "purchase" ||
+    editDevice.status === "refurbished"
+  ) {
+    return editDevice.status;
+  }
+
+  if (editDevice.status === "disabled" || editDevice.status === "deleted") {
+    // Rental devices have price field, purchase/refurbished devices don't
+    return editDevice.price ? "rental" : "purchase";
+  }
+
+  return "rental";
+}
+
+/**
+ * Validates the device form data
+ */
+export function validateDeviceForm(
+  formData: AddDeviceFormData,
+  requiresTechnicalSpecs: boolean,
+  isUploadingImage: boolean
+): Record<string, string> {
+  const errors: Record<string, string> = {};
+
+  if (!formData.name.trim()) {
+    errors.name = "Device name is required";
+  }
+
+  if (!formData.brand.trim()) {
+    errors.brand = "Brand is required";
+  }
+
+  if (!formData.hardwareTypeId) {
+    errors.hardwareTypeId = "Hardware type is required";
+  }
+
+  // Only validate countries for rental devices
+  if (formData.status === "rental") {
+    if (
+      !formData.devicesAvailableIn ||
+      formData.devicesAvailableIn.length === 0
+    ) {
+      errors.devicesAvailableIn = "At least one country is required";
+    }
+  }
+
+  if (requiresTechnicalSpecs) {
+    if (!formData.displaySize.trim()) {
+      errors.displaySize = "Display size is required";
+    }
+
+    if (!formData.ram.trim()) {
+      errors.ram = "RAM is required";
+    }
+
+    if (!formData.diskSpace.trim()) {
+      errors.diskSpace = "Disk space is required";
+    }
+
+    if (!formData.processor.trim()) {
+      errors.processor = "Processor is required";
+    }
+  }
+
+  // Don't validate image if it's currently being uploaded
+  if (!isUploadingImage && (!formData.image || !formData.image.trim())) {
+    errors.image = "Device image is required";
+  }
+
+  // Validate price for rental devices
+  if (formData.status === "rental") {
+    if (!formData.price || !formData.price.trim()) {
+      errors.price = "Price is required for rental devices";
+    }
+    // Validate rental plans for rental devices
+    if (!formData.rentalPlans || formData.rentalPlans.length === 0) {
+      errors.rentalPlans = "At least one rental plan must be selected";
+    }
+  }
+
+  // Serial number is mandatory for all devices
+  if (!formData.serialNumber || !formData.serialNumber.trim()) {
+    errors.serialNumber = "Serial number is required";
+  }
+
+  return errors;
+}
+
+/**
+ * Builds the device payload from form data
+ */
+export function buildDevicePayload(
+  formData: AddDeviceFormData,
+  activeTab: string,
+  hardwareTypeName: string
+) {
+  const payload: {
+    name: string;
+    brand: string;
+    displaySize: string;
+    ram: string;
+    diskSpace: string;
+    processor: string;
+    image: string;
+    hardwareType: string;
+    status: "rental" | "purchase" | "refurbished";
+    companyName: string;
+    platform: string;
+    price?: string;
+    serialNumber?: string;
+    devicesAvailableIn?: string[];
+    deliveryCountries?: Array<{ country: string; estimatedDays: string }>;
+    rentalPlans?: ("3" | "6" | "12" | "24" | "32")[];
+  } = {
+    name: formData.name,
+    brand: formData.brand,
+    displaySize: formData.displaySize,
+    ram: formData.ram,
+    diskSpace: formData.diskSpace,
+    processor: formData.processor,
+    image: formData.image,
+    hardwareType: hardwareTypeName,
+    status: formData.status,
+    companyName: formData.companyName,
+    platform: activeTab,
+    devicesAvailableIn:
+      formData.status === "rental"
+        ? formData.devicesAvailableIn || []
+        : undefined,
+  };
+
+  // Add price for rental devices
+  if (formData.status === "rental" && formData.price) {
+    payload.price = formData.price;
+  }
+
+  // Add serial number for all device types
+  if (formData.serialNumber) {
+    payload.serialNumber = formData.serialNumber;
+  }
+
+  // Add rental plans for rental devices
+  if (
+    formData.status === "rental" &&
+    formData.rentalPlans &&
+    formData.rentalPlans.length > 0
+  ) {
+    payload.rentalPlans = formData.rentalPlans;
+  }
+
+  // Add delivery data for rental devices
+  if (
+    formData.status === "rental" &&
+    formData.deliveryCountries &&
+    formData.deliveryCountries.length > 0
+  ) {
+    payload.deliveryCountries = formData.deliveryCountries.map((entry) => ({
+      country: entry.country,
+      estimatedDays: entry.estimatedDays,
+    }));
+  }
+
+  return payload;
+}
+
+/**
+ * Extracts error message from API error response
+ */
+export function extractErrorMessage(error: unknown): string {
+  let errorMessage = "Failed to save device. Please try again.";
+
+  // Check if it's an axios error with response data
+  if (error && typeof error === "object" && "response" in error) {
+    const axiosError = error as {
+      response?: { data?: { message?: string; error?: string } };
+    };
+    if (axiosError.response?.data) {
+      errorMessage =
+        axiosError.response.data.message ||
+        axiosError.response.data.error ||
+        errorMessage;
+    }
+  }
+
+  return errorMessage;
+}
+
+/**
+ * Checks if error is related to serial number
+ */
+export function isSerialNumberError(errorMessage: string): boolean {
+  return (
+    errorMessage.toLowerCase().includes("serial number") ||
+    errorMessage.toLowerCase().includes("serialnumber")
+  );
+}
