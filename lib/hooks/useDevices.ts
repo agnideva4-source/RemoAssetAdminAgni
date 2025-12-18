@@ -246,3 +246,36 @@ export function useDeleteDevice() {
     },
   });
 }
+
+// Hook to toggle deposit requirement for rental devices
+export function useToggleDepositRequirement() {
+  const queryClient = useQueryClient();
+
+  return useMutation<
+    UpdateDeviceResponse,
+    AxiosError,
+    { id: string; requiresDeposit: boolean }
+  >({
+    mutationFn: async ({ id, requiresDeposit }) => {
+      const response = await apiClient.patch<UpdateDeviceResponse>(
+        `/devices/${id}`,
+        { requiresDeposit }
+      );
+      return response.data;
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: deviceKeys.lists() });
+      const deviceName = data?.data?.name || "Device";
+      const status = data?.data?.requiresDeposit ? "accepted" : "declined";
+      toast.success(`Deposit requirement ${status}`, {
+        description: `${deviceName} deposit requirement has been ${status}.`,
+      });
+    },
+    onError: (error) => {
+      const errorMessage = getApiErrorMessage(error, "Failed to update deposit requirement. Please try again.");
+      toast.error("Failed to update deposit requirement", {
+        description: errorMessage,
+      });
+    },
+  });
+}
