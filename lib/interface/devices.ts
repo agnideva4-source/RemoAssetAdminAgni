@@ -20,10 +20,12 @@ export interface Device {
   hardwareType?: HardwareType | string | null;
   status?: "rental" | "purchase" | "refurbished" | "disabled" | "deleted";
   price?: string;
+  serialNumber?: string; // Serial number for refurbished devices
   platform?: string;
   companyName?: string;
   devicesAvailableIn?: string[];
   deliveryCountries?: Array<{ country: string; estimatedDays: string }>;
+  rentalPlans?: ("3" | "6" | "12" | "24" | "32")[]; // Rental plan durations in months
   createdAt: string;
   updatedAt: string;
 }

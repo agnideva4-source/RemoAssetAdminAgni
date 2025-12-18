@@ -39,6 +39,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { FaLinkedin } from "react-icons/fa";
 import { toast } from "sonner";
+import OrganizationCounters from "./OrganizationCounters";
 
 interface OrganizationDetailProps {
   userId: string;
@@ -501,6 +502,9 @@ export default function OrganizationDetail({
           </CardContent>
         </Card>
       </div>
+
+      {/* Organization Counters - Employee & Device Stats */}
+      <OrganizationCounters userId={userId} />
 
       {/* Onboarding Details */}
       {user.onboardingData && (

@@ -84,6 +84,7 @@ function normalizeCountry(
 export interface CSVDeviceRow {
   name: string;
   brand: string;
+  serialNumber: string;
   displaySize: string;
   ram: string;
   diskSpace: string;
@@ -93,6 +94,7 @@ export interface CSVDeviceRow {
   country: string;
   devicesAvailableIn?: string[];
   deliveryCountries?: Array<{ country: string; estimatedDays: string }>;
+  rentalPlans?: ("3" | "6" | "12" | "24" | "32")[];
 }
 
 // Parse CSV handling quoted cells that may contain newlines
@@ -206,18 +208,21 @@ export function parseCSV(csvText: string, countries: Country[] = []): CSVDeviceR
   const brandIndex = headers.indexOf("brand");
   const nameIndex = headers.findIndex(h => h === "name" || h === "devicename");
   const hardwareTypeIndex = headers.findIndex(h => h === "hardwaretype" || h === "hardware");
+  const serialNumberIndex = headers.findIndex(h => h === "serialnumber" || h === "serial");
   const displaySizeIndex = headers.findIndex(h => h === "displaysize" || h === "displaysize");
   const ramIndex = headers.indexOf("ram");
   const diskSpaceIndex = headers.findIndex(h => h === "diskspace" || h === "disk" || h === "storage");
   const processorIndex = headers.indexOf("processor");
   const priceIndex = headers.findIndex(h => h === "price" || h === "monthlyprice" || h === "monthly");
   const countryIndex = headers.indexOf("country");
+  const rentalPlansIndex = headers.findIndex(h => h === "rentalplans" || h === "plans" || h === "plan");
 
   // Validate all required columns are present
   if (
     nameIndex === -1 ||
     brandIndex === -1 ||
     hardwareTypeIndex === -1 ||
+    serialNumberIndex === -1 ||
     displaySizeIndex === -1 ||
     ramIndex === -1 ||
     diskSpaceIndex === -1 ||
@@ -226,7 +231,7 @@ export function parseCSV(csvText: string, countries: Country[] = []): CSVDeviceR
     countryIndex === -1
   ) {
     throw new Error(
-      "CSV is missing required columns. Required: Brand*, Device Name*, Hardware Type*, Display Size*, Ram*, Disk Space*, Processor*, Monthly Price*, Country*"
+      "CSV is missing required columns. Required: Brand*, Device Name*, Hardware Type*, Serial Number*, Display Size*, Ram*, Disk Space*, Processor*, Monthly Price*, Country*"
     );
   }
 
@@ -261,6 +266,10 @@ export function parseCSV(csvText: string, countries: Country[] = []): CSVDeviceR
       hardwareTypeIndex >= 0 && hardwareTypeIndex < trimmedValues.length
         ? trimmedValues[hardwareTypeIndex]
         : "";
+    const serialNumber =
+      serialNumberIndex >= 0 && serialNumberIndex < trimmedValues.length
+        ? trimmedValues[serialNumberIndex]
+        : "";
     const displaySize =
       displaySizeIndex >= 0 && displaySizeIndex < trimmedValues.length
         ? trimmedValues[displaySizeIndex]
@@ -285,13 +294,18 @@ export function parseCSV(csvText: string, countries: Country[] = []): CSVDeviceR
       countryIndex >= 0 && countryIndex < trimmedValues.length
         ? trimmedValues[countryIndex]
         : "";
+    const rentalPlansInput =
+      rentalPlansIndex >= 0 && rentalPlansIndex < trimmedValues.length
+        ? trimmedValues[rentalPlansIndex]
+        : "";
 
     // Validate all required fields are present
-    if (!name || !brand || !hardwareType || !displaySize || !ram || !diskSpace || !processor || !price || !countryInput) {
+    if (!name || !brand || !hardwareType || !serialNumber || !displaySize || !ram || !diskSpace || !processor || !price || !countryInput) {
       const missingFields = [];
       if (!name) missingFields.push("name");
       if (!brand) missingFields.push("brand");
       if (!hardwareType) missingFields.push("hardwareType");
+      if (!serialNumber) missingFields.push("serialNumber");
       if (!displaySize) missingFields.push("displaySize");
       if (!ram) missingFields.push("ram");
       if (!diskSpace) missingFields.push("diskSpace");
@@ -366,10 +380,26 @@ export function parseCSV(csvText: string, countries: Country[] = []): CSVDeviceR
     // Use first country as primary country for backward compatibility
     const primaryCountry = normalizedCountries[0];
 
+    // Parse rental plans (comma-separated values: 6,12,24,32)
+    let rentalPlans: ("3" | "6" | "12" | "24" | "32")[] | undefined;
+    if (rentalPlansInput?.trim()) {
+      const planValues = rentalPlansInput
+        .split(",")
+        .map((p) => p.trim())
+        .filter((p) => p.length > 0);
+      const validPlans = planValues.filter((p) =>
+        ["3", "6", "12", "24", "32"].includes(p)
+      ) as ("3" | "6" | "12" | "24" | "32")[];
+      if (validPlans.length > 0) {
+        rentalPlans = validPlans;
+      }
+    }
+
     const device: CSVDeviceRow = {
       name,
       brand,
       hardwareType,
+      serialNumber,
       displaySize,
       ram,
       diskSpace,
@@ -378,6 +408,7 @@ export function parseCSV(csvText: string, countries: Country[] = []): CSVDeviceR
       country: primaryCountry,
       devicesAvailableIn,
       deliveryCountries,
+      rentalPlans,
     };
 
     devices.push(device);
