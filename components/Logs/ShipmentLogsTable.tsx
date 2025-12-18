@@ -14,7 +14,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { FileText, Copy, CheckCircle2 } from "lucide-react";
 import type { ShipmentLog } from "@/lib/interface/logs";
 import { useState } from "react";
+import type React from "react";
 import { toast } from "sonner";
+import ShipmentLogPreviewModal from "./ShipmentLogPreviewModal";
 
 // Format date and time in exact format: YYYY-MM-DD HH:mm:ss
 const formatExactDateTime = (dateString: string): string => {
@@ -63,8 +65,11 @@ export default function ShipmentLogsTable({
   searchTerm,
 }: ShipmentLogsTableProps) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [selectedLog, setSelectedLog] = useState<ShipmentLog | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const copyToClipboard = async (text: string, label: string, logId: string) => {
+  const copyToClipboard = async (text: string, label: string, logId: string, e?: React.MouseEvent) => {
+    e?.stopPropagation(); // Prevent row click when copying
     try {
       await navigator.clipboard.writeText(text);
       setCopiedId(`${logId}-${label}`);
@@ -73,6 +78,11 @@ export default function ShipmentLogsTable({
     } catch (_err) {
       toast.error("Failed to copy to clipboard");
     }
+  };
+
+  const handleRowClick = (log: ShipmentLog) => {
+    setSelectedLog(log);
+    setIsModalOpen(true);
   };
 
   if (isLoading) {
@@ -109,103 +119,114 @@ export default function ShipmentLogsTable({
   }
 
   return (
-    <div className="rounded-md border">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Action</TableHead>
-            <TableHead>Description</TableHead>
-            <TableHead>Tracking Number</TableHead>
-            <TableHead>From Address</TableHead>
-            <TableHead>To Address</TableHead>
-            <TableHead>Organization</TableHead>
-            <TableHead>Time</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {logs.map((log) => {
-            const statusBadge = getStatusBadge(log.action);
-            const formattedDate = formatExactDateTime(log.createdAt);
-            const fromAddress = log.metadata?.fromAddress || "N/A";
-            const toAddress = log.metadata?.toAddress || "N/A";
-            const trackingNumber = log.metadata?.trackingNumber || "N/A";
+    <>
+      <div className="rounded-md border">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Action</TableHead>
+              <TableHead>Description</TableHead>
+              <TableHead>Tracking Number</TableHead>
+              <TableHead>From Address</TableHead>
+              <TableHead>To Address</TableHead>
+              <TableHead>Organization</TableHead>
+              <TableHead>Time</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {logs.map((log) => {
+              const statusBadge = getStatusBadge(log.action);
+              const formattedDate = formatExactDateTime(log.createdAt);
+              const fromAddress = log.metadata?.fromAddress || "N/A";
+              const toAddress = log.metadata?.toAddress || "N/A";
+              const trackingNumber = log.metadata?.trackingNumber || "N/A";
 
-            return (
-              <TableRow key={log.id} className="hover:bg-muted/50">
-                <TableCell className="font-medium">
-                  <Badge
-                    variant="default"
-                    className={statusBadge.className}
-                  >
-                    {formatAction(log.action)}
-                  </Badge>
-                </TableCell>
-                <TableCell>
-                  <div className="text-sm max-w-xs">
-                    {log.description}
-                  </div>
-                </TableCell>
-                <TableCell>
-                  <div className="text-sm font-mono">
-                    {trackingNumber}
-                  </div>
-                </TableCell>
-                <TableCell>
-                  <div className="flex items-center gap-2">
-                    <div className="text-sm max-w-[200px] truncate" title={fromAddress}>
-                      {fromAddress}
+              return (
+                <TableRow 
+                  key={log.id} 
+                  className="hover:bg-muted/50 cursor-pointer"
+                  onClick={() => handleRowClick(log)}
+                >
+                  <TableCell className="font-medium">
+                    <Badge
+                      variant="default"
+                      className={statusBadge.className}
+                    >
+                      {formatAction(log.action)}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <div className="text-sm max-w-xs">
+                      {log.description}
                     </div>
-                    {fromAddress !== "N/A" && (
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-6 w-6 shrink-0"
-                        onClick={() => copyToClipboard(fromAddress, "From Address", log.id)}
-                      >
-                        {copiedId === `${log.id}-From Address` ? (
-                          <CheckCircle2 className="h-3.5 w-3.5 text-green-600" />
-                        ) : (
-                          <Copy className="h-3.5 w-3.5" />
-                        )}
-                      </Button>
-                    )}
-                  </div>
-                </TableCell>
-                <TableCell>
-                  <div className="flex items-center gap-2">
-                    <div className="text-sm max-w-[200px] truncate" title={toAddress}>
-                      {toAddress}
+                  </TableCell>
+                  <TableCell>
+                    <div className="text-sm font-mono">
+                      {trackingNumber}
                     </div>
-                    {toAddress !== "N/A" && (
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-6 w-6 shrink-0"
-                        onClick={() => copyToClipboard(toAddress, "To Address", log.id)}
-                      >
-                        {copiedId === `${log.id}-To Address` ? (
-                          <CheckCircle2 className="h-3.5 w-3.5 text-green-600" />
-                        ) : (
-                          <Copy className="h-3.5 w-3.5" />
-                        )}
-                      </Button>
-                    )}
-                  </div>
-                </TableCell>
-                <TableCell>
-                  <div className="text-sm font-medium">{log.organizationName}</div>
-                </TableCell>
-                <TableCell>
-                  <div className="text-sm text-muted-foreground">
-                    {formattedDate}
-                  </div>
-                </TableCell>
-              </TableRow>
-            );
-          })}
-        </TableBody>
-      </Table>
-    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-2">
+                      <div className="text-sm max-w-[200px] truncate" title={fromAddress}>
+                        {fromAddress}
+                      </div>
+                      {fromAddress !== "N/A" && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-6 w-6 shrink-0"
+                          onClick={(e) => copyToClipboard(fromAddress, "From Address", log.id, e)}
+                        >
+                          {copiedId === `${log.id}-From Address` ? (
+                            <CheckCircle2 className="h-3.5 w-3.5 text-green-600" />
+                          ) : (
+                            <Copy className="h-3.5 w-3.5" />
+                          )}
+                        </Button>
+                      )}
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-2">
+                      <div className="text-sm max-w-[200px] truncate" title={toAddress}>
+                        {toAddress}
+                      </div>
+                      {toAddress !== "N/A" && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-6 w-6 shrink-0"
+                          onClick={(e) => copyToClipboard(toAddress, "To Address", log.id, e)}
+                        >
+                          {copiedId === `${log.id}-To Address` ? (
+                            <CheckCircle2 className="h-3.5 w-3.5 text-green-600" />
+                          ) : (
+                            <Copy className="h-3.5 w-3.5" />
+                          )}
+                        </Button>
+                      )}
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div className="text-sm font-medium">{log.organizationName}</div>
+                  </TableCell>
+                  <TableCell>
+                    <div className="text-sm text-muted-foreground">
+                      {formattedDate}
+                    </div>
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      </div>
+      <ShipmentLogPreviewModal
+        log={selectedLog}
+        open={isModalOpen}
+        onOpenChange={setIsModalOpen}
+      />
+    </>
   );
 }
 
