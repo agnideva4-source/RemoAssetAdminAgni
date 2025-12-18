@@ -94,6 +94,7 @@ export interface CSVDeviceRow {
   country: string;
   devicesAvailableIn?: string[];
   deliveryCountries?: Array<{ country: string; estimatedDays: string }>;
+  rentalPlans?: ("3" | "6" | "12" | "24" | "32")[];
 }
 
 // Parse CSV handling quoted cells that may contain newlines
@@ -214,6 +215,7 @@ export function parseCSV(csvText: string, countries: Country[] = []): CSVDeviceR
   const processorIndex = headers.indexOf("processor");
   const priceIndex = headers.findIndex(h => h === "price" || h === "monthlyprice" || h === "monthly");
   const countryIndex = headers.indexOf("country");
+  const rentalPlansIndex = headers.findIndex(h => h === "rentalplans" || h === "plans" || h === "plan");
 
   // Validate all required columns are present
   if (
@@ -291,6 +293,10 @@ export function parseCSV(csvText: string, countries: Country[] = []): CSVDeviceR
     const countryInput =
       countryIndex >= 0 && countryIndex < trimmedValues.length
         ? trimmedValues[countryIndex]
+        : "";
+    const rentalPlansInput =
+      rentalPlansIndex >= 0 && rentalPlansIndex < trimmedValues.length
+        ? trimmedValues[rentalPlansIndex]
         : "";
 
     // Validate all required fields are present
@@ -374,6 +380,21 @@ export function parseCSV(csvText: string, countries: Country[] = []): CSVDeviceR
     // Use first country as primary country for backward compatibility
     const primaryCountry = normalizedCountries[0];
 
+    // Parse rental plans (comma-separated values: 6,12,24,32)
+    let rentalPlans: ("3" | "6" | "12" | "24" | "32")[] | undefined;
+    if (rentalPlansInput?.trim()) {
+      const planValues = rentalPlansInput
+        .split(",")
+        .map((p) => p.trim())
+        .filter((p) => p.length > 0);
+      const validPlans = planValues.filter((p) =>
+        ["3", "6", "12", "24", "32"].includes(p)
+      ) as ("3" | "6" | "12" | "24" | "32")[];
+      if (validPlans.length > 0) {
+        rentalPlans = validPlans;
+      }
+    }
+
     const device: CSVDeviceRow = {
       name,
       brand,
@@ -387,6 +408,7 @@ export function parseCSV(csvText: string, countries: Country[] = []): CSVDeviceR
       country: primaryCountry,
       devicesAvailableIn,
       deliveryCountries,
+      rentalPlans,
     };
 
     devices.push(device);
