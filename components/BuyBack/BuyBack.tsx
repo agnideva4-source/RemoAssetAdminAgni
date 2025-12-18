@@ -263,7 +263,7 @@ export default function BuyBack() {
         </Card>
 
         {/* Content Skeleton */}
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid gap-6 grid-cols-3">
           {Array.from({ length: 8 }).map((_, i) => (
             <Card key={`request-card-${i + 1}`} className="h-64">
               <CardHeader>
@@ -395,11 +395,11 @@ export default function BuyBack() {
       >
         <TabsContent value="organizations" className="mt-0">
           {/* Enhanced Organizations Grid View */}
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid gap-6 grid-cols-3">
             {filteredOrganizations.map((org) => {
               const orgRequests =
                 buybackRequests?.filter(
-                  (request) => request.organizationName === org.name,
+                  (request) => request.organizationName === org.name
                 ) || [];
 
               return (
@@ -423,7 +423,7 @@ export default function BuyBack() {
 
         <TabsContent value="requests" className="mt-0">
           {/* Enhanced All Requests Grid View */}
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid gap-6 grid-cols-3">
             {filteredRequests.map((request) => (
               <div
                 key={request.id}
