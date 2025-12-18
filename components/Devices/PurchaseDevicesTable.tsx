@@ -268,6 +268,9 @@ export default function PurchaseDevicesTable({
                     <TableHead className="p-4 text-sm text-center font-semibold text-gray-900 w-[100px]">
                       Status
                     </TableHead>
+                    <TableHead className="p-4 text-sm font-semibold text-gray-900 w-[120px]">
+                      Serial Number
+                    </TableHead>
                     <TableHead className="p-4 text-sm font-semibold text-gray-900 w-[100px]">
                       Created
                     </TableHead>
@@ -340,6 +343,11 @@ export default function PurchaseDevicesTable({
                           >
                             {device.status}
                           </Badge>
+                        </div>
+                      </TableCell>
+                      <TableCell className="p-4 max-w-[120px]">
+                        <div className="text-sm text-gray-700 truncate" title={device.serialNumber?.trim() ? device.serialNumber : "Not Set"}>
+                          {device.serialNumber?.trim() ? device.serialNumber : <span className="text-gray-400 italic">Not Set</span>}
                         </div>
                       </TableCell>
                       <TableCell className="p-4 max-w-[100px]">

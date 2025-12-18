@@ -16,6 +16,7 @@ import {
   HardDrive,
   Monitor,
   Package,
+  Recycle,
   User,
   XCircle
 } from "lucide-react";
@@ -157,7 +158,22 @@ export default function DeviceRequestCard({
           </div>
         </div>
 
-        <div className="absolute top-0 right-6">
+        <div className="absolute top-0 right-6 flex items-center gap-2">
+          {/* Order Type Badge */}
+          <Badge
+            variant="outline"
+            className={`text-xs font-medium ${
+              request.orderType === "refurbished"
+                ? "bg-amber-50 text-amber-700 border-amber-300"
+                : "bg-blue-50 text-blue-700 border-blue-300"
+            }`}
+          >
+            {request.orderType === "refurbished" ? (
+              <><Recycle className="h-3 w-3 mr-1" />Refurbished</>
+            ) : (
+              "Factory New"
+            )}
+          </Badge>
           <Badge className="text-white">{request.status}</Badge>
         </div>
       </CardHeader>

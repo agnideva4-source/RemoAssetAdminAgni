@@ -50,11 +50,13 @@ export interface AddDeviceFormData {
   companyName: string;
   price?: string;
   platform?: string;
+  serialNumber?: string; // Serial number for refurbished devices
   devicesAvailableIn?: string[];
   deliveryCountries?: Array<{
     country: string;
     estimatedDays: string;
   }>;
+  rentalPlans?: ("3" | "6" | "12" | "24" | "32")[]; // Rental plan durations in months
 }
 
 interface AddDeviceDialogProps {
@@ -85,8 +87,10 @@ export default function AddDeviceDialog({
     companyName: "apple",
     price: "",
     platform: "apple",
+    serialNumber: "", // Serial number for refurbished devices
     devicesAvailableIn: [],
     deliveryCountries: [],
+    rentalPlans: [], // Rental plans for rental devices
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -292,8 +296,10 @@ export default function AddDeviceDialog({
         companyName: platform,
         price: editDevice.price || "",
         platform: platform,
+        serialNumber: editDevice.serialNumber || "", // Serial number for refurbished devices
         devicesAvailableIn: editDevice.devicesAvailableIn || [],
         deliveryCountries: editDevice.deliveryCountries || [],
+        rentalPlans: editDevice.rentalPlans || [], // Rental plans
       });
       setImagePreview(editDevice.image || "");
     }
@@ -483,6 +489,15 @@ export default function AddDeviceDialog({
       if (!formData.price || !formData.price.trim()) {
         newErrors.price = "Price is required for rental devices";
       }
+      // Validate rental plans for rental devices
+      if (!formData.rentalPlans || formData.rentalPlans.length === 0) {
+        newErrors.rentalPlans = "At least one rental plan must be selected";
+      }
+    }
+
+    // Serial number is mandatory for all devices
+    if (!formData.serialNumber || !formData.serialNumber.trim()) {
+      newErrors.serialNumber = "Serial number is required";
     }
 
     setErrors(newErrors);
@@ -537,8 +552,10 @@ export default function AddDeviceDialog({
           companyName: string;
           platform: string;
           price?: string;
+          serialNumber?: string;
           devicesAvailableIn?: string[];
           deliveryCountries?: Array<{ country: string; estimatedDays: string }>;
+          rentalPlans?: ("3" | "6" | "12" | "24" | "32")[];
         } = {
           name: formData.name,
           brand: formData.brand,
@@ -561,6 +578,16 @@ export default function AddDeviceDialog({
         // Add price for rental devices
         if (formData.status === "rental" && formData.price) {
           payload.price = formData.price;
+        }
+
+        // Add serial number for all device types
+        if (formData.serialNumber) {
+          payload.serialNumber = formData.serialNumber;
+        }
+
+        // Add rental plans for rental devices
+        if (formData.status === "rental" && formData.rentalPlans && formData.rentalPlans.length > 0) {
+          payload.rentalPlans = formData.rentalPlans;
         }
 
         // Add delivery data for rental devices
@@ -587,8 +614,29 @@ export default function AddDeviceDialog({
           await createDeviceMutation.mutateAsync(payload);
         }
         handleClose();
-      } catch (error) {
-        // Error is handled by the mutation hook's onError callback
+      } catch (error: unknown) {
+        // Extract error message from API response
+        let errorMessage = "Failed to save device. Please try again.";
+        
+        // Check if it's an axios error with response data
+        if (error && typeof error === "object" && "response" in error) {
+          const axiosError = error as { response?: { data?: { message?: string; error?: string } } };
+          if (axiosError.response?.data) {
+            errorMessage = axiosError.response.data.message || 
+                          axiosError.response.data.error || 
+                          errorMessage;
+          }
+        }
+        
+        // Check if error is related to serial number (duplicate)
+        if (errorMessage.toLowerCase().includes("serial number") || 
+            errorMessage.toLowerCase().includes("serialnumber")) {
+          setErrors((prev) => ({
+            ...prev,
+            serialNumber: errorMessage,
+          }));
+        }
+        
         console.error(
           `Failed to ${isEditMode ? "update" : "create"} device:`,
           error
@@ -611,8 +659,10 @@ export default function AddDeviceDialog({
       status: deviceType === "rental" ? "rental" : deviceType === "refurbished" ? "refurbished" : "purchase",
       companyName: "apple",
       platform: "apple",
+      serialNumber: "",
       devicesAvailableIn: [],
       deliveryCountries: [],
+      rentalPlans: [],
     });
     setImagePreview("");
     setImageFile(null);
@@ -777,12 +827,80 @@ export default function AddDeviceDialog({
             )}
           </div>
 
+          {/* Serial Number - Mandatory for All Device Types */}
+          <div className="space-y-2">
+            <Label htmlFor="serialNumber">
+              Serial Number <span className="text-red-500">*</span>
+            </Label>
+            <input
+              type="text"
+              id="serialNumber"
+              value={formData.serialNumber || ""}
+              onChange={(e) => handleFieldChange("serialNumber", e.target.value)}
+              placeholder="e.g., C02XK0ABCD1E"
+              className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
+                errors.serialNumber ? "border-red-500" : "border-gray-300"
+              }`}
+            />
+            {errors.serialNumber && (
+              <p className="text-xs text-red-500">{errors.serialNumber}</p>
+            )}
+            <p className="text-xs text-gray-500">
+              Enter a unique serial number for this device
+            </p>
+          </div>
+
           {formData.status === "rental" && (
             <DeliveryDateFields
               formData={formData}
               errors={errors}
               onFieldChange={handleFieldChange}
             />
+          )}
+
+          {/* Rental Plans Selection - Only for rental devices */}
+          {formData.status === "rental" && (
+            <div className="space-y-2">
+              <Label>
+                Rental Plans <span className="text-red-500">*</span>
+              </Label>
+              <p className="text-xs text-gray-500 mb-2">
+                Select one or more rental plan durations (in months)
+              </p>
+              <div className="grid grid-cols-5 gap-3">
+                {(["3", "6", "12", "24", "32"] as const).map((plan) => (
+                  <label
+                    key={plan}
+                    className={`flex items-center justify-center p-3 border-2 rounded-lg cursor-pointer transition-colors ${
+                      formData.rentalPlans?.includes(plan)
+                        ? "border-primary-orange bg-primary-orange/10 text-primary-orange"
+                        : "border-gray-300 hover:border-gray-400"
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={formData.rentalPlans?.includes(plan) || false}
+                      onChange={(e) => {
+                        const currentPlans = formData.rentalPlans || [];
+                        if (e.target.checked) {
+                          handleFieldChange("rentalPlans", [...currentPlans, plan]);
+                        } else {
+                          handleFieldChange(
+                            "rentalPlans",
+                            currentPlans.filter((p) => p !== plan)
+                          );
+                        }
+                      }}
+                      className="sr-only"
+                    />
+                    <span className="font-medium">{plan} Months</span>
+                  </label>
+                ))}
+              </div>
+              {errors.rentalPlans && (
+                <p className="text-sm text-red-500">{errors.rentalPlans}</p>
+              )}
+            </div>
           )}
 
           {/* Image Upload */}
