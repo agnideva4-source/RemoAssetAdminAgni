@@ -84,6 +84,7 @@ function normalizeCountry(
 export interface CSVDeviceRow {
   name: string;
   brand: string;
+  serialNumber: string;
   displaySize: string;
   ram: string;
   diskSpace: string;
@@ -206,6 +207,7 @@ export function parseCSV(csvText: string, countries: Country[] = []): CSVDeviceR
   const brandIndex = headers.indexOf("brand");
   const nameIndex = headers.findIndex(h => h === "name" || h === "devicename");
   const hardwareTypeIndex = headers.findIndex(h => h === "hardwaretype" || h === "hardware");
+  const serialNumberIndex = headers.findIndex(h => h === "serialnumber" || h === "serial");
   const displaySizeIndex = headers.findIndex(h => h === "displaysize" || h === "displaysize");
   const ramIndex = headers.indexOf("ram");
   const diskSpaceIndex = headers.findIndex(h => h === "diskspace" || h === "disk" || h === "storage");
@@ -218,6 +220,7 @@ export function parseCSV(csvText: string, countries: Country[] = []): CSVDeviceR
     nameIndex === -1 ||
     brandIndex === -1 ||
     hardwareTypeIndex === -1 ||
+    serialNumberIndex === -1 ||
     displaySizeIndex === -1 ||
     ramIndex === -1 ||
     diskSpaceIndex === -1 ||
@@ -226,7 +229,7 @@ export function parseCSV(csvText: string, countries: Country[] = []): CSVDeviceR
     countryIndex === -1
   ) {
     throw new Error(
-      "CSV is missing required columns. Required: Brand*, Device Name*, Hardware Type*, Display Size*, Ram*, Disk Space*, Processor*, Monthly Price*, Country*"
+      "CSV is missing required columns. Required: Brand*, Device Name*, Hardware Type*, Serial Number*, Display Size*, Ram*, Disk Space*, Processor*, Monthly Price*, Country*"
     );
   }
 
@@ -261,6 +264,10 @@ export function parseCSV(csvText: string, countries: Country[] = []): CSVDeviceR
       hardwareTypeIndex >= 0 && hardwareTypeIndex < trimmedValues.length
         ? trimmedValues[hardwareTypeIndex]
         : "";
+    const serialNumber =
+      serialNumberIndex >= 0 && serialNumberIndex < trimmedValues.length
+        ? trimmedValues[serialNumberIndex]
+        : "";
     const displaySize =
       displaySizeIndex >= 0 && displaySizeIndex < trimmedValues.length
         ? trimmedValues[displaySizeIndex]
@@ -287,11 +294,12 @@ export function parseCSV(csvText: string, countries: Country[] = []): CSVDeviceR
         : "";
 
     // Validate all required fields are present
-    if (!name || !brand || !hardwareType || !displaySize || !ram || !diskSpace || !processor || !price || !countryInput) {
+    if (!name || !brand || !hardwareType || !serialNumber || !displaySize || !ram || !diskSpace || !processor || !price || !countryInput) {
       const missingFields = [];
       if (!name) missingFields.push("name");
       if (!brand) missingFields.push("brand");
       if (!hardwareType) missingFields.push("hardwareType");
+      if (!serialNumber) missingFields.push("serialNumber");
       if (!displaySize) missingFields.push("displaySize");
       if (!ram) missingFields.push("ram");
       if (!diskSpace) missingFields.push("diskSpace");
@@ -370,6 +378,7 @@ export function parseCSV(csvText: string, countries: Country[] = []): CSVDeviceR
       name,
       brand,
       hardwareType,
+      serialNumber,
       displaySize,
       ram,
       diskSpace,

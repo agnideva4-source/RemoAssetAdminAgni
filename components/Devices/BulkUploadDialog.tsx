@@ -154,6 +154,8 @@ export default function BulkUploadDialog({
 
         // Validate devices - only check required fields
         const validationErrors: string[] = [];
+        const serialNumbersSeen = new Set<string>();
+        
         parsedDevices.forEach((device, index) => {
           if (!device.brand) {
             validationErrors.push(`Row ${index + 2}: Brand* is required`);
@@ -165,6 +167,18 @@ export default function BulkUploadDialog({
             validationErrors.push(
               `Row ${index + 2}: Hardware Type* is required`
             );
+          }
+          // Serial number is mandatory
+          if (!device.serialNumber) {
+            validationErrors.push(`Row ${index + 2}: Serial Number* is required`);
+          } else {
+            // Check for duplicate serial numbers within the CSV
+            const normalizedSerial = device.serialNumber.trim().toLowerCase();
+            if (serialNumbersSeen.has(normalizedSerial)) {
+              validationErrors.push(`Row ${index + 2}: Duplicate serial number "${device.serialNumber}" found in CSV`);
+            } else {
+              serialNumbersSeen.add(normalizedSerial);
+            }
           }
           if (!device.displaySize) {
             validationErrors.push(`Row ${index + 2}: Display Size* is required`);
@@ -313,6 +327,7 @@ Instructions:
 - Brand*: Enter the brand name (e.g., "Apple", "Dell", "HP")
 - Device Name*: Enter the full name of the device (e.g., "MacBook Pro 16"")
 - Hardware Type*: Enter the hardware category (e.g., "MacBook", "Laptop", "Desktop", "Tablet", "Monitor", "Ipad", "Iphone", "Accessories")
+- Serial Number*: Enter a unique serial number for each device (e.g., "C02XK0ABCD1E", "FVFXN2J0Q6L5")
 - Display Size*: Enter the screen size with unit (e.g., "16"", "13.6"", "24"")
 - Ram*: Enter RAM size with unit (e.g., "16GB", "8GB", "32GB")
 - Disk Space*: Enter storage size with unit (e.g., "512GB", "256GB", "1TB")
@@ -323,17 +338,19 @@ Instructions:
   Examples for multiple countries: "IN,US" or "India,United States" or "IN,USA,CA" or "India,USA,Canada" or "IN,AU,GB"
   You can mix codes and names: "IN,United States,CA" or "India,US,Canada" or "IN,Australia,GB"
 
+IMPORTANT: Each device MUST have a unique serial number. Duplicate serial numbers will be rejected.
+
 Remove this comment cell above when filling in your data start entering from the first row`;
 
     // Escape double quotes in comments for CSV format
     const escapedComments = comments.replace(/"/g, '""');
     
-    const sampleCSV = `"${escapedComments}",,,,,,,,
-Brand*,Device Name*,Hardware Type*,Display Size*,Ram*,Disk Space*,Processor*,Monthly Price*,Country*
-Apple,MacBook Pro 16",MacBook,16",16GB,512GB,Apple M2 Pro,299,IN
-Apple,MacBook Air M2,MacBook,13.6",8GB,256GB,Apple M2,199,USA
-Apple,iMac 24",iMac,24",8GB,256GB,Apple M1,249,"India,United States,Canada"
-Apple,MacBook Pro 14",MacBook,14",16GB,512GB,Apple M2,250,"IN,AU,AE"`;
+    const sampleCSV = `"${escapedComments}",,,,,,,,,
+Brand*,Device Name*,Hardware Type*,Serial Number*,Display Size*,Ram*,Disk Space*,Processor*,Monthly Price*,Country*
+Apple,MacBook Pro 16",MacBook,C02XK0ABCD1E,16",16GB,512GB,Apple M2 Pro,299,IN
+Apple,MacBook Air M2,MacBook,FVFXN2J0Q6L5,13.6",8GB,256GB,Apple M2,199,USA
+Apple,iMac 24",iMac,C02YL1BCDE2F,24",8GB,256GB,Apple M1,249,"India,United States,Canada"
+Apple,MacBook Pro 14",MacBook,C02ZM2CDEF3G,14",16GB,512GB,Apple M2,250,"IN,AU,AE"`;
 
     const blob = new Blob([sampleCSV], { type: "text/csv" });
     const url = window.URL.createObjectURL(blob);
@@ -426,6 +443,7 @@ Apple,MacBook Pro 14",MacBook,14",16GB,512GB,Apple M2,250,"IN,AU,AE"`;
           name: device.name,
           brand: device.brand,
           hardwareType: device.hardwareType,
+          serialNumber: device.serialNumber,
           displaySize: device.displaySize,
           ram: device.ram,
           diskSpace: device.diskSpace,
@@ -443,12 +461,26 @@ Apple,MacBook Pro 14",MacBook,14",16GB,512GB,Apple M2,250,"IN,AU,AE"`;
           success: true,
           deviceName: device.name,
         });
-      } catch (error) {
+      } catch (error: unknown) {
+        // Extract error message from API response
+        let errorMessage = "Unknown error occurred";
+        
+        // Check if it's an axios error with response data
+        if (error && typeof error === "object" && "response" in error) {
+          const axiosError = error as { response?: { data?: { message?: string; error?: string } } };
+          if (axiosError.response?.data) {
+            errorMessage = axiosError.response.data.message || 
+                          axiosError.response.data.error || 
+                          errorMessage;
+          }
+        } else if (error instanceof Error) {
+          errorMessage = error.message;
+        }
+        
         uploadResults.push({
           success: false,
           deviceName: device.name,
-          error:
-            error instanceof Error ? error.message : "Unknown error occurred",
+          error: errorMessage,
         });
       }
     }
@@ -509,8 +541,8 @@ Apple,MacBook Pro 14",MacBook,14",16GB,512GB,Apple M2,250,"IN,AU,AE"`;
           </div>
           <DialogDescription>
             Upload multiple rental devices at once using a CSV file. Add images
-            for each device before uploading. Required fields: Brand*, Device Name*, Hardware Type*, Display Size*, Ram*, Disk Space*, Processor*, Monthly Price*, Country*. 
-            Country can be entered as any 2-letter country code (e.g., IN, US, AU, GB, FR, DE) or common country name (e.g., India, USA, Australia, United Kingdom). 
+            for each device before uploading. Required fields: Brand*, Device Name*, Hardware Type*, Serial Number*, Display Size*, Ram*, Disk Space*, Processor*, Monthly Price*, Country*. 
+            Each device must have a unique serial number. Country can be entered as any 2-letter country code (e.g., IN, US, AU, GB, FR, DE) or common country name (e.g., India, USA, Australia, United Kingdom). 
             For multiple countries, separate them with commas (e.g., "IN,US" or "India,United States" or "IN,AU,GB").
           </DialogDescription>
         </DialogHeader>
@@ -528,8 +560,8 @@ Apple,MacBook Pro 14",MacBook,14",16GB,512GB,Apple M2,250,"IN,AU,AE"`;
                   <p className="text-sm text-blue-700 mb-3">
                     Download our sample CSV file to see the correct format.
                     Note: Images are added separately after uploading the CSV.
-                    Required fields: Brand*, Device Name*, Hardware Type*, Display Size*, Ram*, Disk Space*, Processor*, Monthly Price*, Country*.
-                    Country can be entered as any 2-letter country code (e.g., IN, US, AU, GB, FR, DE) or common country name (e.g., India, USA, Australia, United Kingdom).
+                    Required fields: Brand*, Device Name*, Hardware Type*, Serial Number*, Display Size*, Ram*, Disk Space*, Processor*, Monthly Price*, Country*.
+                    Each device must have a unique serial number. Country can be entered as any 2-letter country code (e.g., IN, US, AU, GB, FR, DE) or common country name (e.g., India, USA, Australia, United Kingdom).
                     For multiple countries, separate them with commas (e.g., "IN,US" or "India,United States" or "IN,AU,GB").
                   </p>
                   <Button

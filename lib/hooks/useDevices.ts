@@ -1,11 +1,24 @@
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { apiClient } from "@/lib/api/client";
 import { toast } from "sonner";
+import { AxiosError } from "axios";
 import type {
   Device,
   DeviceQueryParams,
   DevicesListResponse,
 } from "@/lib/interface";
+
+// Helper function to extract error message from API response
+function getApiErrorMessage(error: unknown, defaultMessage: string): string {
+  if (error instanceof AxiosError && error.response?.data) {
+    const data = error.response.data as { message?: string; error?: string };
+    return data.message || data.error || defaultMessage;
+  }
+  if (error instanceof Error) {
+    return error.message;
+  }
+  return defaultMessage;
+}
 
 // Query keys for consistent caching
 export const deviceKeys = {
@@ -91,7 +104,7 @@ export interface UpdateDeviceResponse {
 export function useCreateDevice() {
   const queryClient = useQueryClient();
 
-  return useMutation<CreateDeviceResponse, Error, CreateDevicePayload>({
+  return useMutation<CreateDeviceResponse, AxiosError, CreateDevicePayload>({
     mutationFn: async (payload: CreateDevicePayload) => {
       const response = await apiClient.post<CreateDeviceResponse>(
         "/devices",
@@ -107,10 +120,7 @@ export function useCreateDevice() {
       });
     },
     onError: (error) => {
-      const errorMessage =
-        error instanceof Error
-          ? error.message
-          : "Failed to create device. Please try again.";
+      const errorMessage = getApiErrorMessage(error, "Failed to create device. Please try again.");
       toast.error("Failed to create device", {
         description: errorMessage,
       });
@@ -124,7 +134,7 @@ export function useUpdateDevice() {
 
   return useMutation<
     CreateDeviceResponse,
-    Error,
+    AxiosError,
     { id: string; data: CreateDevicePayload }
   >({
     mutationFn: async ({ id, data }) => {
@@ -141,10 +151,7 @@ export function useUpdateDevice() {
       });
     },
     onError: (error) => {
-      const errorMessage =
-        error instanceof Error
-          ? error.message
-          : "Failed to update device. Please try again.";
+      const errorMessage = getApiErrorMessage(error, "Failed to update device. Please try again.");
       toast.error("Failed to update device", {
         description: errorMessage,
       });
@@ -156,7 +163,7 @@ export function useUpdateDevice() {
 export function useDisableDevice() {
   const queryClient = useQueryClient();
 
-  return useMutation<UpdateDeviceResponse, Error, string>({
+  return useMutation<UpdateDeviceResponse, AxiosError, string>({
     mutationFn: async (id: string) => {
       const response = await apiClient.patch<UpdateDeviceResponse>(
         `/devices/${id}`,
@@ -172,10 +179,7 @@ export function useDisableDevice() {
       });
     },
     onError: (error) => {
-      const errorMessage =
-        error instanceof Error
-          ? error.message
-          : "Failed to disable device. Please try again.";
+      const errorMessage = getApiErrorMessage(error, "Failed to disable device. Please try again.");
       toast.error("Failed to disable device", {
         description: errorMessage,
       });
@@ -189,7 +193,7 @@ export function useEnableDevice() {
 
   return useMutation<
     UpdateDeviceResponse,
-    Error,
+    AxiosError,
     { id: string; originalStatus: "rental" | "purchase" | "refurbished" }
   >({
     mutationFn: async ({ id, originalStatus }) => {
@@ -207,10 +211,7 @@ export function useEnableDevice() {
       });
     },
     onError: (error) => {
-      const errorMessage =
-        error instanceof Error
-          ? error.message
-          : "Failed to enable device. Please try again.";
+      const errorMessage = getApiErrorMessage(error, "Failed to enable device. Please try again.");
       toast.error("Failed to enable device", {
         description: errorMessage,
       });
@@ -222,7 +223,7 @@ export function useEnableDevice() {
 export function useDeleteDevice() {
   const queryClient = useQueryClient();
 
-  return useMutation<UpdateDeviceResponse, Error, string>({
+  return useMutation<UpdateDeviceResponse, AxiosError, string>({
     mutationFn: async (id: string) => {
       const response = await apiClient.patch<UpdateDeviceResponse>(
         `/devices/${id}`,
@@ -238,10 +239,7 @@ export function useDeleteDevice() {
       });
     },
     onError: (error) => {
-      const errorMessage =
-        error instanceof Error
-          ? error.message
-          : "Failed to delete device. Please try again.";
+      const errorMessage = getApiErrorMessage(error, "Failed to delete device. Please try again.");
       toast.error("Failed to delete device", {
         description: errorMessage,
       });
