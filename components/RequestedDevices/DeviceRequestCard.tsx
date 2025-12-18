@@ -18,13 +18,14 @@ import {
   Package,
   Recycle,
   User,
-  XCircle
+  XCircle,
 } from "lucide-react";
 
 interface DeviceRequestCardProps {
   request: DeviceRequestWithUser;
   onQuote?: (request: DeviceRequestWithUser) => void;
   onReject?: (request: DeviceRequestWithUser) => void;
+  onViewDetails?: (request: DeviceRequestWithUser) => void;
   showActions?: boolean;
 }
 
@@ -32,17 +33,26 @@ export default function DeviceRequestCard({
   request,
   onQuote,
   onReject,
+  onViewDetails,
   showActions = false,
 }: DeviceRequestCardProps) {
-  const handleQuoteClick = () => {
+  const handleQuoteClick = (e: React.MouseEvent) => {
+    e.stopPropagation(); // Prevent card click
     if (onQuote) {
       onQuote(request);
     }
   };
 
-  const handleRejectClick = () => {
+  const handleRejectClick = (e: React.MouseEvent) => {
+    e.stopPropagation(); // Prevent card click
     if (onReject) {
       onReject(request);
+    }
+  };
+
+  const handleCardClick = () => {
+    if (onViewDetails) {
+      onViewDetails(request);
     }
   };
 
@@ -105,7 +115,10 @@ export default function DeviceRequestCard({
   const deviceInfo = getDeviceDisplayInfo();
 
   return (
-    <Card className="h-full group shadow-none">
+    <Card
+      className="h-full group shadow-none cursor-pointer hover:shadow-md transition-shadow"
+      onClick={handleCardClick}
+    >
       <CardHeader className="pb-4 relative">
         {/* Enhanced Header with Status */}
         <div className="flex items-start justify-between gap-4">
@@ -169,7 +182,10 @@ export default function DeviceRequestCard({
             }`}
           >
             {request.orderType === "refurbished" ? (
-              <><Recycle className="h-3 w-3 mr-1" />Refurbished</>
+              <>
+                <Recycle className="h-3 w-3 mr-1" />
+                Refurbished
+              </>
             ) : (
               "Factory New"
             )}
@@ -656,7 +672,7 @@ export default function DeviceRequestCard({
             <div className="flex gap-2">
               {onQuote && (
                 <Button
-                  size="sm"
+                  
                   className="flex-1 bg-primary hover:bg-primary/90 transition-all duration-200 hover:shadow-lg"
                   onClick={handleQuoteClick}
                 >
@@ -666,7 +682,7 @@ export default function DeviceRequestCard({
               )}
               {onReject && (
                 <Button
-                  size="sm"
+                 
                   variant="destructive"
                   className="flex-1 hover:bg-red-600 transition-all duration-200 hover:shadow-lg"
                   onClick={handleRejectClick}

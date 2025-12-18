@@ -18,7 +18,6 @@ import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import {
   useDeviceRequests,
-  useSendQuote,
   useUpdateDeviceRequestStatus,
 } from "@/lib/hooks/useDeviceRequests";
 import { useDevices } from "@/lib/hooks/useDevices";
@@ -34,26 +33,20 @@ import {
   Users,
   XCircle,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import DeviceRequestCard from "../RequestedDevices/DeviceRequestCard";
 import OrganizationCard from "../RequestedDevices/OrganizationCard";
-import QuoteModal from "../RequestedDevices/QuoteModal";
 
 type ViewMode = "organizations" | "requests";
-type FilterStatus =
-  | "all"
-  | "pending"
-  | "quoted"
-  | "rejected"
-  | "completed";
+type FilterStatus = "all" | "pending" | "quoted" | "rejected" | "completed";
 
 export default function CustomRequests() {
+  const router = useRouter();
   const [viewMode, setViewMode] = useState<ViewMode>("organizations");
   const [filterStatus, setFilterStatus] = useState<FilterStatus>("all");
   const [searchTerm, setSearchTerm] = useState("");
   const [expandedOrg, setExpandedOrg] = useState<string | null>(null);
-  const [selectedRequest, setSelectedRequest] =
-    useState<DeviceRequestWithUser | null>(null);
   const [selectedRequestForReject, setSelectedRequestForReject] =
     useState<DeviceRequestWithUser | null>(null);
   const [rejectionReason, setRejectionReason] = useState("");
@@ -69,23 +62,18 @@ export default function CustomRequests() {
   const { data: organizations, isLoading: orgsLoading } = useOrganizations();
   const { isLoading: devicesLoading } = useDevices();
   const updateStatus = useUpdateDeviceRequestStatus();
-  const sendQuote = useSendQuote();
 
   const isLoading = requestsLoading || orgsLoading || devicesLoading;
-
-  // Close quote dialog when quote is sent successfully
-  useEffect(() => {
-    if (sendQuote.isSuccess) {
-      setSelectedRequest(null);
-    }
-  }, [sendQuote.isSuccess]);
 
   // Filter to only custom device requests and sort by newest first
   const customDeviceRequests = useMemo(() => {
     if (!deviceRequests) return [];
     return deviceRequests
       .filter((request) => request.custom === true)
-      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      .sort(
+        (a, b) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      );
   }, [deviceRequests]);
 
   // Group custom device requests by organization
@@ -167,29 +155,13 @@ export default function CustomRequests() {
   }, [organizations, searchTerm, filterStatus, customDeviceRequests]);
 
   const handleQuoteClick = (request: DeviceRequestWithUser) => {
-    setSelectedRequest(request);
+    // Navigate to the quote page instead of opening a dialog
+    router.push(`/requested-devices/${request.id}/quote`);
   };
 
-  const handleSendQuote = (quoteData: {
-    requestId: string;
-    quotedPrice: number;
-    quoteValidUntil?: string;
-    quoteNotes?: string;
-    vatPercentage?: number;
-    request?: DeviceRequestWithUser;
-  }) => {
-    // Find the request from selectedRequest or from customDeviceRequests
-    const requestToUse = quoteData.request || selectedRequest || undefined;
-
-    sendQuote.mutate({
-      requestId: quoteData.requestId,
-      quotedPrice: quoteData.quotedPrice,
-      quoteValidUntil: quoteData.quoteValidUntil,
-      quoteNotes: quoteData.quoteNotes,
-      vatPercentage: quoteData.vatPercentage ?? 0,
-      quotedBy: "Admin",
-      request: requestToUse, // Pass full request data for email
-    });
+  const handleViewDetails = (request: DeviceRequestWithUser) => {
+    // Navigate to the request details/status page
+    router.push(`/requested-devices/${request.id}`);
   };
 
   const handleRejectClick = (request: DeviceRequestWithUser) => {
@@ -273,7 +245,7 @@ export default function CustomRequests() {
         </Card>
 
         {/* Content Skeleton */}
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid gap-6 grid-cols-3">
           {Array.from({ length: 8 }).map((_, i) => (
             <Card key={`request-card-${i + 1}`} className="h-64">
               <CardHeader>
@@ -398,7 +370,7 @@ export default function CustomRequests() {
       >
         <TabsContent value="organizations" className="mt-0">
           {/* Enhanced Organizations Grid View */}
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid gap-6 grid-cols-3">
             {filteredOrganizations.map((org) => {
               const orgRequests =
                 customDeviceRequests?.filter(
@@ -421,7 +393,7 @@ export default function CustomRequests() {
 
         <TabsContent value="requests" className="mt-0">
           {/* Enhanced All Requests Grid View */}
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid gap-6 grid-cols-3">
             {filteredRequests.map((request) => (
               <div
                 key={request.id}
@@ -431,6 +403,7 @@ export default function CustomRequests() {
                   request={request}
                   onQuote={handleQuoteClick}
                   onReject={handleRejectClick}
+                  onViewDetails={handleViewDetails}
                   showActions={true}
                 />
               </div>
@@ -565,29 +538,6 @@ export default function CustomRequests() {
           )}
         </>
       )}
-
-      {/* Quote Modal */}
-      <Dialog
-        open={!!selectedRequest}
-        onOpenChange={() => setSelectedRequest(null)}
-      >
-        <DialogContent className="max-w-240! max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="sr-only">Quote Request</DialogTitle>
-            <DialogDescription className="sr-only">
-              Provide a price quote for this device request
-            </DialogDescription>
-          </DialogHeader>
-          {selectedRequest && (
-            <QuoteModal
-              request={selectedRequest}
-              onSendQuote={handleSendQuote}
-              onClose={() => setSelectedRequest(null)}
-              isLoading={sendQuote.isPending}
-            />
-          )}
-        </DialogContent>
-      </Dialog>
 
       {/* Reject Dialog */}
       <Dialog
