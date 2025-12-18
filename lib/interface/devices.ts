@@ -25,6 +25,7 @@ export interface Device {
   companyName?: string;
   devicesAvailableIn?: string[];
   deliveryCountries?: Array<{ country: string; estimatedDays: string }>;
+  rentalPlans?: ("3" | "6" | "12" | "24" | "32")[]; // Rental plan durations in months
   createdAt: string;
   updatedAt: string;
 }

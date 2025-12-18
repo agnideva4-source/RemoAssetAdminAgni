@@ -56,6 +56,7 @@ export interface AddDeviceFormData {
     country: string;
     estimatedDays: string;
   }>;
+  rentalPlans?: ("3" | "6" | "12" | "24" | "32")[]; // Rental plan durations in months
 }
 
 interface AddDeviceDialogProps {
@@ -89,6 +90,7 @@ export default function AddDeviceDialog({
     serialNumber: "", // Serial number for refurbished devices
     devicesAvailableIn: [],
     deliveryCountries: [],
+    rentalPlans: [], // Rental plans for rental devices
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -297,6 +299,7 @@ export default function AddDeviceDialog({
         serialNumber: editDevice.serialNumber || "", // Serial number for refurbished devices
         devicesAvailableIn: editDevice.devicesAvailableIn || [],
         deliveryCountries: editDevice.deliveryCountries || [],
+        rentalPlans: editDevice.rentalPlans || [], // Rental plans
       });
       setImagePreview(editDevice.image || "");
     }
@@ -486,6 +489,10 @@ export default function AddDeviceDialog({
       if (!formData.price || !formData.price.trim()) {
         newErrors.price = "Price is required for rental devices";
       }
+      // Validate rental plans for rental devices
+      if (!formData.rentalPlans || formData.rentalPlans.length === 0) {
+        newErrors.rentalPlans = "At least one rental plan must be selected";
+      }
     }
 
     // Serial number is mandatory for all devices
@@ -548,6 +555,7 @@ export default function AddDeviceDialog({
           serialNumber?: string;
           devicesAvailableIn?: string[];
           deliveryCountries?: Array<{ country: string; estimatedDays: string }>;
+          rentalPlans?: ("3" | "6" | "12" | "24" | "32")[];
         } = {
           name: formData.name,
           brand: formData.brand,
@@ -575,6 +583,11 @@ export default function AddDeviceDialog({
         // Add serial number for all device types
         if (formData.serialNumber) {
           payload.serialNumber = formData.serialNumber;
+        }
+
+        // Add rental plans for rental devices
+        if (formData.status === "rental" && formData.rentalPlans && formData.rentalPlans.length > 0) {
+          payload.rentalPlans = formData.rentalPlans;
         }
 
         // Add delivery data for rental devices
@@ -649,6 +662,7 @@ export default function AddDeviceDialog({
       serialNumber: "",
       devicesAvailableIn: [],
       deliveryCountries: [],
+      rentalPlans: [],
     });
     setImagePreview("");
     setImageFile(null);
@@ -842,6 +856,51 @@ export default function AddDeviceDialog({
               errors={errors}
               onFieldChange={handleFieldChange}
             />
+          )}
+
+          {/* Rental Plans Selection - Only for rental devices */}
+          {formData.status === "rental" && (
+            <div className="space-y-2">
+              <Label>
+                Rental Plans <span className="text-red-500">*</span>
+              </Label>
+              <p className="text-xs text-gray-500 mb-2">
+                Select one or more rental plan durations (in months)
+              </p>
+              <div className="grid grid-cols-5 gap-3">
+                {(["3", "6", "12", "24", "32"] as const).map((plan) => (
+                  <label
+                    key={plan}
+                    className={`flex items-center justify-center p-3 border-2 rounded-lg cursor-pointer transition-colors ${
+                      formData.rentalPlans?.includes(plan)
+                        ? "border-primary-orange bg-primary-orange/10 text-primary-orange"
+                        : "border-gray-300 hover:border-gray-400"
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={formData.rentalPlans?.includes(plan) || false}
+                      onChange={(e) => {
+                        const currentPlans = formData.rentalPlans || [];
+                        if (e.target.checked) {
+                          handleFieldChange("rentalPlans", [...currentPlans, plan]);
+                        } else {
+                          handleFieldChange(
+                            "rentalPlans",
+                            currentPlans.filter((p) => p !== plan)
+                          );
+                        }
+                      }}
+                      className="sr-only"
+                    />
+                    <span className="font-medium">{plan} Months</span>
+                  </label>
+                ))}
+              </div>
+              {errors.rentalPlans && (
+                <p className="text-sm text-red-500">{errors.rentalPlans}</p>
+              )}
+            </div>
           )}
 
           {/* Image Upload */}
