@@ -19,6 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useRole } from "@/lib/hooks/useRole";
 import type { InviteUserRequest, UserRole } from "@/lib/interface/settings";
 
 interface InviteUserDialogProps {
@@ -34,10 +35,13 @@ export default function InviteUserDialog({
   onInvite,
   isLoading = false,
 }: InviteUserDialogProps) {
+  const { isSuperAdmin } = useRole();
+
+  // Default role is always "admin" - only SUPER_ADMIN can select role
   const [formData, setFormData] = useState<InviteUserRequest>({
     email: "",
     name: "",
-    role: "admin",
+    role: "admin", // Always default to admin
     location: "",
   });
 
@@ -136,31 +140,44 @@ export default function InviteUserDialog({
             )}
           </div>
 
-          {/* Role */}
-          <div className="space-y-2">
-            <Label htmlFor="role">
-              Role <span className="text-red-500">*</span>
-            </Label>
-            <Select
-              value={formData.role}
-              onValueChange={(value) =>
-                setFormData({ ...formData, role: value as UserRole })
-              }
-            >
-              <SelectTrigger id="role">
-                <SelectValue placeholder="Select a role" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="admin">Admin</SelectItem>
-                <SelectItem value="super_admin">Super Admin</SelectItem>
-              </SelectContent>
-            </Select>
-            <p className="text-xs text-muted-foreground">
-              {formData.role === "super_admin"
-                ? "Super Admins can send quotes and edit all user access"
-                : "Admins have full system access"}
-            </p>
-          </div>
+          {/* Role - Only SUPER_ADMIN can select role */}
+          {isSuperAdmin ? (
+            <div className="space-y-2">
+              <Label htmlFor="role">
+                Role <span className="text-red-500">*</span>
+              </Label>
+              <Select
+                value={formData.role}
+                onValueChange={(value) =>
+                  setFormData({ ...formData, role: value as UserRole })
+                }
+              >
+                <SelectTrigger id="role">
+                  <SelectValue placeholder="Select a role" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="admin">Admin</SelectItem>
+                  <SelectItem value="super_admin">Super Admin</SelectItem>
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">
+                {formData.role === "super_admin"
+                  ? "Super Admins can send quotes and edit all user access"
+                  : "Admins have full system access"}
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              <Label htmlFor="role">Role</Label>
+              <div className="p-3 bg-gray-50 border border-gray-200 rounded-lg">
+                <p className="text-sm font-medium text-gray-900">Admin</p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  All invited users are assigned the Admin role by default.
+                  Only Super Admins can assign the Super Admin role.
+                </p>
+              </div>
+            </div>
+          )}
 
           {/* Location (Optional) */}
           <div className="space-y-2">
@@ -176,26 +193,29 @@ export default function InviteUserDialog({
             />
           </div>
 
-          {/* Permission Info */}
-          <div className="p-3 bg-primary-orange/10 border border-primary-orange/20 rounded-lg">
-            <p className="text-sm text-gray-700">
-              {formData.role === "super_admin" ? (
-                <>
-                  <strong>Super Admin Permissions:</strong>
-                  <br />• Send quotes to device requests
-                  <br />• Edit user access from settings
-                  <br />• Manage all system features
-                </>
-              ) : (
-                <>
-                  <strong>Admin Permissions:</strong>
-                  <br />• View and manage requests
-                  <br />• Access system features
-                  <br />• Cannot edit user permissions
-                </>
-              )}
-            </p>
-          </div>
+          {/* Permission Info - Only show if role selection is visible */}
+          {isSuperAdmin && (
+            <div className="p-3 bg-primary-orange/10 border border-primary-orange/20 rounded-lg">
+              <p className="text-sm text-gray-700">
+                {formData.role === "super_admin" ? (
+                  <>
+                    <strong>Super Admin Permissions:</strong>
+                    <br />• Send quotes to device requests
+                    <br />• Edit user access from settings
+                    <br />• Manage all system features
+                    <br />• Upgrade/downgrade user roles
+                  </>
+                ) : (
+                  <>
+                    <strong>Admin Permissions:</strong>
+                    <br />• View and manage requests
+                    <br />• Access system features
+                    <br />• Cannot edit user permissions
+                  </>
+                )}
+              </p>
+            </div>
+          )}
 
           {/* Actions */}
           <div className="flex gap-3 pt-4">

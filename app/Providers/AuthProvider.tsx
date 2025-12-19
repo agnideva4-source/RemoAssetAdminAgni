@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import {
+  type AdminRole,
   type CognitoUser,
   getCurrentAuthUser,
   isAuthenticated,
@@ -21,6 +22,11 @@ interface AuthContextType {
   isLoggedIn: boolean;
   refreshUser: () => Promise<void>;
   setUser: (user: CognitoUser | null) => void;
+  // Role-related utilities
+  role: AdminRole | null;
+  isSuperAdmin: boolean;
+  isAdmin: boolean;
+  hasRole: (requiredRole: AdminRole) => boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -60,12 +66,35 @@ export function AuthProvider({ children }: AuthProviderProps) {
     refreshUser();
   }, [refreshUser]);
 
+  // Role-related computed values
+  const role = user?.role || null;
+  const isSuperAdmin = role === "SUPER_ADMIN";
+  const isAdmin = role === "ADMIN" || role === "SUPER_ADMIN";
+
+  /**
+   * Check if user has the required role
+   * SUPER_ADMIN can access everything ADMIN can access
+   */
+  const hasRole = useCallback(
+    (requiredRole: AdminRole): boolean => {
+      if (!role) return false;
+      if (role === "SUPER_ADMIN") return true; // SUPER_ADMIN has all permissions
+      return role === requiredRole;
+    },
+    [role],
+  );
+
   const contextValue: AuthContextType = {
     user,
     isLoading,
     isLoggedIn,
     refreshUser,
     setUser,
+    // Role-related utilities
+    role,
+    isSuperAdmin,
+    isAdmin,
+    hasRole,
   };
 
   return (
