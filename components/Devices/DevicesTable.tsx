@@ -26,6 +26,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
@@ -37,13 +38,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { Device } from "@/lib/interface/devices";
-import { Search, MoreVertical, Pencil, Ban, CheckCircle, Trash2, Loader2 } from "lucide-react";
+import { Search, MoreVertical, Pencil, Ban, CheckCircle, Trash2, Loader2, XCircle, X } from "lucide-react";
 import type { Dispatch, SetStateAction } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MdDevicesFold } from "react-icons/md";
 import AddDeviceDropdown from "./AddDeviceDropdown";
 import DeviceFiltersComponent, { type DeviceFilters } from "./DeviceFilters";
-import { useDisableDevice, useEnableDevice, useDeleteDevice } from "@/lib/hooks/useDevices";
+import { useDisableDevice, useEnableDevice, useDeleteDevice, useToggleDepositRequirement } from "@/lib/hooks/useDevices";
 import { useCountries } from "@/lib/hooks/useCountries";
 
 // Comprehensive ISO 3166-1 alpha-2 country code to name mapping (fallback)
@@ -180,6 +181,7 @@ export default function DevicesTable({
   const disableDeviceMutation = useDisableDevice();
   const enableDeviceMutation = useEnableDevice();
   const deleteDeviceMutation = useDeleteDevice();
+  const toggleDepositMutation = useToggleDepositRequirement();
   
   // Fetch countries once and create a lookup map
   const { data: countries = [] } = useCountries();
@@ -387,6 +389,9 @@ export default function DevicesTable({
                     <TableHead className="p-4 text-sm font-semibold text-gray-900 w-[100px]">
                       Created
                     </TableHead>
+                    <TableHead className="p-4 text-sm text-center font-semibold text-gray-900 w-[100px]">
+                      Deposit
+                    </TableHead>
                     <TableHead className="p-4 text-sm font-semibold text-gray-900 w-[180px]">
                       Actions
                     </TableHead>
@@ -496,6 +501,19 @@ export default function DevicesTable({
                           {formatDate(device.createdAt)}
                         </div>
                       </TableCell>
+                      <TableCell className="p-4 max-w-[100px]">
+                        <div className="flex justify-center items-center">
+                          {device.status === "rental" ? (
+                            device.requiresDeposit !== false ? (
+                              <CheckCircle className="h-5 w-5 text-green-600" />
+                            ) : (
+                              <X className="h-5 w-5 text-red-600" />
+                            )
+                          ) : (
+                            <span className="text-gray-400 text-sm">-</span>
+                          )}
+                        </div>
+                      </TableCell>
                       <TableCell className="p-4 max-w-[180px]">
                         {!isDeleted && (
                           <DropdownMenu>
@@ -532,6 +550,31 @@ export default function DevicesTable({
                                   <Ban className="h-4 w-4 mr-2" />
                                   Disable
                                 </DropdownMenuItem>
+                              )}
+                              {/* Deposit requirement toggle - only for rental devices */}
+                              {device.status === "rental" && (
+                                <>
+                                  <DropdownMenuSeparator />
+                                  {device.requiresDeposit !== false ? (
+                                    <DropdownMenuItem
+                                      onClick={() => toggleDepositMutation.mutate({ id: device.id, requiresDeposit: false })}
+                                      className="cursor-pointer text-orange-600"
+                                      disabled={toggleDepositMutation.isPending}
+                                    >
+                                      <XCircle className="h-4 w-4 mr-2" />
+                                      Decline Deposit
+                                    </DropdownMenuItem>
+                                  ) : (
+                                    <DropdownMenuItem
+                                      onClick={() => toggleDepositMutation.mutate({ id: device.id, requiresDeposit: true })}
+                                      className="cursor-pointer text-green-600"
+                                      disabled={toggleDepositMutation.isPending}
+                                    >
+                                      <CheckCircle className="h-4 w-4 mr-2" />
+                                      Accept Deposit
+                                    </DropdownMenuItem>
+                                  )}
+                                </>
                               )}
                               <DropdownMenuItem
                                 onClick={() => {
