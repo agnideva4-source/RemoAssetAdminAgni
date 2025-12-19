@@ -287,7 +287,6 @@ export default function CustomRequests() {
       {/* Enhanced Expanded Organization View */}
       {expandedOrg && viewMode === "organizations" && (
         <ExpandedOrganizationView
-          expandedOrg={expandedOrg}
           organizationName={
             requestsByOrganization[expandedOrg]?.name || "Organization"
           }

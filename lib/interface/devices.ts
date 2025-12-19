@@ -26,6 +26,7 @@ export interface Device {
   devicesAvailableIn?: string[];
   deliveryCountries?: Array<{ country: string; estimatedDays: string }>;
   rentalPlans?: ("3" | "6" | "12" | "24" | "32")[]; // Rental plan durations in months
+  requiresDeposit?: boolean; // Whether advance deposit is required for rental devices
   createdAt: string;
   updatedAt: string;
 }
