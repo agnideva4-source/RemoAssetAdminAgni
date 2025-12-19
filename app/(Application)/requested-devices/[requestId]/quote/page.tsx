@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { getDeviceRequestById } from "@/lib/api/device-requests.server";
+import type { DeviceRequestWithUser } from "@/lib/interface/device-requests";
 import QuotePageClient from "@/components/RequestedDevices/QuotePageClient";
 import ProtectedRoute from "@/components/ui/ProtectedRoute";
 
@@ -21,7 +22,7 @@ export default async function QuotePage({ params }: QuotePageProps) {
   }
 
   const cookieStore = await cookies();
-  let request;
+  let request: DeviceRequestWithUser | null;
   try {
     request = await getDeviceRequestById(requestId, cookieStore);
   } catch (error) {
