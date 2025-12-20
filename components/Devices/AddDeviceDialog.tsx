@@ -19,17 +19,17 @@ import DeliveryDateFields from "./DeliveryDateFields";
 import { HARDWARE_TYPES, PLATFORM_HARDWARE_TYPES } from "./deviceConstants";
 import DeviceFormActions from "./DeviceFormActions";
 import DeviceFormFields from "./DeviceFormFields";
+import {
+  buildDevicePayload,
+  extractErrorMessage,
+  isSerialNumberError,
+  validateDeviceForm,
+} from "./deviceFormUtils";
 import { ImageUploadSection } from "./ImageUploadSection";
 import PlatformSelect from "./PlatformSelect";
 import { RentalPlansSelector } from "./RentalPlansSelector";
 import { SerialNumberField } from "./SerialNumberField";
 import TechnicalSpecsFields from "./TechnicalSpecsFields";
-import {
-  validateDeviceForm,
-  buildDevicePayload,
-  extractErrorMessage,
-  isSerialNumberError,
-} from "./deviceFormUtils";
 import { useEditDeviceForm } from "./useEditDeviceForm";
 import { useImageHandling } from "./useImageHandling";
 

@@ -7,7 +7,6 @@ import { Building2 } from "lucide-react";
 import DeviceRequestCard from "../RequestedDevices/DeviceRequestCard";
 
 interface ExpandedOrganizationViewProps {
-  expandedOrg: string;
   organizationName: string;
   requests: DeviceRequestWithUser[];
   onClose: () => void;

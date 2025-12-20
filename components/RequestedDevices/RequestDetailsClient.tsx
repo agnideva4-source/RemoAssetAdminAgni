@@ -88,7 +88,7 @@ export default function RequestDetailsClient({
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50">
+    <div className="min-h-screen bg-linear-to-br from-gray-50 via-white to-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Page Header */}
         <div className="mb-8">
@@ -103,7 +103,7 @@ export default function RequestDetailsClient({
           </Button>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <div className="p-3 rounded-2xl bg-gradient-to-br from-primary/20 to-primary/10 border border-primary/30 shadow-sm">
+              <div className="p-3 rounded-2xl bg-linear-to-br from-primary/20 to-primary/10 border border-primary/30 shadow-sm">
                 <FileText className="h-7 w-7 text-primary" />
               </div>
               <div>
@@ -146,7 +146,7 @@ export default function RequestDetailsClient({
         {/* Request Overview Card */}
         <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 lg:p-8 mb-6">
           <div className="flex flex-col lg:flex-row items-start gap-6">
-            <div className="relative flex-shrink-0">
+            <div className="relative shrink-0">
               {deviceInfo.image ? (
                 <div className="relative overflow-hidden rounded-2xl shadow-lg ring-2 ring-gray-100">
                   <Image
@@ -158,7 +158,7 @@ export default function RequestDetailsClient({
                   />
                 </div>
               ) : (
-                <div className="w-30 h-30 rounded-2xl bg-gradient-to-br from-primary/20 to-primary/10 border-2 border-primary/30 flex items-center justify-center shadow-md">
+                <div className="w-30 h-30 rounded-2xl bg-linear-to-br from-primary/20 to-primary/10 border-2 border-primary/30 flex items-center justify-center shadow-md">
                   <Monitor className="h-16 w-16 text-primary" />
                 </div>
               )}
