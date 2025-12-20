@@ -16,7 +16,7 @@ interface ExpandedOrganizationViewProps {
 }
 
 export function ExpandedOrganizationView({
-  expandedOrg,
+  expandedOrg: _expandedOrg,
   organizationName,
   requests,
   onClose,

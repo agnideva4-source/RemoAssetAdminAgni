@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { getDeviceRequestById } from "@/lib/api/device-requests.server";
+import type { DeviceRequestWithUser } from "@/lib/interface/device-requests";
 import RequestDetailsClient from "@/components/RequestedDevices/RequestDetailsClient";
 import ProtectedRoute from "@/components/ui/ProtectedRoute";
 
@@ -23,7 +24,7 @@ export default async function RequestDetailsPage({
   }
 
   const cookieStore = await cookies();
-  let request;
+  let request: DeviceRequestWithUser | null;
   try {
     request = await getDeviceRequestById(requestId, cookieStore);
 

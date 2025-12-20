@@ -1,6 +1,5 @@
 "use client";
 
-import { AssignmentTypeBadge } from "@/components/ui/AssignmentTypeBadge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Image } from "@/components/ui/image";
@@ -10,17 +9,12 @@ import { useDevices } from "@/lib/hooks/useDevices";
 import type { DeviceRequestWithUser } from "@/lib/interface/device-requests";
 import {
   ArrowLeft,
-  Building2,
-  Calendar,
   CheckCircle,
   Clock,
   DollarSign,
   FileText,
-  HardDrive,
   Monitor,
   Package,
-  Recycle,
-  User,
   XCircle,
 } from "lucide-react";
 import { useRouter } from "next/navigation";

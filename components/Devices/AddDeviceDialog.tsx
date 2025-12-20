@@ -100,7 +100,6 @@ export default function AddDeviceDialog({
     availableImages,
     isLoadingImages,
     imageTab,
-    fileInputRef,
     setImagePreview,
     setImageTab,
     handleImageChange,
