@@ -42,7 +42,6 @@ export default function InviteUserDialog({
     email: "",
     name: "",
     role: "admin", // Always default to admin
-    location: "",
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -77,7 +76,6 @@ export default function InviteUserDialog({
       email: "",
       name: "",
       role: "admin",
-      location: "",
     });
     setErrors({});
     onOpenChange(false);
@@ -178,20 +176,6 @@ export default function InviteUserDialog({
               </div>
             </div>
           )}
-
-          {/* Location (Optional) */}
-          <div className="space-y-2">
-            <Label htmlFor="location">Location (Optional)</Label>
-            <Input
-              id="location"
-              type="text"
-              placeholder="New York, USA"
-              value={formData.location}
-              onChange={(e) =>
-                setFormData({ ...formData, location: e.target.value })
-              }
-            />
-          </div>
 
           {/* Permission Info - Only show if role selection is visible */}
           {isSuperAdmin && (

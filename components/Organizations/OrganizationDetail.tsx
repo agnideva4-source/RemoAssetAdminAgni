@@ -7,6 +7,7 @@ import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { uploadFileWithPresignedUrl } from "@/lib/api/presigned-upload";
+import { useAuth } from "@/app/Providers/AuthProvider";
 import { useSubscriptionPlansByUser } from "@/lib/hooks/useSubscriptionPlans";
 import {
   useUpdateKYBVerification,
@@ -135,8 +136,12 @@ export default function OrganizationDetail({
   const { data: user, isLoading, error } = useUser(userId);
   const { data: subscriptionPlans, isLoading: plansLoading } =
     useSubscriptionPlansByUser(userId);
+  const { role, isSuperAdmin } = useAuth();
   const updateKYBVerification = useUpdateKYBVerification();
   const updateMSA = useUpdateMSA();
+  
+  // Check if current user is admin (not super admin)
+  const isAdminOnly = role === "ADMIN" && !isSuperAdmin;
   const [isUploadingMSA, setIsUploadingMSA] = useState(false);
   const [msaDocument, setMsaDocument] = useState<{
     documentUrl: string;
@@ -165,6 +170,12 @@ export default function OrganizationDetail({
       return;
     }
 
+    // Prevent admin users from enabling KYC verification
+    if (verified && isAdminOnly) {
+      toast.error("Admin users cannot enable KYC verification. Only super admin can perform this action.");
+      return;
+    }
+
     try {
       await updateKYBVerification.mutateAsync({
         userId,
@@ -178,13 +189,20 @@ export default function OrganizationDetail({
           ? "KYB verification approved successfully"
           : "KYB verification status updated"
       );
-    } catch (error) {
+    } catch (error: any) {
       console.error("Failed to update KYB verification:", error);
-      toast.error("Failed to update KYB verification status");
+      const errorMessage = error?.response?.data?.message || error?.message || "Failed to update KYB verification status";
+      toast.error(errorMessage);
     }
   };
 
   const handleMSAToggle = async (completed: boolean) => {
+    // Prevent admin users from enabling MSA toggle
+    if (completed && isAdminOnly) {
+      toast.error("Admin users cannot enable MSA toggle. Only super admin can perform this action.");
+      return;
+    }
+
     try {
       await updateMSA.mutateAsync({
         userId,
@@ -198,9 +216,10 @@ export default function OrganizationDetail({
       toast.success(
         completed ? "MSA approved successfully" : "MSA status updated"
       );
-    } catch (error) {
+    } catch (error: any) {
       console.error("Failed to update MSA status:", error);
-      toast.error("Failed to update MSA status");
+      const errorMessage = error?.response?.data?.message || error?.message || "Failed to update MSA status";
+      toast.error(errorMessage);
     }
   };
 
@@ -697,7 +716,7 @@ export default function OrganizationDetail({
                   <Switch
                     checked={user.onboardingData.kyb.verified || false}
                     onCheckedChange={handleKYBVerificationToggle}
-                    disabled={updateKYBVerification.isPending}
+                    disabled={updateKYBVerification.isPending || isAdminOnly}
                   />
                 </div>
                 <Badge
@@ -834,7 +853,7 @@ export default function OrganizationDetail({
                 <Switch
                   checked={user.onboardingData?.msa?.completed || false}
                   onCheckedChange={handleMSAToggle}
-                  disabled={updateMSA.isPending}
+                  disabled={updateMSA.isPending || isAdminOnly}
                 />
               </div>
               <Badge
