@@ -25,7 +25,6 @@ export interface UserWithPermissions {
   updatedAt?: string;
   lastActive?: string;
   invitedBy?: string;
-  location?: string;
 }
 
 // Invite user request
@@ -34,7 +33,6 @@ export interface InviteUserRequest {
   name: string;
   role: UserRole;
   permissions?: UserPermission[];
-  location?: string;
 }
 
 // Update user permissions request
@@ -53,6 +51,7 @@ export interface ResendInviteRequest {
 // Delete/Remove user request
 export interface RemoveUserRequest {
   userId: string;
+  confirmationEmail?: string;
 }
 
 // API Response types

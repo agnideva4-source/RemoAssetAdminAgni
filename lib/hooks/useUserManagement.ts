@@ -56,6 +56,12 @@ export function useInviteUser() {
         "/admin/users/invite",
         inviteData,
       );
+      
+      // Check if the response indicates failure
+      if (!response.data.success) {
+        throw new Error(response.data.message || "Failed to invite user");
+      }
+      
       return response.data;
     },
     onSuccess: () => {
@@ -81,6 +87,12 @@ export function useUpdateUserPermissions() {
         `/admin/users/${userId}/permissions`,
         data,
       );
+      
+      // Check if the response indicates failure
+      if (!response.data.success) {
+        throw new Error(response.data.message || "Failed to update user permissions");
+      }
+      
       return response.data;
     },
     onSuccess: () => {
@@ -121,10 +133,21 @@ export function useRemoveUser() {
   return useMutation({
     mutationFn: async (
       data: RemoveUserRequest,
-    ): Promise<{ success: boolean }> => {
-      const response = await apiClient.delete<{ success: boolean }>(
-        `/admin/users/${data.userId}`,
-      );
+    ): Promise<{ success: boolean; message?: string }> => {
+      // Use query parameter instead of body for DELETE request
+      const url = `/admin/users/${data.userId}${
+        data.confirmationEmail
+          ? `?confirmationEmail=${encodeURIComponent(data.confirmationEmail)}`
+          : ""
+      }`;
+      
+      const response = await apiClient.delete<{ success: boolean; message?: string }>(url);
+      
+      // Check if the response indicates failure
+      if (!response.data.success) {
+        throw new Error(response.data.message || "Failed to remove user");
+      }
+      
       return response.data;
     },
     onSuccess: () => {
@@ -132,6 +155,34 @@ export function useRemoveUser() {
     },
     onError: (error) => {
       console.error("Failed to remove user:", error);
+    },
+  });
+}
+
+// Hook to enable user
+export function useEnableUser() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (
+      userId: string,
+    ): Promise<{ success: boolean; message?: string }> => {
+      const response = await apiClient.post<{ success: boolean; message?: string }>(
+        `/admin/users/${userId}/enable`,
+      );
+      
+      // Check if the response indicates failure
+      if (!response.data.success) {
+        throw new Error(response.data.message || "Failed to enable user");
+      }
+      
+      return response.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: userManagementKeys.lists() });
+    },
+    onError: (error) => {
+      console.error("Failed to enable user:", error);
     },
   });
 }
