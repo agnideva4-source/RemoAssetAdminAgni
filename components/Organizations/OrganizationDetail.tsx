@@ -189,9 +189,11 @@ export default function OrganizationDetail({
           ? "KYB verification approved successfully"
           : "KYB verification status updated"
       );
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Failed to update KYB verification:", error);
-      const errorMessage = error?.response?.data?.message || error?.message || "Failed to update KYB verification status";
+      const errorMessage = (error as { message?: string; response?: { data?: { message?: string } } })?.message || 
+                           (error as { response?: { data?: { message?: string } } })?.response?.data?.message || 
+                           "Failed to update KYB verification status";
       toast.error(errorMessage);
     }
   };
@@ -216,9 +218,11 @@ export default function OrganizationDetail({
       toast.success(
         completed ? "MSA approved successfully" : "MSA status updated"
       );
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Failed to update MSA status:", error);
-      const errorMessage = error?.response?.data?.message || error?.message || "Failed to update MSA status";
+      const errorMessage = (error as { message?: string; response?: { data?: { message?: string } } })?.message || 
+                           (error as { response?: { data?: { message?: string } } })?.response?.data?.message || 
+                           "Failed to update MSA status";
       toast.error(errorMessage);
     }
   };

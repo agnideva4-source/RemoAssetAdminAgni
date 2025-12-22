@@ -58,7 +58,7 @@ export default function UserManagement() {
   );
   const [confirmationEmail, setConfirmationEmail] = useState("");
 
-  const { role, isSuperAdmin } = useAuth();
+  const { isSuperAdmin } = useAuth();
   const { data: users, isLoading } = useUserManagement();
   const inviteUser = useInviteUser();
   const updateUserPermissions = useUpdateUserPermissions();
@@ -108,8 +108,10 @@ export default function UserManagement() {
           setConfirmationEmail("");
           toast.success("User removed successfully");
         },
-        onError: (error: any) => {
-          const errorMessage = error?.message || error?.response?.data?.message || "Failed to remove user";
+        onError: (error: unknown) => {
+          const errorMessage = (error as { message?: string; response?: { data?: { message?: string } } })?.message || 
+                               (error as { response?: { data?: { message?: string } } })?.response?.data?.message || 
+                               "Failed to remove user";
           toast.error(errorMessage);
         },
       },
@@ -316,8 +318,10 @@ export default function UserManagement() {
                                       onSuccess: () => {
                                         toast.success("User activated successfully");
                                       },
-                                      onError: (error: any) => {
-                                        const errorMessage = error?.message || error?.response?.data?.message || "Failed to activate user";
+                                      onError: (error: unknown) => {
+                                        const errorMessage = (error as { message?: string; response?: { data?: { message?: string } } })?.message || 
+                                                             (error as { response?: { data?: { message?: string } } })?.response?.data?.message || 
+                                                             "Failed to activate user";
                                         toast.error(errorMessage);
                                       },
                                     });
@@ -419,8 +423,10 @@ export default function UserManagement() {
               setInviteDialogOpen(false);
               toast.success("User invited successfully");
             },
-            onError: (error: any) => {
-              const errorMessage = error?.message || error?.response?.data?.message || "Failed to invite user";
+            onError: (error: unknown) => {
+              const errorMessage = (error as { message?: string; response?: { data?: { message?: string } } })?.message || 
+                                   (error as { response?: { data?: { message?: string } } })?.response?.data?.message || 
+                                   "Failed to invite user";
               toast.error(errorMessage);
             },
           });
@@ -440,8 +446,10 @@ export default function UserManagement() {
                 setEditUser(null);
                 toast.success("User permissions updated successfully");
               },
-              onError: (error: any) => {
-                const errorMessage = error?.message || error?.response?.data?.message || "Failed to update user permissions";
+              onError: (error: unknown) => {
+                const errorMessage = (error as { message?: string; response?: { data?: { message?: string } } })?.message || 
+                                     (error as { response?: { data?: { message?: string } } })?.response?.data?.message || 
+                                     "Failed to update user permissions";
                 toast.error(errorMessage);
               },
             });
