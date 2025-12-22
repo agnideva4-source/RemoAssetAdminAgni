@@ -140,8 +140,8 @@ export function validateDeviceForm(
     errors.hardwareTypeId = "Hardware type is required";
   }
 
-  // Only validate countries for rental devices
-  if (formData.status === "rental") {
+  // Validate countries for rental and refurbished devices
+  if (formData.status === "rental" || formData.status === "refurbished") {
     if (
       !formData.devicesAvailableIn ||
       formData.devicesAvailableIn.length === 0
@@ -230,7 +230,7 @@ export function buildDevicePayload(
     companyName: formData.companyName,
     platform: activeTab,
     devicesAvailableIn:
-      formData.status === "rental"
+      formData.status === "rental" || formData.status === "refurbished"
         ? formData.devicesAvailableIn || []
         : undefined,
   };
