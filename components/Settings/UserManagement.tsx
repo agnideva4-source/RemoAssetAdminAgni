@@ -1,7 +1,9 @@
 "use client";
 
-import { Mail, Pencil, Search, Trash2, UserPlus, Users } from "lucide-react";
+import { Mail, MoreVertical, Pencil, Search, Trash2, UserPlus, Users, CheckCircle2 } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
+import { useAuth } from "@/app/Providers/AuthProvider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -12,7 +14,15 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -22,6 +32,7 @@ import {
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
+  useEnableUser,
   useInviteUser,
   useRemoveUser,
   useResendInvite,
@@ -40,18 +51,20 @@ export default function UserManagement() {
   const [searchTerm, setSearchTerm] = useState("");
   const [roleFilter, setRoleFilter] = useState<"all" | UserRole>("all");
   const [statusFilter, setStatusFilter] = useState<"all" | UserStatus>("all");
-  const [locationFilter, setLocationFilter] = useState("all");
   const [inviteDialogOpen, setInviteDialogOpen] = useState(false);
   const [editUser, setEditUser] = useState<UserWithPermissions | null>(null);
   const [deleteUser, setDeleteUser] = useState<UserWithPermissions | null>(
     null,
   );
+  const [confirmationEmail, setConfirmationEmail] = useState("");
 
+  const { isSuperAdmin } = useAuth();
   const { data: users, isLoading } = useUserManagement();
   const inviteUser = useInviteUser();
   const updateUserPermissions = useUpdateUserPermissions();
   const resendInvite = useResendInvite();
   const removeUser = useRemoveUser();
+  const enableUser = useEnableUser();
 
   // Filter users
   const filteredUsers =
@@ -64,10 +77,8 @@ export default function UserManagement() {
       const matchesRole = roleFilter === "all" || user.role === roleFilter;
       const matchesStatus =
         statusFilter === "all" || user.status === statusFilter;
-      const matchesLocation =
-        locationFilter === "all" || user.location === locationFilter;
 
-      return matchesSearch && matchesRole && matchesStatus && matchesLocation;
+      return matchesSearch && matchesRole && matchesStatus;
     }) || [];
 
 
@@ -76,16 +87,35 @@ export default function UserManagement() {
   };
 
   const handleDeleteUser = () => {
-    if (deleteUser) {
-      removeUser.mutate(
-        { userId: deleteUser.id },
-        {
-          onSuccess: () => {
-            setDeleteUser(null);
-          },
-        },
-      );
+    if (!deleteUser) return;
+
+    // Validate confirmation email
+    if (!confirmationEmail.trim()) {
+      toast.error("Please enter the user's email to confirm deletion");
+      return;
     }
+
+    if (confirmationEmail.toLowerCase() !== deleteUser.email.toLowerCase()) {
+      toast.error("Confirmation email does not match the user email");
+      return;
+    }
+
+    removeUser.mutate(
+      { userId: deleteUser.id, confirmationEmail: confirmationEmail.trim() },
+      {
+        onSuccess: () => {
+          setDeleteUser(null);
+          setConfirmationEmail("");
+          toast.success("User removed successfully");
+        },
+        onError: (error: unknown) => {
+          const errorMessage = (error as { message?: string; response?: { data?: { message?: string } } })?.message || 
+                               (error as { response?: { data?: { message?: string } } })?.response?.data?.message || 
+                               "Failed to remove user";
+          toast.error(errorMessage);
+        },
+      },
+    );
   };
 
   const getStatusColor = (status: UserStatus) => {
@@ -193,22 +223,15 @@ export default function UserManagement() {
             </SelectContent>
           </Select>
 
-          <Select value={locationFilter} onValueChange={setLocationFilter}>
-            <SelectTrigger className="w-36 h-9 text-sm">
-              <SelectValue placeholder="All Locations" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Locations</SelectItem>
-            </SelectContent>
-          </Select>
-
-          <Button
-            onClick={() => setInviteDialogOpen(true)}
-            className="bg-primary-orange hover:bg-action-hover text-white h-9"
-          >
-            <UserPlus className="h-4 w-4 mr-2" />
-            Invite User
-          </Button>
+          {isSuperAdmin && (
+            <Button
+              onClick={() => setInviteDialogOpen(true)}
+              className="bg-primary-orange hover:bg-action-hover text-white h-9"
+            >
+              <UserPlus className="h-4 w-4 mr-2" />
+              Invite User
+            </Button>
+          )}
         </div>
       </div>
 
@@ -275,35 +298,98 @@ export default function UserManagement() {
                         </div>
                       </td>
                       <td className="p-4">
-                        <div className="flex items-center gap-2">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => setEditUser(user)}
-                            className="hover:bg-primary-orange/10 hover:text-primary-orange"
-                          >
-                            <Pencil className="h-4 w-4" />
-                          </Button>
-                          {user.status === "pending" && (
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
                             <Button
                               variant="ghost"
                               size="sm"
-                              onClick={() => handleResendInvite(user.id)}
-                              disabled={resendInvite.isPending}
-                              className="hover:bg-blue-50 hover:text-blue-600"
+                              className="h-8 w-8 p-0"
                             >
-                              <Mail className="h-4 w-4" />
+                              <MoreVertical className="h-4 w-4" />
                             </Button>
-                          )}
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => setDeleteUser(user)}
-                            className="hover:bg-red-50 hover:text-red-600"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            {user.status === "inactive" ? (
+                              // Show only Activate button for inactive users
+                              <>
+                                <DropdownMenuItem
+                                  onClick={() => {
+                                    enableUser.mutate(user.id, {
+                                      onSuccess: () => {
+                                        toast.success("User activated successfully");
+                                      },
+                                      onError: (error: unknown) => {
+                                        const errorMessage = (error as { message?: string; response?: { data?: { message?: string } } })?.message || 
+                                                             (error as { response?: { data?: { message?: string } } })?.response?.data?.message || 
+                                                             "Failed to activate user";
+                                        toast.error(errorMessage);
+                                      },
+                                    });
+                                  }}
+                                  disabled={enableUser.isPending}
+                                  className="cursor-pointer text-green-600"
+                                >
+                                  <CheckCircle2 className="h-4 w-4 mr-2" />
+                                  Activate
+                                </DropdownMenuItem>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem
+                                  disabled
+                                  className="cursor-not-allowed opacity-50"
+                                >
+                                  <Pencil className="h-4 w-4 mr-2" />
+                                  Edit (Disabled)
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  disabled
+                                  className="cursor-not-allowed opacity-50"
+                                >
+                                  <Trash2 className="h-4 w-4 mr-2" />
+                                  Delete (Disabled)
+                                </DropdownMenuItem>
+                              </>
+                            ) : (
+                              // Show normal actions for active/pending users
+                              <>
+                                <DropdownMenuItem
+                                  onClick={() => setEditUser(user)}
+                                  className="cursor-pointer"
+                                >
+                                  <Pencil className="h-4 w-4 mr-2" />
+                                  Edit
+                                </DropdownMenuItem>
+                                {user.status === "pending" && (
+                                  <>
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuItem
+                                      onClick={() => handleResendInvite(user.id)}
+                                      disabled={resendInvite.isPending}
+                                      className="cursor-pointer"
+                                    >
+                                      <Mail className="h-4 w-4 mr-2" />
+                                      Resend Invite
+                                    </DropdownMenuItem>
+                                  </>
+                                )}
+                                {isSuperAdmin && (
+                                  <>
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuItem
+                                      onClick={() => {
+                                        setDeleteUser(user);
+                                        setConfirmationEmail("");
+                                      }}
+                                      className="cursor-pointer text-red-600"
+                                    >
+                                      <Trash2 className="h-4 w-4 mr-2" />
+                                      Delete
+                                    </DropdownMenuItem>
+                                  </>
+                                )}
+                              </>
+                            )}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
                       </td>
                     </tr>
                   ))}
@@ -335,6 +421,13 @@ export default function UserManagement() {
           inviteUser.mutate(data, {
             onSuccess: () => {
               setInviteDialogOpen(false);
+              toast.success("User invited successfully");
+            },
+            onError: (error: unknown) => {
+              const errorMessage = (error as { message?: string; response?: { data?: { message?: string } } })?.message || 
+                                   (error as { response?: { data?: { message?: string } } })?.response?.data?.message || 
+                                   "Failed to invite user";
+              toast.error(errorMessage);
             },
           });
         }}
@@ -351,6 +444,13 @@ export default function UserManagement() {
             updateUserPermissions.mutate(data, {
               onSuccess: () => {
                 setEditUser(null);
+                toast.success("User permissions updated successfully");
+              },
+              onError: (error: unknown) => {
+                const errorMessage = (error as { message?: string; response?: { data?: { message?: string } } })?.message || 
+                                     (error as { response?: { data?: { message?: string } } })?.response?.data?.message || 
+                                     "Failed to update user permissions";
+                toast.error(errorMessage);
               },
             });
           }}
@@ -361,7 +461,12 @@ export default function UserManagement() {
       {/* Delete User Dialog */}
       <Dialog
         open={!!deleteUser}
-        onOpenChange={(open) => !open && setDeleteUser(null)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setDeleteUser(null);
+            setConfirmationEmail("");
+          }
+        }}
       >
         <DialogContent className="max-w-md">
           <DialogHeader>
@@ -372,8 +477,8 @@ export default function UserManagement() {
               Remove User
             </DialogTitle>
             <DialogDescription>
-              Are you sure you want to remove this user? This action cannot be
-              undone.
+              To confirm deletion, please enter the user's email address below.
+              This action cannot be undone.
             </DialogDescription>
           </DialogHeader>
 
@@ -388,10 +493,34 @@ export default function UserManagement() {
                 </div>
               </div>
 
+              <div className="space-y-2">
+                <Label htmlFor="confirmation-email">
+                  Enter user email to confirm deletion
+                </Label>
+                <Input
+                  id="confirmation-email"
+                  type="email"
+                  placeholder={deleteUser.email}
+                  value={confirmationEmail}
+                  onChange={(e) => setConfirmationEmail(e.target.value)}
+                  disabled={removeUser.isPending}
+                  className="w-full"
+                />
+                {confirmationEmail &&
+                  confirmationEmail.toLowerCase() !== deleteUser.email.toLowerCase() && (
+                    <p className="text-xs text-red-600">
+                      Email does not match. Please enter the exact email address.
+                    </p>
+                  )}
+              </div>
+
               <div className="flex gap-3 pt-4">
                 <Button
                   variant="outline"
-                  onClick={() => setDeleteUser(null)}
+                  onClick={() => {
+                    setDeleteUser(null);
+                    setConfirmationEmail("");
+                  }}
                   className="flex-1"
                   disabled={removeUser.isPending}
                 >
@@ -400,7 +529,11 @@ export default function UserManagement() {
                 <Button
                   variant="destructive"
                   onClick={handleDeleteUser}
-                  disabled={removeUser.isPending}
+                  disabled={
+                    removeUser.isPending ||
+                    !confirmationEmail ||
+                    confirmationEmail.toLowerCase() !== deleteUser.email.toLowerCase()
+                  }
                   className="flex-1"
                 >
                   {removeUser.isPending ? (
