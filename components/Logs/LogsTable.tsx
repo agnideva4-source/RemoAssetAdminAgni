@@ -76,12 +76,14 @@ interface LogsTableProps {
   logs: LogUnion[];
   isLoading?: boolean;
   searchTerm?: string;
+  currentPage?: number;
 }
 
 export default function LogsTable({
   logs,
   isLoading,
   searchTerm,
+  currentPage = 1,
 }: LogsTableProps) {
   if (isLoading) {
     const skeletonKeys = [
@@ -129,13 +131,17 @@ export default function LogsTable({
             <TableHead>Time</TableHead>
           </TableRow>
         </TableHeader>
-        <TableBody>
-          {logs.map((log) => {
+        <TableBody key={`page-${currentPage}`} className="transition-opacity duration-300">
+          {logs.map((log, index) => {
             const typeBadge = getLogTypeBadge(log.type);
             const formattedDate = formatExactDateTime(log.createdAt);
 
             return (
-              <TableRow key={log.id} className="hover:bg-muted/50">
+              <TableRow 
+                key={log.id} 
+                className={`hover:bg-muted/50 animate-[fadeIn_0.3s_ease-in-out]`}
+                style={{ animationDelay: `${index * 30}ms` }}
+              >
                 <TableCell className="font-medium">
                   <div className="flex items-center gap-2">
                     <Badge
