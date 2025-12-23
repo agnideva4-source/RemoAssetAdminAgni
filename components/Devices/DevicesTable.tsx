@@ -397,15 +397,16 @@ export default function DevicesTable({
                     </TableHead>
                   </TableRow>
                 </TableHeader>
-                <TableBody>
-                  {paginatedDevices.map((device) => {
+                <TableBody key={`page-${currentPage}`} className="transition-opacity duration-300">
+                  {paginatedDevices.map((device, index) => {
                     const isDeleted = device.status === "deleted";
                     const isDisabled = device.status === "disabled";
                     
                     return (
                     <TableRow 
                       key={device.id}
-                      className={isDeleted ? "opacity-40 blur-[1px] pointer-events-none" : ""}
+                      className={`${isDeleted ? "opacity-40 blur-[1px] pointer-events-none" : ""} animate-[fadeIn_0.3s_ease-in-out]`}
+                      style={{ animationDelay: `${index * 30}ms` }}
                     >
                       <TableCell className="p-4 max-w-[150px]">
                         <div
@@ -459,11 +460,13 @@ export default function DevicesTable({
                           <Badge 
                             className={`text-xs uppercase whitespace-nowrap ${
                               device.status === "rental" 
-                                ? "bg-primary-orange hover:bg-primary-orange/90 text-white" 
+                                ? "bg-primary-orange hover:bg-primary-orange/90 text-white"
+                                : device.status === "refurbished"
+                                ? "bg-primary-orange hover:bg-primary-orange/90 text-white"
                                 : device.status === "disabled"
                                 ? "bg-gray-400 hover:bg-gray-500 text-white"
                                 : device.status === "deleted"
-                                ? "bg-red-500/80 hover:bg-red-500 text-white"
+                                ? "bg-red-500 hover:bg-red-600 text-white"
                                 : "bg-gray-500/50 text-white"
                             }`}
                           >
@@ -544,7 +547,7 @@ export default function DevicesTable({
                                 </DropdownMenuItem>
                               ) : (
                                 <DropdownMenuItem
-                                  onClick={() => disableDeviceMutation.mutate(device.id)}
+                                  onClick={() => disableDeviceMutation.mutate({ id: device.id, originalStatus: "rental" })}
                                   className="cursor-pointer text-orange-600"
                                 >
                                   <Ban className="h-4 w-4 mr-2" />
@@ -602,17 +605,17 @@ export default function DevicesTable({
 
       {/* Pagination */}
       {hasFilteredResults && totalPages > 1 && (
-        <Pagination>
+        <Pagination className="transition-opacity duration-300">
           <PaginationContent>
             <PaginationItem>
               <PaginationPrevious
                 onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
                 disabled={currentPage === 1}
-                className={
+                className={`transition-all duration-200 ${
                   currentPage === 1
                     ? "pointer-events-none opacity-50"
-                    : "cursor-pointer"
-                }
+                    : "cursor-pointer hover:scale-105 active:scale-95"
+                }`}
               />
             </PaginationItem>
 
@@ -630,7 +633,7 @@ export default function DevicesTable({
                   <PaginationLink
                     onClick={() => setCurrentPage(page.value)}
                     isActive={currentPage === page.value}
-                    className="cursor-pointer"
+                    className="cursor-pointer transition-all duration-200 hover:scale-110 active:scale-95"
                   >
                     {page.value}
                   </PaginationLink>
@@ -644,11 +647,11 @@ export default function DevicesTable({
                   setCurrentPage((prev) => Math.min(totalPages, prev + 1))
                 }
                 disabled={currentPage === totalPages}
-                className={
+                className={`transition-all duration-200 ${
                   currentPage === totalPages
                     ? "pointer-events-none opacity-50"
-                    : "cursor-pointer"
-                }
+                    : "cursor-pointer hover:scale-105 active:scale-95"
+                }`}
               />
             </PaginationItem>
           </PaginationContent>
