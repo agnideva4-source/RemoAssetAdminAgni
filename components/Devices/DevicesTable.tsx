@@ -381,7 +381,7 @@ export default function DevicesTable({
                       Serial Number
                     </TableHead>
                     <TableHead className="p-4 text-sm font-semibold text-gray-900 w-[100px]">
-                      Price
+                      Plans/Prices
                     </TableHead>
                     <TableHead className="p-4 text-sm font-semibold text-gray-900 w-[100px]">
                       Country
@@ -479,9 +479,32 @@ export default function DevicesTable({
                           {device.serialNumber?.trim() ? device.serialNumber : <span className="text-gray-400 italic">Not Set</span>}
                         </div>
                       </TableCell>
-                      <TableCell className="p-4 max-w-[100px]">
-                        <div className="text-sm text-gray-700 whitespace-nowrap">
-                          {device.price ? `$${device.price}/month` : "N/A"}
+                      <TableCell className="p-4 max-w-[120px]">
+                        <div className="text-sm text-gray-700">
+                          {(() => {
+                            const plans = device.rentalPlans || [];
+                            const prices = device.rentalPlanPrices || {};
+                            if (plans.length === 0) return <span className="text-gray-400 italic">No plans</span>;
+                            
+                            // Show a compact view of plans with prices
+                            const hasPrices = Object.keys(prices).length > 0;
+                            if (!hasPrices) {
+                              return <span className="text-gray-500">{plans.join(", ")}mo</span>;
+                            }
+                            
+                            // Show first price with plan count
+                            const firstPlanWithPrice = plans.find(p => prices[p]);
+                            if (firstPlanWithPrice && prices[firstPlanWithPrice]) {
+                              return (
+                                <div title={plans.map(p => `${p}mo: ${prices[p] ? `$${prices[p]}` : 'N/A'}`).join('\n')}>
+                                  <span className="font-medium">${prices[firstPlanWithPrice]}</span>
+                                  <span className="text-gray-500 text-xs ml-1">/{firstPlanWithPrice}mo</span>
+                                  {plans.length > 1 && <span className="text-gray-400 text-xs ml-1">+{plans.length - 1}</span>}
+                                </div>
+                              );
+                            }
+                            return <span className="text-gray-500">{plans.join(", ")}mo</span>;
+                          })()}
                         </div>
                       </TableCell>
                       <TableCell className="p-4 max-w-[120px]">

@@ -6,6 +6,7 @@ import { Image } from "@/components/ui/image";
 import { NotesSection } from "@/components/ui/NotesSection";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { useDevices } from "@/lib/hooks/useDevices";
+import { useCountries } from "@/lib/hooks/useCountries";
 import type { DeviceRequestWithUser } from "@/lib/interface/device-requests";
 import {
   Calendar,
@@ -14,6 +15,7 @@ import {
   DollarSign,
   FileText,
   HardDrive,
+  MapPin,
   Monitor,
   Package,
   Recycle,
@@ -58,9 +60,16 @@ export default function DeviceRequestCard({
 
   // Get all devices for lookup
   const { data: allDevices } = useDevices();
+  const { data: countries = [] } = useCountries();
   const devicesById = new Map(
     allDevices?.map((device) => [device.id, device]) || []
   );
+
+  // Get full country name from country code
+  const countryCode = request.country || request.employeeCountry;
+  const countryName = countryCode
+    ? countries.find((c) => c.code === countryCode)?.name || countryCode
+    : null;
 
   // Get device data for the first selected device (if any)
   const firstDevice = request.selectedDevices?.[0];
@@ -172,6 +181,15 @@ export default function DeviceRequestCard({
         </div>
 
         <div className="absolute top-0 right-6 flex items-center gap-2">
+          {/* Country Badge */}
+          {countryName && (
+            <div className="flex items-center gap-1 text-xs text-gray-600 bg-blue-50 px-2 py-1 rounded-md border border-blue-200">
+              <MapPin className="h-3 w-3 text-blue-500" />
+              <span className="font-medium text-blue-700">
+                {countryName}
+              </span>
+            </div>
+          )}
           {/* Order Type Badge */}
           <Badge
             variant="outline"
@@ -296,19 +314,27 @@ export default function DeviceRequestCard({
                 </span>
                 <AssignmentTypeBadge assignmentType={request.assignmentType} />
               </div>
+              {/* Inventory Assignment - Show Country */}
+              {request.assignmentType === "inventory" && countryName && (
+                <div className="text-xs text-blue-800 mt-1 flex items-center gap-1">
+                  <MapPin className="h-3 w-3" />
+                  <span className="font-medium">Country: </span>
+                  {countryName}
+                </div>
+              )}
               {request.assignmentType === "employee" && request.employeeId && (
                 <div className="text-xs text-blue-800 mt-1">
                   <span className="font-medium">Employee ID: </span>
                   {request.employeeId}
                 </div>
               )}
-              {request.assignmentType === "employee" &&
-                request.employeeCountry && (
-                  <div className="text-xs text-blue-800 mt-1">
-                    <span className="font-medium">Employee Country: </span>
-                    {request.employeeCountry}
-                  </div>
-                )}
+              {request.assignmentType === "employee" && countryName && (
+                <div className="text-xs text-blue-800 mt-1 flex items-center gap-1">
+                  <MapPin className="h-3 w-3" />
+                  <span className="font-medium">Employee Country: </span>
+                  {countryName}
+                </div>
+              )}
               {request.assignmentType === "office_location" &&
                 request.officeAddress && (
                   <div className="text-xs text-blue-800 mt-1">

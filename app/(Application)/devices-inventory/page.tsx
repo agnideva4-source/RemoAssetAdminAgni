@@ -61,9 +61,13 @@ export default function DevicesInventoryPage() {
       if ((device.status === "disabled" || device.status === "deleted") && device.originalStatus === "rental") {
         return true;
       }
-      // Fallback: Include disabled/deleted devices that have a price field (indicating they were rental devices)
-      if ((device.status === "disabled" || device.status === "deleted") && !device.originalStatus && device.price) {
+      // Fallback: Include disabled/deleted devices that have rentalPlanPrices or rentalPlans (indicating they were rental devices)
+      if ((device.status === "disabled" || device.status === "deleted") && !device.originalStatus) {
+        const hasRentalPlanPrices = device.rentalPlanPrices && Object.keys(device.rentalPlanPrices).length > 0;
+        const hasRentalPlans = device.rentalPlans && device.rentalPlans.length > 0;
+        if (hasRentalPlanPrices || hasRentalPlans) {
         return true;
+        }
       }
       return false;
     }) || [],
@@ -81,9 +85,11 @@ export default function DevicesInventoryPage() {
         return true;
       }
       // Fallback for legacy disabled devices without originalStatus:
-      // Include if no price field (not rental) and no devicesAvailableIn (not refurbished)
+      // Include if no rentalPlanPrices/rentalPlans (not rental) and no devicesAvailableIn (not refurbished)
       if ((device.status === "disabled" || device.status === "deleted") && !device.originalStatus) {
-        if (!device.price && (!device.devicesAvailableIn || device.devicesAvailableIn.length === 0)) {
+        const hasRentalPlanPrices = device.rentalPlanPrices && Object.keys(device.rentalPlanPrices).length > 0;
+        const hasRentalPlans = device.rentalPlans && device.rentalPlans.length > 0;
+        if (!hasRentalPlanPrices && !hasRentalPlans && (!device.devicesAvailableIn || device.devicesAvailableIn.length === 0)) {
           return true;
         }
       }
@@ -103,9 +109,11 @@ export default function DevicesInventoryPage() {
         return true;
       }
       // Fallback for legacy disabled devices without originalStatus:
-      // Include if has devicesAvailableIn (refurbished identifier) but no price (not rental)
+      // Include if has devicesAvailableIn (refurbished identifier) but no rentalPlanPrices/rentalPlans (not rental)
       if ((device.status === "disabled" || device.status === "deleted") && !device.originalStatus) {
-        if (device.devicesAvailableIn && device.devicesAvailableIn.length > 0 && !device.price) {
+        const hasRentalPlanPrices = device.rentalPlanPrices && Object.keys(device.rentalPlanPrices).length > 0;
+        const hasRentalPlans = device.rentalPlans && device.rentalPlans.length > 0;
+        if (device.devicesAvailableIn && device.devicesAvailableIn.length > 0 && !hasRentalPlanPrices && !hasRentalPlans) {
           return true;
         }
       }
@@ -151,10 +159,12 @@ export default function DevicesInventoryPage() {
     } else if (device.status === "refurbished") {
       setDeviceType("refurbished");
     } else if (device.status === "disabled" || device.status === "deleted") {
-      // Check if device has price field - if yes, it was originally a rental device
-      // If no price field, check if it was refurbished (we can't reliably determine this)
-      // For now, default to purchase if no price field
-      if (device.price) {
+      // Check if device has rentalPlanPrices or rentalPlans - if yes, it was originally a rental device
+      // If no rental data, check if it was refurbished (we can't reliably determine this)
+      // For now, default to purchase if no rental data
+      const hasRentalPlanPrices = device.rentalPlanPrices && Object.keys(device.rentalPlanPrices).length > 0;
+      const hasRentalPlans = device.rentalPlans && device.rentalPlans.length > 0;
+      if (hasRentalPlanPrices || hasRentalPlans) {
         setDeviceType("rental");
       } else {
         // Could be purchase or refurbished, default to purchase

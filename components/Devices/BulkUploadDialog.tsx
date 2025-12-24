@@ -168,11 +168,8 @@ export default function BulkUploadDialog({
               `Row ${index + 2}: Hardware Type* is required`
             );
           }
-          // Serial number is mandatory
-          if (!device.serialNumber) {
-            validationErrors.push(`Row ${index + 2}: Serial Number* is required`);
-          } else {
-            // Check for duplicate serial numbers within the CSV
+          // Serial number is optional, but check for duplicates if provided
+          if (device.serialNumber) {
             const normalizedSerial = device.serialNumber.trim().toLowerCase();
             if (serialNumbersSeen.has(normalizedSerial)) {
               validationErrors.push(`Row ${index + 2}: Duplicate serial number "${device.serialNumber}" found in CSV`);
@@ -192,17 +189,14 @@ export default function BulkUploadDialog({
           if (!device.processor) {
             validationErrors.push(`Row ${index + 2}: Processor* is required`);
           }
-          if (!device.price) {
-            validationErrors.push(`Row ${index + 2}: Monthly Price* is required`);
-          }
           // Country validation - ensure country is set
           if (!device.country) {
             validationErrors.push(
               `Row ${index + 2}: Country* is required`
             );
           }
-          // Rental plans validation - if not provided, will default to all plans
-          // No validation error needed as we have a default
+          // Rental plans and prices validation
+          // Plans with prices are optional - if not provided, will default to all plans without prices
         });
 
         if (validationErrors.length > 0) {
@@ -334,14 +328,19 @@ Instructions:
 - Ram*: Enter RAM size with unit (e.g., "16GB", "8GB", "32GB")
 - Disk Space*: Enter storage size with unit (e.g., "512GB", "256GB", "1TB")
 - Processor*: Enter processor name/model (e.g., "Apple M2 Pro", "Intel i7", "AMD Ryzen 9")
-- Monthly Price*: Enter the monthly rental price as a number (e.g., "299", "199", "249")
 - Country*: Enter one or more countries separated by commas. You can use any 2-letter country code (ISO 3166-1 alpha-2 format, e.g., IN, US, AU, GB, FR, DE) or common country names (e.g., India, USA, Australia, United Kingdom, France, Germany)
   Examples for single country: "IN" or "India", "US" or "USA", "AU" or "Australia", "GB" or "United Kingdom"
   Examples for multiple countries: "IN,US" or "India,United States" or "IN,USA,CA" or "India,USA,Canada" or "IN,AU,GB"
   You can mix codes and names: "IN,United States,CA" or "India,US,Canada" or "IN,Australia,GB"
-- Rental Plans (Optional): Enter one or more rental plan durations (in months) separated by commas. Valid values are: 3, 6, 12, 24, 32
-  Examples: "3" (only 3 months), "3,6" (3 and 6 months), "3,6,12,24,32" (all plans), "6,12" (6 and 12 months)
-  If not specified, defaults to all plans (3, 6, 12, 24, 32 months)
+- Rental Plans (Optional): Enter one or more rental plan durations (in months) separated by commas. Valid values are: 3, 6, 12, 24
+  Examples: "3" (only 3 months), "3,6" (3 and 6 months), "3,6,12,24" (all plans), "6,12" (6 and 12 months)
+  If not specified, defaults to all plans (3, 6, 12, 24 months)
+- Price Columns (Optional): Enter the monthly rental price for each plan duration
+  - 3 Month Price: Price for 3-month rental plan (e.g., "99")
+  - 6 Month Price: Price for 6-month rental plan (e.g., "179")
+  - 12 Month Price: Price for 12-month rental plan (e.g., "299")
+  - 24 Month Price: Price for 24-month rental plan (e.g., "499")
+  Note: Only plans with prices will be available for the device. If no prices are specified, all plans will be available without prices.
 
 IMPORTANT: Each device MUST have a unique serial number. Duplicate serial numbers will be rejected.
 
@@ -350,12 +349,12 @@ Remove this comment cell above when filling in your data start entering from the
     // Escape double quotes in comments for CSV format
     const escapedComments = comments.replace(/"/g, '""');
     
-    const sampleCSV = `"${escapedComments}",,,,,,,,,
-Brand*,Device Name*,Hardware Type*,Serial Number*,Display Size*,Ram*,Disk Space*,Processor*,Monthly Price*,Country*,Rental Plans*
-Apple,MacBook Pro 16",MacBook,C02XK0ABCD1E,16",16GB,512GB,Apple M2 Pro,299,IN,"3,6,12,24,32"
-Apple,MacBook Air M2,MacBook,FVFXN2J0Q6L5,13.6",8GB,256GB,Apple M2,199,USA,"3,6"
-Apple,iMac 24",iMac,C02YL1BCDE2F,24",8GB,256GB,Apple M1,249,"India,United States,Canada","6,12,24,32"
-Apple,MacBook Pro 14",MacBook,C02ZM2CDEF3G,14",16GB,512GB,Apple M2,250,"IN,AU,AE","3,6,24"`;
+    const sampleCSV = `"${escapedComments}",,,,,,,,,,,,
+Brand*,Device Name*,Hardware Type*,Serial Number*,Display Size*,Ram*,Disk Space*,Processor*,Country*,Rental Plans,3 Month Price,6 Month Price,12 Month Price,24 Month Price
+Apple,MacBook Pro 16",MacBook,C02XK0ABCD1E,16",16GB,512GB,Apple M2 Pro,IN,"3,6,12,24",99,179,299,499
+Apple,MacBook Air M2,MacBook,FVFXN2J0Q6L5,13.6",8GB,256GB,Apple M2,USA,"3,6",79,149,,
+Apple,iMac 24",iMac,C02YL1BCDE2F,24",8GB,256GB,Apple M1,"India,United States,Canada","6,12,24",,159,269,449
+Apple,MacBook Pro 14",MacBook,C02ZM2CDEF3G,14",16GB,512GB,Apple M2,"IN,AU,AE","3,6,12,24",89,169,279,469`;
 
     const blob = new Blob([sampleCSV], { type: "text/csv" });
     const url = window.URL.createObjectURL(blob);
@@ -453,12 +452,12 @@ Apple,MacBook Pro 14",MacBook,C02ZM2CDEF3G,14",16GB,512GB,Apple M2,250,"IN,AU,AE
           ram: device.ram,
           diskSpace: device.diskSpace,
           processor: device.processor,
-          price: device.price,
           image: imageUrl,
           status: "rental" as const,
           devicesAvailableIn: device.devicesAvailableIn || [],
           deliveryCountries: device.deliveryCountries,
-          rentalPlans: device.rentalPlans || ["3", "6", "12", "24", "32"], // Default to all plans if not specified
+          rentalPlans: device.rentalPlans || ["3", "6", "12", "24"], // Default to all plans if not specified
+          rentalPlanPrices: device.rentalPlanPrices, // Price for each rental plan duration
         };
 
         // Call API directly to avoid individual toast notifications
@@ -547,10 +546,11 @@ Apple,MacBook Pro 14",MacBook,C02ZM2CDEF3G,14",16GB,512GB,Apple M2,250,"IN,AU,AE
           </div>
           <DialogDescription>
             Upload multiple rental devices at once using a CSV file. Add images
-            for each device before uploading. Required fields: Brand*, Device Name*, Hardware Type*, Serial Number*, Display Size*, Ram*, Disk Space*, Processor*, Monthly Price*, Country*. 
+            for each device before uploading. Required fields: Brand*, Device Name*, Hardware Type*, Serial Number*, Display Size*, Ram*, Disk Space*, Processor*, Country*. 
             Each device must have a unique serial number. Country can be entered as any 2-letter country code (e.g., IN, US, AU, GB, FR, DE) or common country name (e.g., India, USA, Australia, United Kingdom). 
             For multiple countries, separate them with commas (e.g., "IN,US" or "India,United States" or "IN,AU,GB").
-            Rental Plans (Optional): Enter one or more plan durations separated by commas (e.g., "3,6" or "3,6,12,24,32"). Valid values are: 3, 6, 12, 24, 32 (months). If not specified, defaults to all plans.
+            Rental Plans (Optional): Enter one or more plan durations separated by commas (e.g., "3,6" or "3,6,12,24"). Valid values are: 3, 6, 12, 24 (months).
+            Price per Plan (Optional): Add columns "3 Month Price", "6 Month Price", "12 Month Price", "24 Month Price" to set prices for each rental duration.
           </DialogDescription>
         </DialogHeader>
 
@@ -567,11 +567,9 @@ Apple,MacBook Pro 14",MacBook,C02ZM2CDEF3G,14",16GB,512GB,Apple M2,250,"IN,AU,AE
                   <p className="text-sm text-blue-700 mb-3">
                     Download our sample CSV file to see the correct format.
                     Note: Images are added separately after uploading the CSV.
-                    Required fields: Brand*, Device Name*, Hardware Type*, Serial Number*, Display Size*, Ram*, Disk Space*, Processor*, Monthly Price*, Country*.
-                    Optional: Rental Plans (defaults to all plans: 6, 12, 24, 32 months if not specified).
-                    Each device must have a unique serial number. Country can be entered as any 2-letter country code (e.g., IN, US, AU, GB, FR, DE) or common country name (e.g., India, USA, Australia, United Kingdom).
-                    For multiple countries, separate them with commas (e.g., "IN,US" or "India,United States" or "IN,AU,GB").
-                    Rental Plans: Enter one or more plan durations separated by commas (e.g., "6,12" or "6,12,24,32"). Valid values are: 6, 12, 24, 32 (months).
+                    Required fields: Brand*, Device Name*, Hardware Type*, Serial Number*, Display Size*, Ram*, Disk Space*, Processor*, Country*.
+                    Optional: Rental Plans (comma-separated: 3,6,12,24), Price columns for each plan (3 Month Price, 6 Month Price, 12 Month Price, 24 Month Price).
+                    Each device must have a unique serial number. Country can be entered as any 2-letter country code (e.g., IN, US, AU, GB) or common country name (e.g., India, USA, Australia).
                   </p>
                   <Button
                     type="button"

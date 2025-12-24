@@ -61,6 +61,8 @@ export interface DeviceRequest {
   quoteValidUntil?: string;
   quotedBy?: string;
   vatPercentage?: number; // VAT percentage (0-100)
+  shippingAddress?: string; // Shipping address or "free shipping"
+  vendorName?: string; // Vendor name for the quote
 }
 
 export interface DeviceRequestWithUser extends DeviceRequest {
@@ -79,6 +81,8 @@ export interface DeviceRequestWithUser extends DeviceRequest {
   quoteValidUntil?: string;
   quotedBy?: string;
   vatPercentage?: number; // VAT percentage (0-100)
+  shippingAddress?: string; // Shipping address or "free shipping"
+  vendorName?: string; // Vendor name for the quote
   employeeCountry?: string;
   country?: string;
   // Order type: factory_new (purchase) or refurbished
@@ -164,6 +168,8 @@ export interface QuoteRequest {
   quotedBy?: string;
   vatPercentage?: number; // VAT percentage (0-100)
   country?: string; // Country for inventory assignment type
+  shippingAddress?: string; // Shipping address or "free shipping"
+  vendorName?: string; // Vendor name for the quote
   request?: DeviceRequestWithUser; // Optional: full request data for email sending
 }
 

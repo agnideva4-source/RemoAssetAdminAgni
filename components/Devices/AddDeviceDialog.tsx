@@ -10,7 +10,7 @@ import {
 import { DEVICE_BRANDS, type DeviceBrand } from "@/lib/api/upload";
 import { useCountries } from "@/lib/hooks/useCountries";
 import { useCreateDevice, useUpdateDevice } from "@/lib/hooks/useDevices";
-import type { Device } from "@/lib/interface/devices";
+import type { Device, RentalPlanPrices, RentalTermItem } from "@/lib/interface/devices";
 import { Plus } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -28,6 +28,7 @@ import {
 import { ImageUploadSection } from "./ImageUploadSection";
 import PlatformSelect from "./PlatformSelect";
 import { RentalPlansSelector } from "./RentalPlansSelector";
+import { RentalTermsEditor } from "./RentalTermsEditor";
 import { SerialNumberField } from "./SerialNumberField";
 import TechnicalSpecsFields from "./TechnicalSpecsFields";
 import { useEditDeviceForm } from "./useEditDeviceForm";
@@ -44,7 +45,6 @@ export interface AddDeviceFormData {
   hardwareTypeId: string;
   status: "rental" | "purchase" | "refurbished";
   companyName: string;
-  price?: string;
   platform?: string;
   serialNumber?: string; // Serial number for refurbished devices
   devicesAvailableIn?: string[];
@@ -52,7 +52,9 @@ export interface AddDeviceFormData {
     country: string;
     estimatedDays: string;
   }>;
-  rentalPlans?: ("3" | "6" | "12" | "24" | "32")[]; // Rental plan durations in months
+  rentalPlans?: ("3" | "6" | "12" | "24")[]; // Rental plan durations in months
+  rentalPlanPrices?: RentalPlanPrices; // Price for each rental plan duration
+  rentalTermsAndConditions?: RentalTermItem[]; // Dynamic terms and conditions for rental devices
 }
 
 interface AddDeviceDialogProps {
@@ -70,6 +72,20 @@ export default function AddDeviceDialog({
 }: AddDeviceDialogProps) {
   const isEditMode = !!editDevice;
   const [activeTab, setActiveTab] = useState("apple");
+  // Default rental terms and conditions with static headings
+  const defaultRentalTerms: RentalTermItem[] = [
+    { heading: "Rental Period", description: "The rental period begins on the delivery date and continues for the selected plan duration. Early termination may incur fees." },
+    { heading: "Refundable Deposit", description: "A security deposit equivalent to 2 months' rental is required upfront. This will be refunded upon return of the device in good working condition." },
+    { heading: "Monthly Payments", description: "Rental fees are charged monthly in advance. Late payments may result in service suspension or additional charges." },
+    { heading: "Device Care", description: "The renter is responsible for maintaining the device in good condition. Normal wear and tear is acceptable; damage due to negligence, misuse, or unauthorized modifications will incur repair or replacement costs." },
+    { heading: "Insurance", description: "Basic damage protection is included. Additional coverage options may be available." },
+    { heading: "Return Policy", description: "Devices must be returned within 7 days of the rental period ending, in original packaging with all accessories. Failure to return may result in forfeiture of the deposit and additional charges." },
+    { heading: "Ownership", description: "The device remains the property of the rental provider throughout the rental period. No modifications, repairs, or alterations are permitted without prior written consent." },
+    { heading: "Data & Privacy", description: "The renter is responsible for backing up their data before returning the device. All data will be securely wiped upon return." },
+    { heading: "Technical Support", description: "24/7 technical support is available for device-related issues covered under the rental agreement." },
+    { heading: "Renewal & Extension", description: "Rental periods can be extended subject to device availability. Contact support at least 7 days before the end of your rental period." },
+  ];
+
   const [formData, setFormData] = useState<AddDeviceFormData>({
     name: "",
     brand: "Apple",
@@ -81,12 +97,13 @@ export default function AddDeviceDialog({
     hardwareTypeId: "",
     status: deviceType === "rental" ? "rental" : deviceType === "refurbished" ? "refurbished" : "purchase",
     companyName: "apple",
-    price: "",
     platform: "apple",
     serialNumber: "", // Serial number for refurbished devices
     devicesAvailableIn: [],
     deliveryCountries: [],
     rentalPlans: [], // Rental plans for rental devices
+    rentalPlanPrices: {}, // Price for each rental plan
+    rentalTermsAndConditions: deviceType === "rental" ? defaultRentalTerms : [], // Default terms for rental devices
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -292,7 +309,6 @@ export default function AddDeviceDialog({
     processor: "",
     image: "",
     hardwareTypeId: "",
-    price: "",
     status:
       deviceType === "rental"
         ? "rental"
@@ -305,6 +321,7 @@ export default function AddDeviceDialog({
     devicesAvailableIn: [],
     deliveryCountries: [],
     rentalPlans: [],
+    rentalPlanPrices: {},
   });
 
   const handleClose = () => {
@@ -422,27 +439,29 @@ export default function AddDeviceDialog({
             )}
           </div>
 
-          {/* Serial Number - Mandatory for All Device Types */}
+          {/* Serial Number - Optional for All Device Types */}
           <SerialNumberField
             value={formData.serialNumber || ""}
             errors={errors}
             onChange={(value) => handleFieldChange("serialNumber", value)}
           />
 
-          {formData.status === "rental" && (
-            <DeliveryDateFields
-              formData={formData}
-              errors={errors}
-              onFieldChange={handleFieldChange}
-            />
-          )}
-
-          {/* Rental Plans Selection - Only for rental devices */}
+          {/* Rental Plans Selection - Only for rental devices (moved to below serial number) */}
           {formData.status === "rental" && (
             <RentalPlansSelector
               selectedPlans={formData.rentalPlans || []}
               errors={errors}
               onPlansChange={(plans) => handleFieldChange("rentalPlans", plans)}
+              rentalPlanPrices={formData.rentalPlanPrices || {}}
+              onPlanPricesChange={(prices) => handleFieldChange("rentalPlanPrices", prices)}
+            />
+          )}
+
+          {formData.status === "rental" && (
+            <DeliveryDateFields
+              formData={formData}
+              errors={errors}
+              onFieldChange={handleFieldChange}
             />
           )}
 
@@ -464,6 +483,14 @@ export default function AddDeviceDialog({
             onRemoveImage={handleRemoveImage}
             onSelectExistingImage={handleSelectExistingImage}
           />
+
+          {/* Terms and Conditions Editor - Only for rental devices */}
+          {formData.status === "rental" && (
+            <RentalTermsEditor
+              terms={formData.rentalTermsAndConditions || defaultRentalTerms}
+              onChange={(terms) => setFormData({ ...formData, rentalTermsAndConditions: terms })}
+            />
+          )}
 
           <DeviceFormActions
             isLoading={

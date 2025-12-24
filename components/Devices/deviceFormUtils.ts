@@ -1,4 +1,4 @@
-import type { Device } from "@/lib/interface/devices";
+import type { Device, RentalPlanPrices, RentalTermItem } from "@/lib/interface/devices";
 import { HARDWARE_TYPES, PLATFORM_HARDWARE_TYPES } from "./deviceConstants";
 import type { AddDeviceFormData } from "./AddDeviceDialog";
 
@@ -111,8 +111,10 @@ export function getFormStatusFromDevice(
   }
 
   if (editDevice.status === "disabled" || editDevice.status === "deleted") {
-    // Rental devices have price field, purchase/refurbished devices don't
-    return editDevice.price ? "rental" : "purchase";
+    // Rental devices have rentalPlanPrices or rentalPlans, purchase/refurbished devices don't
+    return (editDevice.rentalPlanPrices && Object.keys(editDevice.rentalPlanPrices).length > 0) || 
+           (editDevice.rentalPlans && editDevice.rentalPlans.length > 0) 
+           ? "rental" : "purchase";
   }
 
   return "rental";
@@ -173,21 +175,24 @@ export function validateDeviceForm(
     errors.image = "Device image is required";
   }
 
-  // Validate price for rental devices
+  // Validate rental plans and prices for rental devices
   if (formData.status === "rental") {
-    if (!formData.price || !formData.price.trim()) {
-      errors.price = "Price is required for rental devices";
-    }
     // Validate rental plans for rental devices
     if (!formData.rentalPlans || formData.rentalPlans.length === 0) {
       errors.rentalPlans = "At least one rental plan must be selected";
+    } else {
+      // Validate that each selected plan has a price
+      const planPrices = formData.rentalPlanPrices || {};
+      const plansWithoutPrices = formData.rentalPlans.filter(
+        (plan) => !planPrices[plan] || !planPrices[plan]?.trim()
+      );
+      if (plansWithoutPrices.length > 0) {
+        errors.rentalPlanPrices = `Please set price for: ${plansWithoutPrices.map(p => `${p} months`).join(", ")}`;
+      }
     }
   }
 
-  // Serial number is mandatory for all devices
-  if (!formData.serialNumber || !formData.serialNumber.trim()) {
-    errors.serialNumber = "Serial number is required";
-  }
+  // Serial number is optional for all devices
 
   return errors;
 }
@@ -212,11 +217,12 @@ export function buildDevicePayload(
     status: "rental" | "purchase" | "refurbished";
     companyName: string;
     platform: string;
-    price?: string;
     serialNumber?: string;
     devicesAvailableIn?: string[];
     deliveryCountries?: Array<{ country: string; estimatedDays: string }>;
-    rentalPlans?: ("3" | "6" | "12" | "24" | "32")[];
+    rentalPlans?: ("3" | "6" | "12" | "24")[];
+    rentalPlanPrices?: RentalPlanPrices;
+    rentalTermsAndConditions?: RentalTermItem[];
   } = {
     name: formData.name,
     brand: formData.brand,
@@ -235,23 +241,23 @@ export function buildDevicePayload(
         : undefined,
   };
 
-  // Add price for rental devices
-  if (formData.status === "rental" && formData.price) {
-    payload.price = formData.price;
-  }
-
   // Add serial number for all device types
   if (formData.serialNumber) {
     payload.serialNumber = formData.serialNumber;
   }
 
-  // Add rental plans for rental devices
+  // Add rental plans and prices for rental devices
   if (
     formData.status === "rental" &&
     formData.rentalPlans &&
     formData.rentalPlans.length > 0
   ) {
     payload.rentalPlans = formData.rentalPlans;
+    
+    // Add rental plan prices
+    if (formData.rentalPlanPrices && Object.keys(formData.rentalPlanPrices).length > 0) {
+      payload.rentalPlanPrices = formData.rentalPlanPrices;
+    }
   }
 
   // Add delivery data for rental devices
@@ -264,6 +270,21 @@ export function buildDevicePayload(
       country: entry.country,
       estimatedDays: entry.estimatedDays,
     }));
+  }
+
+  // Add rental terms and conditions for rental devices
+  if (
+    formData.status === "rental" &&
+    formData.rentalTermsAndConditions &&
+    formData.rentalTermsAndConditions.length > 0
+  ) {
+    // Filter out empty terms (custom terms that weren't filled)
+    const validTerms = formData.rentalTermsAndConditions.filter(
+      (term) => term.heading.trim() && term.description.trim()
+    );
+    if (validTerms.length > 0) {
+      payload.rentalTermsAndConditions = validTerms;
+    }
   }
 
   return payload;
