@@ -57,12 +57,14 @@ interface ShipmentLogsTableProps {
   logs: ShipmentLog[];
   isLoading?: boolean;
   searchTerm?: string;
+  currentPage?: number;
 }
 
 export default function ShipmentLogsTable({
   logs,
   isLoading,
   searchTerm,
+  currentPage = 1,
 }: ShipmentLogsTableProps) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [selectedLog, setSelectedLog] = useState<ShipmentLog | null>(null);
@@ -133,8 +135,8 @@ export default function ShipmentLogsTable({
               <TableHead>Time</TableHead>
             </TableRow>
           </TableHeader>
-          <TableBody>
-            {logs.map((log) => {
+          <TableBody key={`page-${currentPage}`} className="transition-opacity duration-300">
+            {logs.map((log, index) => {
               const statusBadge = getStatusBadge(log.action);
               const formattedDate = formatExactDateTime(log.createdAt);
               const fromAddress = log.metadata?.fromAddress || "N/A";
@@ -144,7 +146,8 @@ export default function ShipmentLogsTable({
               return (
                 <TableRow 
                   key={log.id} 
-                  className="hover:bg-muted/50 cursor-pointer"
+                  className={`hover:bg-muted/50 cursor-pointer animate-[fadeIn_0.3s_ease-in-out]`}
+                  style={{ animationDelay: `${index * 30}ms` }}
                   onClick={() => handleRowClick(log)}
                 >
                   <TableCell className="font-medium">

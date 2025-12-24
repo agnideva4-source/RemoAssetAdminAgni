@@ -26,12 +26,17 @@ const hasRealCognitoConfig =
   process.env.NEXT_PUBLIC_COGNITO_USER_POOL_CLIENT_ID !==
     "your-app-client-id-here";
 
+// Role types matching backend
+export type AdminRole = "SUPER_ADMIN" | "ADMIN";
+
 export interface CognitoUser {
   userId: string;
   email: string;
   firstName: string;
   lastName: string;
   emailVerified: boolean;
+  role: AdminRole;
+  groups: string[];
 }
 
 export const cognitoSignUp = async (userData: CognitoSignUpData) => {
@@ -246,6 +251,34 @@ export const cognitoSignOut = async () => {
   }
 };
 
+/**
+ * Extract role from Cognito groups in token
+ * SUPER_ADMIN takes precedence over ADMIN
+ */
+const extractRoleFromGroups = (groups: string[] | undefined): AdminRole => {
+  if (!groups || groups.length === 0) {
+    return "ADMIN"; // Default role
+  }
+
+  // Normalize group names for comparison
+  const normalizedGroups = groups.map((g) => g.toUpperCase().replace(/-/g, "_"));
+
+  // SUPER_ADMIN takes precedence
+  if (
+    normalizedGroups.includes("SUPER_ADMIN") ||
+    normalizedGroups.includes("SUPERADMIN")
+  ) {
+    return "SUPER_ADMIN";
+  }
+
+  if (normalizedGroups.includes("ADMIN")) {
+    return "ADMIN";
+  }
+
+  // Default to ADMIN if no recognized role
+  return "ADMIN";
+};
+
 export const getCurrentAuthUser = async (): Promise<CognitoUser | null> => {
   try {
     if (!hasRealCognitoConfig) {
@@ -262,12 +295,19 @@ export const getCurrentAuthUser = async (): Promise<CognitoUser | null> => {
     const idToken = session.tokens.idToken;
     const payload = idToken?.payload;
 
+    // Extract groups from cognito:groups claim
+    // Groups are included in the ID token when user belongs to Cognito groups
+    const cognitoGroups = (payload?.["cognito:groups"] as string[]) || [];
+    const role = extractRoleFromGroups(cognitoGroups);
+
     return {
       userId: user.userId,
       email: (payload?.email as string) || "",
       firstName: (payload?.given_name as string) || "",
       lastName: (payload?.family_name as string) || "",
       emailVerified: (payload?.email_verified as boolean) || false,
+      role,
+      groups: cognitoGroups,
     };
   } catch (error) {
     console.error("Get current user error:", error);

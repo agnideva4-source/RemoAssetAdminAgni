@@ -69,16 +69,20 @@ export default function BuybackLogsTab({
 
   return (
     <div className="space-y-4">
-      <LogsTable logs={paginatedItems} isLoading={isLoading} searchTerm={searchTerm} />
+      <LogsTable logs={paginatedItems} isLoading={isLoading} searchTerm={searchTerm} currentPage={currentPage} />
       
       {totalPages > 1 && (
-        <Pagination>
+        <Pagination className="transition-opacity duration-300">
           <PaginationContent>
             <PaginationItem>
               <PaginationPrevious
                 onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
                 disabled={currentPage === 1}
-                className={currentPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                className={`transition-all duration-200 ${
+                  currentPage === 1
+                    ? "pointer-events-none opacity-50"
+                    : "cursor-pointer hover:scale-105 active:scale-95"
+                }`}
               />
             </PaginationItem>
 
@@ -87,7 +91,7 @@ export default function BuybackLogsTab({
                 <PaginationLink
                   onClick={() => setCurrentPage(page)}
                   isActive={currentPage === page}
-                  className="cursor-pointer"
+                  className="cursor-pointer transition-all duration-200 hover:scale-110 active:scale-95"
                 >
                   {page}
                 </PaginationLink>
@@ -98,9 +102,11 @@ export default function BuybackLogsTab({
               <PaginationNext
                 onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
                 disabled={currentPage === totalPages}
-                className={
-                  currentPage === totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"
-                }
+                className={`transition-all duration-200 ${
+                  currentPage === totalPages
+                    ? "pointer-events-none opacity-50"
+                    : "cursor-pointer hover:scale-105 active:scale-95"
+                }`}
               />
             </PaginationItem>
           </PaginationContent>

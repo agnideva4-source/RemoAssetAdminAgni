@@ -159,15 +159,19 @@ export function useUpdateDevice() {
   });
 }
 
-// Hook to disable a device (change status to disabled)
+// Hook to disable a device (change status to disabled, preserve original status)
 export function useDisableDevice() {
   const queryClient = useQueryClient();
 
-  return useMutation<UpdateDeviceResponse, AxiosError, string>({
-    mutationFn: async (id: string) => {
+  return useMutation<
+    UpdateDeviceResponse, 
+    AxiosError, 
+    { id: string; originalStatus: "rental" | "purchase" | "refurbished" }
+  >({
+    mutationFn: async ({ id, originalStatus }) => {
       const response = await apiClient.patch<UpdateDeviceResponse>(
         `/devices/${id}`,
-        { status: "disabled" }
+        { status: "disabled", originalStatus }
       );
       return response.data;
     },

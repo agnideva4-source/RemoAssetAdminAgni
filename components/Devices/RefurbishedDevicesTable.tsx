@@ -44,6 +44,98 @@ import { MdDevicesFold } from "react-icons/md";
 import AddDeviceDropdown from "./AddDeviceDropdown";
 import DeviceFiltersComponent, { type DeviceFilters } from "./DeviceFilters";
 import { useDisableDevice, useEnableDevice, useDeleteDevice } from "@/lib/hooks/useDevices";
+import { useCountries } from "@/lib/hooks/useCountries";
+
+// Comprehensive ISO 3166-1 alpha-2 country code to name mapping (fallback)
+const STATIC_COUNTRY_MAP: Record<string, string> = {
+  AD: "Andorra", AE: "United Arab Emirates", AF: "Afghanistan", AG: "Antigua and Barbuda",
+  AI: "Anguilla", AL: "Albania", AM: "Armenia", AO: "Angola", AQ: "Antarctica",
+  AR: "Argentina", AS: "American Samoa", AT: "Austria", AU: "Australia", AW: "Aruba",
+  AX: "Åland Islands", AZ: "Azerbaijan", BA: "Bosnia and Herzegovina", BB: "Barbados",
+  BD: "Bangladesh", BE: "Belgium", BF: "Burkina Faso", BG: "Bulgaria", BH: "Bahrain",
+  BI: "Burundi", BJ: "Benin", BL: "Saint Barthélemy", BM: "Bermuda", BN: "Brunei",
+  BO: "Bolivia", BQ: "Caribbean Netherlands", BR: "Brazil", BS: "Bahamas", BT: "Bhutan",
+  BV: "Bouvet Island", BW: "Botswana", BY: "Belarus", BZ: "Belize", CA: "Canada",
+  CC: "Cocos Islands", CD: "Congo (DRC)", CF: "Central African Republic", CG: "Congo",
+  CH: "Switzerland", CI: "Côte d'Ivoire", CK: "Cook Islands", CL: "Chile", CM: "Cameroon",
+  CN: "China", CO: "Colombia", CR: "Costa Rica", CU: "Cuba", CV: "Cape Verde",
+  CW: "Curaçao", CX: "Christmas Island", CY: "Cyprus", CZ: "Czech Republic", DE: "Germany",
+  DJ: "Djibouti", DK: "Denmark", DM: "Dominica", DO: "Dominican Republic", DZ: "Algeria",
+  EC: "Ecuador", EE: "Estonia", EG: "Egypt", EH: "Western Sahara", ER: "Eritrea",
+  ES: "Spain", ET: "Ethiopia", FI: "Finland", FJ: "Fiji", FK: "Falkland Islands",
+  FM: "Micronesia", FO: "Faroe Islands", FR: "France", GA: "Gabon", GB: "United Kingdom",
+  GD: "Grenada", GE: "Georgia", GF: "French Guiana", GG: "Guernsey", GH: "Ghana",
+  GI: "Gibraltar", GL: "Greenland", GM: "Gambia", GN: "Guinea", GP: "Guadeloupe",
+  GQ: "Equatorial Guinea", GR: "Greece", GS: "South Georgia", GT: "Guatemala", GU: "Guam",
+  GW: "Guinea-Bissau", GY: "Guyana", HK: "Hong Kong", HM: "Heard Island", HN: "Honduras",
+  HR: "Croatia", HT: "Haiti", HU: "Hungary", ID: "Indonesia", IE: "Ireland",
+  IL: "Israel", IM: "Isle of Man", IN: "India", IO: "British Indian Ocean Territory",
+  IQ: "Iraq", IR: "Iran", IS: "Iceland", IT: "Italy", JE: "Jersey",
+  JM: "Jamaica", JO: "Jordan", JP: "Japan", KE: "Kenya", KG: "Kyrgyzstan",
+  KH: "Cambodia", KI: "Kiribati", KM: "Comoros", KN: "Saint Kitts and Nevis", KP: "North Korea",
+  KR: "South Korea", KW: "Kuwait", KY: "Cayman Islands", KZ: "Kazakhstan", LA: "Laos",
+  LB: "Lebanon", LC: "Saint Lucia", LI: "Liechtenstein", LK: "Sri Lanka", LR: "Liberia",
+  LS: "Lesotho", LT: "Lithuania", LU: "Luxembourg", LV: "Latvia", LY: "Libya",
+  MA: "Morocco", MC: "Monaco", MD: "Moldova", ME: "Montenegro", MF: "Saint Martin",
+  MG: "Madagascar", MH: "Marshall Islands", MK: "North Macedonia", ML: "Mali", MM: "Myanmar",
+  MN: "Mongolia", MO: "Macao", MP: "Northern Mariana Islands", MQ: "Martinique", MR: "Mauritania",
+  MS: "Montserrat", MT: "Malta", MU: "Mauritius", MV: "Maldives", MW: "Malawi",
+  MX: "Mexico", MY: "Malaysia", MZ: "Mozambique", NA: "Namibia", NC: "New Caledonia",
+  NE: "Niger", NF: "Norfolk Island", NG: "Nigeria", NI: "Nicaragua", NL: "Netherlands",
+  NO: "Norway", NP: "Nepal", NR: "Nauru", NU: "Niue", NZ: "New Zealand",
+  OM: "Oman", PA: "Panama", PE: "Peru", PF: "French Polynesia", PG: "Papua New Guinea",
+  PH: "Philippines", PK: "Pakistan", PL: "Poland", PM: "Saint Pierre and Miquelon",
+  PN: "Pitcairn", PR: "Puerto Rico", PS: "Palestine", PT: "Portugal", PW: "Palau",
+  PY: "Paraguay", QA: "Qatar", RE: "Réunion", RO: "Romania", RS: "Serbia",
+  RU: "Russia", RW: "Rwanda", SA: "Saudi Arabia", SB: "Solomon Islands", SC: "Seychelles",
+  SD: "Sudan", SE: "Sweden", SG: "Singapore", SH: "Saint Helena", SI: "Slovenia",
+  SJ: "Svalbard and Jan Mayen", SK: "Slovakia", SL: "Sierra Leone", SM: "San Marino",
+  SN: "Senegal", SO: "Somalia", SR: "Suriname", SS: "South Sudan", ST: "São Tomé and Príncipe",
+  SV: "El Salvador", SX: "Sint Maarten", SY: "Syria", SZ: "Eswatini", TC: "Turks and Caicos",
+  TD: "Chad", TF: "French Southern Territories", TG: "Togo", TH: "Thailand", TJ: "Tajikistan",
+  TK: "Tokelau", TL: "Timor-Leste", TM: "Turkmenistan", TN: "Tunisia", TO: "Tonga",
+  TR: "Turkey", TT: "Trinidad and Tobago", TV: "Tuvalu", TW: "Taiwan", TZ: "Tanzania",
+  UA: "Ukraine", UG: "Uganda", UM: "U.S. Outlying Islands", US: "United States", UY: "Uruguay",
+  UZ: "Uzbekistan", VA: "Vatican City", VC: "Saint Vincent and the Grenadines",
+  VE: "Venezuela", VG: "British Virgin Islands", VI: "U.S. Virgin Islands", VN: "Vietnam",
+  VU: "Vanuatu", WF: "Wallis and Futuna", WS: "Samoa", XK: "Kosovo", YE: "Yemen",
+  YT: "Mayotte", ZA: "South Africa", ZM: "Zambia", ZW: "Zimbabwe"
+};
+
+// Helper function to convert country codes to names using a country map with static fallback
+function getCountryNames(
+  countryCodes: string | string[] | undefined,
+  countryMap: Map<string, string>
+): string[] {
+  if (!countryCodes) return [];
+  
+  const codes = Array.isArray(countryCodes) ? countryCodes : [countryCodes];
+  const names = codes
+    .map((code) => {
+      const upperCode = code.trim().toUpperCase();
+      // First try the dynamic map (from API), then fallback to static map
+      return countryMap.get(upperCode) || STATIC_COUNTRY_MAP[upperCode] || code;
+    })
+    .filter(Boolean);
+  
+  return names;
+}
+
+// Component to display countries with truncation and hover tooltip
+function CountryDisplay({ countryNames }: { countryNames: string[] }) {
+  if (countryNames.length === 0) return <span className="text-gray-400">N/A</span>;
+  
+  const fullText = countryNames.join(", ");
+  
+  return (
+    <div 
+      className="text-sm text-gray-700 max-w-[140px] truncate cursor-default" 
+      title={fullText}
+    >
+      {fullText}
+    </div>
+  );
+}
 
 interface RefurbishedDevicesTableProps {
   devices?: Device[];
@@ -90,6 +182,16 @@ export default function RefurbishedDevicesTable({
   const disableDeviceMutation = useDisableDevice();
   const enableDeviceMutation = useEnableDevice();
   const deleteDeviceMutation = useDeleteDevice();
+  
+  // Fetch countries once and create a lookup map
+  const { data: countries = [] } = useCountries();
+  const countryMap = useMemo(() => {
+    const map = new Map<string, string>();
+    countries.forEach((country) => {
+      map.set(country.code.toUpperCase(), country.name);
+    });
+    return map;
+  }, [countries]);
 
   // Reset to page 1 when search term changes
   useEffect(() => {
@@ -274,6 +376,9 @@ export default function RefurbishedDevicesTable({
                       Serial Number
                     </TableHead>
                     <TableHead className="p-4 text-sm font-semibold text-gray-900 w-[100px]">
+                      Country
+                    </TableHead>
+                    <TableHead className="p-4 text-sm font-semibold text-gray-900 w-[100px]">
                       Created
                     </TableHead>
                     <TableHead className="p-4 text-sm font-semibold text-gray-900 w-[180px]">
@@ -281,15 +386,16 @@ export default function RefurbishedDevicesTable({
                     </TableHead>
                   </TableRow>
                 </TableHeader>
-                <TableBody>
-                  {paginatedDevices.map((device) => {
+                <TableBody key={`page-${currentPage}`} className="transition-opacity duration-300">
+                  {paginatedDevices.map((device, index) => {
                     const isDeleted = device.status === "deleted";
                     const isDisabled = device.status === "disabled";
                     
                     return (
                     <TableRow 
                       key={device.id}
-                      className={isDeleted ? "opacity-40 blur-[1px] pointer-events-none" : ""}
+                      className={`${isDeleted ? "opacity-40 blur-[1px] pointer-events-none" : ""} animate-[fadeIn_0.3s_ease-in-out]`}
+                      style={{ animationDelay: `${index * 30}ms` }}
                     >
                       <TableCell className="p-4 max-w-[150px]">
                         <div
@@ -341,7 +447,15 @@ export default function RefurbishedDevicesTable({
                       <TableCell className="p-4 max-w-[100px]">
                         <div className="flex justify-center items-center">
                           <Badge 
-                            className="text-xs uppercase whitespace-nowrap bg-gray-500/50 text-white"
+                            className={`text-xs uppercase whitespace-nowrap ${
+                              device.status === "refurbished"
+                                ? "bg-primary-orange hover:bg-primary-orange/90 text-white"
+                                : device.status === "disabled"
+                                ? "bg-gray-400 hover:bg-gray-500 text-white"
+                                : device.status === "deleted"
+                                ? "bg-red-500 hover:bg-red-600 text-white"
+                                : "bg-gray-500/50 text-white"
+                            }`}
                           >
                             {device.status}
                           </Badge>
@@ -350,6 +464,21 @@ export default function RefurbishedDevicesTable({
                       <TableCell className="p-4 max-w-[120px]">
                         <div className="text-sm text-gray-700 truncate" title={device.serialNumber?.trim() ? device.serialNumber : "Not Set"}>
                           {device.serialNumber?.trim() ? device.serialNumber : <span className="text-gray-400 italic">Not Set</span>}
+                        </div>
+                      </TableCell>
+                      <TableCell className="p-4 max-w-[120px]">
+                        <div className="text-sm text-gray-700">
+                          {(() => {
+                            // Get country from devicesAvailableIn first, then deliveryCountries
+                            let countryNames: string[] = [];
+                            if (device.devicesAvailableIn && device.devicesAvailableIn.length > 0) {
+                              countryNames = getCountryNames(device.devicesAvailableIn, countryMap);
+                            } else if (device.deliveryCountries && device.deliveryCountries.length > 0) {
+                              const countryCodes = device.deliveryCountries.map(dc => dc.country);
+                              countryNames = getCountryNames(countryCodes, countryMap);
+                            }
+                            return <CountryDisplay countryNames={countryNames} />;
+                          })()}
                         </div>
                       </TableCell>
                       <TableCell className="p-4 max-w-[100px]">
@@ -387,7 +516,7 @@ export default function RefurbishedDevicesTable({
                                 </DropdownMenuItem>
                               ) : (
                                 <DropdownMenuItem
-                                  onClick={() => disableDeviceMutation.mutate(device.id)}
+                                  onClick={() => disableDeviceMutation.mutate({ id: device.id, originalStatus: "refurbished" })}
                                   className="cursor-pointer text-orange-600"
                                 >
                                   <Ban className="h-4 w-4 mr-2" />
@@ -420,17 +549,17 @@ export default function RefurbishedDevicesTable({
 
       {/* Pagination */}
       {hasFilteredResults && totalPages > 1 && (
-        <Pagination>
+        <Pagination className="transition-opacity duration-300">
           <PaginationContent>
             <PaginationItem>
               <PaginationPrevious
                 onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
                 disabled={currentPage === 1}
-                className={
+                className={`transition-all duration-200 ${
                   currentPage === 1
                     ? "pointer-events-none opacity-50"
-                    : "cursor-pointer"
-                }
+                    : "cursor-pointer hover:scale-105 active:scale-95"
+                }`}
               />
             </PaginationItem>
 
@@ -448,7 +577,7 @@ export default function RefurbishedDevicesTable({
                   <PaginationLink
                     onClick={() => setCurrentPage(page.value)}
                     isActive={currentPage === page.value}
-                    className="cursor-pointer"
+                    className="cursor-pointer transition-all duration-200 hover:scale-110 active:scale-95"
                   >
                     {page.value}
                   </PaginationLink>
@@ -462,11 +591,11 @@ export default function RefurbishedDevicesTable({
                   setCurrentPage((prev) => Math.min(totalPages, prev + 1))
                 }
                 disabled={currentPage === totalPages}
-                className={
+                className={`transition-all duration-200 ${
                   currentPage === totalPages
                     ? "pointer-events-none opacity-50"
-                    : "cursor-pointer"
-                }
+                    : "cursor-pointer hover:scale-105 active:scale-95"
+                }`}
               />
             </PaginationItem>
           </PaginationContent>

@@ -57,8 +57,12 @@ export default function DevicesInventoryPage() {
       if (device.status === "rental") {
         return true;
       }
-      // Include disabled/deleted devices that have a price field (indicating they were rental devices)
-      if ((device.status === "disabled" || device.status === "deleted") && device.price) {
+      // Include disabled/deleted devices that were originally rental devices
+      if ((device.status === "disabled" || device.status === "deleted") && device.originalStatus === "rental") {
+        return true;
+      }
+      // Fallback: Include disabled/deleted devices that have a price field (indicating they were rental devices)
+      if ((device.status === "disabled" || device.status === "deleted") && !device.originalStatus && device.price) {
         return true;
       }
       return false;
@@ -68,19 +72,20 @@ export default function DevicesInventoryPage() {
 
   const purchaseDevices = useMemo(
     () => devices?.filter((device) => {
-      // Exclude rental and refurbished devices: status === "rental" OR status === "refurbished" OR has price field (rental devices have price)
-      if (device.status === "rental" || device.status === "refurbished" || device.price) {
-        return false;
-      }
-      // Include purchase devices (status === "purchase")
+      // Include active purchase devices
       if (device.status === "purchase") {
         return true;
       }
-      // Include disabled/deleted devices that don't have a price field
-      // (these are purchase devices, not rental or refurbished devices)
-      // Note: We already excluded devices with price field and refurbished status above
-      if (device.status === "disabled" || device.status === "deleted") {
+      // Include disabled/deleted devices that were originally purchase devices
+      if ((device.status === "disabled" || device.status === "deleted") && device.originalStatus === "purchase") {
         return true;
+      }
+      // Fallback for legacy disabled devices without originalStatus:
+      // Include if no price field (not rental) and no devicesAvailableIn (not refurbished)
+      if ((device.status === "disabled" || device.status === "deleted") && !device.originalStatus) {
+        if (!device.price && (!device.devicesAvailableIn || device.devicesAvailableIn.length === 0)) {
+          return true;
+        }
       }
       return false;
     }) || [],
@@ -93,10 +98,17 @@ export default function DevicesInventoryPage() {
       if (device.status === "refurbished") {
         return true;
       }
-      // Include disabled/deleted devices that don't have price field and are not rental
-      // Note: We can't perfectly distinguish between purchase and refurbished when disabled,
-      // but we'll include them here. Users can edit to set the correct type.
-      // For now, we'll only show devices with status "refurbished" to avoid confusion
+      // Include disabled/deleted devices that were originally refurbished devices
+      if ((device.status === "disabled" || device.status === "deleted") && device.originalStatus === "refurbished") {
+        return true;
+      }
+      // Fallback for legacy disabled devices without originalStatus:
+      // Include if has devicesAvailableIn (refurbished identifier) but no price (not rental)
+      if ((device.status === "disabled" || device.status === "deleted") && !device.originalStatus) {
+        if (device.devicesAvailableIn && device.devicesAvailableIn.length > 0 && !device.price) {
+          return true;
+        }
+      }
       return false;
     }) || [],
     [devices]

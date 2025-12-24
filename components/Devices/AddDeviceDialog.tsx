@@ -79,7 +79,7 @@ export default function AddDeviceDialog({
     processor: "",
     image: "",
     hardwareTypeId: "",
-    status: deviceType === "rental" ? "rental" : "purchase",
+    status: deviceType === "rental" ? "rental" : deviceType === "refurbished" ? "refurbished" : "purchase",
     companyName: "apple",
     price: "",
     platform: "apple",
@@ -388,8 +388,8 @@ export default function AddDeviceDialog({
         <form onSubmit={handleSubmit} className="space-y-4">
           <PlatformSelect value={activeTab} onValueChange={handleTabChange} />
 
-          {/* Country Multi-Select - Commented out for purchase devices, may use later */}
-          {formData.status === "rental" && (
+          {/* Country Multi-Select - For rental and refurbished devices */}
+          {(formData.status === "rental" || formData.status === "refurbished") && (
             <CountryMultiSelect
               selectedCountries={formData.devicesAvailableIn || []}
               countries={countries}
