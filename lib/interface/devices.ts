@@ -13,6 +13,12 @@ export type RentalPlanPrices = {
   "24"?: string;
 };
 
+// Rental terms and conditions item
+export interface RentalTermItem {
+  heading: string;
+  description: string;
+}
+
 export interface Device {
   id: string;
   name: string;
@@ -36,6 +42,7 @@ export interface Device {
   rentalPlans?: ("3" | "6" | "12" | "24")[]; // Rental plan durations in months
   rentalPlanPrices?: RentalPlanPrices; // Price for each rental plan duration
   requiresDeposit?: boolean; // Whether advance deposit is required for rental devices
+  rentalTermsAndConditions?: RentalTermItem[]; // Dynamic terms and conditions for rental devices
   createdAt: string;
   updatedAt: string;
 }

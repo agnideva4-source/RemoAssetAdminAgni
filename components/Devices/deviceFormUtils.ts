@@ -1,4 +1,4 @@
-import type { Device, RentalPlanPrices } from "@/lib/interface/devices";
+import type { Device, RentalPlanPrices, RentalTermItem } from "@/lib/interface/devices";
 import { HARDWARE_TYPES, PLATFORM_HARDWARE_TYPES } from "./deviceConstants";
 import type { AddDeviceFormData } from "./AddDeviceDialog";
 
@@ -222,6 +222,7 @@ export function buildDevicePayload(
     deliveryCountries?: Array<{ country: string; estimatedDays: string }>;
     rentalPlans?: ("3" | "6" | "12" | "24")[];
     rentalPlanPrices?: RentalPlanPrices;
+    rentalTermsAndConditions?: RentalTermItem[];
   } = {
     name: formData.name,
     brand: formData.brand,
@@ -269,6 +270,21 @@ export function buildDevicePayload(
       country: entry.country,
       estimatedDays: entry.estimatedDays,
     }));
+  }
+
+  // Add rental terms and conditions for rental devices
+  if (
+    formData.status === "rental" &&
+    formData.rentalTermsAndConditions &&
+    formData.rentalTermsAndConditions.length > 0
+  ) {
+    // Filter out empty terms (custom terms that weren't filled)
+    const validTerms = formData.rentalTermsAndConditions.filter(
+      (term) => term.heading.trim() && term.description.trim()
+    );
+    if (validTerms.length > 0) {
+      payload.rentalTermsAndConditions = validTerms;
+    }
   }
 
   return payload;
