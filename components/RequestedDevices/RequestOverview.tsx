@@ -6,12 +6,13 @@ import { Image } from "@/components/ui/image";
 import { InfoCard } from "@/components/ui/InfoCard";
 import { NotesSection } from "@/components/ui/NotesSection";
 import type { DeviceRequestWithUser } from "@/lib/interface/device-requests";
-import { Building2, Calendar, Package, Recycle, Monitor } from "lucide-react";
+import { Building2, Calendar, Package, Recycle, Monitor, MapPin } from "lucide-react";
 import type { Device } from "@/lib/interface/devices";
 import { DeviceSelectionGrid } from "./DeviceSelectionGrid";
 import { CustomSpecifications } from "./CustomSpecifications";
 import { ConfigurationRequirements } from "./ConfigurationRequirements";
 import { User } from "lucide-react";
+import { useCountries } from "@/lib/hooks/useCountries";
 
 interface RequestOverviewProps {
   request: DeviceRequestWithUser;
@@ -30,6 +31,14 @@ export function RequestOverview({
   devicesById,
   deviceInfo,
 }: RequestOverviewProps) {
+  const { data: countries = [] } = useCountries();
+  
+  // Get full country name from country code
+  const countryCode = request.country || request.employeeCountry;
+  const countryName = countryCode
+    ? countries.find((c) => c.code === countryCode)?.name || countryCode
+    : null;
+
   return (
     <div className="space-y-6 mb-8">
       {/* Enhanced Request Card */}
@@ -80,18 +89,29 @@ export function RequestOverview({
           </div>
         </div>
 
-        {/* Status Badge */}
+        {/* Status Badge and Country */}
         <div className="flex flex-col items-start lg:items-end gap-2 w-full lg:w-auto">
-          <Badge
-            variant={request.status === "quoted" ? "default" : "secondary"}
-            className={`capitalize font-semibold px-4 py-1.5 text-sm ${
-              request.status === "quoted"
-                ? "bg-primary text-primary-foreground shadow-sm"
-                : "bg-gray-100 text-gray-700"
-            }`}
-          >
-            {request.status}
-          </Badge>
+          <div className="flex items-center gap-2">
+            {/* Country Display - Left of Status */}
+            {countryName && (
+              <div className="flex items-center gap-1.5 text-sm text-gray-600 bg-blue-50 px-3 py-1.5 rounded-lg border border-blue-200">
+                <MapPin className="h-3.5 w-3.5 text-blue-500" />
+                <span className="font-medium text-blue-700"> ++
+                  {countryName}
+                </span>
+              </div>
+            )}
+            <Badge
+              variant={request.status === "quoted" ? "default" : "secondary"}
+              className={`capitalize font-semibold px-4 py-1.5 text-sm ${
+                request.status === "quoted"
+                  ? "bg-primary text-primary-foreground shadow-sm"
+                  : "bg-gray-100 text-gray-700"
+              }`}
+            >
+              {request.status}
+            </Badge>
+          </div>
           <div className="text-xs text-muted-foreground font-mono">
             ID: {request.id.slice(0, 8)}...
           </div>
@@ -167,14 +187,6 @@ export function RequestOverview({
           }
         />
 
-        {/* Show employee country only if assignmentType is employee */}
-        {request.assignmentType === "employee" && request.employeeCountry && (
-          <InfoCard
-            icon={Package}
-            label="Employee Country"
-            value={request.employeeCountry}
-          />
-        )}
 
         {/* Show office address only if assignmentType is office_location */}
         {request.assignmentType === "office_location" &&

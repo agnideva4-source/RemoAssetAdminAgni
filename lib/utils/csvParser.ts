@@ -81,6 +81,14 @@ function normalizeCountry(
   return null;
 }
 
+// Rental plan prices mapping (plan duration -> price)
+export type RentalPlanPrices = {
+  "3"?: string;
+  "6"?: string;
+  "12"?: string;
+  "24"?: string;
+};
+
 export interface CSVDeviceRow {
   name: string;
   brand: string;
@@ -90,11 +98,11 @@ export interface CSVDeviceRow {
   diskSpace: string;
   processor: string;
   hardwareType: string;
-  price: string;
   country: string;
   devicesAvailableIn?: string[];
   deliveryCountries?: Array<{ country: string; estimatedDays: string }>;
-  rentalPlans?: ("3" | "6" | "12" | "24" | "32")[];
+  rentalPlans?: ("3" | "6" | "12" | "24")[];
+  rentalPlanPrices?: RentalPlanPrices;
 }
 
 // Parse CSV handling quoted cells that may contain newlines
@@ -213,9 +221,14 @@ export function parseCSV(csvText: string, countries: Country[] = []): CSVDeviceR
   const ramIndex = headers.indexOf("ram");
   const diskSpaceIndex = headers.findIndex(h => h === "diskspace" || h === "disk" || h === "storage");
   const processorIndex = headers.indexOf("processor");
-  const priceIndex = headers.findIndex(h => h === "price" || h === "monthlyprice" || h === "monthly");
   const countryIndex = headers.indexOf("country");
   const rentalPlansIndex = headers.findIndex(h => h === "rentalplans" || h === "plans" || h === "plan");
+  
+  // Price columns for each rental plan duration
+  const price3MonthsIndex = headers.findIndex(h => h === "price3months" || h === "3monthprice" || h === "3monthsprice");
+  const price6MonthsIndex = headers.findIndex(h => h === "price6months" || h === "6monthprice" || h === "6monthsprice");
+  const price12MonthsIndex = headers.findIndex(h => h === "price12months" || h === "12monthprice" || h === "12monthsprice");
+  const price24MonthsIndex = headers.findIndex(h => h === "price24months" || h === "24monthprice" || h === "24monthsprice");
 
   // Validate all required columns are present
   if (
@@ -227,11 +240,10 @@ export function parseCSV(csvText: string, countries: Country[] = []): CSVDeviceR
     ramIndex === -1 ||
     diskSpaceIndex === -1 ||
     processorIndex === -1 ||
-    priceIndex === -1 ||
     countryIndex === -1
   ) {
     throw new Error(
-      "CSV is missing required columns. Required: Brand*, Device Name*, Hardware Type*, Serial Number*, Display Size*, Ram*, Disk Space*, Processor*, Monthly Price*, Country*"
+      "CSV is missing required columns. Required: Brand*, Device Name*, Hardware Type*, Serial Number*, Display Size*, Ram*, Disk Space*, Processor*, Country*"
     );
   }
 
@@ -286,10 +298,6 @@ export function parseCSV(csvText: string, countries: Country[] = []): CSVDeviceR
       processorIndex >= 0 && processorIndex < trimmedValues.length
         ? trimmedValues[processorIndex]
         : "";
-    const price =
-      priceIndex >= 0 && priceIndex < trimmedValues.length
-        ? trimmedValues[priceIndex]
-        : "";
     const countryInput =
       countryIndex >= 0 && countryIndex < trimmedValues.length
         ? trimmedValues[countryIndex]
@@ -298,19 +306,35 @@ export function parseCSV(csvText: string, countries: Country[] = []): CSVDeviceR
       rentalPlansIndex >= 0 && rentalPlansIndex < trimmedValues.length
         ? trimmedValues[rentalPlansIndex]
         : "";
+    
+    // Extract prices for each rental plan duration
+    const price3Months =
+      price3MonthsIndex >= 0 && price3MonthsIndex < trimmedValues.length
+        ? trimmedValues[price3MonthsIndex]
+        : "";
+    const price6Months =
+      price6MonthsIndex >= 0 && price6MonthsIndex < trimmedValues.length
+        ? trimmedValues[price6MonthsIndex]
+        : "";
+    const price12Months =
+      price12MonthsIndex >= 0 && price12MonthsIndex < trimmedValues.length
+        ? trimmedValues[price12MonthsIndex]
+        : "";
+    const price24Months =
+      price24MonthsIndex >= 0 && price24MonthsIndex < trimmedValues.length
+        ? trimmedValues[price24MonthsIndex]
+        : "";
 
-    // Validate all required fields are present
-    if (!name || !brand || !hardwareType || !serialNumber || !displaySize || !ram || !diskSpace || !processor || !price || !countryInput) {
+    // Validate all required fields are present (serialNumber is optional)
+    if (!name || !brand || !hardwareType || !displaySize || !ram || !diskSpace || !processor || !countryInput) {
       const missingFields = [];
       if (!name) missingFields.push("name");
       if (!brand) missingFields.push("brand");
       if (!hardwareType) missingFields.push("hardwareType");
-      if (!serialNumber) missingFields.push("serialNumber");
       if (!displaySize) missingFields.push("displaySize");
       if (!ram) missingFields.push("ram");
       if (!diskSpace) missingFields.push("diskSpace");
       if (!processor) missingFields.push("processor");
-      if (!price) missingFields.push("price");
       if (!countryInput) missingFields.push("country");
       skippedRows.push({
         row: i + 1,
@@ -380,19 +404,52 @@ export function parseCSV(csvText: string, countries: Country[] = []): CSVDeviceR
     // Use first country as primary country for backward compatibility
     const primaryCountry = normalizedCountries[0];
 
-    // Parse rental plans (comma-separated values: 6,12,24,32)
-    let rentalPlans: ("3" | "6" | "12" | "24" | "32")[] | undefined;
+    // Parse rental plans (comma-separated values: 3,6,12,24)
+    let rentalPlans: ("3" | "6" | "12" | "24")[] | undefined;
     if (rentalPlansInput?.trim()) {
       const planValues = rentalPlansInput
         .split(",")
         .map((p) => p.trim())
         .filter((p) => p.length > 0);
       const validPlans = planValues.filter((p) =>
-        ["3", "6", "12", "24", "32"].includes(p)
-      ) as ("3" | "6" | "12" | "24" | "32")[];
+        ["3", "6", "12", "24"].includes(p)
+      ) as ("3" | "6" | "12" | "24")[];
       if (validPlans.length > 0) {
         rentalPlans = validPlans;
       }
+    }
+
+    // Build rental plan prices from individual columns or default all plans if no rental plans specified
+    const rentalPlanPrices: RentalPlanPrices = {};
+    
+    // If rental plans are specified, use those. Otherwise, use plans that have prices
+    const _plansToUse = rentalPlans || [];
+    
+    // Build prices for specified plans or all plans with prices
+    if (price3Months) rentalPlanPrices["3"] = price3Months;
+    if (price6Months) rentalPlanPrices["6"] = price6Months;
+    if (price12Months) rentalPlanPrices["12"] = price12Months;
+    if (price24Months) rentalPlanPrices["24"] = price24Months;
+    
+    // If no rental plans specified but prices exist, determine plans from prices
+    if (!rentalPlans && Object.keys(rentalPlanPrices).length > 0) {
+      rentalPlans = Object.keys(rentalPlanPrices) as ("3" | "6" | "12" | "24")[];
+    }
+    
+    // Default to all plans if nothing specified
+    if (!rentalPlans || rentalPlans.length === 0) {
+      rentalPlans = ["3", "6", "12", "24"];
+    }
+    
+    // Validate that each selected plan has a price
+    const plansWithoutPrices = rentalPlans.filter(plan => !rentalPlanPrices[plan]);
+    if (plansWithoutPrices.length > 0 && Object.keys(rentalPlanPrices).length > 0) {
+      // Only warn if some prices were provided but not all
+      skippedRows.push({
+        row: i + 1,
+        reason: `Missing prices for rental plans: ${plansWithoutPrices.join(", ")} months`,
+      });
+      continue;
     }
 
     const device: CSVDeviceRow = {
@@ -404,11 +461,11 @@ export function parseCSV(csvText: string, countries: Country[] = []): CSVDeviceR
       ram,
       diskSpace,
       processor,
-      price,
       country: primaryCountry,
       devicesAvailableIn,
       deliveryCountries,
       rentalPlans,
+      rentalPlanPrices: Object.keys(rentalPlanPrices).length > 0 ? rentalPlanPrices : undefined,
     };
 
     devices.push(device);

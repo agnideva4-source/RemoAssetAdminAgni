@@ -16,7 +16,7 @@ export function SerialNumberField({
   return (
     <div className="space-y-2">
       <Label htmlFor="serialNumber">
-        Serial Number <span className="text-red-500">*</span>
+        Serial Number <span className="text-gray-400 font-normal">(Optional)</span>
       </Label>
       <input
         type="text"
@@ -32,7 +32,7 @@ export function SerialNumberField({
         <p className="text-xs text-red-500">{errors.serialNumber}</p>
       )}
       <p className="text-xs text-gray-500">
-        Enter a unique serial number for this device
+        Enter a unique serial number for this device (optional)
       </p>
     </div>
   );
