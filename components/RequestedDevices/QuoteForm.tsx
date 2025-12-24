@@ -1,5 +1,6 @@
 "use client";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,6 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
 import { useCountries } from "@/lib/hooks/useCountries";
 import type { DeviceRequestWithUser } from "@/lib/interface/device-requests";
 import {
@@ -20,6 +22,7 @@ import {
   DollarSign,
   Loader2,
   Percent,
+  Truck,
 } from "lucide-react";
 import { useRef } from "react";
 
@@ -35,12 +38,17 @@ interface QuoteFormProps {
   setVatPercentage: (value: string) => void;
   country: string;
   setCountry: (value: string) => void;
+  shippingRequired: boolean;
+  setShippingRequired: (value: boolean) => void;
+  vendorAddress: string;
+  setVendorAddress: (value: string) => void;
   errors: {
     price?: string;
     validUntil?: string;
     notes?: string;
     vat?: string;
     country?: string;
+    vendorAddress?: string;
   };
   setErrors: React.Dispatch<
     React.SetStateAction<{
@@ -49,6 +57,7 @@ interface QuoteFormProps {
       notes?: string;
       vat?: string;
       country?: string;
+      vendorAddress?: string;
     }>
   >;
   onSubmit: (e: React.FormEvent) => Promise<void>;
@@ -68,6 +77,10 @@ export function QuoteForm({
   setVatPercentage,
   country,
   setCountry,
+  shippingRequired,
+  setShippingRequired,
+  vendorAddress,
+  setVendorAddress,
   errors,
   setErrors,
   onSubmit,
@@ -125,10 +138,10 @@ export function QuoteForm({
               />
             </div>
             {errors.price && (
-              <div className="flex items-center gap-2 text-sm text-red-600 mt-1">
+              <Alert variant="destructive" className="mt-1">
                 <AlertCircle className="h-4 w-4" />
-                <span>{errors.price}</span>
-              </div>
+                <AlertDescription>{errors.price}</AlertDescription>
+              </Alert>
             )}
           </div>
 
@@ -165,10 +178,10 @@ export function QuoteForm({
               />
             </div>
             {errors.vat && (
-              <div className="flex items-center gap-2 text-sm text-red-600 mt-1">
+              <Alert variant="destructive" className="mt-1">
                 <AlertCircle className="h-4 w-4" />
-                <span>{errors.vat}</span>
-              </div>
+                <AlertDescription>{errors.vat}</AlertDescription>
+              </Alert>
             )}
           </div>
 
@@ -248,12 +261,83 @@ export function QuoteForm({
               />
             </button>
             {errors.validUntil && (
-              <div className="flex items-center gap-2 text-sm text-red-600 mt-1">
+              <Alert variant="destructive" className="mt-1">
                 <AlertCircle className="h-4 w-4" />
-                <span>{errors.validUntil}</span>
-              </div>
+                <AlertDescription>{errors.validUntil}</AlertDescription>
+              </Alert>
             )}
           </div>
+
+          {/* Shipping Required Toggle */}
+          <div className="space-y-2">
+            <Label
+              htmlFor="shippingRequired"
+              className="text-sm font-semibold text-gray-700"
+            >
+              Shipping Required
+            </Label>
+            <div className="flex items-center gap-3">
+              <Switch
+                id="shippingRequired"
+                checked={shippingRequired}
+                onCheckedChange={(checked) => {
+                  setShippingRequired(checked);
+                  if (!checked) {
+                    setVendorAddress("");
+                  }
+                  if (errors.vendorAddress) {
+                    setErrors({ ...errors, vendorAddress: undefined });
+                  }
+                }}
+                required
+              />
+              <Label
+                htmlFor="shippingRequired"
+                className="text-sm font-medium text-gray-700 cursor-pointer"
+              >
+                {shippingRequired ? "Yes" : "No"}
+              </Label>
+            </div>
+          </div>
+
+          {/* Vendor Address Input - shown when shipping is required */}
+          {shippingRequired && (
+            <div className="space-y-2 md:col-span-2">
+              <Label
+                htmlFor="vendorAddress"
+                className="text-sm font-semibold text-gray-700"
+              >
+                Vendor Address <span className="text-red-500">*</span>
+              </Label>
+              <div className="relative">
+                <Truck className="absolute left-4 top-4 h-5 w-5 text-gray-400" />
+                <Textarea
+                  id="vendorAddress"
+                  value={vendorAddress}
+                  onChange={(e) => {
+                    setVendorAddress(e.target.value);
+                    if (errors.vendorAddress) {
+                      setErrors({ ...errors, vendorAddress: undefined });
+                    }
+                  }}
+                  placeholder="Enter vendor shipping address..."
+                  rows={4}
+                  className={`pl-12 resize-none border-2 focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all ${
+                    errors.vendorAddress
+                      ? "border-red-500 focus:border-red-500 focus:ring-red-500/20"
+                      : "border-gray-200"
+                  }`}
+                  required
+                />
+              </div>
+              {errors.vendorAddress && (
+                <Alert variant="destructive" className="mt-1">
+                  <AlertCircle className="h-4 w-4" />
+                  <AlertDescription>{errors.vendorAddress}</AlertDescription>
+                </Alert>
+              )}
+            </div>
+          )}
 
           {request.assignmentType === "inventory" && (
             <div className="space-y-2">
@@ -294,10 +378,10 @@ export function QuoteForm({
                 </SelectContent>
               </Select>
               {errors.country && (
-                <div className="flex items-center gap-2 text-sm text-red-600 mt-1">
+                <Alert variant="destructive" className="mt-1">
                   <AlertCircle className="h-4 w-4" />
-                  <span>{errors.country}</span>
-                </div>
+                  <AlertDescription>{errors.country}</AlertDescription>
+                </Alert>
               )}
             </div>
           )}
@@ -330,10 +414,10 @@ export function QuoteForm({
             />
             <div className="flex items-center justify-between">
               {errors.notes ? (
-                <div className="flex items-center gap-2 text-sm text-red-600">
+                <Alert variant="destructive" className="py-2">
                   <AlertCircle className="h-4 w-4" />
-                  <span>{errors.notes}</span>
-                </div>
+                  <AlertDescription>{errors.notes}</AlertDescription>
+                </Alert>
               ) : (
                 <div></div>
               )}
@@ -361,7 +445,8 @@ export function QuoteForm({
               isLoading ||
               !quotedPrice.trim() ||
               !quoteValidUntil.trim() ||
-              (request.assignmentType === "inventory" && !country.trim())
+              (request.assignmentType === "inventory" && !country.trim()) ||
+              (shippingRequired && !vendorAddress.trim())
             }
             className="flex-1 h-12 text-base font-semibold bg-primary hover:bg-primary/90 transition-all duration-200 hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
           >
