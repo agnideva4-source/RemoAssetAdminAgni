@@ -2,13 +2,14 @@
 
 import { Button } from "@/components/ui/button";
 import { useDevices } from "@/lib/hooks/useDevices";
+import { useCountries } from "@/lib/hooks/useCountries";
 import { useSendQuote } from "@/lib/hooks/useDeviceRequests";
 import type { DeviceRequestWithUser } from "@/lib/interface/device-requests";
 import { ArrowLeft, DollarSign } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { RequestOverview } from "./RequestOverview";
-import { QuoteForm } from "./QuoteForm";
+import { QuoteForm, type VendorAddressData } from "./QuoteForm";
 
 interface QuotePageClientProps {
   request: DeviceRequestWithUser;
@@ -20,26 +21,63 @@ export default function QuotePageClient({ request }: QuotePageClientProps) {
   const [quoteValidUntil, setQuoteValidUntil] = useState("");
   const [quoteNotes, setQuoteNotes] = useState("");
   const [vatPercentage, setVatPercentage] = useState("0");
-  const [country, setCountry] = useState<string>(
-    request.country || request.employeeCountry || ""
-  );
+  const [vendorName, setVendorName] = useState("");
   const [shippingRequired, setShippingRequired] = useState<boolean>(false);
-  const [vendorAddress, setVendorAddress] = useState("");
+  const [vendorAddressData, setVendorAddressData] = useState<VendorAddressData>({
+    country: "",
+    pincodeZip: "",
+    street: "",
+    stateProvince: "",
+    addressLine1: "",
+    landmark: "",
+  });
   const [errors, setErrors] = useState<{
     price?: string;
     validUntil?: string;
     notes?: string;
     vat?: string;
-    country?: string;
+    vendorName?: string;
     vendorAddress?: string;
   }>({});
 
   const { data: allDevices } = useDevices();
+  const { data: countries = [] } = useCountries();
   const sendQuote = useSendQuote();
 
   const devicesById = new Map(
     allDevices?.map((device) => [device.id, device]) || []
   );
+
+  // Build full address string from address data
+  const buildFullAddress = (addressData: VendorAddressData): string => {
+    const countryName = countries.find((c) => c.code === addressData.country)?.name || addressData.country;
+    
+    const parts = [
+      vendorName.trim() ? `Vendor: ${vendorName.trim()}` : null,
+      addressData.addressLine1,
+      addressData.street,
+      addressData.stateProvince,
+      addressData.pincodeZip,
+      countryName,
+    ].filter((part) => part && part.trim() !== "");
+
+    if (addressData.landmark && addressData.landmark.trim()) {
+      parts.push(`Landmark: ${addressData.landmark}`);
+    }
+
+    return parts.join(", ");
+  };
+
+  // Check if vendor address is complete
+  const isVendorAddressComplete = (): boolean => {
+    return (
+      vendorAddressData.country.trim() !== "" &&
+      vendorAddressData.pincodeZip.trim() !== "" &&
+      vendorAddressData.street.trim() !== "" &&
+      vendorAddressData.stateProvince.trim() !== "" &&
+      vendorAddressData.addressLine1.trim() !== ""
+    );
+  };
 
   const validateForm = () => {
     const newErrors: {
@@ -47,7 +85,7 @@ export default function QuotePageClient({ request }: QuotePageClientProps) {
       validUntil?: string;
       notes?: string;
       vat?: string;
-      country?: string;
+      vendorName?: string;
       vendorAddress?: string;
     } = {};
 
@@ -84,15 +122,14 @@ export default function QuotePageClient({ request }: QuotePageClientProps) {
       }
     }
 
-    // Validate country if assignmentType is inventory
-    if (request.assignmentType === "inventory" && !country.trim()) {
-      newErrors.country =
-        "Country is required for Remoasset Inventory requests";
+    // Validate vendor name (required when shipping is enabled)
+    if (shippingRequired && !vendorName.trim()) {
+      newErrors.vendorName = "Vendor name is required";
     }
 
     // Validate vendor address if shipping is required
-    if (shippingRequired && !vendorAddress.trim()) {
-      newErrors.vendorAddress = "Vendor address is required when shipping is required";
+    if (shippingRequired && !isVendorAddressComplete()) {
+      newErrors.vendorAddress = "Please fill all required address fields";
     }
 
     setErrors(newErrors);
@@ -109,6 +146,11 @@ export default function QuotePageClient({ request }: QuotePageClientProps) {
     const price = parseFloat(quotedPrice);
     const vat = vatPercentage.trim() ? parseFloat(vatPercentage) : 0;
 
+    // Build the full address string
+    const fullAddress = shippingRequired
+      ? buildFullAddress(vendorAddressData)
+      : "free shipping";
+
     try {
       await sendQuote.mutateAsync({
         requestId: request.id,
@@ -118,13 +160,9 @@ export default function QuotePageClient({ request }: QuotePageClientProps) {
           : undefined,
         quoteNotes: quoteNotes.trim() || undefined,
         vatPercentage: vat,
-        country:
-          request.assignmentType === "inventory"
-            ? country.trim() || undefined
-            : undefined,
-        shippingAddress: shippingRequired
-          ? vendorAddress.trim() || undefined
-          : "free shipping",
+        country: request.country || request.employeeCountry || undefined,
+        shippingAddress: fullAddress,
+        vendorName: shippingRequired && vendorName.trim() ? vendorName.trim() : undefined,
         quotedBy: "Admin",
         request: request, // Pass full request data for email
       });
@@ -237,12 +275,12 @@ export default function QuotePageClient({ request }: QuotePageClientProps) {
           setQuoteNotes={setQuoteNotes}
           vatPercentage={vatPercentage}
           setVatPercentage={setVatPercentage}
-          country={country}
-          setCountry={setCountry}
+          vendorName={vendorName}
+          setVendorName={setVendorName}
           shippingRequired={shippingRequired}
           setShippingRequired={setShippingRequired}
-          vendorAddress={vendorAddress}
-          setVendorAddress={setVendorAddress}
+          vendorAddressData={vendorAddressData}
+          setVendorAddressData={setVendorAddressData}
           errors={errors}
           setErrors={setErrors}
           onSubmit={handleSubmit}
