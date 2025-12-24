@@ -1,5 +1,6 @@
 "use client";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,6 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
 import { useCountries } from "@/lib/hooks/useCountries";
 import type { DeviceRequestWithUser } from "@/lib/interface/device-requests";
 import {
@@ -20,6 +22,7 @@ import {
   DollarSign,
   Loader2,
   Percent,
+  Truck,
 } from "lucide-react";
 import { useRef } from "react";
 
@@ -35,12 +38,17 @@ interface ModalQuoteFormProps {
   setVatPercentage: (value: string) => void;
   country: string;
   setCountry: (value: string) => void;
+  shippingRequired: boolean;
+  setShippingRequired: (value: boolean) => void;
+  vendorAddress: string;
+  setVendorAddress: (value: string) => void;
   errors: {
     price?: string;
     validUntil?: string;
     notes?: string;
     vat?: string;
     country?: string;
+    vendorAddress?: string;
   };
   setErrors: React.Dispatch<
     React.SetStateAction<{
@@ -49,6 +57,7 @@ interface ModalQuoteFormProps {
       notes?: string;
       vat?: string;
       country?: string;
+      vendorAddress?: string;
     }>
   >;
   onSubmit: (e: React.FormEvent) => void;
@@ -68,6 +77,10 @@ export function ModalQuoteForm({
   setVatPercentage,
   country,
   setCountry,
+  shippingRequired,
+  setShippingRequired,
+  vendorAddress,
+  setVendorAddress,
   errors,
   setErrors,
   onSubmit,
@@ -113,10 +126,10 @@ export function ModalQuoteForm({
               />
             </div>
             {errors.price && (
-              <div className="flex items-center gap-2 text-sm text-red-600">
+              <Alert variant="destructive">
                 <AlertCircle className="h-4 w-4" />
-                {errors.price}
-              </div>
+                <AlertDescription>{errors.price}</AlertDescription>
+              </Alert>
             )}
           </div>
 
@@ -147,10 +160,10 @@ export function ModalQuoteForm({
               />
             </div>
             {errors.vat && (
-              <div className="flex items-center gap-2 text-sm text-red-600">
+              <Alert variant="destructive">
                 <AlertCircle className="h-4 w-4" />
-                {errors.vat}
-              </div>
+                <AlertDescription>{errors.vat}</AlertDescription>
+              </Alert>
             )}
           </div>
 
@@ -228,12 +241,77 @@ export function ModalQuoteForm({
               />
             </button>
             {errors.validUntil && (
-              <div className="flex items-center gap-2 text-sm text-red-600">
+              <Alert variant="destructive">
                 <AlertCircle className="h-4 w-4" />
-                {errors.validUntil}
-              </div>
+                <AlertDescription>{errors.validUntil}</AlertDescription>
+              </Alert>
             )}
           </div>
+
+          {/* Shipping Required Toggle */}
+          <div className="space-y-3">
+            <Label htmlFor="shippingRequired" className="text-base font-semibold">
+              Shipping Required <span className="text-red-500">*</span>
+            </Label>
+            <div className="flex items-center gap-3">
+              <Switch
+                id="shippingRequired"
+                checked={shippingRequired}
+                onCheckedChange={(checked) => {
+                  setShippingRequired(checked);
+                  if (!checked) {
+                    setVendorAddress("");
+                  }
+                  if (errors.vendorAddress) {
+                    setErrors({ ...errors, vendorAddress: undefined });
+                  }
+                }}
+                required
+              />
+              <Label
+                htmlFor="shippingRequired"
+                className="text-sm font-medium text-gray-700 cursor-pointer"
+              >
+                {shippingRequired ? "Yes" : "No"}
+              </Label>
+            </div>
+          </div>
+
+          {/* Vendor Address Input - shown when shipping is required */}
+          {shippingRequired && (
+            <div className="space-y-3 md:col-span-2">
+              <Label htmlFor="vendorAddress" className="text-base font-semibold">
+                Vendor Address <span className="text-red-500">*</span>
+              </Label>
+              <div className="relative">
+                <Truck className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
+                <Textarea
+                  id="vendorAddress"
+                  value={vendorAddress}
+                  onChange={(e) => {
+                    setVendorAddress(e.target.value);
+                    if (errors.vendorAddress) {
+                      setErrors({ ...errors, vendorAddress: undefined });
+                    }
+                  }}
+                  placeholder="Enter vendor shipping address..."
+                  rows={4}
+                  className={`pl-11 resize-none ${
+                    errors.vendorAddress
+                      ? "border-red-500 focus:border-red-500"
+                      : ""
+                  }`}
+                  required
+                />
+              </div>
+              {errors.vendorAddress && (
+                <Alert variant="destructive">
+                  <AlertCircle className="h-4 w-4" />
+                  <AlertDescription>{errors.vendorAddress}</AlertDescription>
+                </Alert>
+              )}
+            </div>
+          )}
 
           {request.assignmentType === "inventory" && (
             <div className="space-y-3">
@@ -269,10 +347,10 @@ export function ModalQuoteForm({
                 </SelectContent>
               </Select>
               {errors.country && (
-                <div className="flex items-center gap-2 text-sm text-red-600">
+                <Alert variant="destructive">
                   <AlertCircle className="h-4 w-4" />
-                  {errors.country}
-                </div>
+                  <AlertDescription>{errors.country}</AlertDescription>
+                </Alert>
               )}
             </div>
           )}
@@ -299,10 +377,10 @@ export function ModalQuoteForm({
             }`}
           />
           {errors.notes && (
-            <div className="flex items-center gap-2 text-sm text-red-600">
+            <Alert variant="destructive">
               <AlertCircle className="h-4 w-4" />
-              {errors.notes}
-            </div>
+              <AlertDescription>{errors.notes}</AlertDescription>
+            </Alert>
           )}
           <div className="text-xs text-muted-foreground">
             {quoteNotes.length}/1000 characters
@@ -326,7 +404,8 @@ export function ModalQuoteForm({
               isLoading ||
               !quotedPrice.trim() ||
               !quoteValidUntil.trim() ||
-              (request.assignmentType === "inventory" && !country.trim())
+              (request.assignmentType === "inventory" && !country.trim()) ||
+              (shippingRequired && !vendorAddress.trim())
             }
             className="flex-1 h-12 bg-primary hover:bg-primary/90 transition-all duration-200 hover:shadow-lg"
           >
