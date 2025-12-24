@@ -74,6 +74,7 @@ export interface User {
   role?: string;
   userStatus?: string;
   daasLocation?: string;
+  refurbishedLocation?: string;
   onboardingData?: OnboardingData;
 }
 
