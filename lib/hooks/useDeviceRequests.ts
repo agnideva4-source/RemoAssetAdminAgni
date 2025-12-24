@@ -256,6 +256,7 @@ export function useSendQuote() {
         vatPercentage: quoteData.vatPercentage ?? 0, // Default to 0% if not provided
         country: quoteData.country, // Country for inventory assignment type
         shippingAddress: quoteData.shippingAddress || "free shipping", // Shipping address or "free shipping"
+        vendorName: quoteData.vendorName, // Vendor name for the quote
         status: "quoted",
       };
 
