@@ -10,7 +10,7 @@ import {
 import { DEVICE_BRANDS, type DeviceBrand } from "@/lib/api/upload";
 import { useCountries } from "@/lib/hooks/useCountries";
 import { useCreateDevice, useUpdateDevice } from "@/lib/hooks/useDevices";
-import type { Device } from "@/lib/interface/devices";
+import type { Device, RentalPlanPrices } from "@/lib/interface/devices";
 import { Plus } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -44,7 +44,6 @@ export interface AddDeviceFormData {
   hardwareTypeId: string;
   status: "rental" | "purchase" | "refurbished";
   companyName: string;
-  price?: string;
   platform?: string;
   serialNumber?: string; // Serial number for refurbished devices
   devicesAvailableIn?: string[];
@@ -52,7 +51,8 @@ export interface AddDeviceFormData {
     country: string;
     estimatedDays: string;
   }>;
-  rentalPlans?: ("3" | "6" | "12" | "24" | "32")[]; // Rental plan durations in months
+  rentalPlans?: ("3" | "6" | "12" | "24")[]; // Rental plan durations in months
+  rentalPlanPrices?: RentalPlanPrices; // Price for each rental plan duration
 }
 
 interface AddDeviceDialogProps {
@@ -81,12 +81,12 @@ export default function AddDeviceDialog({
     hardwareTypeId: "",
     status: deviceType === "rental" ? "rental" : deviceType === "refurbished" ? "refurbished" : "purchase",
     companyName: "apple",
-    price: "",
     platform: "apple",
     serialNumber: "", // Serial number for refurbished devices
     devicesAvailableIn: [],
     deliveryCountries: [],
     rentalPlans: [], // Rental plans for rental devices
+    rentalPlanPrices: {}, // Price for each rental plan
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -292,7 +292,6 @@ export default function AddDeviceDialog({
     processor: "",
     image: "",
     hardwareTypeId: "",
-    price: "",
     status:
       deviceType === "rental"
         ? "rental"
@@ -305,6 +304,7 @@ export default function AddDeviceDialog({
     devicesAvailableIn: [],
     deliveryCountries: [],
     rentalPlans: [],
+    rentalPlanPrices: {},
   });
 
   const handleClose = () => {
@@ -422,27 +422,29 @@ export default function AddDeviceDialog({
             )}
           </div>
 
-          {/* Serial Number - Mandatory for All Device Types */}
+          {/* Serial Number - Optional for All Device Types */}
           <SerialNumberField
             value={formData.serialNumber || ""}
             errors={errors}
             onChange={(value) => handleFieldChange("serialNumber", value)}
           />
 
-          {formData.status === "rental" && (
-            <DeliveryDateFields
-              formData={formData}
-              errors={errors}
-              onFieldChange={handleFieldChange}
-            />
-          )}
-
-          {/* Rental Plans Selection - Only for rental devices */}
+          {/* Rental Plans Selection - Only for rental devices (moved to below serial number) */}
           {formData.status === "rental" && (
             <RentalPlansSelector
               selectedPlans={formData.rentalPlans || []}
               errors={errors}
               onPlansChange={(plans) => handleFieldChange("rentalPlans", plans)}
+              rentalPlanPrices={formData.rentalPlanPrices || {}}
+              onPlanPricesChange={(prices) => handleFieldChange("rentalPlanPrices", prices)}
+            />
+          )}
+
+          {formData.status === "rental" && (
+            <DeliveryDateFields
+              formData={formData}
+              errors={errors}
+              onFieldChange={handleFieldChange}
             />
           )}
 
@@ -464,6 +466,34 @@ export default function AddDeviceDialog({
             onRemoveImage={handleRemoveImage}
             onSelectExistingImage={handleSelectExistingImage}
           />
+
+          {/* Terms and Conditions - Only for rental devices */}
+          {formData.status === "rental" && (
+            <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
+              <h4 className="text-sm font-semibold text-gray-900 mb-3 flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-primary-orange" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path fillRule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clipRule="evenodd" />
+                </svg>
+                Rental Terms & Conditions
+              </h4>
+              <div className="text-xs text-gray-600 space-y-2 max-h-40 overflow-y-auto pr-2">
+                <p className="font-medium text-gray-700">By renting this device, the customer agrees to the following terms:</p>
+                <ol className="list-decimal list-inside space-y-1.5 pl-1">
+                  <li><span className="font-medium">Rental Period:</span> The rental period begins on the delivery date and continues for the selected plan duration. Early termination may incur fees.</li>
+                  <li><span className="font-medium">Refundable Deposit:</span> A security deposit equivalent to 2 months&apos; rental is required upfront. This will be refunded upon return of the device in good working condition.</li>
+                  <li><span className="font-medium">Monthly Payments:</span> Rental fees are charged monthly in advance. Late payments may result in service suspension or additional charges.</li>
+                  <li><span className="font-medium">Device Care:</span> The renter is responsible for maintaining the device in good condition. Normal wear and tear is acceptable; damage due to negligence, misuse, or unauthorized modifications will incur repair or replacement costs.</li>
+                  <li><span className="font-medium">Insurance:</span> Basic damage protection is included. Additional coverage options may be available.</li>
+                  <li><span className="font-medium">Return Policy:</span> Devices must be returned within 7 days of the rental period ending, in original packaging with all accessories. Failure to return may result in forfeiture of the deposit and additional charges.</li>
+                  <li><span className="font-medium">Ownership:</span> The device remains the property of the rental provider throughout the rental period. No modifications, repairs, or alterations are permitted without prior written consent.</li>
+                  <li><span className="font-medium">Data & Privacy:</span> The renter is responsible for backing up their data before returning the device. All data will be securely wiped upon return.</li>
+                  <li><span className="font-medium">Technical Support:</span> 24/7 technical support is available for device-related issues covered under the rental agreement.</li>
+                  <li><span className="font-medium">Renewal & Extension:</span> Rental periods can be extended subject to device availability. Contact support at least 7 days before the end of your rental period.</li>
+                </ol>
+                <p className="text-gray-500 italic mt-2">These terms are displayed to customers during checkout and must be accepted before completing their rental order.</p>
+              </div>
+            </div>
+          )}
 
           <DeviceFormActions
             isLoading={

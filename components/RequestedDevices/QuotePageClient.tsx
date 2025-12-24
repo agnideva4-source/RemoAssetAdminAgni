@@ -23,12 +23,15 @@ export default function QuotePageClient({ request }: QuotePageClientProps) {
   const [country, setCountry] = useState<string>(
     request.country || request.employeeCountry || ""
   );
+  const [shippingRequired, setShippingRequired] = useState<boolean>(false);
+  const [vendorAddress, setVendorAddress] = useState("");
   const [errors, setErrors] = useState<{
     price?: string;
     validUntil?: string;
     notes?: string;
     vat?: string;
     country?: string;
+    vendorAddress?: string;
   }>({});
 
   const { data: allDevices } = useDevices();
@@ -45,6 +48,7 @@ export default function QuotePageClient({ request }: QuotePageClientProps) {
       notes?: string;
       vat?: string;
       country?: string;
+      vendorAddress?: string;
     } = {};
 
     const price = parseFloat(quotedPrice);
@@ -86,6 +90,11 @@ export default function QuotePageClient({ request }: QuotePageClientProps) {
         "Country is required for Remoasset Inventory requests";
     }
 
+    // Validate vendor address if shipping is required
+    if (shippingRequired && !vendorAddress.trim()) {
+      newErrors.vendorAddress = "Vendor address is required when shipping is required";
+    }
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -113,6 +122,9 @@ export default function QuotePageClient({ request }: QuotePageClientProps) {
           request.assignmentType === "inventory"
             ? country.trim() || undefined
             : undefined,
+        shippingAddress: shippingRequired
+          ? vendorAddress.trim() || undefined
+          : "free shipping",
         quotedBy: "Admin",
         request: request, // Pass full request data for email
       });
@@ -227,6 +239,10 @@ export default function QuotePageClient({ request }: QuotePageClientProps) {
           setVatPercentage={setVatPercentage}
           country={country}
           setCountry={setCountry}
+          shippingRequired={shippingRequired}
+          setShippingRequired={setShippingRequired}
+          vendorAddress={vendorAddress}
+          setVendorAddress={setVendorAddress}
           errors={errors}
           setErrors={setErrors}
           onSubmit={handleSubmit}

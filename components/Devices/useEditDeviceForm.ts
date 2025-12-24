@@ -33,6 +33,13 @@ export function useEditDeviceForm({
 
       setActiveTab(platform);
 
+      // Filter to only include valid rental plans (filter out any legacy/deprecated values)
+      const validPlans = ["3", "6", "12", "24"] as const;
+      const filteredRentalPlans = (editDevice.rentalPlans || []).filter(
+        (plan): plan is "3" | "6" | "12" | "24" => 
+          validPlans.includes(plan as typeof validPlans[number])
+      );
+
       setFormData({
         name: editDevice.name || "",
         brand: editDevice.brand || "",
@@ -44,12 +51,12 @@ export function useEditDeviceForm({
         hardwareTypeId: hardwareTypeId,
         status: formStatus,
         companyName: platform,
-        price: editDevice.price || "",
         platform: platform,
         serialNumber: editDevice.serialNumber || "",
         devicesAvailableIn: editDevice.devicesAvailableIn || [],
         deliveryCountries: editDevice.deliveryCountries || [],
-        rentalPlans: editDevice.rentalPlans || [],
+        rentalPlans: filteredRentalPlans,
+        rentalPlanPrices: editDevice.rentalPlanPrices || {},
       });
       setImagePreview(editDevice.image || "");
     }
