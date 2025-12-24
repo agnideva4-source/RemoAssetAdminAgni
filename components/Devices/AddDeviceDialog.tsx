@@ -72,19 +72,6 @@ export default function AddDeviceDialog({
 }: AddDeviceDialogProps) {
   const isEditMode = !!editDevice;
   const [activeTab, setActiveTab] = useState("apple");
-  // Default rental terms and conditions with static headings
-  const defaultRentalTerms: RentalTermItem[] = [
-    { heading: "Rental Period", description: "The rental period begins on the delivery date and continues for the selected plan duration. Early termination may incur fees." },
-    { heading: "Refundable Deposit", description: "A security deposit equivalent to 2 months' rental is required upfront. This will be refunded upon return of the device in good working condition." },
-    { heading: "Monthly Payments", description: "Rental fees are charged monthly in advance. Late payments may result in service suspension or additional charges." },
-    { heading: "Device Care", description: "The renter is responsible for maintaining the device in good condition. Normal wear and tear is acceptable; damage due to negligence, misuse, or unauthorized modifications will incur repair or replacement costs." },
-    { heading: "Insurance", description: "Basic damage protection is included. Additional coverage options may be available." },
-    { heading: "Return Policy", description: "Devices must be returned within 7 days of the rental period ending, in original packaging with all accessories. Failure to return may result in forfeiture of the deposit and additional charges." },
-    { heading: "Ownership", description: "The device remains the property of the rental provider throughout the rental period. No modifications, repairs, or alterations are permitted without prior written consent." },
-    { heading: "Data & Privacy", description: "The renter is responsible for backing up their data before returning the device. All data will be securely wiped upon return." },
-    { heading: "Technical Support", description: "24/7 technical support is available for device-related issues covered under the rental agreement." },
-    { heading: "Renewal & Extension", description: "Rental periods can be extended subject to device availability. Contact support at least 7 days before the end of your rental period." },
-  ];
 
   const [formData, setFormData] = useState<AddDeviceFormData>({
     name: "",
@@ -103,7 +90,7 @@ export default function AddDeviceDialog({
     deliveryCountries: [],
     rentalPlans: [], // Rental plans for rental devices
     rentalPlanPrices: {}, // Price for each rental plan
-    rentalTermsAndConditions: deviceType === "rental" ? defaultRentalTerms : [], // Default terms for rental devices
+    rentalTermsAndConditions: [], // Terms and conditions - no defaults, all from backend
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -487,7 +474,7 @@ export default function AddDeviceDialog({
           {/* Terms and Conditions Editor - Only for rental devices */}
           {formData.status === "rental" && (
             <RentalTermsEditor
-              terms={formData.rentalTermsAndConditions || defaultRentalTerms}
+              terms={formData.rentalTermsAndConditions || []}
               onChange={(terms) => setFormData({ ...formData, rentalTermsAndConditions: terms })}
             />
           )}
