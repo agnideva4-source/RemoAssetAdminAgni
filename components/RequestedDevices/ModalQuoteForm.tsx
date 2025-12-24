@@ -78,7 +78,7 @@ interface ModalQuoteFormProps {
 }
 
 export function ModalQuoteForm({
-  request,
+  request: _request,
   quotedPrice,
   setQuotedPrice,
   quoteValidUntil,

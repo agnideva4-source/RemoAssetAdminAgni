@@ -71,7 +71,7 @@ export default function QuoteModal({
       countryName,
     ].filter((part) => part && part.trim() !== "");
 
-    if (addressData.landmark && addressData.landmark.trim()) {
+    if (addressData.landmark?.trim()) {
       parts.push(`Landmark: ${addressData.landmark}`);
     }
 
