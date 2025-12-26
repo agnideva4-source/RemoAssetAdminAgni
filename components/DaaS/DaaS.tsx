@@ -17,12 +17,14 @@ import { ReplacementRequestsTab } from "./ReplacementRequestsTab";
 type TabType = "invoices" | "replacements" | "cancel";
 
 export function DaaS() {
-  const [selectedOrganizationId, setSelectedOrganizationId] = useState<string | null>(null);
+  const [selectedOrganizationId, setSelectedOrganizationId] = useState<
+    string | null
+  >(null);
   const [activeTab, setActiveTab] = useState<TabType>("invoices");
 
   // Fetch all organizations (like Logs page)
   const { data: allOrganizations, isLoading: orgsLoading } = useOrganizations();
-  
+
   // Fetch DaaS organizations with rental data
   const { data: daasData } = useDaasOrganizations();
   const daasOrganizations = daasData?.data || [];
@@ -34,11 +36,10 @@ export function DaaS() {
   // Match by organization name (Organization.id/name) to DaaS companyName
   const selectedOrganization = useMemo(() => {
     if (!selectedOrganizationId) return null;
-    
+
     // Find the selected organization
     const org = allOrganizations?.find((o) => o.id === selectedOrganizationId);
     if (!org) {
-      console.log("[DaaS] Organization not found for ID:", selectedOrganizationId);
       return null;
     }
 
@@ -47,25 +48,13 @@ export function DaaS() {
     const orgNameNormalized = normalize(org.name);
     const orgIdNormalized = normalize(org.id);
 
-    console.log("[DaaS] Looking for organization:", {
-      orgId: org.id,
-      orgName: org.name,
-      orgNameNormalized,
-      totalDaasOrgs: daasOrganizations.length,
-      daasOrgNames: daasOrganizations.map(d => d.companyName),
-    });
-
     // First try: Find DaaS data by matching company name (case-insensitive)
     let daasOrg = daasOrganizations.find((d) => {
       const daasNameNormalized = normalize(d.companyName);
-      const matches = daasNameNormalized === orgNameNormalized || daasNameNormalized === orgIdNormalized;
+      const matches =
+        daasNameNormalized === orgNameNormalized ||
+        daasNameNormalized === orgIdNormalized;
       if (matches) {
-        console.log("[DaaS] Match found by name:", {
-          orgName: org.name,
-          daasCompanyName: d.companyName,
-          userId: d.userId,
-          activeRentals: d.activeRentals,
-        });
       }
       return matches;
     });
@@ -74,34 +63,22 @@ export function DaaS() {
     if (!daasOrg && users.length > 0) {
       const matchingUsers = users.filter((u: User) => {
         const userCompanyNormalized = normalize(u.company || "");
-        return userCompanyNormalized === orgNameNormalized || userCompanyNormalized === orgIdNormalized;
+        return (
+          userCompanyNormalized === orgNameNormalized ||
+          userCompanyNormalized === orgIdNormalized
+        );
       });
 
       if (matchingUsers.length > 0) {
-        console.log("[DaaS] Found users by company name:", matchingUsers.map((u: User) => ({
-          id: u.id,
-          cognitoUserId: u.cognitoUserId,
-          company: u.company,
-        })));
-
-        // Try to find DaaS data by userId (try both id and cognitoUserId)
         for (const user of matchingUsers) {
           daasOrg = daasOrganizations.find((d) => {
             // Try matching with both plain and encrypted IDs
-            const matches = d.userId === user.id || 
-                          d.userId === user.cognitoUserId ||
-                          user.id === d.userId ||
-                          user.cognitoUserId === d.userId;
-            if (matches) {
-              console.log("[DaaS] Match found by userId:", {
-                orgName: org.name,
-                userId: d.userId,
-                userDbId: user.id,
-                userCognitoId: user.cognitoUserId,
-                daasCompanyName: d.companyName,
-                activeRentals: d.activeRentals,
-              });
-            }
+            const matches =
+              d.userId === user.id ||
+              d.userId === user.cognitoUserId ||
+              user.id === d.userId ||
+              user.cognitoUserId === d.userId;
+
             return matches;
           });
           if (daasOrg) break;
@@ -113,29 +90,11 @@ export function DaaS() {
     if (!daasOrg) {
       daasOrg = daasOrganizations.find((d) => {
         const matches = d.userId === org.id || d.userId === org.name;
-        if (matches) {
-          console.log("[DaaS] Match found by direct userId:", {
-            orgId: org.id,
-            orgName: org.name,
-            daasUserId: d.userId,
-            daasCompanyName: d.companyName,
-            activeRentals: d.activeRentals,
-          });
-        }
+
         return matches;
       });
     }
-    
-    if (!daasOrg) {
-      console.log("[DaaS] No DaaS data found for organization:", org.name, {
-        triedMatching: {
-          orgName: org.name,
-          orgId: org.id,
-          daasCompanies: daasOrganizations.map(d => d.companyName),
-        }
-      });
-    }
-    
+
     return daasOrg || null;
   }, [selectedOrganizationId, allOrganizations, daasOrganizations, users]);
 
@@ -166,10 +125,13 @@ export function DaaS() {
                 <Calendar className="h-12 w-12 text-primary" />
               </div>
               <div className="space-y-2">
-                <h3 className="text-xl font-semibold">Please Choose an Organization</h3>
+                <h3 className="text-xl font-semibold">
+                  Please Choose an Organization
+                </h3>
                 <p className="text-muted-foreground max-w-md">
-                  Select an organization from the dropdown above to manage its rental
-                  contracts, view invoices, and handle replacement requests.
+                  Select an organization from the dropdown above to manage its
+                  rental contracts, view invoices, and handle replacement
+                  requests.
                 </p>
               </div>
             </div>
@@ -186,7 +148,10 @@ export function DaaS() {
         {/* Header */}
         <PageHeader
           title="DaaS Rentals"
-          description={allOrganizations?.find((o) => o.id === selectedOrganizationId)?.name || "Organization"}
+          description={
+            allOrganizations?.find((o) => o.id === selectedOrganizationId)
+              ?.name || "Organization"
+          }
           rightContent={
             <DaaSHeader
               selectedOrganizationId={selectedOrganizationId}
@@ -208,7 +173,8 @@ export function DaaS() {
               <div className="space-y-2">
                 <h3 className="text-xl font-semibold">No Active Rentals</h3>
                 <p className="text-muted-foreground max-w-md">
-                  This organization does not have any active DaaS rentals at the moment.
+                  This organization does not have any active DaaS rentals at the
+                  moment.
                 </p>
               </div>
             </div>
@@ -244,7 +210,9 @@ export function DaaS() {
         <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
           <CardContent className="py-4 px-5">
             <p className="text-sm text-muted-foreground mb-1">Active Rentals</p>
-            <p className="text-2xl font-bold">{selectedOrganization.activeRentals}</p>
+            <p className="text-2xl font-bold">
+              {selectedOrganization.activeRentals}
+            </p>
           </CardContent>
         </Card>
         <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
@@ -276,7 +244,10 @@ export function DaaS() {
       {/* Tabs */}
       <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
         <CardContent className="p-0">
-          <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as TabType)}>
+          <Tabs
+            value={activeTab}
+            onValueChange={(value) => setActiveTab(value as TabType)}
+          >
             <div className="border-b border-border px-6 pt-4">
               <TabsList className="bg-transparent h-auto p-0 w-full">
                 <TabsTrigger
@@ -321,4 +292,3 @@ export function DaaS() {
     </div>
   );
 }
-
