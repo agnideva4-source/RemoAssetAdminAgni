@@ -354,7 +354,6 @@ export function QuoteForm({
                     setErrors({ ...errors, vendorAddress: undefined });
                   }
                 }}
-                required
               />
               <Label
                 htmlFor="shippingRequired"
