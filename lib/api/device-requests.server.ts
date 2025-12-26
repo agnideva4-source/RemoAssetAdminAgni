@@ -91,10 +91,6 @@ export async function getDeviceRequestById(
       users.map((user: User) => [user.cognitoUserId, user])
     );
 
-    // Find the request in the grouped data
-    console.log(`Searching for request ID: ${requestId}`);
-    console.log(`Total groups: ${deviceData.data?.length || 0}`);
-
     for (const group of deviceData.data) {
       if (!group.requests || !Array.isArray(group.requests)) {
         continue;
@@ -105,7 +101,6 @@ export async function getDeviceRequestById(
       );
 
       if (request) {
-        console.log(`Found request in group for user: ${group.userId}`);
         const user = usersById.get(group.userId) as User | undefined;
 
         return {
@@ -120,7 +115,6 @@ export async function getDeviceRequestById(
       }
     }
 
-    console.log(`Request ${requestId} not found in any group`);
     return null;
   } catch (error) {
     console.error("Error fetching device request:", error);
