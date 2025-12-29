@@ -1,9 +1,5 @@
 "use client";
 
-import { useMemo } from "react";
-import { useLogs } from "@/lib/hooks/useLogs";
-import { useCustomPagination } from "@/lib/hooks/useCustomPagination";
-import LogsTable from "./LogsTable";
 import {
   Pagination,
   PaginationContent,
@@ -12,7 +8,11 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
+import { useCustomPagination } from "@/lib/hooks/useCustomPagination";
+import { useLogs } from "@/lib/hooks/useLogs";
 import type { LogUnion } from "@/lib/interface/logs";
+import { useMemo } from "react";
+import LogsTable from "./LogsTable";
 
 interface AllLogsTabProps {
   organizationId: string;
@@ -52,7 +52,10 @@ export default function AllLogsTab({
       }
 
       // Exclude replacement logs from Requested Devices (they're rental-specific)
-      if ((rentalDevice === false || rentalDevice === undefined) && log.type === "replacement") {
+      if (
+        (rentalDevice === false || rentalDevice === undefined) &&
+        log.type === "replacement"
+      ) {
         return false;
       }
 
@@ -60,7 +63,9 @@ export default function AllLogsTab({
         searchTerm === "" ||
         log.action?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         log.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        log.organizationName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        log.organizationName
+          ?.toLowerCase()
+          .includes(searchTerm.toLowerCase()) ||
         log.userName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         (log.type === "device" &&
           "deviceName" in log &&
@@ -77,15 +82,18 @@ export default function AllLogsTab({
     });
   }, [logs, searchTerm, excludeBuyback, rentalDevice]);
 
-  const { paginatedItems, totalPages, currentPage, setCurrentPage } = useCustomPagination(
-    filteredLogs,
-    searchTerm
-  );
+  const { paginatedItems, totalPages, currentPage, setCurrentPage } =
+    useCustomPagination(filteredLogs, searchTerm);
 
   return (
     <div className="space-y-4">
-      <LogsTable logs={paginatedItems} isLoading={isLoading} searchTerm={searchTerm} currentPage={currentPage} />
-      
+      <LogsTable
+        logs={paginatedItems}
+        isLoading={isLoading}
+        searchTerm={searchTerm}
+        currentPage={currentPage}
+      />
+
       {totalPages > 1 && (
         <Pagination className="transition-opacity duration-300">
           <PaginationContent>
@@ -115,7 +123,9 @@ export default function AllLogsTab({
 
             <PaginationItem>
               <PaginationNext
-                onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
+                onClick={() =>
+                  setCurrentPage((prev) => Math.min(totalPages, prev + 1))
+                }
                 disabled={currentPage === totalPages}
                 className={`transition-all duration-200 ${
                   currentPage === totalPages
@@ -130,4 +140,3 @@ export default function AllLogsTab({
     </div>
   );
 }
-
