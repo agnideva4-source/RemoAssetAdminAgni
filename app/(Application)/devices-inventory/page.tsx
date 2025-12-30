@@ -3,7 +3,6 @@
 import AddDeviceDialog from "@/components/Devices/AddDeviceDialog";
 import AddDeviceDropdown from "@/components/Devices/AddDeviceDropdown";
 import BulkUploadDialog from "@/components/Devices/BulkUploadDialog";
-import { HARDWARE_TYPES } from "@/components/Devices/deviceConstants";
 import DevicesInventoryHeader from "@/components/Devices/DevicesInventoryHeader";
 import DevicesTable from "@/components/Devices/DevicesTable";
 import PurchaseDevicesTable from "@/components/Devices/PurchaseDevicesTable";
@@ -15,29 +14,9 @@ import { useDevices } from "@/lib/hooks/useDevices";
 import type { Device } from "@/lib/interface/devices";
 import { useMemo, useState } from "react";
 import { MdDevicesFold } from "react-icons/md";
+import { getHardwareTypeName } from "@/lib/utils/device-utils";
 
 type DeviceType = "rental" | "normal" | "refurbished";
-
-export const getHardwareTypeName = (device: Device): string => {
-  if (device.hardwareType && typeof device.hardwareType === "object") {
-    if (device.hardwareType.name) {
-      return device.hardwareType.name;
-    }
-    if (device.hardwareType.id) {
-      const hardwareTypeId = device.hardwareType.id;
-      const foundType = HARDWARE_TYPES.find(
-        (type) => type.id === hardwareTypeId
-      );
-      if (foundType) {
-        return foundType.name;
-      }
-    }
-  }
-  if (typeof device.hardwareType === "string") {
-    return device.hardwareType;
-  }
-  return "N/A";
-};
 
 export default function DevicesInventoryPage() {
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);

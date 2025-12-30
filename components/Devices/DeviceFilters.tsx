@@ -12,7 +12,7 @@ import {
 import { X, Filter } from "lucide-react";
 import { useMemo } from "react";
 import type { Device } from "@/lib/interface/devices";
-import { getHardwareTypeName } from "@/app/(Application)/devices-inventory/page";
+import { getHardwareTypeName } from "@/lib/utils/device-utils";
 
 export interface DeviceFilters {
   brand: string;
