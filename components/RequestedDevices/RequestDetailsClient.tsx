@@ -3,81 +3,208 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Image } from "@/components/ui/image";
-import { NotesSection } from "@/components/ui/NotesSection";
-import { SectionHeader } from "@/components/ui/SectionHeader";
 import { useDevices } from "@/lib/hooks/useDevices";
+import { useCountries } from "@/lib/hooks/useCountries";
+import { useEmployees } from "@/lib/hooks/useEmployees";
 import type { DeviceRequestWithUser } from "@/lib/interface/device-requests";
 import {
   ArrowLeft,
-  CheckCircle,
-  Clock,
   DollarSign,
-  FileText,
-  Monitor,
+  MapPin,
+  Building2,
   Package,
-  XCircle,
+  User,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 import { useRouter } from "next/navigation";
+import { useState, useMemo, useEffect, useRef } from "react";
+import type { Checkout } from "@/lib/api/checkout.server";
+import type { OwnedDevicesCollection } from "@/lib/api/owned-devices.server";
 
 interface RequestDetailsClientProps {
   request: DeviceRequestWithUser;
+  checkout?: Checkout | null;
+  ownedDevices?: OwnedDevicesCollection | null;
 }
 
 export default function RequestDetailsClient({
   request,
+  checkout,
+  ownedDevices,
 }: RequestDetailsClientProps) {
   const router = useRouter();
-  const { data: allDevices } = useDevices();
+  const { data: allDevices, isLoading: devicesLoading } = useDevices();
+  const { data: countries = [] } = useCountries();
+  const { data: employees = [] } = useEmployees();
+  const [expandedCountries, setExpandedCountries] = useState<Set<string>>(
+    new Set()
+  );
+  const hasInitialized = useRef(false);
+  
   const devicesById = new Map(
     allDevices?.map((device) => [device.id, device]) || []
   );
 
-  // Format device information for display
-  const getDeviceDisplayInfo = () => {
-    if (request.custom && request.deviceType) {
-      return {
-        title: request.deviceType,
-        subtitle: "Custom Device",
-        details: request.specifications
-          ? Object.entries(request.specifications)
-              .map(([key, value]) => `${key}: ${value}`)
-              .join(", ")
-          : "",
-      };
+  // Create a map of employee IDs to employee details for quick lookup
+  const employeesById = useMemo(() => {
+    const map = new Map<string, { name: string; email: string; country?: string }>();
+    employees.forEach((emp) => {
+      map.set(emp.id, { name: emp.name, email: emp.email, country: emp.country });
+    });
+    return map;
+  }, [employees]);
+
+  // Create a map of device IDs to their actual assignments from owned devices
+  // This is the SOURCE OF TRUTH for device assignments after purchase
+  const ownedDevicesAssignmentMap = useMemo(() => {
+    const map = new Map<string, { employeeId?: string; officeLocationId?: string; currentLocation?: string }>();
+    
+    if (ownedDevices?.devices) {
+      ownedDevices.devices.forEach((device) => {
+        // Map by originalDeviceId (catalog device ID)
+        if (device.originalDeviceId) {
+          map.set(device.originalDeviceId, {
+            employeeId: device.employeeId,
+            officeLocationId: device.officeLocationId,
+            currentLocation: device.currentLocation,
+          });
+        }
+        // Also map by device ID in case the format is different
+        if (device.deviceId && device.deviceId !== device.originalDeviceId) {
+          map.set(device.deviceId, {
+            employeeId: device.employeeId,
+            officeLocationId: device.officeLocationId,
+            currentLocation: device.currentLocation,
+          });
+        }
+      });
     }
+    
+    return map;
+  }, [ownedDevices]);
 
-    if (request.selectedDevices && request.selectedDevices.length > 0) {
-      const firstDevice = request.selectedDevices[0];
-      const device = devicesById.get(firstDevice.deviceId);
+  const countryMap = useMemo(() => {
+    const map = new Map<string, string>();
+    countries.forEach((country) => {
+      map.set(country.code.toUpperCase(), country.name);
+    });
+    return map;
+  }, [countries]);
 
-      if (device) {
-        return {
-          title: device.name,
-          subtitle: `${device.brand} • ${device.processor} • ${device.ram} • ${device.diskSpace}`,
-          details: `Display: ${device.displaySize}`,
-          image: device.image,
-          brand: device.brand,
-        };
-      }
-
-      return {
-        title: `Device ID: ${firstDevice.deviceId}`,
-        subtitle: `Quantity: ${firstDevice.quantity}`,
-        details:
-          request.selectedDevices.length > 1
-            ? `+ ${request.selectedDevices.length - 1} more device(s)`
-            : "",
-      };
-    }
-
-    return {
-      title: "Device Request",
-      subtitle: "No device specified",
-      details: "",
-    };
+  const getCountryName = (countryCode?: string) => {
+    if (!countryCode) return null;
+    const upperCode = countryCode.trim().toUpperCase();
+    return countryMap.get(upperCode) || countryCode;
   };
 
-  const deviceInfo = getDeviceDisplayInfo();
+  // Group devices by country and delivery date
+  const countryGroups = useMemo(() => {
+    type DeviceGroup = {
+      country: string;
+      countryName: string;
+      deliveryDate: string | null;
+      devices: Array<{
+        deviceId: string;
+        quantity: number;
+        country?: string;
+        deliveryDate?: string;
+        deviceDetails?: {
+          id: string;
+          name: string;
+          brand: string;
+          image: string;
+          displaySize: string;
+          ram: string;
+          diskSpace: string;
+          processor: string;
+        };
+      }>;
+      customDevice?: {
+        deviceType: string;
+        specifications?: Record<string, unknown>;
+        quantity: number;
+      };
+    };
+
+    const groups = new Map<string, DeviceGroup>();
+
+    // Helper to get country and delivery date for a device
+    const getDeviceCountryAndDate = (device: { deviceId: string; quantity: number; country?: string; deliveryDate?: string }) => {
+      // Use device-level country/deliveryDate first, then fall back to request-level
+      const country = device.country || request.country || request.employeeCountry || "Unknown";
+      const deliveryDate = device.deliveryDate || request.deliveryDate || null;
+      return { country, deliveryDate };
+    };
+
+    // Helper to get country name
+    const getCountryNameForGroup = (countryCode?: string) => {
+      if (!countryCode) return null;
+      const upperCode = countryCode.trim().toUpperCase();
+      return countryMap.get(upperCode) || countryCode;
+    };
+
+    // Process custom device
+    if (request.custom && request.deviceType) {
+      const { country, deliveryDate } = getDeviceCountryAndDate({ deviceId: "", quantity: 1 });
+      const countryName = getCountryNameForGroup(country) || country;
+      const groupKey = `${countryName}-${deliveryDate || "no-date"}`;
+      
+      if (!groups.has(groupKey)) {
+        groups.set(groupKey, {
+          country,
+          countryName,
+          deliveryDate,
+          devices: [],
+          customDevice: {
+            deviceType: request.deviceType,
+            specifications: request.specifications,
+            quantity: 1,
+          },
+        });
+      }
+    }
+
+    // Process selected devices - group by their individual country/deliveryDate
+    if (request.selectedDevices) {
+      request.selectedDevices.forEach((selectedDevice) => {
+        const { country, deliveryDate } = getDeviceCountryAndDate(selectedDevice);
+        const countryName = getCountryNameForGroup(country) || country;
+        const groupKey = `${countryName}-${deliveryDate || "no-date"}`;
+        
+        if (!groups.has(groupKey)) {
+          groups.set(groupKey, {
+            country,
+            countryName,
+            deliveryDate,
+            devices: [],
+          });
+        }
+        
+        groups.get(groupKey)?.devices.push(selectedDevice);
+      });
+    }
+
+    // Convert to array and sort by country name
+    return Array.from(groups.values()).sort((a, b) => 
+      a.countryName.localeCompare(b.countryName)
+    );
+  }, [request, countryMap]);
+
+  // Expand first country by default only once on initial mount
+  const firstCountryGroup = countryGroups[0];
+  useEffect(() => {
+    if (!hasInitialized.current && countryGroups.length > 0 && firstCountryGroup) {
+      hasInitialized.current = true;
+      const firstGroupKey = `${firstCountryGroup.countryName}-${firstCountryGroup.deliveryDate || "no-date"}`;
+      setExpandedCountries(new Set([firstGroupKey]));
+    }
+  }, [countryGroups.length, firstCountryGroup]);
 
   const handleBack = () => {
     router.back();
@@ -87,335 +214,926 @@ export default function RequestDetailsClient({
     router.push(`/requested-devices/${request.id}/quote`);
   };
 
+  // Format delivery date
+  const formatDeliveryDate = (dateStr?: string) => {
+    if (!dateStr) return null;
+    try {
+      const date = new Date(dateStr);
+      return date.toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      });
+    } catch {
+      return dateStr;
+    }
+  };
+
+  // Get status badge text
+  const getStatusText = () => {
+    switch (request.status) {
+      case "quoted":
+        return "Quoted";
+      case "rejected":
+        return "Rejected";
+      case "pending":
+        return "Pending";
+      case "completed":
+        return "Completed";
+      default:
+        return request.status;
+    }
+  };
+
+  // Get device assignments from checkout for a specific device
+  const getDeviceAssignmentsFromCheckout = (deviceId: string) => {
+    if (!checkout?.deviceAssignments) {
+      return [];
+    }
+    
+    // Filter assignments for this device
+    // Handle both regular deviceIds and custom deviceIds (custom-{requestId})
+    return checkout.deviceAssignments.filter((assignment) => {
+      // Exact match (most common case)
+      if (assignment.deviceId === deviceId) {
+        return true;
+      }
+      
+      // Custom device match
+      if (deviceId.startsWith("custom-") && assignment.deviceId.startsWith("custom-")) {
+        // Extract requestId from both and compare
+        const deviceRequestId = deviceId.replace("custom-", "");
+        const assignmentRequestId = assignment.deviceId.replace("custom-", "");
+        return deviceRequestId === assignmentRequestId || assignmentRequestId === request.id;
+      }
+      
+      // Handle UUID matching - sometimes deviceIds might be stored differently
+      // But be careful not to match too broadly
+      // Only match if one is a substring of the other AND they're both valid UUIDs
+      const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      if (uuidRegex.test(deviceId) && uuidRegex.test(assignment.deviceId)) {
+        // For UUIDs, only exact match
+        return assignment.deviceId === deviceId;
+      }
+      
+      return false;
+    });
+  };
+
+  // Helper to get employee display info from ID
+  const getEmployeeDisplayInfo = (employeeId?: string) => {
+    if (!employeeId) return { name: null, country: null };
+    const employee = employeesById.get(employeeId);
+    if (employee) {
+      return { 
+        name: employee.name, 
+        country: employee.country ? getCountryName(employee.country) || employee.country : null 
+      };
+    }
+    return { name: null, country: null };
+  };
+
+  // Render assignment card
+  const renderAssignment = (
+    assignmentType: "inventory" | "employee" | "office_location" | "custom",
+    employeeId?: string,
+    officeLocationId?: string,
+    officeAddress?: string,
+    quantity: number = 1,
+    index?: number,
+    groupCountry?: string // The country from the device group (for inventory location)
+  ) => {
+    switch (assignmentType) {
+      case "inventory": {
+        // Use group country first, then fall back to request-level country
+        const inventoryLocation = groupCountry
+          ? getCountryName(groupCountry) || groupCountry
+          : request.country 
+          ? getCountryName(request.country) || request.country 
+          : request.employeeCountry 
+          ? getCountryName(request.employeeCountry) || request.employeeCountry
+          : "Default";
+        
+        return (
+          <div
+            key={`inventory-${index ?? 0}`}
+            className="bg-white rounded-lg border p-3 flex items-center gap-3"
+          >
+            <Package className="h-5 w-5 text-gray-600 shrink-0" />
+            <div className="flex-1">
+              <p className="text-sm font-medium text-gray-900">Inventory</p>
+              <p className="text-xs text-gray-500">{inventoryLocation}</p>
+            </div>
+            <span className="text-sm font-medium text-gray-700 bg-gray-100 px-2 py-1 rounded">
+              Qty: {quantity}
+            </span>
+          </div>
+        );
+      }
+
+      case "employee": {
+        const employeeInfo = getEmployeeDisplayInfo(employeeId);
+        const employeeDisplayName = employeeInfo.name || (employeeId ? `ID: ${employeeId.slice(0, 8)}...` : "Not assigned");
+        const employeeLocation = employeeInfo.country;
+        
+        return (
+          <div
+            key={`employee-${employeeId}-${index ?? 0}`}
+            className="bg-white rounded-lg border p-3 flex items-center gap-3"
+          >
+            <User className="h-5 w-5 text-gray-600 shrink-0" />
+            <div className="flex-1">
+              <p className="text-sm font-medium text-gray-900">{employeeDisplayName}</p>
+              <p className="text-xs text-gray-500">
+                {employeeLocation ? `Employee • ${employeeLocation}` : "Employee"}
+              </p>
+            </div>
+            <span className="text-sm font-medium text-gray-700 bg-gray-100 px-2 py-1 rounded">
+              Qty: {quantity}
+            </span>
+          </div>
+        );
+      }
+
+      case "office_location":
+        return (
+          <div
+            key={`office-${officeLocationId}-${index ?? 0}`}
+            className="bg-white rounded-lg border p-3 flex items-center gap-3"
+          >
+            <Building2 className="h-5 w-5 text-gray-600 shrink-0" />
+            <div className="flex-1">
+              <p className="text-sm font-medium text-gray-900">Office Location</p>
+              <p className="text-xs text-gray-500">
+                {officeAddress || officeLocationId || "Office Location"}
+              </p>
+            </div>
+            <span className="text-sm font-medium text-gray-700 bg-gray-100 px-2 py-1 rounded">
+              Qty: {quantity}
+            </span>
+          </div>
+        );
+
+      default:
+        return null;
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Page Header */}
-        <div className="mb-8">
+      <div className="max-w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Back Button */}
+        <div className="mb-6">
           <Button
             variant="ghost"
             size="sm"
             onClick={handleBack}
-            className="mb-6 hover:bg-gray-100 transition-colors"
+            className="hover:bg-gray-100 transition-colors"
           >
             <ArrowLeft className="h-4 w-4 mr-2" />
             Back to Requests
           </Button>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <div className="p-3 rounded-2xl bg-gradient-to-br from-primary/20 to-primary/10 border border-primary/30 shadow-sm">
-                <FileText className="h-7 w-7 text-primary" />
-              </div>
-              <div>
-                <h1 className="text-3xl font-bold text-gray-900 mb-1">
-                  Request Details
-                </h1>
-                <p className="text-base text-muted-foreground">
-                  View complete information about this device request
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <Badge
-                variant={request.status === "quoted" ? "default" : "secondary"}
-                className={`capitalize font-semibold px-4 py-2 text-sm ${
-                  request.status === "quoted"
-                    ? "bg-primary text-primary-foreground"
-                    : request.status === "rejected"
-                    ? "bg-red-100 text-red-700"
-                    : request.status === "completed"
-                    ? "bg-green-100 text-green-700"
-                    : "bg-gray-100 text-gray-700"
-                }`}
-              >
-                {request.status}
-              </Badge>
-              {request.status === "pending" && (
-                <Button
-                  onClick={handleQuote}
-                  className="bg-primary hover:bg-primary/90"
-                >
-                  <DollarSign className="h-4 w-4 mr-2" />
-                  Create Quote
-                </Button>
-              )}
-            </div>
-          </div>
         </div>
 
-        {/* Request Overview Card */}
-        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 lg:p-8 mb-6">
-          <div className="flex flex-col lg:flex-row items-start gap-6">
-            <div className="relative shrink-0">
-              {deviceInfo.image ? (
-                <div className="relative overflow-hidden rounded-2xl shadow-lg ring-2 ring-gray-100">
-                  <Image
-                    src={deviceInfo.image}
-                    alt={deviceInfo.title}
-                    width={120}
-                    height={120}
-                    className="object-cover"
-                  />
+        {/* Main Content Section - Full Width */}
+        <div className="bg-white p-8 rounded-3xl border w-full">
+            {/* Header Section with Dark Background */}
+            <div className="bg-dark-text-inverse rounded-xl p-6 mb-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h1 className="text-primary-orange text-[30px] leading-[36px] font-bold">
+                    Request Details
+                  </h1>
+                  <p className="text-[18px] leading-[28px] text-white font-normal mt-2">
+                    View complete information about this device request
+                  </p>
                 </div>
-              ) : (
-                <div className="w-30 h-30 rounded-2xl bg-gradient-to-br from-primary/20 to-primary/10 border-2 border-primary/30 flex items-center justify-center shadow-md">
-                  <Monitor className="h-16 w-16 text-primary" />
+                <div className="flex items-center gap-3">
+                  <Badge
+                    variant={request.status === "quoted" ? "default" : "secondary"}
+                    className={`capitalize font-semibold px-4 py-2 text-sm ${
+                      request.status === "quoted"
+                        ? "bg-primary-orange text-white"
+                        : request.status === "rejected"
+                        ? "bg-red-100 text-red-700"
+                        : request.status === "completed"
+                        ? "bg-green-100 text-green-700"
+                        : "bg-gray-100 text-gray-700"
+                    }`}
+                  >
+                    {getStatusText()}
+                  </Badge>
+                  {request.status === "pending" && (
+                    <Button
+                      onClick={handleQuote}
+                      className="bg-primary-orange hover:bg-primary-orange/90 text-white"
+                    >
+                      <DollarSign className="h-4 w-4 mr-2" />
+                      Create Quote
+                    </Button>
+                  )}
                 </div>
-              )}
+              </div>
             </div>
 
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-3 mb-3">
-                <h2 className="font-bold text-2xl text-gray-900">
-                  {deviceInfo.title}
-                </h2>
-                {request.custom && (
-                  <Badge
-                    variant="outline"
-                    className="text-xs font-semibold bg-orange-50 text-orange-600 border-2 border-orange-200 px-2.5 py-1"
-                  >
-                    Custom
-                  </Badge>
-                )}
-              </div>
-              <p className="text-muted-foreground mb-4 text-base">
-                {deviceInfo.subtitle}
-              </p>
-              {deviceInfo.details && (
-                <div className="text-sm text-muted-foreground bg-gray-50 px-4 py-2.5 rounded-lg border border-gray-200 inline-block mb-4">
-                  {deviceInfo.details}
-                </div>
-              )}
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {/* Order Info Header Section */}
+            <div className="border rounded-xl mb-6 px-6 py-6 text-[13px] leading-[20px]">
+              <div className="flex justify-between items-start gap-4 flex-wrap">
                 <div>
-                  <div className="text-xs text-muted-foreground mb-1">
-                    Request ID
-                  </div>
-                  <div className="text-sm font-mono font-semibold">
-                    {request.id.slice(0, 8)}...
-                  </div>
+                  <p>Request ID: </p>
+                  <p className="font-bold">{request.id.slice(0, 8)}...</p>
                 </div>
+                {request.quotedPrice && (
+                  <div>
+                    <p>Quoted Price: </p>
+                    <p className="font-bold capitalize text-primary-orange">
+                      USD {request.quotedPrice.toLocaleString()}
+                    </p>
+                  </div>
+                )}
                 {request.organizationName && (
                   <div>
-                    <div className="text-xs text-muted-foreground mb-1">
-                      Organization
-                    </div>
-                    <div className="text-sm font-semibold">
+                    <p>Organization: </p>
+                    <p className="font-bold capitalize">
                       {request.organizationName}
-                    </div>
+                    </p>
                   </div>
                 )}
                 {request.requestedByName &&
                   request.requestedByName !== "Employee Not Yet Assigned" && (
                     <div>
-                      <div className="text-xs text-muted-foreground mb-1">
-                        Requested By
-                      </div>
-                      <div className="text-sm font-semibold">
+                      <p>Requested By: </p>
+                      <p className="font-bold capitalize">
                         {request.requestedByName}
-                      </div>
+                      </p>
                     </div>
                   )}
                 {request.deliveryDate && (
                   <div>
-                    <div className="text-xs text-muted-foreground mb-1">
-                      Delivery Date
-                    </div>
-                    <div className="text-sm font-semibold">
-                      {new Date(request.deliveryDate).toLocaleDateString()}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Device Selection Details */}
-        {request.selectedDevices && request.selectedDevices.length > 0 && (
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 lg:p-8 mb-6">
-            <SectionHeader
-              icon={Package}
-              title={`Selected Devices (${request.selectedDevices.length})`}
-            />
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
-              {request.selectedDevices.map((selectedDevice, index) => {
-                const device = devicesById.get(selectedDevice.deviceId);
-                return device ? (
-                  <div
-                    key={device.id}
-                    className="flex flex-col items-center gap-3 p-4 bg-gray-50 border border-gray-200 rounded-xl hover:border-primary/40 hover:shadow-md transition-all duration-200 text-center"
-                  >
-                    <div className="relative w-full">
-                      <div className="relative overflow-hidden">
-                        <Image
-                          src={device.image}
-                          alt={device.name}
-                          width={120}
-                          height={120}
-                          className="object-contain w-full h-48"
-                        />
-                      </div>
-                    </div>
-                    <div className="w-full">
-                      <div className="font-bold text-gray-900 text-sm mb-1 line-clamp-2">
-                        {device.name}
-                      </div>
-                      <div className="text-xs text-muted-foreground mb-2">
-                        {device.brand} • {device.processor}
-                      </div>
-                      <Badge
-                        variant="outline"
-                        className="text-sm font-semibold px-3 py-1 bg-primary/5 border-primary/20 text-primary w-full justify-center"
-                      >
-                        Qty: {selectedDevice.quantity}
-                      </Badge>
-                    </div>
-                  </div>
-                ) : (
-                  <div
-                    key={`${selectedDevice.deviceId}-${index}`}
-                    className="flex flex-col items-center justify-between p-4 bg-gray-50 border border-gray-200 rounded-xl text-center"
-                  >
-                    <span className="font-medium text-sm mb-2">
-                      Device ID: {selectedDevice.deviceId.slice(0, 8)}...
-                    </span>
-                    <Badge variant="outline" className="text-sm font-semibold">
-                      Qty: {selectedDevice.quantity}
-                    </Badge>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {/* Status and Quote Information */}
-        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 lg:p-8 mb-6">
-          <SectionHeader icon={FileText} title="Status & Quote Information" />
-          <div className="mt-6 space-y-4">
-            {/* Quoted Status */}
-            {request.status === "quoted" && request.quotedPrice && (
-              <div className="bg-green-50 border-2 border-green-200 rounded-xl p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-3">
-                    <DollarSign className="h-6 w-6 text-green-600" />
-                    <span className="text-lg font-bold text-green-800">
-                      Quoted Price
-                    </span>
-                  </div>
-                  <span className="text-3xl font-bold text-green-700">
-                    ${request.quotedPrice.toLocaleString()}
-                  </span>
-                </div>
-                {request.quotedAt && (
-                  <div className="text-sm text-green-600 mb-3">
-                    Quoted on {new Date(request.quotedAt).toLocaleDateString()}
-                  </div>
-                )}
-                {request.quoteNotes && (
-                  <div className="bg-green-100 p-4 rounded-lg border border-green-200">
-                    <div className="text-sm font-semibold text-green-800 mb-2">
-                      Quote Notes:
-                    </div>
-                    <p className="text-sm text-green-900">
-                      {request.quoteNotes}
+                    <p>Expected Delivery Date: </p>
+                    <p className="font-bold capitalize text-right">
+                      {formatDeliveryDate(request.deliveryDate) ||
+                        new Date(request.deliveryDate).toLocaleDateString()}
                     </p>
                   </div>
                 )}
               </div>
-            )}
-
-            {/* Rejected Status */}
-            {request.status === "rejected" && (
-              <div className="bg-red-50 border-2 border-red-200 rounded-xl p-6">
-                <div className="flex items-center gap-3 mb-4">
-                  <XCircle className="h-6 w-6 text-red-600" />
-                  <span className="text-lg font-bold text-red-800">
-                    Request Rejected
-                  </span>
-                </div>
-                {request.reviewNotes && (
-                  <div className="bg-red-100 p-4 rounded-lg border border-red-200 mb-3">
-                    <div className="text-sm font-semibold text-red-800 mb-2">
-                      Rejection Reason:
-                    </div>
-                    <p className="text-sm text-red-900">
-                      {request.reviewNotes}
-                    </p>
-                  </div>
-                )}
-                {request.quotedPrice && (
-                  <div className="text-sm text-red-600">
-                    Previously quoted: ${request.quotedPrice.toLocaleString()}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Pending Status */}
-            {request.status === "pending" && (
-              <div className="bg-yellow-50 border-2 border-yellow-200 rounded-xl p-6">
-                <div className="flex items-center gap-3 mb-2">
-                  <Clock className="h-6 w-6 text-yellow-600" />
-                  <span className="text-lg font-bold text-yellow-800">
-                    Pending Review
-                  </span>
-                </div>
-                <p className="text-sm text-yellow-700">
-                  This request is awaiting a quote from the admin.
-                </p>
-              </div>
-            )}
-
-            {/* Completed Status */}
-            {request.status === "completed" && (
-              <div className="bg-blue-50 border-2 border-blue-200 rounded-xl p-6">
-                <div className="flex items-center gap-3 mb-2">
-                  <CheckCircle className="h-6 w-6 text-blue-600" />
-                  <span className="text-lg font-bold text-blue-800">
-                    Request Completed
-                  </span>
-                </div>
-                {request.quotedPrice && (
-                  <div className="text-sm text-blue-700 mb-2">
-                    Final Price: ${request.quotedPrice.toLocaleString()}
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Additional Notes */}
-        {request.additionalNotes && (
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 lg:p-8 mb-6">
-            <NotesSection notes={request.additionalNotes} />
-          </div>
-        )}
-
-        {/* Timestamps */}
-        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 lg:p-8">
-          <SectionHeader icon={Clock} title="Timeline" />
-          <div className="mt-6 space-y-3">
-            <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-              <span className="text-sm font-medium text-gray-700">Created</span>
-              <span className="text-sm text-gray-600">
-                {new Date(request.createdAt).toLocaleString()}
-              </span>
             </div>
-            {request.updatedAt && (
-              <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                <span className="text-sm font-medium text-gray-700">
-                  Last Updated
-                </span>
-                <span className="text-sm text-gray-600">
-                  {new Date(request.updatedAt).toLocaleString()}
-                </span>
+
+            {/* Device Details Section - Grouped by Country */}
+            {(request.selectedDevices && request.selectedDevices.length > 0) ||
+            (request.custom && request.deviceType) ? (
+              <div className="mb-6">
+                <h4 className="text-lg font-semibold text-gray-900 mb-4">
+                  Delivery Locations and Assignments
+                </h4>
+
+                {/* Group devices by country and delivery date */}
+                <div className="space-y-4">
+                  {countryGroups.map((group) => {
+                        const groupKey = `${group.countryName}-${group.deliveryDate || "no-date"}`;
+                        const isExpanded = expandedCountries.has(groupKey);
+
+                        return (
+                          <Collapsible
+                            key={groupKey}
+                            open={isExpanded}
+                            onOpenChange={(open) => {
+                              const newSet = new Set(expandedCountries);
+                              if (open) {
+                                newSet.add(groupKey);
+                              } else {
+                                newSet.delete(groupKey);
+                              }
+                              setExpandedCountries(newSet);
+                            }}
+                          >
+                            <div className="overflow-hidden border rounded-xl bg-white flex flex-col">
+                              {/* Country Header - Clickable */}
+                              <CollapsibleTrigger asChild>
+                                <button type="button" className="w-full flex items-center justify-between p-4 hover:bg-gray-50 transition-colors">
+                                  <div className="flex items-center gap-3">
+                                    <MapPin className="h-5 w-5 text-gray-600" />
+                                    <div className="text-left">
+                                      <p className="font-semibold text-gray-900">
+                                        {group.countryName}
+                                      </p>
+                                      {group.deliveryDate && (
+                                        <p className="text-sm text-gray-600">
+                                          Delivery: {formatDeliveryDate(group.deliveryDate) ||
+                                            new Date(group.deliveryDate).toLocaleDateString()}
+                                        </p>
+                                      )}
+                                    </div>
+                                  </div>
+                                  {isExpanded ? (
+                                    <ChevronUp className="h-5 w-5 text-gray-600" />
+                                  ) : (
+                                    <ChevronDown className="h-5 w-5 text-gray-600" />
+                                  )}
+                                </button>
+                              </CollapsibleTrigger>
+
+                              {/* Expanded Content */}
+                              <CollapsibleContent>
+                                <div className="border-t bg-gray-50 p-6">
+                                {/* Custom Device */}
+                                {group.customDevice && (
+                                  <div className="bg-white rounded-xl border p-6 mb-4">
+                                    <div className="flex items-start gap-4 mb-4">
+                                      <div className="size-[64px] bg-gray-100 rounded-lg flex items-center justify-center shrink-0">
+                                        <span className="text-xs text-gray-500">Custom</span>
+                                      </div>
+                                      <div className="flex-1">
+                                        <div className="flex items-center gap-2 mb-1">
+                                          <p className="text-lg font-bold text-gray-900">
+                                            {group.customDevice.deviceType}
+                                          </p>
+                                          <Badge
+                                            variant="outline"
+                                            className="text-xs font-semibold bg-orange-50 text-orange-600 border-2 border-orange-200 px-2.5 py-1"
+                                          >
+                                            Custom
+                                          </Badge>
+                                        </div>
+                                        {group.customDevice.specifications &&
+                                          Object.keys(group.customDevice.specifications).length > 0 && (
+                                            <div className="text-sm text-gray-500">
+                                              {Object.entries(group.customDevice.specifications)
+                                                .map(([key, value]) => `${key}: ${value}`)
+                                                .join(" • ")}
+                                            </div>
+                                          )}
+                                      </div>
+                                    </div>
+                                    <div className="mb-4">
+                                      <p className="text-sm font-medium text-gray-700 mb-2">
+                                        Total Quantity: {group.customDevice.quantity}
+                                      </p>
+                                      {/* Assignments for custom device */}
+                                      {(() => {
+                                        const customDeviceId = `custom-${request.id}`;
+                                        
+                                        // PRIORITY 1: Check owned devices data
+                                        const ownedDeviceAssignment = ownedDevicesAssignmentMap.get(customDeviceId);
+                                        
+                                        if (ownedDeviceAssignment?.employeeId) {
+                                          return (
+                                            <div className="mt-3">
+                                              <p className="text-sm font-medium text-gray-700 mb-2">
+                                                Assignments:
+                                              </p>
+                                              <div className="space-y-2">
+                                                {renderAssignment(
+                                                  "employee",
+                                                  ownedDeviceAssignment.employeeId,
+                                                  undefined,
+                                                  undefined,
+                                                  1,
+                                                  0,
+                                                  group.country
+                                                )}
+                                              </div>
+                                            </div>
+                                          );
+                                        }
+                                        
+                                        if (ownedDeviceAssignment?.officeLocationId) {
+                                          return (
+                                            <div className="mt-3">
+                                              <p className="text-sm font-medium text-gray-700 mb-2">
+                                                Assignments:
+                                              </p>
+                                              <div className="space-y-2">
+                                                {renderAssignment(
+                                                  "office_location",
+                                                  undefined,
+                                                  ownedDeviceAssignment.officeLocationId,
+                                                  undefined,
+                                                  1,
+                                                  0,
+                                                  group.country
+                                                )}
+                                              </div>
+                                            </div>
+                                          );
+                                        }
+                                        
+                                        // PRIORITY 2: Use request-level assignment if specified
+                                        if (request.assignmentType === "employee" && request.employeeId) {
+                                          return (
+                                            <div className="mt-3">
+                                              <p className="text-sm font-medium text-gray-700 mb-2">
+                                                Assignments:
+                                              </p>
+                                              <div className="space-y-2">
+                                                {renderAssignment(
+                                                  "employee",
+                                                  request.employeeId,
+                                                  undefined,
+                                                  undefined,
+                                                  1,
+                                                  0,
+                                                  group.country
+                                                )}
+                                              </div>
+                                            </div>
+                                          );
+                                        }
+                                        
+                                        if (request.assignmentType === "office_location" && request.selectedOfficeLocationId) {
+                                          return (
+                                            <div className="mt-3">
+                                              <p className="text-sm font-medium text-gray-700 mb-2">
+                                                Assignments:
+                                              </p>
+                                              <div className="space-y-2">
+                                                {renderAssignment(
+                                                  "office_location",
+                                                  undefined,
+                                                  request.selectedOfficeLocationId,
+                                                  request.officeAddress,
+                                                  1,
+                                                  0,
+                                                  group.country
+                                                )}
+                                              </div>
+                                            </div>
+                                          );
+                                        }
+                                        
+                                        // PRIORITY 3: Check checkout data
+                                        const checkoutAssignments = getDeviceAssignmentsFromCheckout(customDeviceId);
+                                        
+                                        // Group checkout assignments by type
+                                        const employeeAssignments: Array<{ employeeId: string; count: number }> = [];
+                                        const officeAssignments: Array<{ officeLocationId: string; count: number }> = [];
+                                        let inventoryCount = 0;
+
+                                        if (checkoutAssignments.length > 0) {
+                                          checkoutAssignments.forEach((assignment) => {
+                                            if (assignment.employeeId) {
+                                              const existing = employeeAssignments.find(
+                                                (e) => e.employeeId === assignment.employeeId
+                                              );
+                                              if (existing) {
+                                                existing.count++;
+                                              } else {
+                                                employeeAssignments.push({
+                                                  employeeId: assignment.employeeId,
+                                                  count: 1,
+                                                });
+                                              }
+                                            } else if (assignment.officeLocationId) {
+                                              const existing = officeAssignments.find(
+                                                (o) => o.officeLocationId === assignment.officeLocationId
+                                              );
+                                              if (existing) {
+                                                existing.count++;
+                                              } else {
+                                                officeAssignments.push({
+                                                  officeLocationId: assignment.officeLocationId,
+                                                  count: 1,
+                                                });
+                                              }
+                                            } else {
+                                              inventoryCount++;
+                                            }
+                                          });
+                                        }
+                                        
+                                        // Check if checkout has specific employee/office assignments
+                                        const hasSpecificAssignments = employeeAssignments.length > 0 || officeAssignments.length > 0;
+                                        
+                                        // PRIORITY 3: Use request-level assignment
+                                        const shouldUseRequestLevel = !hasSpecificAssignments && 
+                                          request.assignmentType && 
+                                          request.assignmentType !== "inventory" &&
+                                          (request.employeeId || request.selectedOfficeLocationId);
+                                        
+                                        if (shouldUseRequestLevel || (checkoutAssignments.length === 0 && request.assignmentType)) {
+                                          return (
+                                            <div className="mt-3">
+                                              <p className="text-sm font-medium text-gray-700 mb-2">
+                                                Assignments:
+                                              </p>
+                                              <div className="space-y-2">
+                                                {request.assignmentType && renderAssignment(
+                                                  request.assignmentType,
+                                                  request.employeeId,
+                                                  request.selectedOfficeLocationId,
+                                                  request.officeAddress,
+                                                  1,
+                                                  0,
+                                                  group.country
+                                                )}
+                                              </div>
+                                            </div>
+                                          );
+                                        }
+                                        
+                                        // Use checkout assignments if they have specific employee/office data
+                                        if (hasSpecificAssignments || inventoryCount > 0) {
+                                          return (
+                                            <div className="mt-3">
+                                              <p className="text-sm font-medium text-gray-700 mb-2">
+                                                Assignments:
+                                              </p>
+                                              <div className="space-y-2">
+                                                {/* Render employee assignments */}
+                                                {employeeAssignments.map((emp, idx) =>
+                                                  renderAssignment(
+                                                    "employee",
+                                                    emp.employeeId,
+                                                    undefined,
+                                                    undefined,
+                                                    emp.count,
+                                                    idx,
+                                                    group.country
+                                                  )
+                                                )}
+                                                {/* Render office location assignments */}
+                                                {officeAssignments.map((office, idx) =>
+                                                  renderAssignment(
+                                                    "office_location",
+                                                    undefined,
+                                                    office.officeLocationId,
+                                                    undefined,
+                                                    office.count,
+                                                    idx,
+                                                    group.country
+                                                  )
+                                                )}
+                                                {/* Render inventory assignments */}
+                                                {inventoryCount > 0 &&
+                                                  renderAssignment(
+                                                    "inventory",
+                                                    undefined,
+                                                    undefined,
+                                                    undefined,
+                                                    inventoryCount,
+                                                    0,
+                                                    group.country
+                                                  )}
+                                              </div>
+                                            </div>
+                                          );
+                                        }
+                                        
+                                        return null;
+                                      })()}
+                                    </div>
+                                  </div>
+                                )}
+
+                                {/* Selected Devices */}
+                                {group.devices.map((selectedDevice, index) => {
+                                  // Prefer deviceDetails from API, fallback to devicesById lookup
+                                  const device = selectedDevice.deviceDetails 
+                                    ? {
+                                        id: selectedDevice.deviceDetails.id,
+                                        name: selectedDevice.deviceDetails.name,
+                                        brand: selectedDevice.deviceDetails.brand,
+                                        image: selectedDevice.deviceDetails.image,
+                                        displaySize: selectedDevice.deviceDetails.displaySize,
+                                        ram: selectedDevice.deviceDetails.ram,
+                                        diskSpace: selectedDevice.deviceDetails.diskSpace,
+                                        processor: selectedDevice.deviceDetails.processor,
+                                      }
+                                    : devicesById.get(selectedDevice.deviceId);
+                                  
+                                  // Show loading state
+                                  if (devicesLoading && !selectedDevice.deviceDetails) {
+                                    return (
+                                      <div
+                                        key={`${selectedDevice.deviceId}-${index}`}
+                                        className="bg-white rounded-xl border p-6 mb-4"
+                                      >
+                                        <div className="flex items-start gap-4 mb-4">
+                                          <div className="size-[64px] bg-gray-100 rounded-lg flex items-center justify-center shrink-0 animate-pulse">
+                                            <span className="text-xs text-gray-400">Loading...</span>
+                                          </div>
+                                          <div className="flex-1">
+                                            <div className="h-5 bg-gray-200 rounded w-48 mb-2 animate-pulse"></div>
+                                            <div className="h-4 bg-gray-200 rounded w-32 animate-pulse"></div>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    );
+                                  }
+                                  
+                                  // Device not found - show device ID and try to show any available info
+                                  if (!device) {
+                                    return (
+                                      <div
+                                        key={`${selectedDevice.deviceId}-${index}`}
+                                        className="bg-white rounded-xl border p-6 mb-4"
+                                      >
+                                        <div className="flex items-start gap-4 mb-4">
+                                          <div className="size-[64px] bg-gray-100 rounded-lg flex items-center justify-center shrink-0">
+                                            <span className="text-xs text-gray-500">N/A</span>
+                                          </div>
+                                          <div className="flex-1">
+                                            <p className="text-lg font-bold text-gray-900 mb-1">
+                                              Device ID: {selectedDevice.deviceId}
+                                            </p>
+                                            <p className="text-sm text-gray-500 mb-1">
+                                              Device details not available
+                                            </p>
+                                          </div>
+                                        </div>
+                                        <div>
+                                          <p className="text-sm font-medium text-gray-700 mb-2">
+                                            Total Quantity: {selectedDevice.quantity}
+                                          </p>
+                                        </div>
+                                      </div>
+                                    );
+                                  }
+
+                                  return (
+                                    <div
+                                      key={`${selectedDevice.deviceId}-${index}`}
+                                      className="bg-white rounded-xl border p-6 mb-4 last:mb-0"
+                                    >
+                                      <div className="flex items-start gap-4 mb-4">
+                                        <Image
+                                          src={device.image}
+                                          alt={device.name || "Device"}
+                                          width={64}
+                                          height={64}
+                                          className="size-[64px] object-contain shrink-0"
+                                        />
+                                        <div className="flex-1">
+                                          <p className="text-lg font-bold text-gray-900 mb-1">
+                                            {device.name || "Unknown Device"}
+                                          </p>
+                                          {device.brand && (
+                                            <p className="text-sm text-gray-500 mb-1">
+                                              {device.brand}
+                                            </p>
+                                          )}
+                                        </div>
+                                      </div>
+                                      
+                                      <div className="mb-4">
+                                        <p className="text-sm font-medium text-gray-700 mb-3">
+                                          Total Quantity: {selectedDevice.quantity}
+                                        </p>
+                                        
+                                        {/* Assignments Section */}
+                                        {(() => {
+                                          // PRIORITY 1: Check owned devices data (SOURCE OF TRUTH for completed orders)
+                                          const ownedDeviceAssignment = ownedDevicesAssignmentMap.get(selectedDevice.deviceId);
+                                          
+                                          // Check owned devices first for employee assignment
+                                          if (ownedDeviceAssignment?.employeeId) {
+                                            return (
+                                              <div>
+                                                <p className="text-sm font-medium text-gray-700 mb-3">
+                                                  Assignments:
+                                                </p>
+                                                <div className="space-y-2">
+                                                  {renderAssignment(
+                                                    "employee",
+                                                    ownedDeviceAssignment.employeeId,
+                                                    undefined,
+                                                    undefined,
+                                                    selectedDevice.quantity,
+                                                    0,
+                                                    group.country
+                                                  )}
+                                                </div>
+                                              </div>
+                                            );
+                                          }
+                                          
+                                          // Check owned devices for office location assignment
+                                          if (ownedDeviceAssignment?.officeLocationId) {
+                                            return (
+                                              <div>
+                                                <p className="text-sm font-medium text-gray-700 mb-3">
+                                                  Assignments:
+                                                </p>
+                                                <div className="space-y-2">
+                                                  {renderAssignment(
+                                                    "office_location",
+                                                    undefined,
+                                                    ownedDeviceAssignment.officeLocationId,
+                                                    undefined,
+                                                    selectedDevice.quantity,
+                                                    0,
+                                                    group.country
+                                                  )}
+                                                </div>
+                                              </div>
+                                            );
+                                          }
+                                          
+                                          // PRIORITY 2: Use request-level assignment if employee/office is specified
+                                          // This handles cases where assignment was made before purchase
+                                          if (request.assignmentType === "employee" && request.employeeId) {
+                                            return (
+                                              <div>
+                                                <p className="text-sm font-medium text-gray-700 mb-3">
+                                                  Assignments:
+                                                </p>
+                                                <div className="space-y-2">
+                                                  {renderAssignment(
+                                                    "employee",
+                                                    request.employeeId,
+                                                    undefined,
+                                                    undefined,
+                                                    selectedDevice.quantity,
+                                                    0,
+                                                    group.country
+                                                  )}
+                                                </div>
+                                              </div>
+                                            );
+                                          }
+                                          
+                                          if (request.assignmentType === "office_location" && request.selectedOfficeLocationId) {
+                                            return (
+                                              <div>
+                                                <p className="text-sm font-medium text-gray-700 mb-3">
+                                                  Assignments:
+                                                </p>
+                                                <div className="space-y-2">
+                                                  {renderAssignment(
+                                                    "office_location",
+                                                    undefined,
+                                                    request.selectedOfficeLocationId,
+                                                    request.officeAddress,
+                                                    selectedDevice.quantity,
+                                                    0,
+                                                    group.country
+                                                  )}
+                                                </div>
+                                              </div>
+                                            );
+                                          }
+                                          
+                                          // PRIORITY 3: Check checkout data
+                                          const checkoutAssignments = getDeviceAssignmentsFromCheckout(selectedDevice.deviceId);
+                                          
+                                          // Group checkout assignments by type
+                                          const employeeAssignments: Array<{ employeeId: string; count: number }> = [];
+                                          const officeAssignments: Array<{ officeLocationId: string; count: number }> = [];
+                                          let inventoryCount = 0;
+
+                                          if (checkoutAssignments.length > 0) {
+                                            checkoutAssignments.forEach((assignment) => {
+                                              if (assignment.employeeId) {
+                                                const existing = employeeAssignments.find(
+                                                  (e) => e.employeeId === assignment.employeeId
+                                                );
+                                                if (existing) {
+                                                  existing.count++;
+                                                } else {
+                                                  employeeAssignments.push({
+                                                    employeeId: assignment.employeeId,
+                                                    count: 1,
+                                                  });
+                                                }
+                                              } else if (assignment.officeLocationId) {
+                                                const existing = officeAssignments.find(
+                                                  (o) => o.officeLocationId === assignment.officeLocationId
+                                                );
+                                                if (existing) {
+                                                  existing.count++;
+                                                } else {
+                                                  officeAssignments.push({
+                                                    officeLocationId: assignment.officeLocationId,
+                                                    count: 1,
+                                                  });
+                                                }
+                                              } else {
+                                                inventoryCount++;
+                                              }
+                                            });
+                                          }
+                                          
+                                          // Check if checkout has specific employee/office assignments
+                                          const hasSpecificAssignments = employeeAssignments.length > 0 || officeAssignments.length > 0;
+                                          
+                                          // PRIORITY 3: Use request-level assignment if:
+                                          // - No owned device data AND no specific checkout assignments
+                                          // - Request has employee/office assignment data
+                                          const shouldUseRequestLevel = !hasSpecificAssignments && 
+                                            request.assignmentType && 
+                                            request.assignmentType !== "inventory" &&
+                                            (request.employeeId || request.selectedOfficeLocationId);
+                                          
+                                          const assignmentTypeForRequest = request.assignmentType;
+                                          if ((shouldUseRequestLevel || (checkoutAssignments.length === 0 && assignmentTypeForRequest)) && assignmentTypeForRequest) {
+                                            return (
+                                              <div>
+                                                <p className="text-sm font-medium text-gray-700 mb-3">
+                                                  Assignments:
+                                                </p>
+                                                <div className="space-y-2">
+                                                  {Array.from({ length: selectedDevice.quantity }).map(
+                                                    (_, assignmentIndex) =>
+                                                      renderAssignment(
+                                                        assignmentTypeForRequest,
+                                                        request.employeeId,
+                                                        request.selectedOfficeLocationId,
+                                                        request.officeAddress,
+                                                        1,
+                                                        assignmentIndex,
+                                                        group.country
+                                                      )
+                                                  )}
+                                                </div>
+                                              </div>
+                                            );
+                                          }
+                                          
+                                          // Use checkout assignments if they have specific employee/office data
+                                          if (hasSpecificAssignments || inventoryCount > 0) {
+                                            return (
+                                              <div>
+                                                <p className="text-sm font-medium text-gray-700 mb-3">
+                                                  Assignments:
+                                                </p>
+                                                <div className="space-y-2">
+                                                  {/* Render employee assignments */}
+                                                  {employeeAssignments.map((emp, idx) =>
+                                                    renderAssignment(
+                                                      "employee",
+                                                      emp.employeeId,
+                                                      undefined,
+                                                      undefined,
+                                                      emp.count,
+                                                      idx,
+                                                      group.country
+                                                    )
+                                                  )}
+                                                  {/* Render office location assignments */}
+                                                  {officeAssignments.map((office, idx) =>
+                                                    renderAssignment(
+                                                      "office_location",
+                                                      undefined,
+                                                      office.officeLocationId,
+                                                      undefined,
+                                                      office.count,
+                                                      idx,
+                                                      group.country
+                                                    )
+                                                  )}
+                                                  {/* Render inventory assignments */}
+                                                  {inventoryCount > 0 &&
+                                                    renderAssignment(
+                                                      "inventory",
+                                                      undefined,
+                                                      undefined,
+                                                      undefined,
+                                                      inventoryCount,
+                                                      0,
+                                                      group.country
+                                                    )}
+                                                </div>
+                                              </div>
+                                            );
+                                          }
+                                          
+                                          return null;
+                                        })()}
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                                </div>
+                              </CollapsibleContent>
+                            </div>
+                          </Collapsible>
+                        );
+                      })}
+                </div>
+              </div>
+            ) : null}
+
+            {/* Quote Information */}
+            {request.status === "quoted" && request.quoteNotes && (
+              <div className="mb-6 border rounded-xl p-4 bg-green-50">
+                <div className="text-sm font-semibold text-green-800 mb-2">
+                  Quote Notes:
+                </div>
+                <p className="text-sm text-green-900">{request.quoteNotes}</p>
+              </div>
+            )}
+
+            {/* Additional Notes */}
+            {request.additionalNotes && (
+              <div className="mb-6 border rounded-xl p-4">
+                <div className="text-sm font-semibold text-gray-900 mb-2">
+                  Additional Notes:
+                </div>
+                <p className="text-sm text-gray-700">{request.additionalNotes}</p>
               </div>
             )}
           </div>
-        </div>
       </div>
     </div>
   );

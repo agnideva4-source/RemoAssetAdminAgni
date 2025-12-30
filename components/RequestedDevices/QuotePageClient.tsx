@@ -179,52 +179,6 @@ export default function QuotePageClient({ request }: QuotePageClientProps) {
     router.back();
   };
 
-  // Format device information for display
-  const getDeviceDisplayInfo = () => {
-    if (request.custom && request.deviceType) {
-      return {
-        title: request.deviceType,
-        subtitle: "Custom Device",
-        details: request.specifications
-          ? Object.entries(request.specifications)
-              .map(([key, value]) => `${key}: ${value}`)
-              .join(", ")
-          : "",
-      };
-    }
-
-    if (request.selectedDevices && request.selectedDevices.length > 0) {
-      const firstDevice = request.selectedDevices[0];
-      const device = devicesById.get(firstDevice.deviceId);
-
-      if (device) {
-        return {
-          title: device.name,
-          subtitle: `${device.brand} • ${device.processor} • ${device.ram} • ${device.diskSpace}`,
-          details: `Display: ${device.displaySize}`,
-          image: device.image,
-          brand: device.brand,
-        };
-      }
-
-      return {
-        title: `Device ID: ${firstDevice.deviceId}`,
-        subtitle: `Quantity: ${firstDevice.quantity}`,
-        details:
-          request.selectedDevices.length > 1
-            ? `+ ${request.selectedDevices.length - 1} more device(s)`
-            : "",
-      };
-    }
-
-    return {
-      title: "Device Request",
-      subtitle: "No device specified",
-      details: "",
-    };
-  };
-
-  const deviceInfo = getDeviceDisplayInfo();
   const isLoading = sendQuote.isPending;
 
   return (
@@ -261,7 +215,6 @@ export default function QuotePageClient({ request }: QuotePageClientProps) {
         <RequestOverview
           request={request}
           devicesById={devicesById}
-          deviceInfo={deviceInfo}
         />
 
         {/* Enhanced Quote Form */}

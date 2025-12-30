@@ -38,6 +38,18 @@ export interface DeviceRequest {
   selectedDevices: Array<{
     deviceId: string;
     quantity: number;
+    country?: string; // Country for this specific device
+    deliveryDate?: string; // Delivery date for this specific device (YYYY-MM-DD format)
+    deviceDetails?: {
+      id: string;
+      name: string;
+      brand: string;
+      image: string;
+      displaySize: string;
+      ram: string;
+      diskSpace: string;
+      processor: string;
+    };
   }>;
   status: (typeof REQUEST_STATUSES)[number];
   createdAt: string;
