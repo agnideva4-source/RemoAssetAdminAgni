@@ -1,6 +1,6 @@
 "use client";
 
-import { getHardwareTypeName } from "@/app/(Application)/devices-inventory/page";
+import { getHardwareTypeName } from "@/lib/utils/device-utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
