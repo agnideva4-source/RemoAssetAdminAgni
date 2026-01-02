@@ -1,6 +1,6 @@
 // Log Types
 
-export type LogType = "device" | "employee" | "activity" | "buyback" | "mdm" | "shipment" | "replacement";
+export type LogType = "device" | "employee" | "activity" | "buyback" | "mdm" | "shipment" | "replacement" | "order";
 
 export interface Log {
   id: string;
@@ -123,7 +123,24 @@ export interface ReplacementLog extends Log {
   };
 }
 
-export type LogUnion = DeviceLog | EmployeeLog | ActivityLog | BuybackLog | MDMLog | ShipmentLog | ReplacementLog;
+export interface OrderLog extends Log {
+  type: "order";
+  action:
+    | "order_created"
+    | "order_updated"
+    | "order_completed"
+    | "order_cancelled"
+    | "refurbished_purchase_completed";
+  metadata?: {
+    orderId?: string;
+    orderNumber?: string;
+    orderType?: string;
+    totalAmount?: number;
+    currency?: string;
+  };
+}
+
+export type LogUnion = DeviceLog | EmployeeLog | ActivityLog | BuybackLog | MDMLog | ShipmentLog | ReplacementLog | OrderLog;
 
 export interface LogsListResponse {
   success: boolean;

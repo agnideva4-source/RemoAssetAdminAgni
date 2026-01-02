@@ -56,6 +56,7 @@ export function useEditDeviceForm({
         companyName: platform,
         platform: platform,
         serialNumber: editDevice.serialNumber || "",
+        price: editDevice.price || "",
         devicesAvailableIn: editDevice.devicesAvailableIn || [],
         deliveryCountries: editDevice.deliveryCountries || [],
         rentalPlans: filteredRentalPlans,

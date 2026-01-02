@@ -35,6 +35,7 @@ export interface Device {
   status?: "rental" | "purchase" | "refurbished" | "disabled" | "deleted";
   originalStatus?: "rental" | "purchase" | "refurbished"; // Original status before being disabled/deleted
   serialNumber?: string; // Serial number for refurbished devices
+  price?: string; // Price for refurbished devices
   platform?: string;
   companyName?: string;
   devicesAvailableIn?: string[];

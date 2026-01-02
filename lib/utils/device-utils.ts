@@ -22,3 +22,4 @@ export const getHardwareTypeName = (device: Device): string => {
   return "N/A";
 };
 
+
