@@ -8,6 +8,7 @@ import {
   ShoppingCart,
   Shield,
   Truck,
+  CreditCard,
 } from "lucide-react";
 import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
@@ -19,8 +20,9 @@ import ActivityLogsTab from "./ActivityLogsTab";
 import BuybackLogsTab from "./BuybackLogsTab";
 import MDMLogsTab from "./MDMLogsTab";
 import ShipmentLogsTab from "./ShipmentLogsTab";
+import OrderLogsTab from "./OrderLogsTab";
 
-type RequestedLogTabType = "all" | "device" | "employee" | "activity" | "buyback" | "mdm" | "shipment";
+type RequestedLogTabType = "all" | "device" | "employee" | "activity" | "buyback" | "mdm" | "shipment" | "order";
 
 interface RequestedDevicesLogsViewProps {
   organizationId: string;
@@ -91,6 +93,13 @@ export default function RequestedDevicesLogsView({
                 <Truck className="h-4 w-4" />
                 Shipment Logs
               </TabsTrigger>
+              <TabsTrigger
+                value="order"
+                className="flex items-center gap-2 data-[state=active]:bg-primary data-[state=active]:text-white flex-1"
+              >
+                <CreditCard className="h-4 w-4" />
+                Order Logs
+              </TabsTrigger>
             </TabsList>
           </div>
 
@@ -140,6 +149,13 @@ export default function RequestedDevicesLogsView({
             </TabsContent>
             <TabsContent value="shipment">
               <ShipmentLogsTab
+                organizationId={organizationId}
+                searchTerm={searchTerm}
+                rentalDevice={false}
+              />
+            </TabsContent>
+            <TabsContent value="order">
+              <OrderLogsTab
                 organizationId={organizationId}
                 searchTerm={searchTerm}
                 rentalDevice={false}
