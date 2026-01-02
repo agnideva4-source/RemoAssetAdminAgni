@@ -369,6 +369,9 @@ export default function RefurbishedDevicesTable({
                     <TableHead className="p-4 text-sm font-semibold text-gray-900 w-[200px]">
                       Processor
                     </TableHead>
+                    <TableHead className="p-4 text-sm font-semibold text-gray-900 w-[100px]">
+                      Price
+                    </TableHead>
                     <TableHead className="p-4 text-sm text-center font-semibold text-gray-900 w-[100px]">
                       Status
                     </TableHead>
@@ -442,6 +445,11 @@ export default function RefurbishedDevicesTable({
                           title={device.processor}
                         >
                           {device.processor}
+                        </div>
+                      </TableCell>
+                      <TableCell className="p-4 max-w-[100px]">
+                        <div className="text-sm font-medium text-gray-900">
+                          {device.price ? `$${device.price}` : <span className="text-gray-400 italic">Not Set</span>}
                         </div>
                       </TableCell>
                       <TableCell className="p-4 max-w-[100px]">

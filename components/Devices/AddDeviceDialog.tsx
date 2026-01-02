@@ -47,6 +47,7 @@ export interface AddDeviceFormData {
   companyName: string;
   platform?: string;
   serialNumber?: string; // Serial number for refurbished devices
+  price?: string; // Price for refurbished devices
   devicesAvailableIn?: string[];
   deliveryCountries?: Array<{
     country: string;
@@ -86,6 +87,7 @@ export default function AddDeviceDialog({
     companyName: "apple",
     platform: "apple",
     serialNumber: "", // Serial number for refurbished devices
+    price: "", // Price for refurbished devices
     devicesAvailableIn: [],
     deliveryCountries: [],
     rentalPlans: [], // Rental plans for rental devices
@@ -305,6 +307,7 @@ export default function AddDeviceDialog({
     companyName: "apple",
     platform: "apple",
     serialNumber: "",
+    price: "",
     devicesAvailableIn: [],
     deliveryCountries: [],
     rentalPlans: [],
@@ -432,6 +435,34 @@ export default function AddDeviceDialog({
             errors={errors}
             onChange={(value) => handleFieldChange("serialNumber", value)}
           />
+
+          {/* Price - Required for refurbished devices */}
+          {formData.status === "refurbished" && (
+            <div className="space-y-2">
+              <label htmlFor="price-input" className="text-sm font-medium text-gray-700">
+                Price <span className="text-red-500">*</span>
+              </label>
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">$</span>
+                <input
+                  id="price-input"
+                  type="text"
+                  placeholder="Enter price (e.g. 999.99)"
+                  value={formData.price || ""}
+                  onChange={(e) => handleFieldChange("price", e.target.value)}
+                  className={`w-full pl-7 pr-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary-orange/50 ${
+                    errors.price ? "border-red-500" : "border-gray-200"
+                  }`}
+                />
+              </div>
+              {errors.price && (
+                <p className="text-sm text-red-500">{errors.price}</p>
+              )}
+              <p className="text-xs text-gray-500">
+                Enter the price for this refurbished device
+              </p>
+            </div>
+          )}
 
           {/* Rental Plans Selection - Only for rental devices (moved to below serial number) */}
           {formData.status === "rental" && (

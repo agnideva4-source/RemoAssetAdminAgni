@@ -60,6 +60,10 @@ const getLogTypeBadge = (type: LogType) => {
       variant: "default",
       className: "bg-pink-100 text-pink-800 border-pink-200",
     },
+    order: {
+      variant: "default",
+      className: "bg-amber-100 text-amber-800 border-amber-200",
+    },
   };
   return variants[type] || { variant: "secondary" };
 };
