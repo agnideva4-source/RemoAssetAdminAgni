@@ -192,6 +192,13 @@ export function validateDeviceForm(
     }
   }
 
+  // Validate price for refurbished devices
+  if (formData.status === "refurbished") {
+    if (!formData.price || !formData.price.trim()) {
+      errors.price = "Price is required for refurbished devices";
+    }
+  }
+
   // Serial number is optional for all devices
 
   return errors;
@@ -218,6 +225,7 @@ export function buildDevicePayload(
     companyName: string;
     platform: string;
     serialNumber?: string;
+    price?: string;
     devicesAvailableIn?: string[];
     deliveryCountries?: Array<{ country: string; estimatedDays: string }>;
     rentalPlans?: ("3" | "6" | "12" | "24")[];
@@ -244,6 +252,11 @@ export function buildDevicePayload(
   // Add serial number for all device types
   if (formData.serialNumber) {
     payload.serialNumber = formData.serialNumber;
+  }
+
+  // Add price for refurbished devices
+  if (formData.status === "refurbished" && formData.price) {
+    payload.price = formData.price;
   }
 
   // Add rental plans and prices for rental devices
