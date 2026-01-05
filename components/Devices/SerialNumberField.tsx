@@ -1,6 +1,7 @@
 "use client";
 
 import { Label } from "@/components/ui/label";
+import { Input } from "../ui/input";
 
 interface SerialNumberFieldProps {
   value: string;
@@ -16,9 +17,10 @@ export function SerialNumberField({
   return (
     <div className="space-y-2">
       <Label htmlFor="serialNumber">
-        Serial Number <span className="text-gray-400 font-normal">(Optional)</span>
+        Serial Number{" "}
+        <span className="text-gray-400 font-normal">(Optional)</span>
       </Label>
-      <input
+      <Input
         type="text"
         id="serialNumber"
         value={value || ""}
@@ -31,9 +33,6 @@ export function SerialNumberField({
       {errors.serialNumber && (
         <p className="text-xs text-red-500">{errors.serialNumber}</p>
       )}
-      <p className="text-xs text-gray-500">
-        Enter a unique serial number for this device (optional)
-      </p>
     </div>
   );
 }

@@ -31,12 +31,13 @@ export function CountryMultiSelect({
   onCountriesChange,
 }: CountryMultiSelectProps) {
   return (
-    <div className="space-y-2">
+    <div className="space-y-1 my-6">
       <Label>
         Available Countries <span className="text-red-500">*</span>
       </Label>
       <div className="flex flex-wrap gap-2 bg-white">
-        {selectedCountries && selectedCountries.length > 0 ? (
+        {selectedCountries &&
+          selectedCountries.length > 0 &&
           selectedCountries.map((countryCode) => {
             const country = countries.find((c) => c.code === countryCode);
             return (
@@ -59,12 +60,7 @@ export function CountryMultiSelect({
                 </button>
               </div>
             );
-          })
-        ) : (
-          <span className="text-gray-400 text-sm">
-            Select countries where device is available
-          </span>
-        )}
+          })}
       </div>
       <Select
         value=""
