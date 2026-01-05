@@ -132,7 +132,8 @@ export function getFormStatusFromDevice(
 export function validateDeviceForm(
   formData: AddDeviceFormData,
   requiresTechnicalSpecs: boolean,
-  isUploadingImage: boolean
+  isUploadingImage: boolean,
+  currentAvailableQuantity?: number | null
 ): Record<string, string> {
   const errors: Record<string, string> = {};
 
@@ -205,6 +206,17 @@ export function validateDeviceForm(
     if (!formData.price || !formData.price.trim()) {
       errors.price = "Price is required for refurbished devices";
     }
+    
+    // Validate total quantity for refurbished devices
+    if (!formData.totalQuantity || formData.totalQuantity <= 0) {
+      errors.totalQuantity = "Total quantity must be greater than 0";
+    } else if (currentAvailableQuantity !== null && currentAvailableQuantity !== undefined) {
+      // Calculate currently assigned devices
+      const assignedDevices = formData.totalQuantity - currentAvailableQuantity;
+      if (formData.totalQuantity < assignedDevices) {
+        errors.totalQuantity = `Total quantity cannot be less than ${assignedDevices} (currently assigned devices)`;
+      }
+    }
   }
 
   // Validate physical dimensions - required for all devices
@@ -247,6 +259,7 @@ export function buildDevicePayload(
     platform: string;
     serialNumber?: string;
     price?: string;
+    totalQuantity?: number;
     height: string;
     width: string;
     weight: string;
@@ -281,9 +294,14 @@ export function buildDevicePayload(
     payload.serialNumber = formData.serialNumber;
   }
 
-  // Add price for refurbished devices
-  if (formData.status === "refurbished" && formData.price) {
-    payload.price = formData.price;
+  // Add price and total quantity for refurbished devices
+  if (formData.status === "refurbished") {
+    if (formData.price) {
+      payload.price = formData.price;
+    }
+    if (formData.totalQuantity !== undefined) {
+      payload.totalQuantity = formData.totalQuantity;
+    }
   }
 
   // Physical dimensions are now included in the base payload as required fields

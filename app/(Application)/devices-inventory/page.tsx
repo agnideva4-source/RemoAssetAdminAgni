@@ -27,77 +27,119 @@ export default function DevicesInventoryPage() {
   const [editDevice, setEditDevice] = useState<Device | null>(null);
 
   const [deviceType, setDeviceType] = useState<DeviceType>("normal");
-  const [activeTab, setActiveTab] = useState<"rental" | "purchase" | "refurbished">("rental");
+  const [activeTab, setActiveTab] = useState<
+    "rental" | "purchase" | "refurbished"
+  >("rental");
   const { data: devices, isLoading, error } = useDevices();
 
   const rentalDevices = useMemo(
-    () => devices?.filter((device) => {
-      // Include active rental devices
-      if (device.status === "rental") {
-        return true;
-      }
-      // Include disabled/deleted devices that were originally rental devices
-      if ((device.status === "disabled" || device.status === "deleted") && device.originalStatus === "rental") {
-        return true;
-      }
-      // Fallback: Include disabled/deleted devices that have rentalPlanPrices or rentalPlans (indicating they were rental devices)
-      if ((device.status === "disabled" || device.status === "deleted") && !device.originalStatus) {
-        const hasRentalPlanPrices = device.rentalPlanPrices && Object.keys(device.rentalPlanPrices).length > 0;
-        const hasRentalPlans = device.rentalPlans && device.rentalPlans.length > 0;
-        if (hasRentalPlanPrices || hasRentalPlans) {
-        return true;
+    () =>
+      devices?.filter((device) => {
+        // Include active rental devices
+        if (device.status === "rental") {
+          return true;
         }
-      }
-      return false;
-    }) || [],
+        // Include disabled/deleted devices that were originally rental devices
+        if (
+          (device.status === "disabled" || device.status === "deleted") &&
+          device.originalStatus === "rental"
+        ) {
+          return true;
+        }
+        // Fallback: Include disabled/deleted devices that have rentalPlanPrices or rentalPlans (indicating they were rental devices)
+        if (
+          (device.status === "disabled" || device.status === "deleted") &&
+          !device.originalStatus
+        ) {
+          const hasRentalPlanPrices =
+            device.rentalPlanPrices &&
+            Object.keys(device.rentalPlanPrices).length > 0;
+          const hasRentalPlans =
+            device.rentalPlans && device.rentalPlans.length > 0;
+          if (hasRentalPlanPrices || hasRentalPlans) {
+            return true;
+          }
+        }
+        return false;
+      }) || [],
     [devices]
   );
 
   const purchaseDevices = useMemo(
-    () => devices?.filter((device) => {
-      // Include active purchase devices
-      if (device.status === "purchase") {
-        return true;
-      }
-      // Include disabled/deleted devices that were originally purchase devices
-      if ((device.status === "disabled" || device.status === "deleted") && device.originalStatus === "purchase") {
-        return true;
-      }
-      // Fallback for legacy disabled devices without originalStatus:
-      // Include if no rentalPlanPrices/rentalPlans (not rental) and no devicesAvailableIn (not refurbished)
-      if ((device.status === "disabled" || device.status === "deleted") && !device.originalStatus) {
-        const hasRentalPlanPrices = device.rentalPlanPrices && Object.keys(device.rentalPlanPrices).length > 0;
-        const hasRentalPlans = device.rentalPlans && device.rentalPlans.length > 0;
-        if (!hasRentalPlanPrices && !hasRentalPlans && (!device.devicesAvailableIn || device.devicesAvailableIn.length === 0)) {
+    () =>
+      devices?.filter((device) => {
+        // Include active purchase devices
+        if (device.status === "purchase") {
           return true;
         }
-      }
-      return false;
-    }) || [],
+        // Include disabled/deleted devices that were originally purchase devices
+        if (
+          (device.status === "disabled" || device.status === "deleted") &&
+          device.originalStatus === "purchase"
+        ) {
+          return true;
+        }
+        // Fallback for legacy disabled devices without originalStatus:
+        // Include if no rentalPlanPrices/rentalPlans (not rental) and no devicesAvailableIn (not refurbished)
+        if (
+          (device.status === "disabled" || device.status === "deleted") &&
+          !device.originalStatus
+        ) {
+          const hasRentalPlanPrices =
+            device.rentalPlanPrices &&
+            Object.keys(device.rentalPlanPrices).length > 0;
+          const hasRentalPlans =
+            device.rentalPlans && device.rentalPlans.length > 0;
+          if (
+            !hasRentalPlanPrices &&
+            !hasRentalPlans &&
+            (!device.devicesAvailableIn ||
+              device.devicesAvailableIn.length === 0)
+          ) {
+            return true;
+          }
+        }
+        return false;
+      }) || [],
     [devices]
   );
 
   const refurbishedDevices = useMemo(
-    () => devices?.filter((device) => {
-      // Include active refurbished devices
-      if (device.status === "refurbished") {
-        return true;
-      }
-      // Include disabled/deleted devices that were originally refurbished devices
-      if ((device.status === "disabled" || device.status === "deleted") && device.originalStatus === "refurbished") {
-        return true;
-      }
-      // Fallback for legacy disabled devices without originalStatus:
-      // Include if has devicesAvailableIn (refurbished identifier) but no rentalPlanPrices/rentalPlans (not rental)
-      if ((device.status === "disabled" || device.status === "deleted") && !device.originalStatus) {
-        const hasRentalPlanPrices = device.rentalPlanPrices && Object.keys(device.rentalPlanPrices).length > 0;
-        const hasRentalPlans = device.rentalPlans && device.rentalPlans.length > 0;
-        if (device.devicesAvailableIn && device.devicesAvailableIn.length > 0 && !hasRentalPlanPrices && !hasRentalPlans) {
+    () =>
+      devices?.filter((device) => {
+        // Include active refurbished devices
+        if (device.status === "refurbished") {
           return true;
         }
-      }
-      return false;
-    }) || [],
+        // Include disabled/deleted devices that were originally refurbished devices
+        if (
+          (device.status === "disabled" || device.status === "deleted") &&
+          device.originalStatus === "refurbished"
+        ) {
+          return true;
+        }
+        // Fallback for legacy disabled devices without originalStatus:
+        // Include if has devicesAvailableIn (refurbished identifier) but no rentalPlanPrices/rentalPlans (not rental)
+        if (
+          (device.status === "disabled" || device.status === "deleted") &&
+          !device.originalStatus
+        ) {
+          const hasRentalPlanPrices =
+            device.rentalPlanPrices &&
+            Object.keys(device.rentalPlanPrices).length > 0;
+          const hasRentalPlans =
+            device.rentalPlans && device.rentalPlans.length > 0;
+          if (
+            device.devicesAvailableIn &&
+            device.devicesAvailableIn.length > 0 &&
+            !hasRentalPlanPrices &&
+            !hasRentalPlans
+          ) {
+            return true;
+          }
+        }
+        return false;
+      }) || [],
     [devices]
   );
 
@@ -141,8 +183,11 @@ export default function DevicesInventoryPage() {
       // Check if device has rentalPlanPrices or rentalPlans - if yes, it was originally a rental device
       // If no rental data, check if it was refurbished (we can't reliably determine this)
       // For now, default to purchase if no rental data
-      const hasRentalPlanPrices = device.rentalPlanPrices && Object.keys(device.rentalPlanPrices).length > 0;
-      const hasRentalPlans = device.rentalPlans && device.rentalPlans.length > 0;
+      const hasRentalPlanPrices =
+        device.rentalPlanPrices &&
+        Object.keys(device.rentalPlanPrices).length > 0;
+      const hasRentalPlans =
+        device.rentalPlans && device.rentalPlans.length > 0;
       if (hasRentalPlanPrices || hasRentalPlans) {
         setDeviceType("rental");
       } else {
@@ -157,7 +202,7 @@ export default function DevicesInventoryPage() {
   };
 
   const [searchTerm, setSearchTerm] = useState("");
-  
+
   // Separate filter states for rental and purchase devices
   const [rentalFilters, setRentalFilters] = useState<DeviceFilters>({
     brand: "",
@@ -190,7 +235,7 @@ export default function DevicesInventoryPage() {
   const filteredRentalDevices = useMemo(() => {
     const filtered = rentalDevices.filter((device) => {
       const hardwareTypeName = getHardwareTypeName(device);
-      
+
       // Search term filter
       const matchesSearch =
         device.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -204,25 +249,34 @@ export default function DevicesInventoryPage() {
       if (rentalFilters.brand && device.brand !== rentalFilters.brand) {
         return false;
       }
-      if (rentalFilters.hardwareType && hardwareTypeName !== rentalFilters.hardwareType) {
+      if (
+        rentalFilters.hardwareType &&
+        hardwareTypeName !== rentalFilters.hardwareType
+      ) {
         return false;
       }
       if (rentalFilters.ram && device.ram !== rentalFilters.ram) {
         return false;
       }
-      if (rentalFilters.diskSpace && device.diskSpace !== rentalFilters.diskSpace) {
+      if (
+        rentalFilters.diskSpace &&
+        device.diskSpace !== rentalFilters.diskSpace
+      ) {
         return false;
       }
       if (rentalFilters.status && device.status !== rentalFilters.status) {
         return false;
       }
-      if (rentalFilters.processor && device.processor !== rentalFilters.processor) {
+      if (
+        rentalFilters.processor &&
+        device.processor !== rentalFilters.processor
+      ) {
         return false;
       }
 
       return true;
     });
-    
+
     // Sort: deleted devices to the end
     return filtered.sort((a, b) => {
       if (a.status === "deleted" && b.status !== "deleted") return 1;
@@ -234,7 +288,7 @@ export default function DevicesInventoryPage() {
   const filteredPurchaseDevices = useMemo(() => {
     const filtered = purchaseDevices.filter((device) => {
       const hardwareTypeName = getHardwareTypeName(device);
-      
+
       // Search term filter
       const matchesSearch =
         device.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -248,25 +302,34 @@ export default function DevicesInventoryPage() {
       if (purchaseFilters.brand && device.brand !== purchaseFilters.brand) {
         return false;
       }
-      if (purchaseFilters.hardwareType && hardwareTypeName !== purchaseFilters.hardwareType) {
+      if (
+        purchaseFilters.hardwareType &&
+        hardwareTypeName !== purchaseFilters.hardwareType
+      ) {
         return false;
       }
       if (purchaseFilters.ram && device.ram !== purchaseFilters.ram) {
         return false;
       }
-      if (purchaseFilters.diskSpace && device.diskSpace !== purchaseFilters.diskSpace) {
+      if (
+        purchaseFilters.diskSpace &&
+        device.diskSpace !== purchaseFilters.diskSpace
+      ) {
         return false;
       }
       if (purchaseFilters.status && device.status !== purchaseFilters.status) {
         return false;
       }
-      if (purchaseFilters.processor && device.processor !== purchaseFilters.processor) {
+      if (
+        purchaseFilters.processor &&
+        device.processor !== purchaseFilters.processor
+      ) {
         return false;
       }
 
       return true;
     });
-    
+
     // Sort: deleted devices to the end
     return filtered.sort((a, b) => {
       if (a.status === "deleted" && b.status !== "deleted") return 1;
@@ -300,7 +363,7 @@ export default function DevicesInventoryPage() {
   const filteredRefurbishedDevices = useMemo(() => {
     const filtered = refurbishedDevices.filter((device) => {
       const hardwareTypeName = getHardwareTypeName(device);
-      
+
       // Search term filter
       const matchesSearch =
         device.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -310,29 +373,57 @@ export default function DevicesInventoryPage() {
 
       if (!matchesSearch) return false;
 
+      // Filter out refurbished devices with no available quantity
+      if (device.status === "refurbished") {
+        // Use availableQuantity if calculated, otherwise use totalQuantity or legacy quantity
+        const availableQuantity =
+          device.availableQuantity ??
+          device.totalQuantity ??
+          (device as any).quantity ??
+          1;
+        if (availableQuantity <= 0) {
+          return false;
+        }
+      }
+
       // Apply filters
-      if (refurbishedFilters.brand && device.brand !== refurbishedFilters.brand) {
+      if (
+        refurbishedFilters.brand &&
+        device.brand !== refurbishedFilters.brand
+      ) {
         return false;
       }
-      if (refurbishedFilters.hardwareType && hardwareTypeName !== refurbishedFilters.hardwareType) {
+      if (
+        refurbishedFilters.hardwareType &&
+        hardwareTypeName !== refurbishedFilters.hardwareType
+      ) {
         return false;
       }
       if (refurbishedFilters.ram && device.ram !== refurbishedFilters.ram) {
         return false;
       }
-      if (refurbishedFilters.diskSpace && device.diskSpace !== refurbishedFilters.diskSpace) {
+      if (
+        refurbishedFilters.diskSpace &&
+        device.diskSpace !== refurbishedFilters.diskSpace
+      ) {
         return false;
       }
-      if (refurbishedFilters.status && device.status !== refurbishedFilters.status) {
+      if (
+        refurbishedFilters.status &&
+        device.status !== refurbishedFilters.status
+      ) {
         return false;
       }
-      if (refurbishedFilters.processor && device.processor !== refurbishedFilters.processor) {
+      if (
+        refurbishedFilters.processor &&
+        device.processor !== refurbishedFilters.processor
+      ) {
         return false;
       }
 
       return true;
     });
-    
+
     // Sort: deleted devices to the end
     return filtered.sort((a, b) => {
       if (a.status === "deleted" && b.status !== "deleted") return 1;

@@ -57,6 +57,7 @@ export function useEditDeviceForm({
         platform: platform,
         serialNumber: editDevice.serialNumber || "",
         price: editDevice.price || "",
+        totalQuantity: editDevice.totalQuantity || 0,
         height: editDevice.height || "",
         width: editDevice.width || "",
         weight: editDevice.weight || "",
