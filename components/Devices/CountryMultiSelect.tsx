@@ -31,7 +31,7 @@ export function CountryMultiSelect({
   onCountriesChange,
 }: CountryMultiSelectProps) {
   return (
-    <div className="space-y-1 my-6">
+    <div className="space-y-1 mt-6">
       <Label>
         Available Countries <span className="text-red-500">*</span>
       </Label>

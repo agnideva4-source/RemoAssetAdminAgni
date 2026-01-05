@@ -1,4 +1,8 @@
-import type { Device, RentalPlanPrices, RentalTermItem } from "@/lib/interface/devices";
+import type {
+  Device,
+  RentalPlanPrices,
+  RentalTermItem,
+} from "@/lib/interface/devices";
 import { HARDWARE_TYPES, PLATFORM_HARDWARE_TYPES } from "./deviceConstants";
 import type { AddDeviceFormData } from "./AddDeviceDialog";
 
@@ -112,9 +116,11 @@ export function getFormStatusFromDevice(
 
   if (editDevice.status === "disabled" || editDevice.status === "deleted") {
     // Rental devices have rentalPlanPrices or rentalPlans, purchase/refurbished devices don't
-    return (editDevice.rentalPlanPrices && Object.keys(editDevice.rentalPlanPrices).length > 0) || 
-           (editDevice.rentalPlans && editDevice.rentalPlans.length > 0) 
-           ? "rental" : "purchase";
+    return (editDevice.rentalPlanPrices &&
+      Object.keys(editDevice.rentalPlanPrices).length > 0) ||
+      (editDevice.rentalPlans && editDevice.rentalPlans.length > 0)
+      ? "rental"
+      : "purchase";
   }
 
   return "rental";
@@ -187,7 +193,9 @@ export function validateDeviceForm(
         (plan) => !planPrices[plan] || !planPrices[plan]?.trim()
       );
       if (plansWithoutPrices.length > 0) {
-        errors.rentalPlanPrices = `Please set price for: ${plansWithoutPrices.map(p => `${p} months`).join(", ")}`;
+        errors.rentalPlanPrices = `Please set price for: ${plansWithoutPrices
+          .map((p) => `${p} months`)
+          .join(", ")}`;
       }
     }
   }
@@ -197,6 +205,19 @@ export function validateDeviceForm(
     if (!formData.price || !formData.price.trim()) {
       errors.price = "Price is required for refurbished devices";
     }
+  }
+
+  // Validate physical dimensions - required for all devices
+  if (!formData.height || !formData.height.trim()) {
+    errors.height = "Height is required";
+  }
+
+  if (!formData.width || !formData.width.trim()) {
+    errors.width = "Width is required";
+  }
+
+  if (!formData.weight || !formData.weight.trim()) {
+    errors.weight = "Weight is required";
   }
 
   // Serial number is optional for all devices
@@ -226,6 +247,9 @@ export function buildDevicePayload(
     platform: string;
     serialNumber?: string;
     price?: string;
+    height: string;
+    width: string;
+    weight: string;
     devicesAvailableIn?: string[];
     deliveryCountries?: Array<{ country: string; estimatedDays: string }>;
     rentalPlans?: ("3" | "6" | "12" | "24")[];
@@ -243,6 +267,9 @@ export function buildDevicePayload(
     status: formData.status,
     companyName: formData.companyName,
     platform: activeTab,
+    height: formData.height,
+    width: formData.width,
+    weight: formData.weight,
     devicesAvailableIn:
       formData.status === "rental" || formData.status === "refurbished"
         ? formData.devicesAvailableIn || []
@@ -259,6 +286,8 @@ export function buildDevicePayload(
     payload.price = formData.price;
   }
 
+  // Physical dimensions are now included in the base payload as required fields
+
   // Add rental plans and prices for rental devices
   if (
     formData.status === "rental" &&
@@ -266,9 +295,12 @@ export function buildDevicePayload(
     formData.rentalPlans.length > 0
   ) {
     payload.rentalPlans = formData.rentalPlans;
-    
+
     // Add rental plan prices
-    if (formData.rentalPlanPrices && Object.keys(formData.rentalPlanPrices).length > 0) {
+    if (
+      formData.rentalPlanPrices &&
+      Object.keys(formData.rentalPlanPrices).length > 0
+    ) {
       payload.rentalPlanPrices = formData.rentalPlanPrices;
     }
   }

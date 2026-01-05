@@ -54,6 +54,9 @@ export interface AddDeviceFormData {
   platform?: string;
   serialNumber?: string; // Serial number for refurbished devices
   price?: string; // Price for refurbished devices
+  height: string; // Device height - required
+  width: string; // Device width - required
+  weight: string; // Device weight - required
   devicesAvailableIn?: string[];
   deliveryCountries?: Array<{
     country: string;
@@ -99,6 +102,9 @@ export default function AddDeviceDialog({
     platform: "apple",
     serialNumber: "", // Serial number for refurbished devices
     price: "", // Price for refurbished devices
+    height: "", // Device height - required
+    width: "", // Device width - required
+    weight: "", // Device weight - required
     devicesAvailableIn: [],
     deliveryCountries: [],
     rentalPlans: [], // Rental plans for rental devices
@@ -319,6 +325,9 @@ export default function AddDeviceDialog({
     platform: "apple",
     serialNumber: "",
     price: "",
+    height: "",
+    width: "",
+    weight: "",
     devicesAvailableIn: [],
     deliveryCountries: [],
     rentalPlans: [],
@@ -355,6 +364,16 @@ export default function AddDeviceDialog({
           : "purchase",
       companyName: value,
       platform: value,
+      serialNumber: prev.serialNumber,
+      price: prev.price,
+      height: prev.height,
+      width: prev.width,
+      weight: prev.weight,
+      devicesAvailableIn: prev.devicesAvailableIn,
+      deliveryCountries: prev.deliveryCountries,
+      rentalPlans: prev.rentalPlans,
+      rentalPlanPrices: prev.rentalPlanPrices,
+      rentalTermsAndConditions: prev.rentalTermsAndConditions,
     }));
     setErrors({});
   };
@@ -457,6 +476,88 @@ export default function AddDeviceDialog({
                 )}
               </div>
             )}
+
+            {/* Physical Dimensions - Required for all devices */}
+            <div className="space-y-2">
+              <Label
+                htmlFor="height-input"
+                className="text-sm font-medium text-gray-700"
+              >
+                Height <span className="text-red-500">*</span>
+              </Label>
+              <div className="relative">
+                <Input
+                  id="height-input"
+                  type="text"
+                  placeholder="Enter height (e.g. 15.6 cm)"
+                  value={formData.height}
+                  onChange={(e) => handleFieldChange("height", e.target.value)}
+                  className={`w-full pr-12 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary-orange/50 ${
+                    errors.height ? "border-red-500" : "border-gray-200"
+                  }`}
+                />
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">
+                  cm
+                </span>
+              </div>
+              {errors.height && (
+                <p className="text-sm text-red-500">{errors.height}</p>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label
+                htmlFor="width-input"
+                className="text-sm font-medium text-gray-700"
+              >
+                Width <span className="text-red-500">*</span>
+              </Label>
+              <div className="relative">
+                <Input
+                  id="width-input"
+                  type="text"
+                  placeholder="Enter width (e.g. 24.2 cm)"
+                  value={formData.width}
+                  onChange={(e) => handleFieldChange("width", e.target.value)}
+                  className={`w-full pr-12 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary-orange/50 ${
+                    errors.width ? "border-red-500" : "border-gray-200"
+                  }`}
+                />
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">
+                  cm
+                </span>
+              </div>
+              {errors.width && (
+                <p className="text-sm text-red-500">{errors.width}</p>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label
+                htmlFor="weight-input"
+                className="text-sm font-medium text-gray-700"
+              >
+                Weight <span className="text-red-500">*</span>
+              </Label>
+              <div className="relative">
+                <Input
+                  id="weight-input"
+                  type="text"
+                  placeholder="Enter weight (e.g. 1.8 kg)"
+                  value={formData.weight}
+                  onChange={(e) => handleFieldChange("weight", e.target.value)}
+                  className={`w-full pr-12 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary-orange/50 ${
+                    errors.weight ? "border-red-500" : "border-gray-200"
+                  }`}
+                />
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">
+                  kg
+                </span>
+              </div>
+              {errors.weight && (
+                <p className="text-sm text-red-500">{errors.weight}</p>
+              )}
+            </div>
           </div>
 
           <div className="w-full mt-4 space-y-4">
