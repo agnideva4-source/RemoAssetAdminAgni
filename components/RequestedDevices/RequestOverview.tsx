@@ -15,11 +15,13 @@ import { User } from "lucide-react";
 interface RequestOverviewProps {
   request: DeviceRequestWithUser;
   devicesById: Map<string, Device>;
+  hideDeviceList?: boolean; // Hide device list when showing quote form separately
 }
 
 export function RequestOverview({
   request,
   devicesById,
+  hideDeviceList = false,
 }: RequestOverviewProps) {
   return (
     <div className="space-y-6 mb-8">
@@ -105,10 +107,12 @@ export function RequestOverview({
       </div>
 
       {/* Enhanced Device Selection Details - Grouped by Country */}
-      <CountryGroupedDevices
-        request={request}
-        devicesById={devicesById}
-      />
+      {!hideDeviceList && (
+        <CountryGroupedDevices
+          request={request}
+          devicesById={devicesById}
+        />
+      )}
 
       {/* Enhanced Custom Device Specifications */}
       {request.custom &&
