@@ -4,6 +4,10 @@ import { isTokenValid } from "@/lib/utils/cognitoTokens";
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000/api";
 
+// Expected Admin Cognito client ID - should match the client ID in amplify.ts
+const EXPECTED_ADMIN_CLIENT_ID =
+  process.env.NEXT_PUBLIC_COGNITO_USER_POOL_CLIENT_ID || "6a8qotvntm3kjnsuogmuncrgh1";
+
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
   headers: {
@@ -11,6 +15,15 @@ export const apiClient = axios.create({
   },
   timeout: 30000, // 30 second timeout
 });
+
+/**
+ * Extract Cognito client ID from cookie name
+ * Cookie format: CognitoIdentityServiceProvider.{clientId}.{username}.{tokenType}
+ */
+function extractClientIdFromCookieName(cookieName: string): string | null {
+  const match = cookieName.match(/CognitoIdentityServiceProvider\.([^.]+)\./);
+  return match ? match[1] : null;
+}
 
 // Request interceptor to add auth token
 apiClient.interceptors.request.use(
@@ -26,12 +39,20 @@ apiClient.interceptors.request.use(
       }, {} as Record<string, string>);
       
       const cookieNames = Object.keys(cookies);
+      
+      // Find the LastAuthUser cookie to get the username
       const lastAuthUserCookie = cookieNames.find((name) =>
         name.includes("LastAuthUser")
       );
 
-      const userPoolId = lastAuthUserCookie
+      // Get username from LastAuthUser cookie value
+      const username = lastAuthUserCookie
         ? cookies[lastAuthUserCookie]
+        : null;
+      
+      // Extract client ID from the cookie name (not the value)
+      const clientId = lastAuthUserCookie
+        ? extractClientIdFromCookieName(lastAuthUserCookie)
         : null;
 
       // For admin endpoints, prefer ID token (contains user claims/groups/roles)
@@ -39,27 +60,28 @@ apiClient.interceptors.request.use(
       const isAdminEndpoint =
         config.url?.includes("/admin") || config.url?.includes("/logs/admin");
 
-      // Verify we're using admin pool (for debugging)
-      if (isAdminEndpoint && userPoolId) {
-        const expectedAdminPoolId = "6488c4e8-f021-70aa-d417-99f528a83015";
-        if (userPoolId !== expectedAdminPoolId) {
+      // Verify we're using admin Cognito client (for debugging)
+      if (isAdminEndpoint && clientId) {
+        if (clientId !== EXPECTED_ADMIN_CLIENT_ID) {
           console.warn(
-            `⚠️ Token pool ID (${userPoolId}) doesn't match admin pool ID (${expectedAdminPoolId})`
+            `⚠️ Token client ID (${clientId}) doesn't match expected admin client ID (${EXPECTED_ADMIN_CLIENT_ID}). ` +
+            `You may be logged in with the wrong Cognito pool.`
           );
         } else {
-          console.warn(`✅ Using admin Cognito pool`);
+          console.debug(`✅ Using correct admin Cognito client`);
         }
       }
 
       let token: string | undefined;
 
       if (isAdminEndpoint) {
-        // For admin endpoints, find ID token matching the user pool ID
-        if (userPoolId) {
+        // For admin endpoints, find ID token matching the client ID and username
+        if (clientId && username) {
           for (const [name, value] of Object.entries(cookies)) {
             if (
               name.includes("CognitoIdentityServiceProvider") &&
-              name.includes(userPoolId) &&
+              name.includes(clientId) &&
+              name.includes(username) &&
               name.includes("idToken")
             ) {
               token = value;
@@ -67,7 +89,7 @@ apiClient.interceptors.request.use(
             }
           }
         } else {
-          // Fallback: find any ID token if user pool ID not found
+          // Fallback: find any ID token if client ID or username not found
           for (const [name, value] of Object.entries(cookies)) {
             if (
               name.includes("CognitoIdentityServiceProvider") &&
@@ -81,11 +103,12 @@ apiClient.interceptors.request.use(
 
         // Fallback to access token if ID token not found
         if (!token) {
-          if (userPoolId) {
+          if (clientId && username) {
             for (const [name, value] of Object.entries(cookies)) {
               if (
                 name.includes("CognitoIdentityServiceProvider") &&
-                name.includes(userPoolId) &&
+                name.includes(clientId) &&
+                name.includes(username) &&
                 name.includes("accessToken")
               ) {
                 token = value;
@@ -105,12 +128,13 @@ apiClient.interceptors.request.use(
           }
         }
       } else {
-        // For non-admin endpoints, use access token matching the user pool ID
-        if (userPoolId) {
+        // For non-admin endpoints, use access token matching the client ID and username
+        if (clientId && username) {
           for (const [name, value] of Object.entries(cookies)) {
             if (
               name.includes("CognitoIdentityServiceProvider") &&
-              name.includes(userPoolId) &&
+              name.includes(clientId) &&
+              name.includes(username) &&
               name.includes("accessToken")
             ) {
               token = value;
@@ -188,7 +212,8 @@ apiClient.interceptors.request.use(
           config.url
         );
         console.error("Available cookies:", Object.keys(cookies));
-        console.error("User Pool ID:", userPoolId);
+        console.error("Client ID:", clientId);
+        console.error("Username:", username);
         console.error("Is Admin Endpoint:", isAdminEndpoint);
         console.error("This request will fail with 401 Unauthorized");
         console.error(
