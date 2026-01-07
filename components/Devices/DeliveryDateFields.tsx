@@ -189,33 +189,31 @@ export default function DeliveryDateFields({
   };
 
   return (
-    <div className="space-y-4 p-4 border border-primary-orange/30 rounded-lg bg-primary-orange/5">
-      <div className="flex items-center gap-2 mb-2">
-        <Calendar className="h-5 w-5 text-primary-orange" />
-        <h3 className="text-sm font-semibold text-gray-900">
-          Delivery Information
-        </h3>
+    <div className="space-y-4 p-4 border rounded-2xl bg-primary-orange">
+      <div className="flex items-center gap-2 mb-2 text-white">
+        <Calendar className="h-5 w-5" />
+        <h3 className="text-sm font-semibold">Delivery Information</h3>
       </div>
 
       {/* List of Added Countries */}
       {deliveryCountries.length > 0 && (
         <div className="space-y-2">
-          <Label className="text-xs text-gray-600">Added Countries</Label>
+          <Label className="text-xs text-white">Added Countries</Label>
           {deliveryCountries.map((entry, index) => (
             <div
               key={`${entry.country}-${index}`}
-              className="flex items-center justify-between p-3 bg-white rounded-md border border-primary-orange/20"
+              className="flex items-center justify-between p-3 bg-gray-50 rounded-md text-dark-text-inverse"
             >
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="font-semibold text-sm text-gray-900">
+                  <span className="font-semibold text-sm">
                     {getCountryName(entry.country)}
                   </span>
-                  <span className="text-xs px-2 py-0.5 bg-primary-orange/20 text-primary-orange rounded-full font-medium">
+                  <span className="text-xs px-2 py-0.5 bg-white text-primary-orange rounded-full font-medium">
                     {entry.estimatedDays}
                   </span>
                 </div>
-                <div className="flex items-center gap-2 text-xs text-gray-600">
+                <div className="flex items-center gap-2 text-xs">
                   <Clock className="h-3 w-3" />
                   <span>Estimated Delivery Time</span>
                 </div>
@@ -223,7 +221,7 @@ export default function DeliveryDateFields({
               <button
                 type="button"
                 onClick={() => handleRemoveCountry(index)}
-                className="p-1.5 text-red-500 hover:bg-red-50 rounded-md transition-colors"
+                className="p-1.5 text-white hover:bg-white/20 rounded-md transition-colors"
                 aria-label="Remove country"
               >
                 <X className="h-4 w-4" />
@@ -235,12 +233,12 @@ export default function DeliveryDateFields({
 
       {/* Add New Country Form */}
       {availableCountries.length > 0 && devicesAvailableIn.length > 0 && (
-        <div className="space-y-3 p-3 bg-white rounded-md border border-gray-200">
+        <div className="space-y-3 p-3 rounded-md border bg-white text-dark-text-inverse">
           <Label className="text-sm font-medium">Add Delivery Country</Label>
 
           {/* Country Selection */}
           <div className="space-y-2">
-            <Label htmlFor="newCountry" className="text-xs text-gray-600">
+            <Label htmlFor="newCountry" className="text-xs">
               Country <span className="text-red-500">*</span>
             </Label>
             <Select value={selectedCountry} onValueChange={handleCountryChange}>
@@ -260,13 +258,13 @@ export default function DeliveryDateFields({
           {/* Delivery Days Selection */}
           {selectedCountry && (
             <div className="space-y-2">
-              <Label className="text-xs text-gray-600">
+              <Label className="text-xs">
                 Estimated Delivery Days <span className="text-red-500">*</span>
               </Label>
               <div className="grid grid-cols-2 gap-3">
                 {/* From Days */}
                 <div className="space-y-1">
-                  <Label htmlFor="fromDays" className="text-xs text-gray-500">
+                  <Label htmlFor="fromDays" className="text-xs">
                     From
                   </Label>
                   <Select value={fromDays} onValueChange={setFromDays}>
@@ -359,8 +357,8 @@ export default function DeliveryDateFields({
 
       {/* No more countries available message */}
       {availableCountries.length === 0 && deliveryCountries.length > 0 && (
-        <div className="text-center py-3 text-sm text-gray-500 bg-gray-50 rounded-md border border-gray-200">
-          All selected countries have delivery info configured
+        <div className="text-xs text-white font-medium">
+          ✔ All selected countries have delivery info configured
         </div>
       )}
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useOrganizationCounters } from "@/lib/hooks/useOrganizationCounters";
@@ -7,6 +8,7 @@ import { BsDeviceSsd } from "react-icons/bs";
 import { FiUsers } from "react-icons/fi";
 import { HiArrowUpRight } from "react-icons/hi2";
 import { MdDevices, MdOutlinePersonPin } from "react-icons/md";
+import OrganizationStatsDialog, { type StatType } from "./OrganizationStatsDialog";
 
 interface OrganizationCountersProps {
   userId: string;
@@ -18,12 +20,20 @@ interface CounterItem {
   icon: React.ComponentType<{ className?: string }>;
   color: string;
   bgColor: string;
+  statType: StatType;
 }
 
 export default function OrganizationCounters({
   userId,
 }: OrganizationCountersProps) {
   const { data, isLoading, error, isError } = useOrganizationCounters(userId);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [selectedStatType, setSelectedStatType] = useState<StatType | null>(null);
+
+  const handleCardClick = (statType: StatType) => {
+    setSelectedStatType(statType);
+    setDialogOpen(true);
+  };
 
   const counters: CounterItem[] = [
     {
@@ -32,6 +42,7 @@ export default function OrganizationCounters({
       icon: FiUsers,
       color: "text-blue-600",
       bgColor: "bg-blue-100",
+      statType: "totalEmployees",
     },
     {
       title: "Active Employees",
@@ -39,6 +50,7 @@ export default function OrganizationCounters({
       icon: MdOutlinePersonPin,
       color: "text-green-600",
       bgColor: "bg-green-100",
+      statType: "activeEmployees",
     },
     {
       title: "Owned Devices",
@@ -46,6 +58,7 @@ export default function OrganizationCounters({
       icon: BsDeviceSsd,
       color: "text-purple-600",
       bgColor: "bg-purple-100",
+      statType: "ownedDevices",
     },
     {
       title: "Rental Devices",
@@ -53,6 +66,7 @@ export default function OrganizationCounters({
       icon: MdDevices,
       color: "text-orange-600",
       bgColor: "bg-orange-100",
+      statType: "rentalDevices",
     },
   ];
 
@@ -87,7 +101,8 @@ export default function OrganizationCounters({
           return (
             <Card
               key={counter.title}
-              className="relative overflow-hidden border-0 shadow-lg bg-white/80 backdrop-blur-sm hover:shadow-xl hover:scale-[1.02] transition-all duration-300 ease-in-out cursor-default"
+              className="relative overflow-hidden border-0 shadow-lg bg-white/80 backdrop-blur-sm hover:shadow-xl hover:scale-[1.02] transition-all duration-300 ease-in-out cursor-pointer"
+              onClick={() => handleCardClick(counter.statType)}
             >
             <CardContent className="p-4 relative">
               <div className="flex items-start justify-between">
@@ -119,6 +134,14 @@ export default function OrganizationCounters({
         );
       })}
       </div>
+
+      {/* Stats Detail Dialog */}
+      <OrganizationStatsDialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        userId={userId}
+        statType={selectedStatType}
+      />
     </Card>
   );
 }

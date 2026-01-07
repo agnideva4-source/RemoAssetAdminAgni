@@ -1,7 +1,5 @@
 "use client";
 
-import { Label } from "@/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Select,
   SelectContent,
@@ -9,14 +7,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Upload, X, Loader2, ImageIcon } from "lucide-react";
-import { useRef } from "react";
-import Image from "next/image";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   DEVICE_BRANDS,
-  type ImageInfo,
   type DeviceBrand,
+  type ImageInfo,
 } from "@/lib/api/upload";
+import { ImageIcon, Loader2, Upload, X } from "lucide-react";
+import Image from "next/image";
+import { useRef } from "react";
 
 interface ImageUploadSectionProps {
   imagePreview: string;
@@ -56,11 +55,11 @@ export function ImageUploadSection({
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   return (
-    <div className="space-y-2">
-      <Label htmlFor="image">
-        Device Image <span className="text-red-500">*</span>
-      </Label>
-
+    <div
+      className={`space-y-2 mt-4 border rounded-2xl p-6 bg-dark-text-inverse transition-all duration-300 ease-in-out overflow-hidden ${
+        imagePreview ? "h-auto" : imageTab === "existing" ? "h-155" : "h-72"
+      }`}
+    >
       {/* Selected Image Preview */}
       {imagePreview && (
         <div className="relative w-full mb-4">
@@ -100,9 +99,9 @@ export function ImageUploadSection({
           onValueChange={(value) =>
             onImageTabChange(value as "existing" | "upload")
           }
-          className="w-full"
+          className="w-full transition-all duration-300 ease-in-out"
         >
-          <TabsList className="grid w-full grid-cols-2">
+          <TabsList className="grid w-full grid-cols-2 border bg-white">
             <TabsTrigger value="existing" className="flex items-center gap-2">
               <ImageIcon className="h-4 w-4" />
               Select Existing
@@ -113,18 +112,20 @@ export function ImageUploadSection({
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="existing" className="mt-4 space-y-4">
+          <TabsContent
+            value="existing"
+            className="mt-4 space-y-4 transition-all duration-300 ease-in-out"
+          >
             {/* Brand Filter for Existing Images */}
             <div className="space-y-2">
-              <Label htmlFor="filter-brand">Filter by Brand</Label>
               <Select
                 value={filterBrand}
                 onValueChange={(value) =>
                   onFilterBrandChange(value as DeviceBrand | "all")
                 }
               >
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="All brands" />
+                <SelectTrigger className="w-full bg-white rounded-full">
+                  <SelectValue placeholder="Filter by brand" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Brands</SelectItem>
@@ -142,27 +143,25 @@ export function ImageUploadSection({
                 <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
               </div>
             ) : availableImages.length > 0 ? (
-              <div className="grid grid-cols-3 gap-4 max-h-64 overflow-y-auto p-2 rounded-lg">
+              <div className="grid grid-cols-3 gap-4 max-h-115 overflow-y-auto p-2 rounded-lg">
                 {availableImages.map((img) => (
                   <button
                     key={img.key}
                     type="button"
                     onClick={() => onSelectExistingImage(img.url)}
-                    className="relative aspect-square rounded-lg overflow-hidden border-2 border-gray-200 hover:border-primary transition-colors group"
+                    className="relative aspect-square rounded-lg overflow-hidden border-2 border-gray-200 hover:border-primary transition-colors group bg-white"
                   >
                     <Image
                       src={img.url}
                       alt={img.key}
                       fill
                       className="object-contain p-4"
-                      unoptimized
                     />
-                    <div className="absolute inset-0" />
                   </button>
                 ))}
               </div>
             ) : (
-              <div className="text-center py-8 text-muted-foreground">
+              <div className="text-center py-8 text-gray-500 border-2 border-dashed bg-white rounded-lg p-4">
                 <ImageIcon className="h-8 w-8 mx-auto mb-2 opacity-50" />
                 <p className="text-sm">
                   {filterBrand !== "all"
@@ -176,20 +175,20 @@ export function ImageUploadSection({
             )}
           </TabsContent>
 
-          <TabsContent value="upload" className="mt-4 space-y-4">
+          <TabsContent
+            value="upload"
+            className="mt-4 space-y-4 transition-all duration-300 ease-in-out"
+          >
             {/* Brand Selection for Upload */}
             <div className="space-y-2">
-              <Label htmlFor="upload-brand">
-                Select Brand <span className="text-red-500">*</span>
-              </Label>
               <Select
                 value={uploadBrand}
                 onValueChange={(value) =>
                   onUploadBrandChange(value as DeviceBrand)
                 }
               >
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select a brand" />
+                <SelectTrigger className="w-full bg-white rounded-full">
+                  <SelectValue placeholder="Filter by brand" />
                 </SelectTrigger>
                 <SelectContent>
                   {DEVICE_BRANDS.map((brand) => (
@@ -199,9 +198,6 @@ export function ImageUploadSection({
                   ))}
                 </SelectContent>
               </Select>
-              <p className="text-xs text-gray-500">
-                The image will be stored in the selected brand&apos;s folder
-              </p>
             </div>
 
             <input
@@ -217,7 +213,7 @@ export function ImageUploadSection({
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={isUploadingImage}
-              className="w-full h-32 border-2 border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center gap-2 hover:border-gray-400 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full h-32 border-2 bg-white border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center gap-2 hover:border-gray-400 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isUploadingImage ? (
                 <>

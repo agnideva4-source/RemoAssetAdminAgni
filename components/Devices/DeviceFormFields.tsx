@@ -75,7 +75,7 @@ export default function DeviceFormFields({
   return (
     <>
       {/* Hardware Type */}
-      <div className="space-y-2">
+      <div className="space-y-2 mt-6">
         <Label htmlFor="hardwareTypeId">
           Hardware Type <span className="text-red-500">*</span>
         </Label>
@@ -105,7 +105,7 @@ export default function DeviceFormFields({
       </div>
 
       {/* Device Name */}
-      <div className="space-y-2">
+      <div className="space-y-2 mt-6">
         <Label htmlFor="name">
           Device Name <span className="text-red-500">*</span>
         </Label>
