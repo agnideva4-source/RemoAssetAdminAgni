@@ -103,6 +103,19 @@ export interface DeviceRequestWithUser extends DeviceRequest {
   assignmentType?: "inventory" | "employee" | "office_location" | "custom";
   selectedOfficeLocationId?: string;
   officeAddress?: string;
+  // Per-country quotes for multi-country orders
+  countryQuotes?: Array<{
+    country: string;
+    countryName: string;
+    deliveryDate?: string;
+    quotedPrice: number;
+    vatPercentage?: number;
+    quoteValidUntil?: string;
+    quoteNotes?: string;
+    shippingRequired: boolean;
+    shippingAddress?: string;
+    vendorName?: string;
+  }>;
 }
 
 // API response structure - requests grouped by user
@@ -171,6 +184,20 @@ export interface LegacyDeviceRequestListResponse {
   data: Partial<LegacyDeviceRequest>[];
 }
 
+// Per-country quote data
+export interface CountryQuote {
+  country: string; // Country code
+  countryName: string; // Country display name
+  deliveryDate?: string; // Delivery date for this country
+  quotedPrice: number;
+  vatPercentage?: number; // VAT percentage (0-100)
+  quoteValidUntil?: string;
+  quoteNotes?: string;
+  shippingRequired: boolean;
+  shippingAddress?: string; // Shipping address or "free shipping"
+  vendorName?: string; // Vendor name for the quote
+}
+
 export interface QuoteRequest {
   requestId: string;
   quotedPrice: number;
@@ -183,6 +210,8 @@ export interface QuoteRequest {
   shippingAddress?: string; // Shipping address or "free shipping"
   vendorName?: string; // Vendor name for the quote
   request?: DeviceRequestWithUser; // Optional: full request data for email sending
+  // Per-country quotes for multi-country orders
+  countryQuotes?: CountryQuote[];
 }
 
 export interface QuoteResponse {
