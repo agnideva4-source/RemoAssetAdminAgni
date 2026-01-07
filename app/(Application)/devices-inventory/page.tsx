@@ -13,6 +13,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useDevices } from "@/lib/hooks/useDevices";
 import type { Device } from "@/lib/interface/devices";
 import { useMemo, useState } from "react";
+
+// Extended Device type to support availableQuantity and legacy quantity field
+type DeviceWithQuantity = Device & {
+  availableQuantity?: number;
+  quantity?: number;
+};
 import { MdDevicesFold } from "react-icons/md";
 import { getHardwareTypeName } from "@/lib/utils/device-utils";
 
@@ -376,10 +382,11 @@ export default function DevicesInventoryPage() {
       // Filter out refurbished devices with no available quantity
       if (device.status === "refurbished") {
         // Use availableQuantity if calculated, otherwise use totalQuantity or legacy quantity
+        const deviceWithQuantity = device as DeviceWithQuantity;
         const availableQuantity =
-          device.availableQuantity ??
+          deviceWithQuantity.availableQuantity ??
           device.totalQuantity ??
-          (device as any).quantity ??
+          deviceWithQuantity.quantity ??
           1;
         if (availableQuantity <= 0) {
           return false;
