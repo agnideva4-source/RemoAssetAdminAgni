@@ -545,51 +545,60 @@ export default function OrganizationDetail({
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="grid grid-cols-2 gap-3 text-sm">
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-muted-foreground">Company Name</p>
-                    <p className="font-medium">
+                    <p className="font-medium break-words">
                       {user.onboardingData.step1.companyName || "N/A"}
                     </p>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-muted-foreground">Legal Name</p>
-                    <p className="font-medium">
+                    <p className="font-medium break-words">
                       {user.onboardingData.step1.legalName || "N/A"}
                     </p>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-muted-foreground">Company Size</p>
-                    <p className="font-medium">
+                    <p className="font-medium break-words">
                       {user.onboardingData.step1.companySize || "N/A"}
                     </p>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-muted-foreground">Industry</p>
-                    <p className="font-medium">
+                    <p className="font-medium break-words">
                       {user.onboardingData.step1.industry || "N/A"}
                     </p>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-muted-foreground">Headquarters</p>
-                    <p className="font-medium">
+                    <p className="font-medium break-words">
                       {user.onboardingData.step1.headquarters || "N/A"}
                     </p>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-muted-foreground">Website</p>
-                    <p className="font-medium">
-                      {user.onboardingData.step1.website || "N/A"}
-                    </p>
+                    {user.onboardingData.step1.website ? (
+                      <a
+                        href={user.onboardingData.step1.website}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-medium text-primary hover:underline break-all"
+                      >
+                        {user.onboardingData.step1.website}
+                      </a>
+                    ) : (
+                      <p className="font-medium">N/A</p>
+                    )}
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-muted-foreground">Primary Email</p>
-                    <p className="font-medium">
+                    <p className="font-medium break-words">
                       {user.onboardingData.step1.primaryEmail || "N/A"}
                     </p>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-muted-foreground">Phone</p>
-                    <p className="font-medium">
+                    <p className="font-medium break-words">
                       {user.onboardingData.step1.phone || "N/A"}
                     </p>
                   </div>
