@@ -3,17 +3,21 @@
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
 import { DEVICE_BRANDS, type DeviceBrand } from "@/lib/api/upload";
 import { useCountries } from "@/lib/hooks/useCountries";
 import { useCreateDevice, useUpdateDevice } from "@/lib/hooks/useDevices";
-import type { Device, RentalPlanPrices, RentalTermItem } from "@/lib/interface/devices";
-import { Plus } from "lucide-react";
+import type {
+  Device,
+  RentalPlanPrices,
+  RentalTermItem,
+} from "@/lib/interface/devices";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
+import { Input } from "../ui/input";
+import { Label } from "../ui/label";
 import { CountryMultiSelect } from "./CountryMultiSelect";
 import DeliveryDateFields from "./DeliveryDateFields";
 import { HARDWARE_TYPES, PLATFORM_HARDWARE_TYPES } from "./deviceConstants";
@@ -48,6 +52,10 @@ export interface AddDeviceFormData {
   platform?: string;
   serialNumber?: string; // Serial number for refurbished devices
   price?: string; // Price for refurbished devices
+  totalQuantity?: number; // Total quantity for refurbished devices
+  height: string; // Device height - required
+  width: string; // Device width - required
+  weight: string; // Device weight - required
   devicesAvailableIn?: string[];
   deliveryCountries?: Array<{
     country: string;
@@ -83,11 +91,20 @@ export default function AddDeviceDialog({
     processor: "",
     image: "",
     hardwareTypeId: "",
-    status: deviceType === "rental" ? "rental" : deviceType === "refurbished" ? "refurbished" : "purchase",
+    status:
+      deviceType === "rental"
+        ? "rental"
+        : deviceType === "refurbished"
+        ? "refurbished"
+        : "purchase",
     companyName: "apple",
     platform: "apple",
     serialNumber: "", // Serial number for refurbished devices
     price: "", // Price for refurbished devices
+    totalQuantity: 0, // Total quantity for refurbished devices
+    height: "", // Device height - required
+    width: "", // Device width - required
+    weight: "", // Device weight - required
     devicesAvailableIn: [],
     deliveryCountries: [],
     rentalPlans: [], // Rental plans for rental devices
@@ -125,6 +142,13 @@ export default function AddDeviceDialog({
   const updateDeviceMutation = useUpdateDevice();
   const { data: countries = [], isLoading: isLoadingCountries } =
     useCountries();
+
+  // State for tracking current available quantity for refurbished devices
+  const [currentAvailableQuantity, setCurrentAvailableQuantity] = useState<
+    number | null
+  >(null);
+  const [isLoadingAvailableQuantity, setIsLoadingAvailableQuantity] =
+    useState(false);
 
   const basePlatformHardwareTypes =
     PLATFORM_HARDWARE_TYPES[activeTab] || HARDWARE_TYPES;
@@ -194,6 +218,42 @@ export default function AddDeviceDialog({
     }
   }, [deviceType, isEditMode]);
 
+  // Fetch current available quantity for refurbished devices when editing
+  useEffect(() => {
+    const fetchAvailableQuantity = async () => {
+      if (
+        !editDevice ||
+        editDevice.status !== "refurbished" ||
+        !editDevice.id
+      ) {
+        setCurrentAvailableQuantity(null);
+        return;
+      }
+
+      setIsLoadingAvailableQuantity(true);
+      try {
+        // Fetch the device with calculated available quantity from the API
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_API_BASE_URL}/devices/${editDevice.id}`
+        );
+        if (response.ok) {
+          const deviceData = await response.json();
+          setCurrentAvailableQuantity(deviceData.availableQuantity ?? null);
+        } else {
+          console.error("Failed to fetch device data");
+          setCurrentAvailableQuantity(null);
+        }
+      } catch (error) {
+        console.error("Error fetching available quantity:", error);
+        setCurrentAvailableQuantity(null);
+      } finally {
+        setIsLoadingAvailableQuantity(false);
+      }
+    };
+
+    fetchAvailableQuantity();
+  }, [editDevice?.id, editDevice]);
+
   // Populate form when editing a device
   useEditDeviceForm({
     editDevice,
@@ -214,7 +274,8 @@ export default function AddDeviceDialog({
     const newErrors = validateDeviceForm(
       formData,
       requiresTechnicalSpecs,
-      isUploadingImage
+      isUploadingImage,
+      currentAvailableQuantity
     );
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -308,6 +369,9 @@ export default function AddDeviceDialog({
     platform: "apple",
     serialNumber: "",
     price: "",
+    height: "",
+    width: "",
+    weight: "",
     devicesAvailableIn: [],
     deliveryCountries: [],
     rentalPlans: [],
@@ -321,6 +385,8 @@ export default function AddDeviceDialog({
     setFilterBrand("all");
     setActiveTab("apple");
     setErrors({});
+    setCurrentAvailableQuantity(null);
+    setIsLoadingAvailableQuantity(false);
     onOpenChange(false);
   };
 
@@ -344,6 +410,16 @@ export default function AddDeviceDialog({
           : "purchase",
       companyName: value,
       platform: value,
+      serialNumber: prev.serialNumber,
+      price: prev.price,
+      height: prev.height,
+      width: prev.width,
+      weight: prev.weight,
+      devicesAvailableIn: prev.devicesAvailableIn,
+      deliveryCountries: prev.deliveryCountries,
+      rentalPlans: prev.rentalPlans,
+      rentalPlanPrices: prev.rentalPlanPrices,
+      rentalTermsAndConditions: prev.rentalTermsAndConditions,
     }));
     setErrors({});
   };
@@ -354,12 +430,6 @@ export default function AddDeviceDialog({
       : deviceType === "refurbished"
       ? "Refurbished"
       : "Purchase";
-  const deviceTypeColor =
-    deviceType === "rental"
-      ? "bg-blue-500"
-      : deviceType === "refurbished"
-      ? "bg-purple-500"
-      : "bg-green-500";
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
@@ -367,48 +437,38 @@ export default function AddDeviceDialog({
         <DialogHeader>
           <div className="flex items-center justify-between">
             <DialogTitle className="flex items-center gap-2">
-              <div className="p-2 rounded-lg bg-primary-orange/20 border border-primary-orange/30">
-                <Plus className="h-5 w-5 text-primary-orange" />
-              </div>
               {isEditMode
                 ? `Edit ${deviceTypeLabel} Device`
                 : `Add New ${deviceTypeLabel} Device`}
             </DialogTitle>
             <div
-              className={`px-3 py-1 rounded-full text-white text-sm font-semibold ${deviceTypeColor}`}
+              className={`h-10 w-32 mr-5 rounded-lg text-sm font-semibold flex justify-center items-center bg-dark-text-inverse text-white`}
             >
               {deviceTypeLabel}
             </div>
           </div>
-          <DialogDescription>
-            Add a new{" "}
-            {deviceType === "rental"
-              ? "rental"
-              : deviceType === "refurbished"
-              ? "refurbished"
-              : "purchase"}{" "}
-            device to your inventory. Select a platform and fill in all required
-            fields.
-          </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <PlatformSelect value={activeTab} onValueChange={handleTabChange} />
+        <form onSubmit={handleSubmit}>
+          <div className="space-y-2">
+            <PlatformSelect value={activeTab} onValueChange={handleTabChange} />
 
-          {/* Country Multi-Select - For rental and refurbished devices */}
-          {(formData.status === "rental" || formData.status === "refurbished") && (
-            <CountryMultiSelect
-              selectedCountries={formData.devicesAvailableIn || []}
-              countries={countries}
-              isLoadingCountries={isLoadingCountries}
-              errors={errors}
-              onCountriesChange={(updated) =>
-                handleFieldChange("devicesAvailableIn", updated)
-              }
-            />
-          )}
+            {/* Country Multi-Select - For rental and refurbished devices */}
+            {(formData.status === "rental" ||
+              formData.status === "refurbished") && (
+              <CountryMultiSelect
+                selectedCountries={formData.devicesAvailableIn || []}
+                countries={countries}
+                isLoadingCountries={isLoadingCountries}
+                errors={errors}
+                onCountriesChange={(updated) =>
+                  handleFieldChange("devicesAvailableIn", updated)
+                }
+              />
+            )}
+          </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="space-y-2 grid grid-cols-2 gap-4 w-full">
             <DeviceFormFields
               formData={formData}
               errors={errors}
@@ -416,9 +476,7 @@ export default function AddDeviceDialog({
               hardwareTypes={currentHardwareTypes}
               onFieldChange={handleFieldChange}
             />
-          </div>
 
-          <div className="grid grid-cols-2 gap-4">
             {requiresTechnicalSpecs && (
               <TechnicalSpecsFields
                 formData={formData}
@@ -427,61 +485,249 @@ export default function AddDeviceDialog({
                 onFieldChange={handleFieldChange}
               />
             )}
-          </div>
 
-          {/* Serial Number - Optional for All Device Types */}
-          <SerialNumberField
-            value={formData.serialNumber || ""}
-            errors={errors}
-            onChange={(value) => handleFieldChange("serialNumber", value)}
-          />
+            {/* Serial Number - Optional for All Device Types */}
+            <SerialNumberField
+              value={formData.serialNumber || ""}
+              errors={errors}
+              onChange={(value) => handleFieldChange("serialNumber", value)}
+            />
 
-          {/* Price - Required for refurbished devices */}
-          {formData.status === "refurbished" && (
-            <div className="space-y-2">
-              <label htmlFor="price-input" className="text-sm font-medium text-gray-700">
-                Price <span className="text-red-500">*</span>
-              </label>
-              <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">$</span>
-                <input
-                  id="price-input"
-                  type="text"
-                  placeholder="Enter price (e.g. 999.99)"
-                  value={formData.price || ""}
-                  onChange={(e) => handleFieldChange("price", e.target.value)}
-                  className={`w-full pl-7 pr-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary-orange/50 ${
-                    errors.price ? "border-red-500" : "border-gray-200"
+            {/* Price - Required for refurbished devices */}
+            {formData.status === "refurbished" && (
+              <div className="space-y-2">
+                <Label
+                  htmlFor="price-input"
+                  className="text-sm font-medium text-gray-700"
+                >
+                  Price <span className="text-red-500">*</span>
+                </Label>
+                <div className="relative">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">
+                    $
+                  </span>
+                  <Input
+                    id="price-input"
+                    type="text"
+                    placeholder="Enter price (e.g. 999.99)"
+                    value={formData.price || ""}
+                    onChange={(e) => handleFieldChange("price", e.target.value)}
+                    className={`w-full pl-7 pr-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary-orange/50 ${
+                      errors.price ? "border-red-500" : "border-gray-200"
+                    }`}
+                  />
+                </div>
+                {errors.price && (
+                  <p className="text-sm text-red-500">{errors.price}</p>
+                )}
+              </div>
+            )}
+
+            {/* Total Quantity Field - For refurbished devices */}
+            {formData.status === "refurbished" && (
+              <div className="space-y-2">
+                <Label
+                  htmlFor="total-quantity-input"
+                  className="text-sm font-medium text-gray-700"
+                >
+                  Total Quantity <span className="text-red-500">*</span>
+                </Label>
+                <Input
+                  id="total-quantity-input"
+                  type="number"
+                  min="0"
+                  placeholder="Enter total quantity"
+                  value={formData.totalQuantity || ""}
+                  onChange={(e) => {
+                    const value = parseInt(e.target.value, 10) || 0;
+                    handleFieldChange("totalQuantity", value);
+
+                    // Clear any previous quantity-related errors
+                    if (errors.totalQuantity && !value) {
+                      setErrors((prev) => {
+                        const { ...rest } = prev;
+                        return rest;
+                      });
+                    }
+                  }}
+                  className={`w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary-orange/50 ${
+                    errors.totalQuantity ? "border-red-500" : "border-gray-200"
                   }`}
                 />
+                {errors.totalQuantity && (
+                  <p className="text-sm text-red-500">{errors.totalQuantity}</p>
+                )}
+
+                {/* Show current available quantity for existing refurbished devices */}
+                {isEditMode && editDevice && (
+                  <div className="mt-2 p-3 bg-blue-50 border border-blue-200 rounded-md">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-medium text-blue-800">
+                        Current Available Quantity:
+                      </span>
+                      {isLoadingAvailableQuantity ? (
+                        <span className="text-sm text-blue-600">
+                          Loading...
+                        </span>
+                      ) : (
+                        <span className="text-sm font-bold text-blue-900">
+                          {currentAvailableQuantity !== null
+                            ? currentAvailableQuantity
+                            : "N/A"}
+                        </span>
+                      )}
+                    </div>
+                    {currentAvailableQuantity !== null &&
+                      formData.totalQuantity && (
+                        <div className="mt-1 text-xs text-blue-600">
+                          {formData.totalQuantity - currentAvailableQuantity}{" "}
+                          devices currently assigned
+                        </div>
+                      )}
+
+                    {/* Show warning if new total quantity would be less than assigned */}
+                    {currentAvailableQuantity !== null &&
+                      formData.totalQuantity &&
+                      (() => {
+                        const assignedDevices =
+                          formData.totalQuantity - currentAvailableQuantity;
+                        const newAvailableQuantity =
+                          formData.totalQuantity - assignedDevices;
+                        if (newAvailableQuantity < 0) {
+                          return (
+                            <div className="mt-1 text-xs text-red-600 font-medium">
+                              ⚠️ This would result in{" "}
+                              {Math.abs(newAvailableQuantity)} over-assigned
+                              devices
+                            </div>
+                          );
+                        } else if (
+                          newAvailableQuantity !== currentAvailableQuantity
+                        ) {
+                          return (
+                            <div className="mt-1 text-xs text-green-600">
+                              ✓ New available quantity will be:{" "}
+                              {newAvailableQuantity}
+                            </div>
+                          );
+                        }
+                        return null;
+                      })()}
+                  </div>
+                )}
+
+                <p className="text-xs text-gray-500">
+                  Available quantity will be automatically managed based on
+                  assignments
+                </p>
               </div>
-              {errors.price && (
-                <p className="text-sm text-red-500">{errors.price}</p>
+            )}
+
+            {/* Physical Dimensions - Required for all devices */}
+            <div className="space-y-2">
+              <Label
+                htmlFor="height-input"
+                className="text-sm font-medium text-gray-700"
+              >
+                Height <span className="text-red-500">*</span>
+              </Label>
+              <div className="relative">
+                <Input
+                  id="height-input"
+                  type="text"
+                  placeholder="Enter height (e.g. 15.6 cm)"
+                  value={formData.height}
+                  onChange={(e) => handleFieldChange("height", e.target.value)}
+                  className={`w-full pr-12 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary-orange/50 ${
+                    errors.height ? "border-red-500" : "border-gray-200"
+                  }`}
+                />
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">
+                  cm
+                </span>
+              </div>
+              {errors.height && (
+                <p className="text-sm text-red-500">{errors.height}</p>
               )}
-              <p className="text-xs text-gray-500">
-                Enter the price for this refurbished device
-              </p>
             </div>
-          )}
 
-          {/* Rental Plans Selection - Only for rental devices (moved to below serial number) */}
-          {formData.status === "rental" && (
-            <RentalPlansSelector
-              selectedPlans={formData.rentalPlans || []}
-              errors={errors}
-              onPlansChange={(plans) => handleFieldChange("rentalPlans", plans)}
-              rentalPlanPrices={formData.rentalPlanPrices || {}}
-              onPlanPricesChange={(prices) => handleFieldChange("rentalPlanPrices", prices)}
-            />
-          )}
+            <div className="space-y-2">
+              <Label
+                htmlFor="width-input"
+                className="text-sm font-medium text-gray-700"
+              >
+                Width <span className="text-red-500">*</span>
+              </Label>
+              <div className="relative">
+                <Input
+                  id="width-input"
+                  type="text"
+                  placeholder="Enter width (e.g. 24.2 cm)"
+                  value={formData.width}
+                  onChange={(e) => handleFieldChange("width", e.target.value)}
+                  className={`w-full pr-12 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary-orange/50 ${
+                    errors.width ? "border-red-500" : "border-gray-200"
+                  }`}
+                />
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">
+                  cm
+                </span>
+              </div>
+              {errors.width && (
+                <p className="text-sm text-red-500">{errors.width}</p>
+              )}
+            </div>
 
-          {formData.status === "rental" && (
-            <DeliveryDateFields
-              formData={formData}
-              errors={errors}
-              onFieldChange={handleFieldChange}
-            />
-          )}
+            <div className="space-y-2">
+              <Label
+                htmlFor="weight-input"
+                className="text-sm font-medium text-gray-700"
+              >
+                Weight <span className="text-red-500">*</span>
+              </Label>
+              <div className="relative">
+                <Input
+                  id="weight-input"
+                  type="text"
+                  placeholder="Enter weight (e.g. 1.8 kg)"
+                  value={formData.weight}
+                  onChange={(e) => handleFieldChange("weight", e.target.value)}
+                  className={`w-full pr-12 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary-orange/50 ${
+                    errors.weight ? "border-red-500" : "border-gray-200"
+                  }`}
+                />
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">
+                  kg
+                </span>
+              </div>
+              {errors.weight && (
+                <p className="text-sm text-red-500">{errors.weight}</p>
+              )}
+            </div>
+          </div>
+
+          <div className="w-full mt-4 space-y-4">
+            {formData.status === "rental" && (
+              <RentalPlansSelector
+                selectedPlans={formData.rentalPlans || []}
+                errors={errors}
+                onPlansChange={(plans) =>
+                  handleFieldChange("rentalPlans", plans)
+                }
+                rentalPlanPrices={formData.rentalPlanPrices || {}}
+                onPlanPricesChange={(prices) =>
+                  handleFieldChange("rentalPlanPrices", prices)
+                }
+              />
+            )}
+            {formData.status === "rental" && (
+              <DeliveryDateFields
+                formData={formData}
+                errors={errors}
+                onFieldChange={handleFieldChange}
+              />
+            )}{" "}
+          </div>
 
           {/* Image Upload */}
           <ImageUploadSection
@@ -506,7 +752,9 @@ export default function AddDeviceDialog({
           {formData.status === "rental" && (
             <RentalTermsEditor
               terms={formData.rentalTermsAndConditions || []}
-              onChange={(terms) => setFormData({ ...formData, rentalTermsAndConditions: terms })}
+              onChange={(terms) =>
+                setFormData({ ...formData, rentalTermsAndConditions: terms })
+              }
             />
           )}
 

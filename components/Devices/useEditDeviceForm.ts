@@ -36,8 +36,8 @@ export function useEditDeviceForm({
       // Filter to only include valid rental plans (filter out any legacy/deprecated values)
       const validPlans = ["3", "6", "12", "24"] as const;
       const filteredRentalPlans = (editDevice.rentalPlans || []).filter(
-        (plan): plan is "3" | "6" | "12" | "24" => 
-          validPlans.includes(plan as typeof validPlans[number])
+        (plan): plan is "3" | "6" | "12" | "24" =>
+          validPlans.includes(plan as (typeof validPlans)[number])
       );
 
       // Use terms from backend only - no default terms
@@ -57,6 +57,10 @@ export function useEditDeviceForm({
         platform: platform,
         serialNumber: editDevice.serialNumber || "",
         price: editDevice.price || "",
+        totalQuantity: editDevice.totalQuantity || 0,
+        height: editDevice.height || "",
+        width: editDevice.width || "",
+        weight: editDevice.weight || "",
         devicesAvailableIn: editDevice.devicesAvailableIn || [],
         deliveryCountries: editDevice.deliveryCountries || [],
         rentalPlans: filteredRentalPlans,

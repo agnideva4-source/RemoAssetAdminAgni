@@ -25,10 +25,7 @@ export function RentalTermsEditor({ terms, onChange }: RentalTermsEditorProps) {
   };
 
   const handleAddTerm = () => {
-    onChange([
-      ...terms,
-      { heading: "", description: "" },
-    ]);
+    onChange([...terms, { heading: "", description: "" }]);
   };
 
   const handleRemoveTerm = (index: number) => {
@@ -37,15 +34,12 @@ export function RentalTermsEditor({ terms, onChange }: RentalTermsEditorProps) {
   };
 
   return (
-    <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
+    <div className="border border-gray-200 rounded-2xl p-4 mt-4 bg-white">
       <h4 className="text-sm font-semibold text-gray-900 mb-3 flex items-center gap-2">
         <FileText className="h-4 w-4 text-primary" />
         Rental Terms & Conditions
       </h4>
-      <p className="text-xs text-gray-500 mb-4">
-        Add terms and conditions for this rental device. Customers must agree to these terms during checkout.
-      </p>
-      
+
       {terms.length === 0 ? (
         <div className="text-center py-6 text-gray-400 text-sm border border-dashed border-gray-300 rounded-lg">
           No terms added yet. Click the button below to add your first term.
@@ -54,7 +48,9 @@ export function RentalTermsEditor({ terms, onChange }: RentalTermsEditorProps) {
         <div className="space-y-4 max-h-96 overflow-y-auto pr-2">
           {terms.map((term, index) => (
             <div
-              key={`term-${term.heading || 'empty'}-${term.description || 'empty'}-${index}`}
+              key={`term-${term.heading || "empty"}-${
+                term.description || "empty"
+              }-${index}`}
               className="bg-white border border-gray-200 rounded-lg p-3 space-y-2"
             >
               <div className="flex items-center justify-between gap-2">
@@ -103,9 +99,9 @@ export function RentalTermsEditor({ terms, onChange }: RentalTermsEditorProps) {
       </Button>
 
       <p className="text-xs text-gray-500 italic mt-3">
-        These terms are displayed to customers during checkout and must be accepted before completing their rental order.
+        These terms are displayed to customers during checkout and must be
+        accepted before completing their rental order.
       </p>
     </div>
   );
 }
-

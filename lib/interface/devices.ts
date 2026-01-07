@@ -36,6 +36,10 @@ export interface Device {
   originalStatus?: "rental" | "purchase" | "refurbished"; // Original status before being disabled/deleted
   serialNumber?: string; // Serial number for refurbished devices
   price?: string; // Price for refurbished devices
+  totalQuantity?: number; // Total quantity for refurbished devices
+  height?: string; // Device height - required for new devices
+  width?: string; // Device width - required for new devices
+  weight?: string; // Device weight - required for new devices
   platform?: string;
   companyName?: string;
   devicesAvailableIn?: string[];
