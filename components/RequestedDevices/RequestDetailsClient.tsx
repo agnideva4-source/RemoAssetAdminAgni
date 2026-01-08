@@ -6,7 +6,7 @@ import { Image } from "@/components/ui/image";
 import { useDevices } from "@/lib/hooks/useDevices";
 import { useCountries } from "@/lib/hooks/useCountries";
 import { useEmployees } from "@/lib/hooks/useEmployees";
-import type { DeviceRequestWithUser, DeviceQuote } from "@/lib/interface/device-requests";
+import type { DeviceRequestWithUser, DeviceQuote, CountryQuote } from "@/lib/interface/device-requests";
 import {
   ArrowLeft,
   DollarSign,
@@ -16,7 +16,6 @@ import {
   User,
   ChevronDown,
   ChevronUp,
-  Calendar,
   Truck,
 } from "lucide-react";
 import {
@@ -242,7 +241,7 @@ export default function RequestDetailsClient({
   };
 
   // Helper to get device quote from country quote
-  const getDeviceQuote = (countryQuote: typeof request.countryQuotes extends Array<infer T> ? T : never, deviceId: string): DeviceQuote | undefined => {
+  const getDeviceQuote = (countryQuote: CountryQuote | null | undefined, deviceId: string): DeviceQuote | undefined => {
     if (!countryQuote?.deviceQuotes) return undefined;
     return countryQuote.deviceQuotes.find((dq) => dq.deviceId === deviceId);
   };
@@ -1023,7 +1022,7 @@ export default function RequestDetailsClient({
                                                 <div className="flex-1 text-right">
                                                   <p className="text-xs text-gray-500 mb-0.5">
                                                     {deviceQuote.vatPercentage && deviceQuote.vatPercentage > 0 
-                                                      ? `Total (${selectedDevice.quantity > 1 ? selectedDevice.quantity + ' units' : 'Price + VAT'})`
+                                                      ? `Total (${selectedDevice.quantity > 1 ? `${selectedDevice.quantity} units` : 'Price + VAT'})`
                                                       : selectedDevice.quantity > 1 
                                                         ? `Total (${selectedDevice.quantity} units)`
                                                         : 'Total'}

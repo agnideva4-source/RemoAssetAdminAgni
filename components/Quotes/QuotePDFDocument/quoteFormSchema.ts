@@ -245,7 +245,6 @@ export const quoteStyles = StyleSheet.create({
   },
   dateRow: {
     flexDirection: "row",
-    gap: 30,
     marginBottom: 20,
     fontSize: 11,
   },
@@ -379,6 +378,5 @@ export const finalPageStyles = StyleSheet.create({
     width: "100%",
     flexDirection: "row",
     justifyContent: "space-between",
-    gap: 20,
   },
 });

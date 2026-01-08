@@ -5,7 +5,7 @@ import { useDevices } from "@/lib/hooks/useDevices";
 import { useCountries } from "@/lib/hooks/useCountries";
 import { useSendQuote } from "@/lib/hooks/useDeviceRequests";
 import type { DeviceRequestWithUser, CountryQuote } from "@/lib/interface/device-requests";
-import { ArrowLeft, DollarSign, CheckCircle, Loader2, Calendar, AlertCircle, FileText } from "lucide-react";
+import { ArrowLeft, DollarSign, CheckCircle, Loader2, Calendar, AlertCircle } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -608,6 +608,12 @@ export default function QuotePageClient({ request }: QuotePageClientProps) {
                 className="relative mt-1 max-w-xs cursor-pointer"
                 onClick={() => {
                   dateInputRef.current?.showPicker?.() || dateInputRef.current?.focus();
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    dateInputRef.current?.showPicker?.() || dateInputRef.current?.focus();
+                  }
                 }}
               >
                 <Calendar className="absolute left-2.5 top-1/2 transform -translate-y-1/2 h-3.5 w-3.5 text-gray-400 z-10 pointer-events-none" />

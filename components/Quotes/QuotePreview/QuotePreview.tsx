@@ -29,31 +29,55 @@ const statusLabels: Record<string, string> = {
   rejected: "Rejected",
 };
 
+// Helper function to sanitize numbers (convert Infinity/NaN to 0)
+const sanitizeNumber = (value: unknown): number => {
+  if (value == null) return 0;
+  if (typeof value !== "number") {
+    if (typeof value === "string") {
+      const parsed = Number.parseFloat(value);
+      if (Number.isNaN(parsed) || !Number.isFinite(parsed)) return 0;
+      return parsed;
+    }
+    return 0;
+  }
+  if (!Number.isFinite(value) || Number.isNaN(value)) return 0;
+  return value;
+};
+
 export default function QuotePreview({ quote }: QuotePreviewProps) {
   const router = useRouter();
 
   // Convert Quote to QuoteFormValues format for PDF generation
+  // Sanitize all numeric values to prevent Infinity/NaN errors in PDF generation
+  // Explicitly pick only known properties to avoid spreading unknown fields with Infinity
   const quoteFormValues = {
-    clientName: quote.clientName,
-    emailAddress: quote.emailAddress,
-    address: quote.address,
-    cityState: quote.cityState,
-    organizationName: quote.organizationName,
-    contactNumber: quote.contactNumber,
-    country: quote.country,
-    quoteDate: quote.quoteDate,
-    quoteValidity: quote.quoteValidity,
-    tax: quote.tax,
-    lineItems: quote.lineItems,
-    description: quote.description,
+    clientName: quote.clientName || "",
+    emailAddress: quote.emailAddress || "",
+    address: quote.address || "",
+    cityState: quote.cityState || "",
+    organizationName: quote.organizationName || "",
+    contactNumber: quote.contactNumber || "",
+    country: quote.country || "",
+    quoteDate: quote.quoteDate || "",
+    quoteValidity: quote.quoteValidity || "",
+    tax: sanitizeNumber(quote.tax),
+    lineItems: (quote.lineItems || []).map((item) => ({
+      // Explicitly pick only known properties - don't spread unknown fields
+      type: item.type || "",
+      description: item.description || "",
+      country: item.country || "",
+      qty: sanitizeNumber(item.qty),
+      pricePerUnit: sanitizeNumber(item.pricePerUnit),
+    })),
+    description: quote.description || "",
     termsAndConditions:
       quote.termsAndConditions ||
       "1. All devices must be in good working and cosmetic condition.\n2. Quote is valid for 15 days from the date of issue.\n3. Payment will be processed after successful device verification.",
-    leaseTenure: quote.leaseTenure,
-    monthlyRental: quote.monthlyRental,
-    oneTimeSetup: quote.oneTimeSetup,
-    securityMDM: quote.securityMDM,
-    totalProposalValue: quote.totalProposalValue,
+    leaseTenure: quote.leaseTenure || "",
+    monthlyRental: sanitizeNumber(quote.monthlyRental),
+    oneTimeSetup: sanitizeNumber(quote.oneTimeSetup),
+    securityMDM: sanitizeNumber(quote.securityMDM),
+    totalProposalValue: sanitizeNumber(quote.totalProposalValue),
   };
 
   const handleDownloadPDF = async () => {

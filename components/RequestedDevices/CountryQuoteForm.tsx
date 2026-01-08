@@ -1,7 +1,6 @@
 "use client";
 
 import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
 import { AlertCircle, FileText } from "lucide-react";
 
 export interface VendorAddressData {
@@ -46,7 +45,7 @@ interface CountryQuoteFormProps {
 export function CountryQuoteForm({
   countryCode,
   countryName,
-  deliveryDate,
+  deliveryDate: _deliveryDate,
   quoteData,
   errors,
   onQuoteDataChange,

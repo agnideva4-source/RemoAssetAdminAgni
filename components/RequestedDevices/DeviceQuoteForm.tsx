@@ -66,7 +66,7 @@ interface DeviceQuoteFormProps {
 
 export function DeviceQuoteForm({
   deviceId,
-  deviceName,
+  deviceName: _deviceName,
   quantity,
   quoteData,
   errors,
@@ -172,7 +172,7 @@ export function DeviceQuoteForm({
             />
           </div>
           {errors.pricePerUnit && (
-            <span className="text-red-500" aria-label={errors.pricePerUnit}>
+            <span className="text-red-500" title={errors.pricePerUnit}>
               <AlertCircle className="h-3.5 w-3.5" />
             </span>
           )}
@@ -204,7 +204,7 @@ export function DeviceQuoteForm({
           />
           <span className="text-xs text-gray-500">%</span>
           {errors.vat && (
-            <span className="text-red-500" aria-label={errors.vat}>
+            <span className="text-red-500" title={errors.vat}>
               <AlertCircle className="h-3.5 w-3.5" />
             </span>
           )}
