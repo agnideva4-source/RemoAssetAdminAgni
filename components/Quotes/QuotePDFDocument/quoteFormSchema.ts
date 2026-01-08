@@ -25,7 +25,7 @@ const lineItemSchema = z.object({
 export const quoteFormSchema = z.object({
   // Client Details
   clientName: z.string().optional(),
-  emailAddress: z.string().email("Invalid email address"),
+  emailAddress: z.email("Invalid email address"),
   address: z.string().optional(),
   cityState: z.string().optional(),
   organizationName: z.string().min(1, "Organization name is required"),
@@ -44,10 +44,7 @@ export const quoteFormSchema = z.object({
     .optional(),
 
   // Line Items
-  lineItems: z
-    .array(lineItemSchema)
-    .optional()
-    .default([]),
+  lineItems: z.array(lineItemSchema).optional().default([]),
 
   // Description/Notes
   description: z.string().optional(),
