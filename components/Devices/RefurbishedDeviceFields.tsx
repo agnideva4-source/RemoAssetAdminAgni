@@ -2,6 +2,7 @@
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import type { Device } from "@/lib/interface/devices";
 import type { AddDeviceFormData } from "./AddDeviceDialog";
 
 interface RefurbishedDeviceFieldsProps {
@@ -10,7 +11,7 @@ interface RefurbishedDeviceFieldsProps {
   onFieldChange: (field: keyof AddDeviceFormData, value: unknown) => void;
   currentAvailableQuantity?: number | null;
   isLoadingAvailableQuantity?: boolean;
-  editDevice?: any;
+  editDevice: Device | null | undefined;
   isEditMode?: boolean;
 }
 
@@ -52,9 +53,7 @@ export function RefurbishedDeviceFields({
             }`}
           />
         </div>
-        {errors.price && (
-          <p className="text-sm text-red-500">{errors.price}</p>
-        )}
+        {errors.price && <p className="text-sm text-red-500">{errors.price}</p>}
       </div>
 
       {/* Total Quantity Field - For refurbished devices */}
@@ -76,10 +75,7 @@ export function RefurbishedDeviceFields({
             const value =
               inputValue === "" ? undefined : parseInt(inputValue, 10);
 
-            if (
-              value === undefined ||
-              (value > 0 && !Number.isNaN(value))
-            ) {
+            if (value === undefined || (value > 0 && !Number.isNaN(value))) {
               onFieldChange("totalQuantity", value);
             }
           }}
@@ -108,15 +104,18 @@ export function RefurbishedDeviceFields({
                 </span>
               )}
             </div>
-            {currentAvailableQuantity !== null && formData.totalQuantity && (
-              <div className="mt-1 text-xs text-blue-600">
-                {formData.totalQuantity - currentAvailableQuantity} devices
-                currently assigned
-              </div>
-            )}
+            {currentAvailableQuantity &&
+              currentAvailableQuantity !== null &&
+              formData.totalQuantity && (
+                <div className="mt-1 text-xs text-blue-600">
+                  {formData.totalQuantity - currentAvailableQuantity} devices
+                  currently assigned
+                </div>
+              )}
 
             {/* Show warning if new total quantity would be less than assigned */}
-            {currentAvailableQuantity !== null &&
+            {currentAvailableQuantity &&
+              currentAvailableQuantity !== null &&
               formData.totalQuantity &&
               (() => {
                 const assignedDevices =
@@ -126,13 +125,11 @@ export function RefurbishedDeviceFields({
                 if (newAvailableQuantity < 0) {
                   return (
                     <div className="mt-1 text-xs text-red-600 font-medium">
-                      ⚠️ This would result in{" "}
-                      {Math.abs(newAvailableQuantity)} over-assigned devices
+                      ⚠️ This would result in {Math.abs(newAvailableQuantity)}{" "}
+                      over-assigned devices
                     </div>
                   );
-                } else if (
-                  newAvailableQuantity !== currentAvailableQuantity
-                ) {
+                } else if (newAvailableQuantity !== currentAvailableQuantity) {
                   return (
                     <div className="mt-1 text-xs text-green-600">
                       ✓ New available quantity will be: {newAvailableQuantity}

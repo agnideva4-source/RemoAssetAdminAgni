@@ -3,7 +3,7 @@
 import { useCountries } from "@/lib/hooks/useCountries";
 import type { Device } from "@/lib/interface/devices";
 import { type Dispatch, type SetStateAction, useMemo } from "react";
-import type { DeviceBrand } from "@/lib/api/upload";
+import type { DeviceBrand, ImageInfo } from "@/lib/api/upload";
 import type { AddDeviceFormData } from "./AddDeviceDialog";
 import { CountryMultiSelect } from "./CountryMultiSelect";
 import { HARDWARE_TYPES, PLATFORM_HARDWARE_TYPES } from "./deviceConstants";
@@ -39,7 +39,7 @@ interface AddDeviceDialogContentProps {
   imagePreview: string | null;
   imageFile: File | null;
   isUploadingImage: boolean;
-  availableImages: any[];
+  availableImages: ImageInfo[];
   isLoadingImages: boolean;
   imageTab: string;
   setImageTab: Dispatch<SetStateAction<"existing" | "upload">>;
