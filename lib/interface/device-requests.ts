@@ -115,6 +115,8 @@ export interface DeviceRequestWithUser extends DeviceRequest {
     shippingRequired: boolean;
     shippingAddress?: string;
     vendorName?: string;
+    // Per-device quotes within this country
+    deviceQuotes?: DeviceQuote[];
   }>;
 }
 
@@ -184,6 +186,19 @@ export interface LegacyDeviceRequestListResponse {
   data: Partial<LegacyDeviceRequest>[];
 }
 
+// Per-device quote data within a country
+export interface DeviceQuote {
+  deviceId: string; // Device ID
+  deviceName?: string; // Device name for display
+  quantity: number; // Quantity of this device
+  pricePerUnit: number; // Price per unit for this device
+  totalPrice: number; // Total price for this device (pricePerUnit * quantity)
+  vatPercentage?: number; // VAT percentage for this device (0-100)
+  shippingRequired?: boolean; // Whether shipping is required for this device
+  shippingAddress?: string; // Shipping address for this device
+  vendorName?: string; // Vendor name for this device
+}
+
 // Per-country quote data
 export interface CountryQuote {
   country: string; // Country code
@@ -196,6 +211,8 @@ export interface CountryQuote {
   shippingRequired: boolean;
   shippingAddress?: string; // Shipping address or "free shipping"
   vendorName?: string; // Vendor name for the quote
+  // Per-device quotes within this country
+  deviceQuotes?: DeviceQuote[];
 }
 
 export interface QuoteRequest {
