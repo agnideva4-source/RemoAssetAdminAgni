@@ -6,7 +6,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { useMemo } from "react";
+import { useMemo, useEffect, useRef } from "react";
 import type {
   Device,
   RentalPlanPrices,
@@ -152,10 +152,27 @@ export default function AddDeviceDialog({
     setImagePreview,
   });
 
+  // Track previous open state to reset only when transitioning from open to closed
+  const prevOpenRef = useRef(open);
+  
+  // Reset form when dialog closes
+  useEffect(() => {
+    // Only reset when transitioning from open to closed
+    if (prevOpenRef.current && !open) {
+      resetForm();
+      resetImageState();
+    }
+    prevOpenRef.current = open;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
   const handleClose = () => {
-    resetForm();
-    resetImageState();
     onOpenChange(false);
+  };
+
+  const handleOpenChange = (newOpen: boolean) => {
+    // Only update parent state - reset happens in useEffect when open becomes false
+    onOpenChange(newOpen);
   };
 
   const { handleSubmit, isLoading } = useDeviceFormSubmission({
@@ -178,7 +195,7 @@ export default function AddDeviceDialog({
       : "Purchase";
 
   return (
-    <Dialog open={open} onOpenChange={handleClose}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="max-w-200! max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <div className="flex items-center justify-between">
