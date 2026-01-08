@@ -206,11 +206,18 @@ export function validateDeviceForm(
     if (!formData.price || !formData.price.trim()) {
       errors.price = "Price is required for refurbished devices";
     }
-    
+
     // Validate total quantity for refurbished devices
-    if (!formData.totalQuantity || formData.totalQuantity <= 0) {
+    if (
+      formData.totalQuantity === undefined ||
+      formData.totalQuantity === null ||
+      formData.totalQuantity <= 0
+    ) {
       errors.totalQuantity = "Total quantity must be greater than 0";
-    } else if (currentAvailableQuantity !== null && currentAvailableQuantity !== undefined) {
+    } else if (
+      currentAvailableQuantity !== null &&
+      currentAvailableQuantity !== undefined
+    ) {
       // Calculate currently assigned devices
       const assignedDevices = formData.totalQuantity - currentAvailableQuantity;
       if (formData.totalQuantity < assignedDevices) {
@@ -299,7 +306,11 @@ export function buildDevicePayload(
     if (formData.price) {
       payload.price = formData.price;
     }
-    if (formData.totalQuantity !== undefined) {
+    if (
+      formData.totalQuantity !== undefined &&
+      formData.totalQuantity !== null &&
+      formData.totalQuantity > 0
+    ) {
       payload.totalQuantity = formData.totalQuantity;
     }
   }
