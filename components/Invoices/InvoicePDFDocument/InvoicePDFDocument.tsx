@@ -70,25 +70,21 @@ export const InvoicePDFDocument = ({ invoice }: InvoicePDFDocumentProps) => {
         {/* Device Details Section */}
         {invoice.items && invoice.items.length > 0 && (
           <View style={invoiceStyles.deviceDetailsSection}>
-            <Text style={invoiceStyles.deviceDetailsTitle}>
-              Device Details
-            </Text>
+            <Text style={invoiceStyles.deviceDetailsTitle}>Device Details</Text>
             {invoice.items.map((item, index) => (
-              <View key={`${item.name}-${index}`} style={invoiceStyles.deviceCard}>
+              <View
+                key={`${item.name}-${index}`}
+                style={invoiceStyles.deviceCard}
+              >
                 <View style={invoiceStyles.deviceCardContent}>
                   {/* Device Image */}
                   {item.image && (
-                    <Image
-                      src={item.image}
-                      style={invoiceStyles.deviceImage}
-                    />
+                    <Image src={item.image} style={invoiceStyles.deviceImage} />
                   )}
 
                   {/* Device Information */}
                   <View style={invoiceStyles.deviceInfo}>
-                    <Text style={invoiceStyles.deviceName}>
-                      {item.name}
-                    </Text>
+                    <Text style={invoiceStyles.deviceName}>{item.name}</Text>
                     {(item.brand || item.ram) && (
                       <Text style={invoiceStyles.deviceBrandRam}>
                         {[item.brand, item.ram].filter(Boolean).join(" • ")}
@@ -211,10 +207,7 @@ export const InvoicePDFDocument = ({ invoice }: InvoicePDFDocumentProps) => {
         <View style={invoiceStyles.footer}>
           {/* Company Info */}
           <View style={invoiceStyles.companyInfo}>
-            <Image
-              src="/logo.png"
-              style={invoiceStyles.logo}
-            />
+            <Image src="/logo.png" style={invoiceStyles.logo} />
             <Text style={invoiceStyles.companyName}>Remoasset</Text>
           </View>
 
@@ -246,11 +239,7 @@ export const InvoicePDFDocument = ({ invoice }: InvoicePDFDocumentProps) => {
           {/* Payment Instructions */}
           <View style={invoiceStyles.paymentInstructions}>
             <Text style={invoiceStyles.paymentTitle}>Payment Instructions</Text>
-            <Text style={invoiceStyles.paymentText}>
-              Voluptas nisi aut. Est uritan dolore molestias porro praesentium.
-              Tempore recusandae voluptatem necessitatibus corporis inventore
-              neque magnam ut.
-            </Text>
+
             <View style={invoiceStyles.paymentIds}>
               <View>
                 <Text style={invoiceStyles.paymentIdLabel}>[ID#1 Label]</Text>
@@ -258,9 +247,7 @@ export const InvoicePDFDocument = ({ invoice }: InvoicePDFDocumentProps) => {
               </View>
               <View>
                 <Text style={invoiceStyles.paymentIdLabel}>[ID#2 Label]</Text>
-                <Text style={invoiceStyles.paymentIdValue}>
-                  ABC-0987654321
-                </Text>
+                <Text style={invoiceStyles.paymentIdValue}>ABC-0987654321</Text>
               </View>
             </View>
           </View>
@@ -269,4 +256,3 @@ export const InvoicePDFDocument = ({ invoice }: InvoicePDFDocumentProps) => {
     </Document>
   );
 };
-

@@ -267,7 +267,8 @@ export default function InvoicePreview({ invoice }: InvoicePreviewProps) {
                                 Qty: {item.quantity || 1}
                               </div>
                               <div className="text-lg font-semibold text-gray-900">
-                                ${(
+                                $
+                                {(
                                   (item.amount || item.total) /
                                   (item.quantity || 1)
                                 ).toLocaleString("en-US", {
@@ -397,11 +398,7 @@ export default function InvoicePreview({ invoice }: InvoicePreviewProps) {
                 <h4 className="text-xs font-semibold text-gray-900 mb-2">
                   Payment Instructions
                 </h4>
-                <p className="text-[11px] text-gray-600 leading-relaxed mb-4">
-                  Voluptas nisi aut. Est uritan dolore molestias porro
-                  praesentium. Tempore recusandae voluptatem necessitatibus
-                  corporis inventore neque magnam ut.
-                </p>
+
                 <div className="flex gap-8">
                   <div>
                     <p className="text-[10px] text-gray-500">[ID#1 Label]</p>
