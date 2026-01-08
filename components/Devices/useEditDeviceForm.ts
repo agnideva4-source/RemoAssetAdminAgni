@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import type { Device } from "@/lib/interface/devices";
 import type { AddDeviceFormData } from "./AddDeviceDialog";
 import {
@@ -25,8 +25,17 @@ export function useEditDeviceForm({
   setFormData,
   setImagePreview,
 }: UseEditDeviceFormProps) {
+  // Track the last editDevice ID we've populated to avoid re-populating on every render
+  const lastPopulatedDeviceIdRef = useRef<string | null>(null);
+
   useEffect(() => {
-    if (editDevice && open) {
+    // Only populate if we have a device, dialog is open, and we haven't already populated for this device
+    if (
+      editDevice &&
+      open &&
+      editDevice.id &&
+      lastPopulatedDeviceIdRef.current !== editDevice.id
+    ) {
       const platform = detectPlatformFromDevice(editDevice);
       const hardwareTypeId = getHardwareTypeIdFromDevice(editDevice, platform);
       const formStatus = getFormStatusFromDevice(editDevice);
@@ -68,6 +77,15 @@ export function useEditDeviceForm({
         rentalTermsAndConditions: rentalTerms,
       });
       setImagePreview(editDevice.image || "");
+
+      // Mark this device as populated
+      lastPopulatedDeviceIdRef.current = editDevice.id;
     }
-  }, [editDevice, open, setActiveTab, setFormData, setImagePreview]);
+
+    // Reset the ref when dialog closes
+    if (!open) {
+      lastPopulatedDeviceIdRef.current = null;
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editDevice?.id, open]);
 }
