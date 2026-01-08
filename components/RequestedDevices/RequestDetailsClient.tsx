@@ -6,7 +6,7 @@ import { Image } from "@/components/ui/image";
 import { useDevices } from "@/lib/hooks/useDevices";
 import { useCountries } from "@/lib/hooks/useCountries";
 import { useEmployees } from "@/lib/hooks/useEmployees";
-import type { DeviceRequestWithUser } from "@/lib/interface/device-requests";
+import type { DeviceRequestWithUser, DeviceQuote, CountryQuote } from "@/lib/interface/device-requests";
 import {
   ArrowLeft,
   DollarSign,
@@ -16,6 +16,7 @@ import {
   User,
   ChevronDown,
   ChevronUp,
+  Truck,
 } from "lucide-react";
 import {
   Collapsible,
@@ -227,6 +228,22 @@ export default function RequestDetailsClient({
     } catch {
       return dateStr;
     }
+  };
+
+  // Helper to get country quote for a country group
+  const getCountryQuote = (countryName: string, deliveryDate: string | null) => {
+    if (!request.countryQuotes) return null;
+    return request.countryQuotes.find(
+      (cq) =>
+        cq.countryName === countryName &&
+        (cq.deliveryDate === deliveryDate || (!cq.deliveryDate && !deliveryDate))
+    );
+  };
+
+  // Helper to get device quote from country quote
+  const getDeviceQuote = (countryQuote: CountryQuote | null | undefined, deviceId: string): DeviceQuote | undefined => {
+    if (!countryQuote?.deviceQuotes) return undefined;
+    return countryQuote.deviceQuotes.find((dq) => dq.deviceId === deviceId);
   };
 
   // Get status badge text
@@ -447,7 +464,24 @@ export default function RequestDetailsClient({
                   <div>
                     <p>Quoted Price: </p>
                     <p className="font-bold capitalize text-primary-orange">
-                      USD {request.quotedPrice.toLocaleString()}
+                      USD {(() => {
+                        // Calculate total with VAT from deviceQuotes
+                        if (request.countryQuotes && request.countryQuotes.length > 0) {
+                          let totalWithVat = 0;
+                          request.countryQuotes.forEach((countryQuote) => {
+                            if (countryQuote.deviceQuotes) {
+                              countryQuote.deviceQuotes.forEach((deviceQuote) => {
+                                // Use totalPrice directly - it already includes VAT
+                                totalWithVat += deviceQuote.totalPrice;
+                              });
+                            }
+                          });
+                          return totalWithVat > 0 
+                            ? totalWithVat.toLocaleString("en-US", { minimumFractionDigits: 2 })
+                            : request.quotedPrice.toLocaleString();
+                        }
+                        return request.quotedPrice.toLocaleString();
+                      })()}
                     </p>
                   </div>
                 )}
@@ -477,7 +511,22 @@ export default function RequestDetailsClient({
                     </p>
                   </div>
                 )}
+                {request.quoteValidUntil && (
+                  <div>
+                    <p>Quote Valid Until: </p>
+                    <p className="font-bold capitalize">
+                      {formatDeliveryDate(request.quoteValidUntil) ||
+                        new Date(request.quoteValidUntil).toLocaleDateString()}
+                    </p>
+                  </div>
+                )}
               </div>
+              {request.quoteNotes && (
+                <div className="mt-3 pt-3 border-t">
+                  <p>Quote Notes: </p>
+                  <p className="font-medium text-gray-700 mt-1">{request.quoteNotes}</p>
+                </div>
+              )}
             </div>
 
             {/* Device Details Section - Grouped by Country */}
@@ -537,6 +586,51 @@ export default function RequestDetailsClient({
                               {/* Expanded Content */}
                               <CollapsibleContent>
                                 <div className="border-t bg-gray-50 p-6">
+                                {/* Country Quote Summary - Show only quote validity and notes */}
+                                {(request.status === "quoted" || request.status === "completed") && (() => {
+                                  const countryQuote = getCountryQuote(group.countryName, group.deliveryDate);
+                                  if (!countryQuote) return null;
+                                  
+                                  return (
+                                    <div className="bg-white rounded-xl border-2 border-primary/30 p-4 mb-4">
+                                      <div className="flex items-center gap-2 mb-3">
+                                        <DollarSign className="h-4 w-4 text-primary" />
+                                        <h4 className="text-sm font-bold text-gray-900">Quote Details for {group.countryName}</h4>
+                                      </div>
+                                      
+                                      <div className="grid grid-cols-2 gap-4">
+                                        <div>
+                                          <p className="text-xs text-gray-500">Quote Price for this Country</p>
+                                          <p className="text-xl font-bold text-primary">
+                                            ${(() => {
+                                              // Use totalPrice directly from deviceQuotes (already includes VAT)
+                                              if (countryQuote.deviceQuotes && countryQuote.deviceQuotes.length > 0) {
+                                                let totalWithVat = 0;
+                                                countryQuote.deviceQuotes.forEach((deviceQuote) => {
+                                                  // Use totalPrice directly - it already includes VAT
+                                                  totalWithVat += deviceQuote.totalPrice;
+                                                });
+                                                return totalWithVat > 0
+                                                  ? totalWithVat.toLocaleString("en-US", { minimumFractionDigits: 2 })
+                                                  : countryQuote.quotedPrice.toLocaleString("en-US", { minimumFractionDigits: 2 });
+                                              }
+                                              return countryQuote.quotedPrice.toLocaleString("en-US", { minimumFractionDigits: 2 });
+                                            })()}
+                                          </p>
+                                        </div>
+                                        {countryQuote.quoteValidUntil && (
+                                          <div>
+                                            <p className="text-xs text-gray-500">Valid Until</p>
+                                            <p className="text-sm font-semibold text-gray-900">
+                                              {formatDeliveryDate(countryQuote.quoteValidUntil)}
+                                            </p>
+                                          </div>
+                                        )}
+                                      </div>
+                                    </div>
+                                  );
+                                })()}
+                                
                                 {/* Custom Device */}
                                 {group.customDevice && (
                                   <div className="bg-white rounded-xl border p-6 mb-4">
@@ -851,10 +945,14 @@ export default function RequestDetailsClient({
                                     );
                                   }
 
+                                  // Get device quote for this device
+                                  const countryQuote = getCountryQuote(group.countryName, group.deliveryDate);
+                                  const deviceQuote = countryQuote ? getDeviceQuote(countryQuote, selectedDevice.deviceId) : undefined;
+
                                   return (
                                     <div
                                       key={`${selectedDevice.deviceId}-${index}`}
-                                      className="bg-white rounded-xl border p-6 mb-4 last:mb-0"
+                                      className={`bg-white rounded-xl border p-6 mb-4 last:mb-0 ${deviceQuote ? 'border-primary/30' : ''}`}
                                     >
                                       <div className="flex items-start gap-4 mb-4">
                                         <Image
@@ -865,21 +963,96 @@ export default function RequestDetailsClient({
                                           className="size-[64px] object-contain shrink-0"
                                         />
                                         <div className="flex-1">
-                                          <p className="text-lg font-bold text-gray-900 mb-1">
-                                            {device.name || "Unknown Device"}
-                                          </p>
-                                          {device.brand && (
-                                            <p className="text-sm text-gray-500 mb-1">
-                                              {device.brand}
-                                            </p>
-                                          )}
+                                          <div className="flex items-start justify-between gap-2">
+                                            <div>
+                                              <p className="text-lg font-bold text-gray-900 mb-1">
+                                                {device.name || "Unknown Device"}
+                                              </p>
+                                              {device.brand && (
+                                                <p className="text-sm text-gray-500 mb-1">
+                                                  {device.brand}
+                                                </p>
+                                              )}
+                                            </div>
+                                            <Badge
+                                              variant="outline"
+                                              className="text-xs font-semibold px-2 py-0.5 bg-gray-100 border-gray-300 text-gray-700 shrink-0"
+                                            >
+                                              Qty: {selectedDevice.quantity}
+                                            </Badge>
+                                          </div>
                                         </div>
                                       </div>
                                       
+                                      {/* Device Quote Details - Compact format */}
+                                      {deviceQuote && (request.status === "quoted" || request.status === "completed") && (
+                                        <div className="mb-4 pt-3 border-t border-gray-100">
+                                          <p className="text-xs font-semibold text-primary uppercase tracking-wide mb-2">
+                                            Quote Details
+                                          </p>
+                                          
+                                          {/* Price, Tax/VAT, and Total in single row */}
+                                          <div className="flex items-start justify-between gap-4 mb-1.5">
+                                            {/* Price per unit */}
+                                            <div className="flex-1">
+                                              <p className="text-xs text-gray-500 mb-0.5">Price per Unit</p>
+                                              <p className="text-base font-bold text-gray-900">
+                                                ${deviceQuote.pricePerUnit.toLocaleString("en-US", { minimumFractionDigits: 2 })}
+                                              </p>
+                                            </div>
+                                            
+                                            {/* Tax/VAT */}
+                                            {deviceQuote.vatPercentage !== undefined && deviceQuote.vatPercentage > 0 && (
+                                              <div className="flex-1 text-center">
+                                                <p className="text-xs text-gray-500 mb-0.5">Tax/VAT ({deviceQuote.vatPercentage}%)</p>
+                                                <p className="text-sm text-gray-700 font-medium">
+                                                  + ${((deviceQuote.pricePerUnit * deviceQuote.vatPercentage) / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}
+                                                </p>
+                                              </div>
+                                            )}
+                                            
+                                            {/* Total */}
+                                            {(() => {
+                                              const vatAmount = deviceQuote.vatPercentage 
+                                                ? (deviceQuote.pricePerUnit * deviceQuote.vatPercentage) / 100 
+                                                : 0;
+                                              const totalWithVat = deviceQuote.pricePerUnit + vatAmount;
+                                              const totalForQuantity = totalWithVat * selectedDevice.quantity;
+                                              return (
+                                                <div className="flex-1 text-right">
+                                                  <p className="text-xs text-gray-500 mb-0.5">
+                                                    {deviceQuote.vatPercentage && deviceQuote.vatPercentage > 0 
+                                                      ? `Total (${selectedDevice.quantity > 1 ? `${selectedDevice.quantity} units` : 'Price + VAT'})`
+                                                      : selectedDevice.quantity > 1 
+                                                        ? `Total (${selectedDevice.quantity} units)`
+                                                        : 'Total'}
+                                                  </p>
+                                                  <p className="text-lg font-bold text-primary">
+                                                    ${totalForQuantity.toLocaleString("en-US", { minimumFractionDigits: 2 })}
+                                                  </p>
+                                                </div>
+                                              );
+                                            })()}
+                                          </div>
+                                          
+                                          {/* Shipping - Compact inline */}
+                                          <div className="flex items-center gap-2 text-sm pt-1 border-t border-gray-100">
+                                            <span className="text-xs text-gray-500">Shipping:</span>
+                                            <span className="text-gray-900 font-medium flex items-center gap-1">
+                                              {deviceQuote.shippingRequired ? (
+                                                <>
+                                                  <Truck className="h-3 w-3" />
+                                                  {deviceQuote.vendorName || deviceQuote.shippingAddress || "Required"}
+                                                </>
+                                              ) : (
+                                                "Free Shipping"
+                                              )}
+                                            </span>
+                                          </div>
+                                        </div>
+                                      )}
+                                      
                                       <div className="mb-4">
-                                        <p className="text-sm font-medium text-gray-700 mb-3">
-                                          Total Quantity: {selectedDevice.quantity}
-                                        </p>
                                         
                                         {/* Assignments Section */}
                                         {(() => {
@@ -1114,15 +1287,6 @@ export default function RequestDetailsClient({
               </div>
             ) : null}
 
-            {/* Quote Information */}
-            {request.status === "quoted" && request.quoteNotes && (
-              <div className="mb-6 border rounded-xl p-4 bg-green-50">
-                <div className="text-sm font-semibold text-green-800 mb-2">
-                  Quote Notes:
-                </div>
-                <p className="text-sm text-green-900">{request.quoteNotes}</p>
-              </div>
-            )}
 
             {/* Additional Notes */}
             {request.additionalNotes && (

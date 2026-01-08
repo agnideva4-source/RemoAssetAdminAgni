@@ -13,11 +13,15 @@ import type { Device } from "@/lib/interface/devices";
 import { MapPin, ChevronDown, ChevronUp } from "lucide-react";
 import { useState, useMemo, useEffect, useRef } from "react";
 import { useCountries } from "@/lib/hooks/useCountries";
-import {
-  CountryQuoteForm,
-  type CountryQuoteData,
-  type CountryQuoteErrors,
+import type {
+  CountryQuoteData,
+  CountryQuoteErrors,
 } from "./CountryQuoteForm";
+import {
+  DeviceQuoteForm,
+  type DeviceQuoteData,
+  type DeviceQuoteErrors,
+} from "./DeviceQuoteForm";
 
 export interface CountryGroup {
   country: string;
@@ -55,6 +59,11 @@ interface CountryGroupedDevicesProps {
   countryErrors?: Record<string, CountryQuoteErrors>;
   onCountryQuoteChange?: (countryKey: string, data: Partial<CountryQuoteData>) => void;
   onCountryErrorsChange?: (countryKey: string, errors: CountryQuoteErrors) => void;
+  // Device-level quote props
+  deviceQuotes?: Record<string, DeviceQuoteData>;
+  deviceErrors?: Record<string, DeviceQuoteErrors>;
+  onDeviceQuoteChange?: (deviceKey: string, data: Partial<DeviceQuoteData>) => void;
+  onDeviceErrorsChange?: (deviceKey: string, errors: DeviceQuoteErrors) => void;
 }
 
 export function CountryGroupedDevices({
@@ -62,10 +71,10 @@ export function CountryGroupedDevices({
   devicesById,
   devicesLoading = false,
   showQuoteForm = false,
-  countryQuotes,
-  countryErrors,
-  onCountryQuoteChange,
-  onCountryErrorsChange,
+  deviceQuotes,
+  deviceErrors,
+  onDeviceQuoteChange,
+  onDeviceErrorsChange,
 }: CountryGroupedDevicesProps) {
   const { data: countries = [] } = useCountries();
   const [expandedCountries, setExpandedCountries] = useState<Set<string>>(
@@ -81,14 +90,13 @@ export function CountryGroupedDevices({
     return map;
   }, [countries]);
 
-  // Format delivery date
   const formatDeliveryDate = (dateStr?: string) => {
     if (!dateStr) return null;
     try {
       const date = new Date(dateStr);
       return date.toLocaleDateString("en-US", {
         year: "numeric",
-        month: "long",
+        month: "short",
         day: "numeric",
       });
     } catch {
@@ -96,18 +104,15 @@ export function CountryGroupedDevices({
     }
   };
 
-  // Group devices by country and delivery date
   const countryGroups = useMemo(() => {
     const groups = new Map<string, CountryGroup>();
 
-    // Helper to get country and delivery date for a device
     const getDeviceCountryAndDate = (device: {
       deviceId: string;
       quantity: number;
       country?: string;
       deliveryDate?: string;
     }) => {
-      // Use device-level country/deliveryDate first, then fall back to request-level
       const country =
         device.country ||
         request.country ||
@@ -117,14 +122,12 @@ export function CountryGroupedDevices({
       return { country, deliveryDate };
     };
 
-    // Helper to get country name
     const getCountryNameForGroup = (countryCode?: string) => {
       if (!countryCode) return null;
       const upperCode = countryCode.trim().toUpperCase();
       return countryMap.get(upperCode) || countryCode;
     };
 
-    // Process custom device
     if (request.custom && request.deviceType) {
       const { country, deliveryDate } = getDeviceCountryAndDate({
         deviceId: "",
@@ -148,7 +151,6 @@ export function CountryGroupedDevices({
       }
     }
 
-    // Process selected devices - group by their individual country/deliveryDate
     if (request.selectedDevices) {
       request.selectedDevices.forEach((selectedDevice) => {
         const { country, deliveryDate } = getDeviceCountryAndDate(selectedDevice);
@@ -168,13 +170,11 @@ export function CountryGroupedDevices({
       });
     }
 
-    // Convert to array and sort by country name
     return Array.from(groups.values()).sort((a, b) =>
       a.countryName.localeCompare(b.countryName)
     );
   }, [request, countryMap]);
 
-  // Expand first country by default only once on initial mount
   const firstCountryGroup = countryGroups[0];
   useEffect(() => {
     if (!hasInitialized.current && countryGroups.length > 0 && firstCountryGroup) {
@@ -194,12 +194,12 @@ export function CountryGroupedDevices({
   }
 
   return (
-    <div className="space-y-4">
-      <h4 className="text-lg font-semibold text-gray-900">
-        Delivery Locations and Devices
+    <div className="space-y-2">
+      <h4 className="text-sm font-semibold text-gray-900">
+        Devices by Location
       </h4>
 
-      <div className="space-y-4">
+      <div className="space-y-2">
         {countryGroups.map((group) => {
           const groupKey = `${group.countryName}-${
             group.deliveryDate || "no-date"
@@ -221,201 +221,161 @@ export function CountryGroupedDevices({
               }}
             >
               <Card className="overflow-hidden p-0! gap-0!">
-                {/* Country Header - Clickable */}
                 <CollapsibleTrigger asChild>
-                  <button type="button" className="w-full flex items-center justify-between p-4 hover:bg-gray-50 transition-colors">
-                    <div className="flex items-center gap-3">
-                      <MapPin className="h-5 w-5 text-gray-600" />
-                      <div className="text-left">
-                        <p className="font-semibold text-gray-900">
-                          {group.countryName}
-                        </p>
-                        {group.deliveryDate && (
-                          <p className="text-sm text-gray-600">
-                            Delivery:{" "}
-                            {formatDeliveryDate(group.deliveryDate) ||
-                              new Date(group.deliveryDate).toLocaleDateString()}
-                          </p>
-                        )}
-                      </div>
+                  <button type="button" className="w-full flex items-center justify-between px-3 py-2 hover:bg-gray-50 transition-colors">
+                    <div className="flex items-center gap-2">
+                      <MapPin className="h-4 w-4 text-gray-500" />
+                      <span className="font-medium text-gray-900 text-sm">
+                        {group.countryName}
+                      </span>
+                      {group.deliveryDate && (
+                        <span className="text-xs text-gray-500">
+                          • {formatDeliveryDate(group.deliveryDate)}
+                        </span>
+                      )}
+                      <Badge variant="secondary" className="text-xs px-1.5 py-0 h-5">
+                        {group.devices.length} device{group.devices.length > 1 ? "s" : ""}
+                      </Badge>
                     </div>
                     {isExpanded ? (
-                      <ChevronUp className="h-5 w-5 text-gray-600" />
+                      <ChevronUp className="h-4 w-4 text-gray-500" />
                     ) : (
-                      <ChevronDown className="h-5 w-5 text-gray-600" />
+                      <ChevronDown className="h-4 w-4 text-gray-500" />
                     )}
                   </button>
                 </CollapsibleTrigger>
 
-                {/* Expanded Content */}
                 <CollapsibleContent>
-                  <div className="border-t bg-gray-50 p-4">
-                  {/* Custom Device */}
-                  {group.customDevice && (
-                    <div className="bg-white rounded-xl border p-4 mb-3">
-                      <div className="flex items-center gap-3">
-                        <div className="size-[48px] bg-gray-100 rounded-lg flex items-center justify-center shrink-0">
-                          <span className="text-xs text-gray-500">Custom</span>
+                  <div className="border-t bg-gray-50/50 p-2 space-y-1.5">
+                    {/* Custom Device */}
+                    {group.customDevice && (
+                      <div className="bg-white rounded-lg border p-2">
+                        <div className="flex items-center gap-2">
+                          <div className="size-8 bg-gray-100 rounded flex items-center justify-center shrink-0">
+                            <span className="text-[10px] text-gray-500">Custom</span>
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-medium text-gray-900 truncate">
+                              {group.customDevice.deviceType}
+                            </p>
+                          </div>
+                          <Badge
+                            variant="outline"
+                            className="text-[10px] px-1.5 py-0 bg-primary/5 border-primary/20 text-primary"
+                          >
+                            ×{group.customDevice.quantity}
+                          </Badge>
                         </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="flex items-center gap-2 min-w-0">
-                              <p className="text-base font-bold text-gray-900 truncate">
-                                {group.customDevice.deviceType}
+                      </div>
+                    )}
+
+                    {/* Selected Devices */}
+                    {group.devices.map((selectedDevice, index) => {
+                      const device = selectedDevice.deviceDetails
+                        ? {
+                            id: selectedDevice.deviceDetails.id,
+                            name: selectedDevice.deviceDetails.name,
+                            brand: selectedDevice.deviceDetails.brand,
+                            image: selectedDevice.deviceDetails.image,
+                            displaySize: selectedDevice.deviceDetails.displaySize,
+                            ram: selectedDevice.deviceDetails.ram,
+                            diskSpace: selectedDevice.deviceDetails.diskSpace,
+                            processor: selectedDevice.deviceDetails.processor,
+                          }
+                        : devicesById.get(selectedDevice.deviceId);
+
+                      if (devicesLoading && !selectedDevice.deviceDetails) {
+                        return (
+                          <div
+                            key={`${selectedDevice.deviceId}-${index}`}
+                            className="bg-white rounded-lg border p-2"
+                          >
+                            <div className="flex items-center gap-2">
+                              <div className="size-8 bg-gray-100 rounded animate-pulse" />
+                              <div className="flex-1">
+                                <div className="h-3 bg-gray-200 rounded w-24 animate-pulse" />
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      }
+
+                      if (!device) {
+                        return (
+                          <div
+                            key={`${selectedDevice.deviceId}-${index}`}
+                            className="bg-white rounded-lg border p-2"
+                          >
+                            <div className="flex items-center gap-2">
+                              <div className="size-8 bg-gray-100 rounded flex items-center justify-center">
+                                <span className="text-[10px] text-gray-400">N/A</span>
+                              </div>
+                              <p className="text-xs text-gray-500 truncate flex-1">
+                                {selectedDevice.deviceId}
                               </p>
                               <Badge
                                 variant="outline"
-                                className="text-xs font-semibold bg-orange-50 text-orange-600 border border-orange-200 px-1.5 py-0.5 shrink-0"
+                                className="text-[10px] px-1.5 py-0 bg-primary/5 border-primary/20 text-primary"
                               >
-                                Custom
+                                ×{selectedDevice.quantity}
                               </Badge>
+                            </div>
+                          </div>
+                        );
+                      }
+
+                      const deviceKey = `${groupKey}-${selectedDevice.deviceId}-${index}`;
+                      const deviceQuoteData = deviceQuotes?.[deviceKey];
+                      const deviceErrorData = deviceErrors?.[deviceKey];
+
+                      return (
+                        <div
+                          key={`${selectedDevice.deviceId}-${index}`}
+                          className={`bg-white rounded-lg border p-2 ${showQuoteForm && deviceQuotes ? 'border-primary/20' : ''}`}
+                        >
+                          {/* Device Info Row */}
+                          <div className="flex items-center gap-2 mb-2">
+                            <Image
+                              src={device.image}
+                              alt={device.name || "Device"}
+                              width={32}
+                              height={32}
+                              className="size-8 object-contain shrink-0"
+                            />
+                            <div className="flex-1 min-w-0">
+                              <p className="text-sm font-medium text-gray-900 truncate">
+                                {device.name || "Unknown Device"}
+                              </p>
+                              <p className="text-[11px] text-gray-500 truncate">
+                                {device.brand}
+                                {device.processor && ` • ${device.processor}`}
+                              </p>
                             </div>
                             <Badge
                               variant="outline"
-                              className="text-xs font-semibold px-2 py-0.5 bg-primary/5 border-primary/20 text-primary shrink-0"
+                              className="text-[10px] px-1.5 py-0 bg-primary/5 border-primary/20 text-primary shrink-0"
                             >
-                              Qty: {group.customDevice.quantity}
+                              ×{selectedDevice.quantity}
                             </Badge>
                           </div>
-                          {group.customDevice.specifications &&
-                            Object.keys(group.customDevice.specifications)
-                              .length > 0 && (
-                              <p className="text-xs text-gray-500">
-                                {Object.entries(
-                                  group.customDevice.specifications
-                                )
-                                  .map(([key, value]) => `${key}: ${value}`)
-                                  .join(" • ")}
-                              </p>
-                            )}
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Selected Devices */}
-                  {group.devices.map((selectedDevice, index) => {
-                    // Prefer deviceDetails from API, fallback to devicesById lookup
-                    const device = selectedDevice.deviceDetails
-                      ? {
-                          id: selectedDevice.deviceDetails.id,
-                          name: selectedDevice.deviceDetails.name,
-                          brand: selectedDevice.deviceDetails.brand,
-                          image: selectedDevice.deviceDetails.image,
-                          displaySize: selectedDevice.deviceDetails.displaySize,
-                          ram: selectedDevice.deviceDetails.ram,
-                          diskSpace: selectedDevice.deviceDetails.diskSpace,
-                          processor: selectedDevice.deviceDetails.processor,
-                        }
-                      : devicesById.get(selectedDevice.deviceId);
-
-                    // Show loading state
-                    if (devicesLoading && !selectedDevice.deviceDetails) {
-                      return (
-                        <div
-                          key={`${selectedDevice.deviceId}-${index}`}
-                          className="bg-white rounded-xl border p-4 mb-3"
-                        >
-                          <div className="flex items-center gap-3">
-                            <div className="size-[48px] bg-gray-100 rounded-lg flex items-center justify-center shrink-0 animate-pulse">
-                              <span className="text-xs text-gray-400">...</span>
+                          
+                          {/* Quote Form Row */}
+                          {showQuoteForm && deviceQuoteData && onDeviceQuoteChange && onDeviceErrorsChange && (
+                            <div className="pt-2 border-t border-gray-100">
+                              <DeviceQuoteForm
+                                deviceId={selectedDevice.deviceId}
+                                deviceName={device.name || "Unknown Device"}
+                                quantity={selectedDevice.quantity}
+                                quoteData={deviceQuoteData}
+                                errors={deviceErrorData || {}}
+                                onQuoteDataChange={(data) => onDeviceQuoteChange(deviceKey, data)}
+                                onErrorsChange={(errors) => onDeviceErrorsChange(deviceKey, errors)}
+                              />
                             </div>
-                            <div className="flex-1">
-                              <div className="h-4 bg-gray-200 rounded w-40 mb-1.5 animate-pulse"></div>
-                              <div className="h-3 bg-gray-200 rounded w-24 animate-pulse"></div>
-                            </div>
-                          </div>
+                          )}
                         </div>
                       );
-                    }
-
-                    // Device not found
-                    if (!device) {
-                      return (
-                        <div
-                          key={`${selectedDevice.deviceId}-${index}`}
-                          className="bg-white rounded-xl border p-4 mb-3"
-                        >
-                          <div className="flex items-center gap-3">
-                            <div className="size-[48px] bg-gray-100 rounded-lg flex items-center justify-center shrink-0">
-                              <span className="text-xs text-gray-500">N/A</span>
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-start justify-between gap-2">
-                                <p className="text-base font-bold text-gray-900 truncate">
-                                  Device ID: {selectedDevice.deviceId}
-                                </p>
-                                <Badge
-                                  variant="outline"
-                                  className="text-xs font-semibold px-2 py-0.5 bg-primary/5 border-primary/20 text-primary shrink-0"
-                                >
-                                  Qty: {selectedDevice.quantity}
-                                </Badge>
-                              </div>
-                              <p className="text-sm text-gray-500">
-                                Device details not available
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    }
-
-                    return (
-                      <div
-                        key={`${selectedDevice.deviceId}-${index}`}
-                        className="bg-white rounded-xl border p-4 mb-3 last:mb-0"
-                      >
-                        <div className="flex items-center gap-3">
-                          <Image
-                            src={device.image}
-                            alt={device.name || "Device"}
-                            width={48}
-                            height={48}
-                            className="size-[48px] object-contain shrink-0"
-                          />
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-start justify-between gap-2">
-                              <p className="text-base font-bold text-gray-900 truncate">
-                                {device.name || "Unknown Device"}
-                              </p>
-                              <Badge
-                                variant="outline"
-                                className="text-xs font-semibold px-2 py-0.5 bg-primary/5 border-primary/20 text-primary shrink-0"
-                              >
-                                Qty: {selectedDevice.quantity}
-                              </Badge>
-                            </div>
-                            {device.brand && (
-                              <p className="text-sm text-gray-500">
-                                {device.brand}
-                              </p>
-                            )}
-                            {device.processor && device.ram && device.diskSpace && (
-                              <p className="text-xs text-gray-400">
-                                {device.processor} • {device.ram} • {device.diskSpace}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-
-                  {/* Quote Form for this country */}
-                  {showQuoteForm && countryQuotes && countryQuotes[groupKey] && countryErrors && onCountryQuoteChange && onCountryErrorsChange && (
-                    <div className="mt-4">
-                      <CountryQuoteForm
-                        countryCode={group.country}
-                        countryName={group.countryName}
-                        deliveryDate={group.deliveryDate || undefined}
-                        quoteData={countryQuotes[groupKey]}
-                        errors={countryErrors[groupKey] || {}}
-                        onQuoteDataChange={(data) => onCountryQuoteChange(groupKey, data)}
-                        onErrorsChange={(errors) => onCountryErrorsChange(groupKey, errors)}
-                      />
-                    </div>
-                  )}
+                    })}
                   </div>
                 </CollapsibleContent>
               </Card>
@@ -426,4 +386,3 @@ export function CountryGroupedDevices({
     </div>
   );
 }
-

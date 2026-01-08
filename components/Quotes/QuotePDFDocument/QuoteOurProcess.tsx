@@ -19,7 +19,6 @@ export default function QuoteOurProcess() {
           style={{
             display: "flex",
             flexDirection: "column",
-            gap: 10,
             alignItems: "center",
             justifyContent: "center",
             width: "50%",
@@ -46,7 +45,6 @@ export default function QuoteOurProcess() {
           style={{
             display: "flex",
             flexDirection: "column",
-            gap: 10,
             alignItems: "center",
             justifyContent: "center",
             width: "50%",
@@ -82,7 +80,6 @@ export default function QuoteOurProcess() {
           style={{
             display: "flex",
             flexDirection: "column",
-            gap: 10,
             alignItems: "center",
             justifyContent: "center",
             width: "50%",
@@ -126,7 +123,6 @@ export default function QuoteOurProcess() {
           style={{
             display: "flex",
             flexDirection: "column",
-            gap: 10,
             alignItems: "center",
             justifyContent: "center",
             width: "50%",
