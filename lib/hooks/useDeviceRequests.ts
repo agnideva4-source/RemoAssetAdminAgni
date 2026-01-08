@@ -258,6 +258,8 @@ export function useSendQuote() {
         shippingAddress: quoteData.shippingAddress || "free shipping", // Shipping address or "free shipping"
         vendorName: quoteData.vendorName, // Vendor name for the quote
         status: "quoted",
+        // Per-country quotes for multi-country orders
+        countryQuotes: quoteData.countryQuotes,
       };
 
       const response = await apiClient.patch<QuoteResponse>(

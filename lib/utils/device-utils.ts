@@ -25,3 +25,4 @@ export const getHardwareTypeName = (device: Device): string => {
 
 
 
+

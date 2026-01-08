@@ -103,6 +103,21 @@ export interface DeviceRequestWithUser extends DeviceRequest {
   assignmentType?: "inventory" | "employee" | "office_location" | "custom";
   selectedOfficeLocationId?: string;
   officeAddress?: string;
+  // Per-country quotes for multi-country orders
+  countryQuotes?: Array<{
+    country: string;
+    countryName: string;
+    deliveryDate?: string;
+    quotedPrice: number;
+    vatPercentage?: number;
+    quoteValidUntil?: string;
+    quoteNotes?: string;
+    shippingRequired: boolean;
+    shippingAddress?: string;
+    vendorName?: string;
+    // Per-device quotes within this country
+    deviceQuotes?: DeviceQuote[];
+  }>;
 }
 
 // API response structure - requests grouped by user
@@ -171,6 +186,35 @@ export interface LegacyDeviceRequestListResponse {
   data: Partial<LegacyDeviceRequest>[];
 }
 
+// Per-device quote data within a country
+export interface DeviceQuote {
+  deviceId: string; // Device ID
+  deviceName?: string; // Device name for display
+  quantity: number; // Quantity of this device
+  pricePerUnit: number; // Price per unit for this device
+  totalPrice: number; // Total price for this device (pricePerUnit * quantity)
+  vatPercentage?: number; // VAT percentage for this device (0-100)
+  shippingRequired?: boolean; // Whether shipping is required for this device
+  shippingAddress?: string; // Shipping address for this device
+  vendorName?: string; // Vendor name for this device
+}
+
+// Per-country quote data
+export interface CountryQuote {
+  country: string; // Country code
+  countryName: string; // Country display name
+  deliveryDate?: string; // Delivery date for this country
+  quotedPrice: number;
+  vatPercentage?: number; // VAT percentage (0-100)
+  quoteValidUntil?: string;
+  quoteNotes?: string;
+  shippingRequired: boolean;
+  shippingAddress?: string; // Shipping address or "free shipping"
+  vendorName?: string; // Vendor name for the quote
+  // Per-device quotes within this country
+  deviceQuotes?: DeviceQuote[];
+}
+
 export interface QuoteRequest {
   requestId: string;
   quotedPrice: number;
@@ -183,6 +227,8 @@ export interface QuoteRequest {
   shippingAddress?: string; // Shipping address or "free shipping"
   vendorName?: string; // Vendor name for the quote
   request?: DeviceRequestWithUser; // Optional: full request data for email sending
+  // Per-country quotes for multi-country orders
+  countryQuotes?: CountryQuote[];
 }
 
 export interface QuoteResponse {

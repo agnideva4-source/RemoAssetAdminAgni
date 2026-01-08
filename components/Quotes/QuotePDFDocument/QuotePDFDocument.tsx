@@ -38,6 +38,17 @@ const sanitizeNumber = (value: unknown): number => {
   return value;
 };
 
+// Check if a string looks like a date (ISO format, date strings, etc.)
+const isDateString = (str: string): boolean => {
+  // ISO date format: 2024-01-15, 2024-01-15T10:30:00Z, etc.
+  if (/^\d{4}-\d{2}-\d{2}/.test(str)) return true;
+  // Common date formats with slashes or other separators
+  if (/^\d{1,2}[-/]\d{1,2}[-/]\d{2,4}/.test(str)) return true;
+  // Date strings like "15 Jan 2024"
+  if (/^\d{1,2}\s+[A-Za-z]{3,}\s+\d{4}/.test(str)) return true;
+  return false;
+};
+
 // Recursively sanitize all numeric values in an object
 const sanitizeObject = (obj: unknown): unknown => {
   if (obj === null || obj === undefined) return obj;
@@ -47,10 +58,18 @@ const sanitizeObject = (obj: unknown): unknown => {
   }
 
   if (typeof obj === "string") {
-    // Try to parse string numbers and sanitize them
-    const parsed = Number.parseFloat(obj);
-    if (!Number.isNaN(parsed) && Number.isFinite(parsed)) {
-      return parsed;
+    // Don't convert date strings to numbers
+    if (isDateString(obj)) {
+      return obj;
+    }
+    // Only convert pure numeric strings (not dates or mixed content)
+    const trimmed = obj.trim();
+    // Check if it's a pure number string (optionally with decimal point)
+    if (/^-?\d+(\.\d+)?$/.test(trimmed)) {
+      const parsed = Number.parseFloat(trimmed);
+      if (!Number.isNaN(parsed) && Number.isFinite(parsed)) {
+        return parsed;
+      }
     }
     return obj;
   }
@@ -82,19 +101,36 @@ const sanitizeObject = (obj: unknown): unknown => {
 
 // Sanitize the entire data object to prevent Infinity values
 const sanitizeData = (data: QuoteFormValues): QuoteFormValues => {
-  // First, explicitly sanitize known numeric fields
+  // Explicitly construct a clean object with only known properties
+  // This prevents unknown properties with Infinity values from being included
   const explicitlySanitized: QuoteFormValues = {
-    ...data,
+    clientName: data.clientName || "",
+    emailAddress: data.emailAddress || "",
+    address: data.address || "",
+    cityState: data.cityState || "",
+    organizationName: data.organizationName || "",
+    contactNumber: data.contactNumber || "",
+    country: data.country || "",
+    quoteDate: data.quoteDate || "",
+    quoteValidity: data.quoteValidity || "",
     tax: sanitizeNumber(data.tax),
+    lineItems: (data.lineItems || []).map((item) => ({
+      // Explicitly pick only known properties - don't spread unknown fields
+      type: item.type || "",
+      description: item.description || "",
+      country: item.country || "",
+      qty: sanitizeNumber(item.qty),
+      pricePerUnit: sanitizeNumber(item.pricePerUnit),
+    })),
+    description: data.description || "",
+    termsAndConditions:
+      data.termsAndConditions ||
+      "1. All devices must be in good working and cosmetic condition.\n2. Quote is valid for 15 days from the date of issue.\n3. Payment will be processed after successful device verification.",
+    leaseTenure: data.leaseTenure || "",
     monthlyRental: sanitizeNumber(data.monthlyRental),
     oneTimeSetup: sanitizeNumber(data.oneTimeSetup),
     securityMDM: sanitizeNumber(data.securityMDM),
     totalProposalValue: sanitizeNumber(data.totalProposalValue),
-    lineItems: (data.lineItems || []).map((item) => ({
-      ...item,
-      qty: sanitizeNumber(item.qty),
-      pricePerUnit: sanitizeNumber(item.pricePerUnit),
-    })),
   };
 
   // Then recursively sanitize everything as a safety net
