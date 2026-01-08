@@ -71,15 +71,9 @@ export function usePincodeCountryAutofill() {
         if (addressData.state) {
           setValue("stateProvince", addressData.state);
         }
-
-        // Clear the debounce timer after autofill
-        if (debounceTimer) {
-          clearTimeout(debounceTimer);
-          setDebounceTimer(null);
-        }
       }
     },
-    [addressData, debounceTimer]
+    [addressData]
   );
 
   return {
