@@ -62,9 +62,10 @@ export default function QuoteTable({
     }).format(safeAmount);
   };
 
-  const currentDate = new Date().toLocaleDateString("en-US", {
-    month: "2-digit",
+  // Use the same format as the actual quoteDate display (en-GB: DD Mon YYYY)
+  const currentDate = new Date().toLocaleDateString("en-GB", {
     day: "2-digit",
+    month: "short",
     year: "numeric",
   });
 
@@ -112,8 +113,8 @@ export default function QuoteTable({
         </View>
 
         <View style={quoteStyles.dateRow}>
-          <Text>
-            <Text style={{ fontWeight: "bold" }}>Date: </Text>
+          <Text style={{ marginRight: 30 }}>
+            <Text style={{ fontWeight: "bold" }}>Quoted Date: </Text>
             {data.quoteDate
               ? new Date(data.quoteDate).toLocaleDateString("en-GB", {
                   day: "2-digit",

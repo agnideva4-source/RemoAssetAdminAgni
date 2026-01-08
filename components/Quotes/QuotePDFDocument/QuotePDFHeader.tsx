@@ -3,9 +3,10 @@ import type { QuoteFormValues } from "./quoteFormSchema";
 import { headerStyles } from "./QuotePDFstyles";
 
 export default function QuotePDFHeader({ data }: { data: QuoteFormValues }) {
-  const currentDate = new Date().toLocaleDateString("en-US", {
-    month: "2-digit",
+  // Use the same format as the actual quoteDate display (en-GB: DD Mon YYYY)
+  const currentDate = new Date().toLocaleDateString("en-GB", {
     day: "2-digit",
+    month: "short",
     year: "numeric",
   });
 
@@ -35,7 +36,6 @@ export default function QuotePDFHeader({ data }: { data: QuoteFormValues }) {
           flexDirection: "row",
           justifyContent: "space-between",
           alignItems: "center",
-          gap: 10,
           marginTop: 400,
         }}
       >

@@ -38,7 +38,6 @@ export default function FinalPage({ data }: FinalPageProps) {
         finalPageStyles.finalPageHeader,
         {
           position: "relative",
-          minHeight: "100%",
         },
       ]}
     >
@@ -86,13 +85,11 @@ export default function FinalPage({ data }: FinalPageProps) {
       </View>
 
       <View
-        style={[
-          finalPageStyles.headersText,
-          {
-            paddingLeft: 35,
-            paddingRight: 35,
-          },
-        ]}
+        style={{
+          paddingLeft: 35,
+          paddingRight: 35,
+          marginTop: 30,
+        }}
       >
         <Text style={globalStyles.headersText}>Proposal Summary</Text>
 

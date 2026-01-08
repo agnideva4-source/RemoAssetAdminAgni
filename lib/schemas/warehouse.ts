@@ -10,7 +10,7 @@ export const warehouseFormSchema = z.object({
   country: z.string().min(1, "Country is required").max(100),
   postalCode: z.string().min(1, "Postal code is required").max(20),
   region: z.string().min(1, "Region is required"),
-  contactEmail: z.string().email("Valid email is required"),
+  contactEmail: z.email("Valid email is required"),
   contactPhone: z.string().min(1, "Contact phone is required"),
   managerName: z.string().max(200).optional(),
   totalCapacity: z.preprocess(
