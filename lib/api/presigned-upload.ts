@@ -5,6 +5,7 @@ export interface PresignedUrlData {
   fileUrl: string;
   key: string;
   expiresIn: number;
+  fields?: Record<string, string>; // Fields for presigned POST
 }
 
 export interface PresignedUrlResponse {
@@ -85,23 +86,50 @@ export const getBatchPresignedUrls = async (
 
 /**
  * Upload a file directly to S3 using a presigned URL
+ * Supports both PUT (legacy) and POST (with fields) methods
  */
 export const uploadToS3WithPresignedUrl = async (
   file: File,
-  uploadUrl: string
+  uploadUrl: string,
+  fields?: Record<string, string>
 ): Promise<void> => {
   try {
-    // Upload directly to S3 using fetch (not axios) to avoid CORS issues with auth headers
-    const response = await fetch(uploadUrl, {
-      method: "PUT",
-      body: file,
-      headers: {
-        "Content-Type": file.type,
-      },
-    });
+    // If fields are provided, use POST with FormData (presigned POST)
+    if (fields) {
+      const formData = new FormData();
+      
+      // Add all presigned fields FIRST
+      Object.entries(fields).forEach(([key, value]) => {
+        formData.append(key, value);
+      });
+      
+      // Add the file LAST (important!)
+      formData.append('file', file);
+      
+      // Upload using POST with FormData
+      const response = await fetch(uploadUrl, {
+        method: "POST",
+        body: formData,
+        // Do NOT set Content-Type header - browser sets it automatically with boundary
+      });
 
-    if (!response.ok) {
-      throw new Error(`S3 upload failed with status: ${response.status}`);
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`S3 upload failed with status: ${response.status}. ${errorText}`);
+      }
+    } else {
+      // Legacy PUT method (fallback for old presigned URLs)
+      const response = await fetch(uploadUrl, {
+        method: "PUT",
+        body: file,
+        headers: {
+          "Content-Type": file.type,
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error(`S3 upload failed with status: ${response.status}`);
+      }
     }
   } catch (error) {
     console.error("Error uploading to S3:", error);
@@ -136,10 +164,10 @@ export const uploadFileWithPresignedUrl = async (
       };
     }
 
-    const { uploadUrl, fileUrl, key } = presignedResponse.data;
+    const { uploadUrl, fileUrl, key, fields } = presignedResponse.data;
 
     // Step 2: Upload file directly to S3
-    await uploadToS3WithPresignedUrl(file, uploadUrl);
+    await uploadToS3WithPresignedUrl(file, uploadUrl, fields);
 
     return {
       success: true,
@@ -199,7 +227,7 @@ export const uploadFilesWithPresignedUrls = async (
       const presignedData = presignedResponse.data[index];
 
       try {
-        await uploadToS3WithPresignedUrl(file, presignedData.uploadUrl);
+        await uploadToS3WithPresignedUrl(file, presignedData.uploadUrl, presignedData.fields);
 
         onProgress?.(index + 1, files.length);
 
