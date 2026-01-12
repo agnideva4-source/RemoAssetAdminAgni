@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { DeviceBrand } from "@/lib/api/upload";
 import type { AddDeviceFormData } from "../AddDeviceDialog";
 import type { Device } from "@/lib/interface/devices";
@@ -27,35 +27,38 @@ export function useAddDeviceForm({
   const [isLoadingAvailableQuantity, setIsLoadingAvailableQuantity] =
     useState(false);
 
-  const getInitialFormData = (): AddDeviceFormData => ({
-    name: "",
-    brand: "Apple",
-    displaySize: "",
-    ram: "",
-    diskSpace: "",
-    processor: "",
-    image: "",
-    hardwareTypeId: "",
-    status:
-      deviceType === "rental"
-        ? "rental"
-        : deviceType === "refurbished"
-        ? "refurbished"
-        : "purchase",
-    companyName: "apple",
-    platform: "apple",
-    serialNumber: "",
-    price: "",
-    totalQuantity: undefined,
-    height: "",
-    width: "",
-    weight: "",
-    devicesAvailableIn: [],
-    deliveryCountries: [],
-    rentalPlans: [],
-    rentalPlanPrices: {},
-    rentalTermsAndConditions: [],
-  });
+  const getInitialFormData = useCallback(
+    (): AddDeviceFormData => ({
+      name: "",
+      brand: "Apple",
+      displaySize: "",
+      ram: "",
+      diskSpace: "",
+      processor: "",
+      image: "",
+      hardwareTypeId: "",
+      status:
+        deviceType === "rental"
+          ? "rental"
+          : deviceType === "refurbished"
+          ? "refurbished"
+          : "purchase",
+      companyName: "apple",
+      platform: "apple",
+      serialNumber: "",
+      price: "",
+      totalQuantity: undefined,
+      height: "",
+      width: "",
+      weight: "",
+      devicesAvailableIn: [],
+      deliveryCountries: [],
+      rentalPlans: [],
+      rentalPlanPrices: {},
+      rentalTermsAndConditions: [],
+    }),
+    [deviceType]
+  );
 
   const [formData, setFormData] = useState<AddDeviceFormData>(
     getInitialFormData()
@@ -120,49 +123,55 @@ export function useAddDeviceForm({
     fetchAvailableQuantity();
   }, [editDevice?.id, editDevice]);
 
-  const handleFieldChange = (
-    field: keyof AddDeviceFormData,
-    value: unknown
-  ) => {
-    setFormData({ ...formData, [field]: value });
-  };
+  const handleFieldChange = useCallback(
+    (field: keyof AddDeviceFormData, value: unknown) => {
+      // Use functional update to ensure we always work with the latest state
+      // This is important when multiple field changes happen in quick succession
+      // (e.g., when saving rental plan prices and plans at the same time)
+      setFormData((prev) => ({ ...prev, [field]: value }));
+    },
+    []
+  );
 
-  const handleTabChange = (value: string) => {
-    setActiveTab(value);
-    const isAccessories = value === "accessories";
-    setFormData((prev) => ({
-      name: "",
-      brand: value === "apple" ? "Apple" : "",
-      displaySize: isAccessories ? "" : prev.displaySize,
-      ram: isAccessories ? "" : prev.ram,
-      diskSpace: isAccessories ? "" : prev.diskSpace,
-      processor: isAccessories ? "" : prev.processor,
-      image: prev.image,
-      hardwareTypeId: "",
-      status:
-        deviceType === "rental"
-          ? "rental"
-          : deviceType === "refurbished"
-          ? "refurbished"
-          : "purchase",
-      companyName: value,
-      platform: value,
-      serialNumber: prev.serialNumber,
-      price: prev.price,
-      totalQuantity: prev.totalQuantity,
-      height: prev.height,
-      width: prev.width,
-      weight: prev.weight,
-      devicesAvailableIn: prev.devicesAvailableIn,
-      deliveryCountries: prev.deliveryCountries,
-      rentalPlans: prev.rentalPlans,
-      rentalPlanPrices: prev.rentalPlanPrices,
-      rentalTermsAndConditions: prev.rentalTermsAndConditions,
-    }));
-    setErrors({});
-  };
+  const handleTabChange = useCallback(
+    (value: string) => {
+      setActiveTab(value);
+      const isAccessories = value === "accessories";
+      setFormData((prev) => ({
+        name: "",
+        brand: value === "apple" ? "Apple" : "",
+        displaySize: isAccessories ? "" : prev.displaySize,
+        ram: isAccessories ? "" : prev.ram,
+        diskSpace: isAccessories ? "" : prev.diskSpace,
+        processor: isAccessories ? "" : prev.processor,
+        image: prev.image,
+        hardwareTypeId: "",
+        status:
+          deviceType === "rental"
+            ? "rental"
+            : deviceType === "refurbished"
+            ? "refurbished"
+            : "purchase",
+        companyName: value,
+        platform: value,
+        serialNumber: prev.serialNumber,
+        price: prev.price,
+        totalQuantity: prev.totalQuantity,
+        height: prev.height,
+        width: prev.width,
+        weight: prev.weight,
+        devicesAvailableIn: prev.devicesAvailableIn,
+        deliveryCountries: prev.deliveryCountries,
+        rentalPlans: prev.rentalPlans,
+        rentalPlanPrices: prev.rentalPlanPrices,
+        rentalTermsAndConditions: prev.rentalTermsAndConditions,
+      }));
+      setErrors({});
+    },
+    [deviceType]
+  );
 
-  const resetForm = () => {
+  const resetForm = useCallback(() => {
     setFormData(getInitialFormData());
     setUploadBrand("apple");
     setFilterBrand("all");
@@ -170,7 +179,7 @@ export function useAddDeviceForm({
     setErrors({});
     setCurrentAvailableQuantity(null);
     setIsLoadingAvailableQuantity(false);
-  };
+  }, [getInitialFormData]);
 
   return {
     formData,
