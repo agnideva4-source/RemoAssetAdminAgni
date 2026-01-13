@@ -254,7 +254,7 @@ export default function DeviceRequestCard({
                 const device = devicesById.get(selectedDevice.deviceId);
                 return device ? (
                   <div
-                    key={device.id}
+                    key={`${selectedDevice.deviceId}-${index}`}
                     className="flex items-center gap-3 p-3 bg-white border border-gray-100 rounded-lg hover:border-primary/30 transition-all duration-200 hover:shadow-sm"
                   >
                     <div className="relative">

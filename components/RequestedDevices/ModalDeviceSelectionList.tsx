@@ -31,7 +31,7 @@ export function ModalDeviceSelectionList({
           const device = devicesById.get(selectedDevice.deviceId);
           return device ? (
             <div
-              key={device.id}
+              key={`${selectedDevice.deviceId}-${index}`}
               className="flex items-center gap-4 p-4 bg-white border border-gray-200 rounded-xl hover:border-primary/30 transition-all duration-200 hover:shadow-sm"
             >
               <div className="relative">
