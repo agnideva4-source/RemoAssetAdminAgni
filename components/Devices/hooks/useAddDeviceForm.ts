@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { apiClient } from "@/lib/api/client";
 import type { DeviceBrand } from "@/lib/api/upload";
 import type { AddDeviceFormData } from "../AddDeviceDialog";
