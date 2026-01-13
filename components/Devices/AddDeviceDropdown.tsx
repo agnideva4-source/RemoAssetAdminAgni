@@ -46,11 +46,12 @@ export default function AddDeviceDropdown({
     <div className="relative" ref={dropdownRef}>
       <Button
         onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-        className="flex items-center gap-2"
+        className="flex items-center gap-1 sm:gap-1.5 md:gap-2 h-7 sm:h-8 md:h-9 px-2 sm:px-2.5 md:px-3 text-[10px] sm:text-xs md:text-sm"
       >
-        <Plus className="h-4 w-4" />
-        Add Device
-        <ChevronDown className="h-4 w-4" />
+        <Plus className="h-3 w-3 sm:h-3.5 sm:w-3.5 md:h-4 md:w-4" />
+        <span className="hidden sm:inline">Add Device</span>
+        <span className="sm:hidden">Add</span>
+        <ChevronDown className="h-3 w-3 sm:h-3.5 sm:w-3.5 md:h-4 md:w-4" />
       </Button>
 
       {isDropdownOpen && (

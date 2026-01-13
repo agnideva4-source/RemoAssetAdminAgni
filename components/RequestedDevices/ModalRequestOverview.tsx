@@ -145,15 +145,15 @@ export function ModalRequestOverview({
           value={
             <Badge
               variant="outline"
-              className={
+              className={`text-[10px] sm:text-xs md:text-[11px] px-1.5 sm:px-2 py-0.5 sm:py-1 flex items-center ${
                 request.orderType === "refurbished"
                   ? "bg-amber-50 text-amber-700 border-amber-200"
                   : "bg-blue-50 text-blue-700 border-blue-200"
-              }
+              }`}
             >
               {request.orderType === "refurbished" ? (
                 <span className="flex items-center gap-1">
-                  <Recycle className="h-3 w-3" />
+                  <Recycle className="h-2.5 w-2.5 sm:h-3 sm:w-3 md:h-2.5 md:w-2.5" />
                   Refurbished
                 </span>
               ) : (

@@ -11,7 +11,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useEmployeesByUser, type Employee } from "@/lib/hooks/useEmployees";
-import { useOwnedDevicesByUser, type OwnedDevice } from "@/lib/hooks/useOwnedDevices";
+import {
+  useOwnedDevicesByUser,
+  type OwnedDevice,
+} from "@/lib/hooks/useOwnedDevices";
 import { useUser } from "@/lib/hooks/useUsers";
 import {
   FiUsers,
@@ -22,12 +25,20 @@ import {
   FiCalendar,
   FiHome,
 } from "react-icons/fi";
-import { MdOutlinePersonPin, MdDevices, MdOutlineDevicesOther } from "react-icons/md";
+import {
+  MdOutlinePersonPin,
+  MdDevices,
+  MdOutlineDevicesOther,
+} from "react-icons/md";
 import { BsDeviceSsd, BsLaptop } from "react-icons/bs";
 import { HiOutlineBuildingOffice2 } from "react-icons/hi2";
 import Image from "next/image";
 
-export type StatType = "totalEmployees" | "activeEmployees" | "ownedDevices" | "rentalDevices";
+export type StatType =
+  | "totalEmployees"
+  | "activeEmployees"
+  | "ownedDevices"
+  | "rentalDevices";
 
 interface OrganizationStatsDialogProps {
   open: boolean;
@@ -66,14 +77,14 @@ function formatDate(dateString: string) {
 
 // Detailed Employee Card for Total Employees view
 function DetailedEmployeeCard({ employee }: { employee: Employee }) {
-  const statusText = employee.status === 1 ? "Active" : "Inactive";
+  const statusText = employee.status === 2 ? "Active" : "Inactive";
   const initials = employee.name
     .split(" ")
     .map((n) => n[0])
     .join("")
     .toUpperCase()
     .slice(0, 2);
-  
+
   const address = [
     employee.addressLine1,
     employee.addressLine2,
@@ -81,8 +92,10 @@ function DetailedEmployeeCard({ employee }: { employee: Employee }) {
     employee.stateProvince,
     employee.country,
     employee.pincodeZip,
-  ].filter(Boolean).join(", ");
-  
+  ]
+    .filter(Boolean)
+    .join(", ");
+
   return (
     <div className="rounded-lg border bg-white p-4 hover:shadow-md transition-shadow">
       <div className="flex gap-4">
@@ -94,28 +107,32 @@ function DetailedEmployeeCard({ employee }: { employee: Employee }) {
             </AvatarFallback>
           </Avatar>
         </div>
-        
+
         {/* Info Section */}
         <div className="flex-1 min-w-0 space-y-3">
           {/* Header */}
           <div className="flex items-start justify-between gap-2">
             <div>
-              <h4 className="font-semibold text-gray-900 text-base">{employee.name}</h4>
+              <h4 className="font-semibold text-gray-900 text-base">
+                {employee.name}
+              </h4>
               {employee.jobTitle && (
                 <p className="text-sm text-muted-foreground flex items-center gap-1.5 mt-0.5">
                   <FiBriefcase className="h-3.5 w-3.5" />
                   {employee.jobTitle}
                   {employee.department && (
-                    <span className="text-muted-foreground/60">• {employee.department}</span>
+                    <span className="text-muted-foreground/60">
+                      • {employee.department}
+                    </span>
                   )}
                 </p>
               )}
             </div>
-            <Badge variant={employee.status === 1 ? "default" : "secondary"}>
+            <Badge variant={employee.status === 2 ? "default" : "secondary"}>
               {statusText}
             </Badge>
           </div>
-          
+
           {/* Contact & Details Grid */}
           <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
             {employee.email && (
@@ -124,21 +141,21 @@ function DetailedEmployeeCard({ employee }: { employee: Employee }) {
                 <span className="truncate">{employee.email}</span>
               </div>
             )}
-            
+
             {employee.phone && (
               <div className="flex items-center gap-2 text-muted-foreground">
                 <FiPhone className="h-4 w-4 shrink-0" />
                 <span>{employee.phone}</span>
               </div>
             )}
-            
+
             {address && (
               <div className="flex items-start gap-2 text-muted-foreground col-span-2">
                 <FiHome className="h-4 w-4 shrink-0 mt-0.5" />
                 <span className="line-clamp-2">{address}</span>
               </div>
             )}
-            
+
             {employee.createdAt && (
               <div className="flex items-center gap-2 text-muted-foreground">
                 <FiCalendar className="h-4 w-4 shrink-0" />
@@ -146,7 +163,7 @@ function DetailedEmployeeCard({ employee }: { employee: Employee }) {
               </div>
             )}
           </div>
-          
+
           {/* Additional Notes */}
           {employee.additionalNotes && (
             <div className="pt-2 border-t">
@@ -162,11 +179,11 @@ function DetailedEmployeeCard({ employee }: { employee: Employee }) {
 }
 
 // Compact Employee Card for Active Employees view
-function CompactEmployeeCard({ 
-  employee, 
-  assignedDeviceDetails = []
-}: { 
-  employee: Employee; 
+function CompactEmployeeCard({
+  employee,
+  assignedDeviceDetails = [],
+}: {
+  employee: Employee;
   assignedDeviceDetails?: OwnedDevice[];
 }) {
   const initials = employee.name
@@ -175,7 +192,7 @@ function CompactEmployeeCard({
     .join("")
     .toUpperCase()
     .slice(0, 2);
-  
+
   return (
     <div className="rounded-lg border bg-white p-4 hover:shadow-md transition-shadow">
       <div className="flex items-center gap-3">
@@ -184,10 +201,12 @@ function CompactEmployeeCard({
             {initials}
           </AvatarFallback>
         </Avatar>
-        
+
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <h4 className="font-semibold text-gray-900 truncate">{employee.name}</h4>
+            <h4 className="font-semibold text-gray-900 truncate">
+              {employee.name}
+            </h4>
             <Badge variant="default" className="text-xs">
               Active
             </Badge>
@@ -208,7 +227,7 @@ function CompactEmployeeCard({
           </div>
         </div>
       </div>
-      
+
       {/* Assigned Devices */}
       {assignedDeviceDetails.length > 0 && (
         <div className="mt-3 pt-3 border-t">
@@ -218,13 +237,18 @@ function CompactEmployeeCard({
           </div>
           <div className="space-y-2">
             {assignedDeviceDetails.map((device) => (
-              <div 
-                key={device.id} 
+              <div
+                key={device.id}
                 className="flex items-center gap-3 p-2.5 rounded-md bg-muted/50 border"
               >
                 {device.image ? (
                   <div className="relative w-10 h-10 rounded-md overflow-hidden bg-gray-100 shrink-0">
-                    <Image src={device.image} alt={device.name} fill className="object-cover" />
+                    <Image
+                      src={device.image}
+                      alt={device.name}
+                      fill
+                      className="object-cover"
+                    />
                   </div>
                 ) : (
                   <div className="p-2 rounded-md bg-muted shrink-0">
@@ -238,7 +262,9 @@ function CompactEmployeeCard({
                     {device.serialNumber && (
                       <>
                         {device.brand && <span>•</span>}
-                        <span className="font-mono">S/N: {device.serialNumber}</span>
+                        <span className="font-mono">
+                          S/N: {device.serialNumber}
+                        </span>
                       </>
                     )}
                   </div>
@@ -256,13 +282,24 @@ function CompactEmployeeCard({
 }
 
 // Device Card Component
-function DeviceCard({ device, isRental = false }: { device: OwnedDevice; isRental?: boolean }) {
+function DeviceCard({
+  device,
+  isRental = false,
+}: {
+  device: OwnedDevice;
+  isRental?: boolean;
+}) {
   return (
     <div className="rounded-lg border bg-white p-4 hover:shadow-md transition-shadow">
       <div className="flex items-center gap-3">
         {device.image ? (
           <div className="relative w-14 h-14 rounded-lg overflow-hidden bg-gray-100 shrink-0">
-            <Image src={device.image} alt={device.name} fill className="object-cover" />
+            <Image
+              src={device.image}
+              alt={device.name}
+              fill
+              className="object-cover"
+            />
           </div>
         ) : (
           <div className="p-3 rounded-lg bg-muted shrink-0">
@@ -273,20 +310,16 @@ function DeviceCard({ device, isRental = false }: { device: OwnedDevice; isRenta
             )}
           </div>
         )}
-        
+
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <h4 className="font-semibold text-gray-900">{device.name}</h4>
             <Badge variant={device.assigned ? "default" : "secondary"}>
               {device.assigned ? "Assigned" : "Unassigned"}
             </Badge>
-            {isRental && (
-              <Badge variant="outline">
-                Rental
-              </Badge>
-            )}
+            {isRental && <Badge variant="outline">Rental</Badge>}
           </div>
-          
+
           <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
             {device.brand && (
               <span className="flex items-center gap-1">
@@ -297,11 +330,13 @@ function DeviceCard({ device, isRental = false }: { device: OwnedDevice; isRenta
             {device.serialNumber && (
               <>
                 <span className="text-muted-foreground/40">•</span>
-                <span className="font-mono text-xs">S/N: {device.serialNumber}</span>
+                <span className="font-mono text-xs">
+                  S/N: {device.serialNumber}
+                </span>
               </>
             )}
           </div>
-          
+
           {device.currentLocation && (
             <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-1.5">
               <FiMapPin className="h-3 w-3" />
@@ -309,7 +344,7 @@ function DeviceCard({ device, isRental = false }: { device: OwnedDevice; isRenta
             </div>
           )}
         </div>
-        
+
         {device.status && (
           <Badge variant="outline" className="capitalize shrink-0">
             {device.status}
@@ -341,12 +376,15 @@ function LoadingState() {
 }
 
 // Empty State Component
-function EmptyState({ message, icon: IconComponent }: { 
-  message: string; 
+function EmptyState({
+  message,
+  icon: IconComponent,
+}: {
+  message: string;
   icon?: React.ComponentType<{ className?: string }>;
 }) {
   const Icon = IconComponent || FiUsers;
-  
+
   return (
     <div className="flex flex-col items-center justify-center py-16 text-center">
       <div className="p-4 rounded-2xl bg-muted mb-4">
@@ -365,38 +403,47 @@ export default function OrganizationStatsDialog({
 }: OrganizationStatsDialogProps) {
   const { data: userData, isLoading: userLoading } = useUser(userId);
   const cognitoUserId = userData?.cognitoUserId || userId;
-  
-  const { data: employees = [], isLoading: employeesLoading } = useEmployeesByUser(
-    (statType === "totalEmployees" || statType === "activeEmployees") && !userLoading 
-      ? cognitoUserId 
-      : undefined
-  );
-  
-  const needDevices = statType === "ownedDevices" || statType === "rentalDevices" || statType === "activeEmployees";
-  const { data: allOwnedDevices = [], isLoading: devicesLoading } = useOwnedDevicesByUser(
-    needDevices && !userLoading ? cognitoUserId : undefined
-  );
-  
+
+  const { data: employees = [], isLoading: employeesLoading } =
+    useEmployeesByUser(
+      (statType === "totalEmployees" || statType === "activeEmployees") &&
+        !userLoading
+        ? cognitoUserId
+        : undefined
+    );
+
+  const needDevices =
+    statType === "ownedDevices" ||
+    statType === "rentalDevices" ||
+    statType === "activeEmployees";
+  const { data: allOwnedDevices = [], isLoading: devicesLoading } =
+    useOwnedDevicesByUser(
+      needDevices && !userLoading ? cognitoUserId : undefined
+    );
+
   if (!statType) return null;
-  
+
   const config = statConfig[statType];
   const Icon = config.icon;
-  
+
   const purchasedDevices = allOwnedDevices.filter((device) => !device.isRental);
-  const rentalDevices = allOwnedDevices.filter((device) => device.isRental === true);
-  
+  const rentalDevices = allOwnedDevices.filter(
+    (device) => device.isRental === true
+  );
+
   // Helper function to get assigned devices for an employee
   const getAssignedDeviceDetails = (employee: Employee): OwnedDevice[] => {
     const matchedDevices: OwnedDevice[] = [];
     const addedDeviceIds = new Set<string>();
-    
+
     // Method 1: Match by employee.assignedDevices[].deviceId
     if (employee.assignedDevices && employee.assignedDevices.length > 0) {
       for (const assignedDevice of employee.assignedDevices) {
         const foundDevice = allOwnedDevices.find(
-          (d) => d.id === assignedDevice.deviceId || 
-                 d.originalDeviceId === assignedDevice.deviceId ||
-                 d.deviceId === assignedDevice.deviceId
+          (d) =>
+            d.id === assignedDevice.deviceId ||
+            d.originalDeviceId === assignedDevice.deviceId ||
+            d.deviceId === assignedDevice.deviceId
         );
         if (foundDevice && !addedDeviceIds.has(foundDevice.id)) {
           matchedDevices.push(foundDevice);
@@ -404,7 +451,7 @@ export default function OrganizationStatsDialog({
         }
       }
     }
-    
+
     // Method 2: Match by device.employeeId === employee.id
     const devicesByEmployeeId = allOwnedDevices.filter(
       (d) => d.employeeId === employee.id && !addedDeviceIds.has(d.id)
@@ -413,26 +460,31 @@ export default function OrganizationStatsDialog({
       matchedDevices.push(device);
       addedDeviceIds.add(device.id);
     }
-    
+
     return matchedDevices;
   };
-  
-  // Active employees = status 1 AND has at least one device assigned
+
+  // Active employees = status 2 AND has at least one device assigned
   const activeEmployeesWithDevices = employees
-    .filter((emp) => emp.status === 1)
+    .filter((emp) => emp.status === 2)
     .filter((emp) => {
       // Check if employee has assignedDevices array
       if (emp.assignedDevices && emp.assignedDevices.length > 0) return true;
       // Or check if any device has this employee's ID
       return allOwnedDevices.some((d) => d.employeeId === emp.id);
     });
-  
+
   const renderContent = () => {
     switch (statType) {
       case "totalEmployees": {
         if (userLoading || employeesLoading) return <LoadingState />;
         if (employees.length === 0) {
-          return <EmptyState message="No employees found for this organization" icon={FiUsers} />;
+          return (
+            <EmptyState
+              message="No employees found for this organization"
+              icon={FiUsers}
+            />
+          );
         }
         return (
           <div className="space-y-3">
@@ -442,29 +494,37 @@ export default function OrganizationStatsDialog({
           </div>
         );
       }
-      
+
       case "activeEmployees": {
-        if (userLoading || employeesLoading || devicesLoading) return <LoadingState />;
+        if (userLoading || employeesLoading || devicesLoading)
+          return <LoadingState />;
         if (activeEmployeesWithDevices.length === 0) {
-          return <EmptyState message="No active employees with assigned devices found" icon={MdOutlinePersonPin} />;
+          return (
+            <EmptyState
+              message="No active employees with assigned devices found"
+              icon={MdOutlinePersonPin}
+            />
+          );
         }
         return (
           <div className="space-y-3">
             {activeEmployeesWithDevices.map((employee) => (
-              <CompactEmployeeCard 
-                key={employee.id} 
-                employee={employee} 
+              <CompactEmployeeCard
+                key={employee.id}
+                employee={employee}
                 assignedDeviceDetails={getAssignedDeviceDetails(employee)}
               />
             ))}
           </div>
         );
       }
-      
+
       case "ownedDevices": {
         if (userLoading || devicesLoading) return <LoadingState />;
         if (purchasedDevices.length === 0) {
-          return <EmptyState message="No owned devices found" icon={BsDeviceSsd} />;
+          return (
+            <EmptyState message="No owned devices found" icon={BsDeviceSsd} />
+          );
         }
         return (
           <div className="space-y-3">
@@ -474,11 +534,13 @@ export default function OrganizationStatsDialog({
           </div>
         );
       }
-      
+
       case "rentalDevices": {
         if (userLoading || devicesLoading) return <LoadingState />;
         if (rentalDevices.length === 0) {
-          return <EmptyState message="No rental devices found" icon={MdDevices} />;
+          return (
+            <EmptyState message="No rental devices found" icon={MdDevices} />
+          );
         }
         return (
           <div className="space-y-3">
@@ -488,27 +550,35 @@ export default function OrganizationStatsDialog({
           </div>
         );
       }
-      
+
       default:
         return null;
     }
   };
-  
+
   const getSubtitle = () => {
     switch (statType) {
       case "totalEmployees":
-        return `${employees.length} employee${employees.length !== 1 ? "s" : ""}`;
+        return `${employees.length} employee${
+          employees.length !== 1 ? "s" : ""
+        }`;
       case "activeEmployees":
-        return `${activeEmployeesWithDevices.length} employee${activeEmployeesWithDevices.length !== 1 ? "s" : ""} with devices`;
+        return `${activeEmployeesWithDevices.length} employee${
+          activeEmployeesWithDevices.length !== 1 ? "s" : ""
+        } with devices`;
       case "ownedDevices":
-        return `${purchasedDevices.length} device${purchasedDevices.length !== 1 ? "s" : ""}`;
+        return `${purchasedDevices.length} device${
+          purchasedDevices.length !== 1 ? "s" : ""
+        }`;
       case "rentalDevices":
-        return `${rentalDevices.length} rental device${rentalDevices.length !== 1 ? "s" : ""}`;
+        return `${rentalDevices.length} rental device${
+          rentalDevices.length !== 1 ? "s" : ""
+        }`;
       default:
         return "";
     }
   };
-  
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-2xl max-h-[85vh] p-0 gap-0 overflow-hidden">
@@ -526,11 +596,9 @@ export default function OrganizationStatsDialog({
             </div>
           </DialogTitle>
         </DialogHeader>
-        
+
         <ScrollArea className="flex-1 max-h-[calc(85vh-88px)]">
-          <div className="p-4">
-            {renderContent()}
-          </div>
+          <div className="p-4">{renderContent()}</div>
         </ScrollArea>
       </DialogContent>
     </Dialog>

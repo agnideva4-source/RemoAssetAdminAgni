@@ -215,14 +215,14 @@ export default function Warehouses({ showHeader = true }: WarehousesProps) {
           </div>
 
           {/* Filters */}
-          <div className="flex gap-2 flex-wrap items-center">
+          <div className="flex gap-1 sm:gap-1.5 md:gap-2 flex-wrap md:flex-nowrap items-center">
             <Select
               value={statusFilter}
               onValueChange={(value) =>
                 setStatusFilter(value as "all" | WarehouseStatus)
               }
             >
-              <SelectTrigger className="w-32 h-9 text-sm">
+              <SelectTrigger className="h-7 sm:h-8 md:h-8 w-[100px] sm:w-[110px] md:w-[110px] border-gray-200 bg-white hover:bg-gray-50 text-[10px] sm:text-xs md:text-[12px]">
                 <SelectValue placeholder="All Status" />
               </SelectTrigger>
               <SelectContent>
@@ -234,7 +234,7 @@ export default function Warehouses({ showHeader = true }: WarehousesProps) {
             </Select>
 
             <Select value={regionFilter} onValueChange={setRegionFilter}>
-              <SelectTrigger className="w-40 h-9 text-sm">
+              <SelectTrigger className="h-7 sm:h-8 md:h-8 w-[100px] sm:w-[120px] md:w-[110px] border-gray-200 bg-white hover:bg-gray-50 text-[10px] sm:text-xs md:text-[12px]">
                 <SelectValue placeholder="All Regions" />
               </SelectTrigger>
               <SelectContent>

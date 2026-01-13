@@ -137,7 +137,7 @@ export default function UserManagement() {
     switch (role) {
       case "super_admin":
         return (
-          <Badge className="bg-primary-orange text-white border-0">
+          <Badge className="bg-primary-orange text-white border-0 text-[8px] sm:text-[10px] md:text-xs px-1.5 sm:px-2 whitespace-nowrap">
             Super Admin
           </Badge>
         );
@@ -145,13 +145,13 @@ export default function UserManagement() {
         return (
           <Badge
             variant="outline"
-            className="border-primary-orange text-primary-orange"
+            className="border-primary-orange text-primary-orange text-[8px] sm:text-[10px] md:text-xs px-1.5 sm:px-2"
           >
             Admin
           </Badge>
         );
       default:
-        return <Badge variant="outline">{role}</Badge>;
+        return <Badge variant="outline" className="text-[8px] sm:text-[10px] md:text-xs px-1.5 sm:px-2">{role}</Badge>;
     }
   };
 
@@ -188,14 +188,14 @@ export default function UserManagement() {
         </div>
 
         {/* Filters */}
-        <div className="flex gap-2 flex-wrap items-center">
+        <div className="flex gap-1 sm:gap-1.5 md:gap-2 flex-wrap md:flex-nowrap items-center">
           <Select
             value={statusFilter}
             onValueChange={(value) =>
               setStatusFilter(value as "all" | UserStatus)
             }
           >
-            <SelectTrigger className="w-32 h-9 text-sm">
+            <SelectTrigger className="h-7 sm:h-8 md:h-8 w-[100px] sm:w-[110px] md:w-[110px] border-gray-200 bg-white hover:bg-gray-50 text-[10px] sm:text-xs md:text-[12px]">
               <SelectValue placeholder="All Status" />
             </SelectTrigger>
             <SelectContent>
@@ -213,7 +213,7 @@ export default function UserManagement() {
               setRoleFilter(value as "all" | UserRole)
             }
           >
-            <SelectTrigger className="w-32 h-9 text-sm">
+            <SelectTrigger className="h-7 sm:h-8 md:h-8 w-[100px] sm:w-[110px] md:w-[110px] border-gray-200 bg-white hover:bg-gray-50 text-[10px] sm:text-xs md:text-[12px]">
               <SelectValue placeholder="All Roles" />
             </SelectTrigger>
             <SelectContent>
@@ -240,25 +240,25 @@ export default function UserManagement() {
       <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
         <CardContent className="p-0">
             <div className="overflow-x-auto">
-              <table className="w-full">
+              <table className="w-full table-fixed">
                 <thead>
                   <tr className="border-b border-gray-200">
-                    <th className="text-left p-4 text-sm font-semibold text-gray-900">
+                    <th className="text-left p-2 sm:p-3 md:p-4 text-[10px] sm:text-xs md:text-sm font-semibold text-gray-900 w-[25%] md:w-auto">
                       Name
                     </th>
-                    <th className="text-left p-4 text-sm font-semibold text-gray-900">
+                    <th className="text-left p-2 sm:p-3 md:p-4 text-[10px] sm:text-xs md:text-sm font-semibold text-gray-900 w-[25%] md:w-auto">
                       Email
                     </th>
-                    <th className="text-left p-4 text-sm font-semibold text-gray-900">
+                    <th className="text-left p-2 sm:p-3 md:p-4 text-[10px] sm:text-xs md:text-sm font-semibold text-gray-900 w-[15%] md:w-auto">
                       Role
                     </th>
-                    <th className="text-left p-4 text-sm font-semibold text-gray-900">
+                    <th className="text-left p-2 sm:p-3 md:p-4 text-[10px] sm:text-xs md:text-sm font-semibold text-gray-900 w-[12%] md:w-auto">
                       Status
                     </th>
-                    <th className="text-left p-4 text-sm font-semibold text-gray-900">
+                    <th className="text-left p-2 sm:p-3 md:p-4 text-[10px] sm:text-xs md:text-sm font-semibold text-gray-900 hidden lg:table-cell">
                       Last Active
                     </th>
-                    <th className="text-left p-4 text-sm font-semibold text-gray-900">
+                    <th className="text-left p-2 sm:p-3 md:p-4 text-[10px] sm:text-xs md:text-sm font-semibold text-gray-900 w-[8%] md:w-auto">
                       Actions
                     </th>
                   </tr>
@@ -269,43 +269,43 @@ export default function UserManagement() {
                       key={user.id}
                       className="border-b border-gray-100 hover:bg-gray-50 transition-colors"
                     >
-                      <td className="p-4">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full bg-primary-orange/20 flex items-center justify-center">
-                            <Users className="h-5 w-5 text-primary-orange" />
+                      <td className="p-2 sm:p-3 md:p-4">
+                        <div className="flex items-center gap-1.5 sm:gap-2 md:gap-3">
+                          <div className="w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 rounded-full bg-primary-orange/20 flex items-center justify-center flex-shrink-0">
+                            <Users className="h-3 w-3 sm:h-4 sm:w-4 md:h-5 md:w-5 text-primary-orange" />
                           </div>
-                          <div>
-                            <div className="font-medium text-gray-900">
+                          <div className="min-w-0">
+                            <div className="font-medium text-gray-900 text-[10px] sm:text-xs md:text-sm truncate">
                               {user.name}
                             </div>
                           </div>
                         </div>
                       </td>
-                      <td className="p-4">
-                        <div className="text-sm text-muted-foreground">
+                      <td className="p-2 sm:p-3 md:p-4">
+                        <div className="text-[10px] sm:text-xs md:text-sm text-muted-foreground truncate">
                           {user.email}
                         </div>
                       </td>
-                      <td className="p-4">{getRoleBadge(user.role)}</td>
-                      <td className="p-4">
-                        <Badge className={getStatusColor(user.status)}>
+                      <td className="p-2 sm:p-3 md:p-4">{getRoleBadge(user.role)}</td>
+                      <td className="p-2 sm:p-3 md:p-4">
+                        <Badge className={`${getStatusColor(user.status)} text-[8px] sm:text-[10px] md:text-xs px-1.5 sm:px-2`}>
                           {user.status}
                         </Badge>
                       </td>
-                      <td className="p-4">
-                        <div className="text-sm text-muted-foreground">
+                      <td className="p-2 sm:p-3 md:p-4 hidden lg:table-cell">
+                        <div className="text-xs md:text-sm text-muted-foreground">
                           {user.lastActive || "-"}
                         </div>
                       </td>
-                      <td className="p-4">
+                      <td className="p-2 sm:p-3 md:p-4">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button
                               variant="ghost"
                               size="sm"
-                              className="h-8 w-8 p-0"
+                              className="h-6 w-6 sm:h-7 sm:w-7 md:h-8 md:w-8 p-0"
                             >
-                              <MoreVertical className="h-4 w-4" />
+                              <MoreVertical className="h-3 w-3 sm:h-3.5 sm:w-3.5 md:h-4 md:w-4" />
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
