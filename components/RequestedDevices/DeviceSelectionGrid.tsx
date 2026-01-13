@@ -31,7 +31,7 @@ export function DeviceSelectionGrid({
           const device = devicesById.get(selectedDevice.deviceId);
           return device ? (
             <div
-              key={device.id}
+              key={`${selectedDevice.deviceId}-${index}`}
               className="flex flex-col items-center gap-3 p-5 bg-white border border-gray-200 rounded-xl hover:border-primary/40 hover:shadow-md transition-all duration-200 group text-center"
             >
               <div className="relative shrink-0 w-full">

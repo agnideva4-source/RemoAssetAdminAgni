@@ -103,13 +103,13 @@ export default function DeviceFiltersComponent({
 
   if (compact) {
     return (
-      <div className="flex items-center gap-2 flex-wrap">
+      <div className="flex items-center gap-1 sm:gap-1.5 md:gap-2 flex-wrap md:flex-nowrap">
         {/* Brand Filter */}
         <Select
           value={filters.brand || "all"}
           onValueChange={(value) => handleFilterChange("brand", value)}
         >
-          <SelectTrigger className="h-9 w-[130px] border-gray-200 bg-white hover:bg-gray-50">
+          <SelectTrigger className="h-7 sm:h-8 md:h-8 w-[100px] sm:w-[110px] md:w-[110px] border-gray-200 bg-white hover:bg-gray-50 text-[10px] sm:text-xs md:text-[12px]">
             <SelectValue placeholder="Brand" />
           </SelectTrigger>
           <SelectContent>
@@ -127,8 +127,8 @@ export default function DeviceFiltersComponent({
           value={filters.hardwareType || "all"}
           onValueChange={(value) => handleFilterChange("hardwareType", value)}
         >
-          <SelectTrigger className="h-9 w-[150px] border-gray-200 bg-white hover:bg-gray-50">
-            <SelectValue placeholder="Hardware Type" />
+          <SelectTrigger className="h-7 sm:h-8 md:h-8 w-[100px] sm:w-[120px] md:w-[110px] border-gray-200 bg-white hover:bg-gray-50 text-[10px] sm:text-xs md:text-[12px]">
+            <SelectValue placeholder="Type" />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All Types</SelectItem>
@@ -145,7 +145,7 @@ export default function DeviceFiltersComponent({
           value={filters.ram || "all"}
           onValueChange={(value) => handleFilterChange("ram", value)}
         >
-          <SelectTrigger className="h-9 w-[120px] border-gray-200 bg-white hover:bg-gray-50">
+          <SelectTrigger className="h-7 sm:h-8 md:h-8 w-[80px] sm:w-[90px] md:w-[110px] border-gray-200 bg-white hover:bg-gray-50 text-[10px] sm:text-xs md:text-[12px]">
             <SelectValue placeholder="RAM" />
           </SelectTrigger>
           <SelectContent>
@@ -163,7 +163,7 @@ export default function DeviceFiltersComponent({
           value={filters.diskSpace || "all"}
           onValueChange={(value) => handleFilterChange("diskSpace", value)}
         >
-          <SelectTrigger className="h-9 w-[140px] border-gray-200 bg-white hover:bg-gray-50">
+          <SelectTrigger className="h-7 sm:h-8 md:h-8 w-[90px] sm:w-[100px] md:w-[110px] border-gray-200 bg-white hover:bg-gray-50 text-[10px] sm:text-xs md:text-[12px]">
             <SelectValue placeholder="Storage" />
           </SelectTrigger>
           <SelectContent>
@@ -181,7 +181,7 @@ export default function DeviceFiltersComponent({
           value={filters.status || "all"}
           onValueChange={(value) => handleFilterChange("status", value)}
         >
-          <SelectTrigger className="h-9 w-[120px] border-gray-200 bg-white hover:bg-gray-50">
+          <SelectTrigger className="h-7 sm:h-8 md:h-8 w-[90px] sm:w-[100px] md:w-[110px] border-gray-200 bg-white hover:bg-gray-50 text-[10px] sm:text-xs md:text-[12px]">
             <SelectValue placeholder="Status" />
           </SelectTrigger>
           <SelectContent>
@@ -199,7 +199,7 @@ export default function DeviceFiltersComponent({
           value={filters.processor || "all"}
           onValueChange={(value) => handleFilterChange("processor", value)}
         >
-          <SelectTrigger className="h-9 w-[160px] border-gray-200 bg-white hover:bg-gray-50">
+          <SelectTrigger className="h-7 sm:h-8 md:h-8 w-[100px] sm:w-[120px] md:w-[110px] border-gray-200 bg-white hover:bg-gray-50 text-[10px] sm:text-xs md:text-[12px]">
             <SelectValue placeholder="Processor" />
           </SelectTrigger>
           <SelectContent>
@@ -217,10 +217,10 @@ export default function DeviceFiltersComponent({
             variant="ghost"
             size="sm"
             onClick={onClearFilters}
-            className="h-9 px-3 text-xs text-red-500 hover:text-gray-900 hover:bg-gray-100 border border-gray-200"
+            className="h-7 sm:h-8 md:h-8 px-2 sm:px-2.5 md:px-2.5 text-[10px] sm:text-xs md:text-[11px] text-red-500 hover:text-gray-900 hover:bg-gray-100 border border-gray-200 shrink-0"
           >
-            <X className="h-3.5 w-3.5 mr-1.5" />
-            Clear
+            <X className="h-3 w-3 sm:h-3.5 sm:w-3.5 mr-1 sm:mr-1.5" />
+            <span className="hidden sm:inline">Clear</span>
           </Button>
         )}
       </div>

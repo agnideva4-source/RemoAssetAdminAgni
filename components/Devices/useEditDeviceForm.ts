@@ -86,6 +86,5 @@ export function useEditDeviceForm({
     if (!open) {
       lastPopulatedDeviceIdRef.current = null;
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [editDevice?.id, open]);
+  }, [editDevice, open, setActiveTab, setFormData, setImagePreview]);
 }

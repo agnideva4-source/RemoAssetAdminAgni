@@ -13,8 +13,8 @@ export default function RootLayout({
       <Sidebar />
       <div className="w-full">
         <Topbar />
-        <ScrollArea className="h-[calc(100dvh-64px)] w-full">
-          <section className="p-6">{children}</section>
+        <ScrollArea className="h-[calc(100dvh-64px)] w-full overflow-x-hidden">
+          <section className="p-2 sm:p-3 md:p-4 lg:p-6 max-w-full overflow-x-hidden">{children}</section>
         </ScrollArea>
       </div>
     </main>

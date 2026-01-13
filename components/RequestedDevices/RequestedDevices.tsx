@@ -3,7 +3,7 @@
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -281,7 +281,7 @@ export default function RequestedDevices() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-2 sm:space-y-3 md:space-y-4 lg:space-y-6">
       {/* Enhanced Header */}
       <PageHeader
         title="Device Requests"
@@ -305,20 +305,20 @@ export default function RequestedDevices() {
       {/* Enhanced Search and Filter */}
       <Card className="bg-transparent border-0 shadow-none p-0">
         <CardContent className="p-0">
-          <div className="flex flex-col gap-6 md:flex-row md:items-center">
+          <div className="flex flex-col gap-2 sm:gap-3 md:gap-4 lg:gap-6 lg:flex-row lg:items-center">
             {/* Enhanced Search */}
-            <div className="flex-1 relative w-1/2">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+            <div className="flex-1 relative w-full lg:w-1/2">
+              <Search className="absolute left-2 sm:left-3 top-1/2 transform -translate-y-1/2 h-3.5 w-3.5 sm:h-4 sm:w-4 md:h-5 md:w-5 text-muted-foreground" />
               <Input
-                placeholder="Search by request ID, organization, notes, or device type..."
+                placeholder="Search..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-11 text-base rounded-lg bg-white"
+                className="pl-7 sm:pl-9 md:pl-11 h-8 sm:h-9 md:h-10 text-xs sm:text-sm md:text-base rounded-lg bg-white"
               />
             </div>
 
             {/* Enhanced Status Filters */}
-            <div className="flex gap-2 justify-between w-1/2 pr-8">
+            <div className="flex gap-1 sm:gap-1.5 md:gap-2 flex-wrap w-full lg:w-1/2 lg:justify-end">
               {(
                 [
                   "all",
@@ -338,7 +338,7 @@ export default function RequestedDevices() {
                     key={status}
                     variant={filterStatus === status ? "default" : "outline"}
                     onClick={() => setFilterStatus(status)}
-                    className={`capitalize transition-all duration-200 w-1/5 ${
+                    className={`capitalize transition-all duration-200 h-6 sm:h-7 md:h-8 lg:h-9 px-2 sm:px-2.5 md:px-3 lg:px-4 text-[10px] sm:text-xs md:text-sm ${
                       filterStatus === status &&
                       "bg-primary text-white scale-105"
                     }`}
@@ -347,7 +347,7 @@ export default function RequestedDevices() {
                     {count > 0 && (
                       <Badge
                         variant="secondary"
-                        className="ml-2 bg-white/20 text-current border-0"
+                        className="ml-1 sm:ml-1.5 md:ml-2 bg-white/20 text-current border-0 text-[8px] sm:text-[10px] md:text-xs px-1 sm:px-1.5"
                       >
                         {count}
                       </Badge>
@@ -368,7 +368,7 @@ export default function RequestedDevices() {
       >
         <TabsContent value="organizations" className="mt-0">
           {/* Enhanced Organizations Grid View */}
-          <div className="grid gap-6 grid-cols-3">
+          <div className="grid gap-2 sm:gap-3 md:gap-4 lg:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
             {filteredOrganizations.map((org) => {
               const orgRequests =
                 regularDeviceRequests?.filter(
@@ -401,7 +401,7 @@ export default function RequestedDevices() {
 
         <TabsContent value="requests" className="mt-0">
           {/* Enhanced All Requests Grid View */}
-          <div className="grid gap-6 grid-cols-2">
+          <div className="grid gap-2 sm:gap-3 md:gap-4 lg:gap-6 grid-cols-1 sm:grid-cols-2">
             {filteredRequests.map((request) => (
               <div
                 key={request.id}
@@ -423,15 +423,36 @@ export default function RequestedDevices() {
       {/* Enhanced Expanded Organization View */}
       {expandedOrg && viewMode === "organizations" && (
         <Card
-          className="bg-transparent border-0 shadow-none p-0"
+          className="bg-transparent border-0 shadow-none p-0 mt-3 sm:mt-4 md:mt-6 w-full max-w-full overflow-hidden"
           data-expanded-requests
         >
-          <CardContent className="p-0 px-0">
-            <div className="grid gap-4 grid-cols-2">
+          <CardHeader className="pt-3 sm:pt-4 md:pt-6 px-2 sm:px-3 md:px-4 lg:px-0 overflow-hidden max-w-full">
+            <div className="flex items-center justify-between gap-2 sm:gap-3 flex-wrap max-w-full">
+              <CardTitle className="flex items-center gap-1.5 sm:gap-2 md:gap-3 flex-1 min-w-0 max-w-full overflow-hidden">
+                <div className="p-1 sm:p-1.5 md:p-2 rounded-lg bg-primary/20 shrink-0">
+                  <Building2 className="h-3.5 w-3.5 sm:h-4 sm:w-4 md:h-5 md:w-5 text-primary" />
+                </div>
+                <span className="text-sm sm:text-base md:text-lg lg:text-xl break-words min-w-0 max-w-full overflow-hidden">
+                  {requestsByOrganization[expandedOrg]?.name || "Organization"}{" "}
+                  <span className="hidden sm:inline">- Device Requests</span>
+                </span>
+              </CardTitle>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setExpandedOrg(null)}
+                className="h-6 sm:h-7 md:h-8 px-2 sm:px-3 text-[10px] sm:text-xs md:text-sm hover:bg-primary/10 hover:border-primary/30 transition-all duration-200 shrink-0 whitespace-nowrap"
+              >
+                Close
+              </Button>
+            </div>
+          </CardHeader>
+          <CardContent className="px-2 sm:px-3 md:px-4 lg:px-0 overflow-hidden max-w-full">
+            <div className="grid gap-2 sm:gap-3 md:gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
               {requestsByOrganization[expandedOrg]?.requests.map((request) => (
                 <div
                   key={request.id}
-                  className="group transition-all duration-200 hover:scale-[1.01]"
+                  className="group transition-all duration-200 hover:scale-[1.01] w-full max-w-full overflow-hidden"
                 >
                   <DeviceRequestCard
                     request={request}

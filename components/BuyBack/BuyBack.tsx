@@ -293,7 +293,7 @@ export default function BuyBack() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-2 sm:space-y-3 md:space-y-4 lg:space-y-6">
       {/* Enhanced Header */}
       <PageHeader
         title="Buy Back Management"
@@ -320,25 +320,25 @@ export default function BuyBack() {
 
       {/* Enhanced Search and Filter */}
       <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
-        <CardContent className="p-6">
-          <div className="flex flex-col gap-6 md:flex-row md:items-center">
+        <CardContent className="p-2 sm:p-3 md:p-4 lg:p-6">
+          <div className="flex flex-col gap-2 sm:gap-3 md:gap-4 lg:gap-6 lg:flex-row lg:items-center">
             {/* Enhanced Search */}
             <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+              <Search className="absolute left-2 sm:left-3 top-1/2 transform -translate-y-1/2 h-3.5 w-3.5 sm:h-4 sm:w-4 md:h-5 md:w-5 text-muted-foreground" />
               <Input
-                placeholder="Search by ID, organization, brand, model, or notes..."
+                placeholder="Search..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-11 h-12 text-base border-2 border-gray-200 focus:border-primary transition-all duration-200 bg-white/50"
+                className="pl-7 sm:pl-9 md:pl-11 h-8 sm:h-9 md:h-10 lg:h-12 text-xs sm:text-sm md:text-base border-2 border-gray-200 focus:border-primary transition-all duration-200 bg-white/50"
               />
             </div>
 
             {/* Enhanced Status Filters */}
-            <div className="flex gap-2 flex-wrap">
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20">
-                <Filter className="h-4 w-4 text-primary" />
-                <span className="text-sm font-medium text-primary">
-                  Filter by Status
+            <div className="flex gap-1 sm:gap-1.5 md:gap-2 flex-wrap items-center">
+              <div className="flex items-center gap-1 sm:gap-1.5 md:gap-2 px-1.5 sm:px-2 md:px-3 py-1 sm:py-1.5 rounded-full bg-primary/10 border border-primary/20">
+                <Filter className="h-3 w-3 sm:h-3.5 sm:w-3.5 md:h-4 md:w-4 text-primary" />
+                <span className="text-[10px] sm:text-xs md:text-sm font-medium text-primary hidden sm:inline">
+                  Filter
                 </span>
               </div>
               {(
@@ -358,23 +358,32 @@ export default function BuyBack() {
                     ? filteredRequests.filter((r) => r.status === status).length
                     : 0;
 
+                // Shorten status labels for mobile
+                const shortLabel = status === "under_review" ? "review" 
+                  : status === "quote_provided" ? "quoted"
+                  : status === "quote_accepted" ? "accepted"
+                  : status === "quote_rejected" ? "rejected"
+                  : status === "pickup_scheduled" ? "pickup"
+                  : status;
+
                 return (
                   <Button
                     key={status}
                     variant={filterStatus === status ? "default" : "outline"}
                     size="sm"
                     onClick={() => setFilterStatus(status)}
-                    className={`capitalize transition-all duration-200 ${
+                    className={`capitalize transition-all duration-200 h-6 sm:h-7 md:h-8 lg:h-9 px-1.5 sm:px-2 md:px-3 text-[9px] sm:text-[10px] md:text-xs lg:text-sm ${
                       filterStatus === status
                         ? "bg-primary text-primary-foreground shadow-lg scale-105"
                         : "hover:bg-primary/10 hover:border-primary/30 hover:scale-102"
                     }`}
                   >
-                    {status.replace(/_/g, " ")}
+                    <span className="md:hidden">{shortLabel}</span>
+                    <span className="hidden md:inline">{status.replace(/_/g, " ")}</span>
                     {count > 0 && (
                       <Badge
                         variant="secondary"
-                        className="ml-2 bg-white/20 text-current border-0"
+                        className="ml-1 sm:ml-1.5 md:ml-2 bg-white/20 text-current border-0 text-[8px] sm:text-[10px] md:text-xs px-1 sm:px-1.5"
                       >
                         {count}
                       </Badge>
@@ -395,7 +404,7 @@ export default function BuyBack() {
       >
         <TabsContent value="organizations" className="mt-0">
           {/* Enhanced Organizations Grid View */}
-          <div className="grid gap-6 grid-cols-3">
+          <div className="grid gap-2 sm:gap-3 md:gap-4 lg:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
             {filteredOrganizations.map((org) => {
               const orgRequests =
                 buybackRequests?.filter(
@@ -423,7 +432,7 @@ export default function BuyBack() {
 
         <TabsContent value="requests" className="mt-0">
           {/* Enhanced All Requests Grid View */}
-          <div className="grid gap-6 grid-cols-3">
+          <div className="grid gap-2 sm:gap-3 md:gap-4 lg:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
             {filteredRequests.map((request) => (
               <div
                 key={request.id}
@@ -444,36 +453,36 @@ export default function BuyBack() {
       {/* Enhanced Expanded Organization View */}
       {expandedOrg && viewMode === "organizations" && (
         <Card
-          className="bg-transparent border-0 shadow-none p-0 mt-6"
+          className="bg-transparent border-0 shadow-none p-0 mt-3 sm:mt-4 md:mt-6"
           data-expanded-requests
         >
-          <CardHeader className="pt-6 px-2">
-            <div className="flex items-center justify-between">
-              <CardTitle className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-primary/20">
-                  <Building2 className="h-5 w-5 text-primary" />
+          <CardHeader className="pt-3 sm:pt-4 md:pt-6 px-1 sm:px-2">
+            <div className="flex items-center justify-between gap-2">
+              <CardTitle className="flex items-center gap-1.5 sm:gap-2 md:gap-3">
+                <div className="p-1 sm:p-1.5 md:p-2 rounded-lg bg-primary/20">
+                  <Building2 className="h-3.5 w-3.5 sm:h-4 sm:w-4 md:h-5 md:w-5 text-primary" />
                 </div>
-                <span className="text-xl">
+                <span className="text-sm sm:text-base md:text-lg lg:text-xl truncate">
                   {requestsByOrganization[expandedOrg]?.name || "Organization"}{" "}
-                  - Buyback Requests
+                  <span className="hidden sm:inline">- Buyback Requests</span>
                 </span>
               </CardTitle>
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => setExpandedOrg(null)}
-                className="hover:bg-primary/10 hover:border-primary/30 transition-all duration-200"
+                className="h-6 sm:h-7 md:h-8 px-2 sm:px-3 text-[10px] sm:text-xs md:text-sm hover:bg-primary/10 hover:border-primary/30 transition-all duration-200"
               >
                 Close
               </Button>
             </div>
           </CardHeader>
-          <CardContent className="p-0 px-0">
-            <div className="grid gap-4 md:grid-cols-3">
+          <CardContent className="p-0 px-0 overflow-hidden max-w-full">
+            <div className="grid gap-2 sm:gap-3 md:gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
               {requestsByOrganization[expandedOrg]?.requests.map((request) => (
                 <div
                   key={request.id}
-                  className="group transition-all duration-200 hover:scale-[1.01]"
+                  className="group transition-all duration-200 hover:scale-[1.01] w-full max-w-full overflow-hidden"
                 >
                   <BuybackRequestCard
                     request={request}
