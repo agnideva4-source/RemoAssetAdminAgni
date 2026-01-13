@@ -125,15 +125,15 @@ export default function DeviceRequestCard({
 
   return (
     <Card
-      className="h-full group shadow-none cursor-pointer hover:shadow-md transition-shadow"
+      className="h-full group shadow-none cursor-pointer hover:shadow-md transition-shadow w-full max-w-full overflow-hidden"
       onClick={handleCardClick}
     >
-      <CardHeader className="pb-4 relative">
+      <CardHeader className="pb-4 px-3 sm:px-4 md:px-6 relative overflow-hidden max-w-full">
         {/* Enhanced Header with Status */}
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex items-start gap-3 flex-1">
+        <div className="flex flex-col xl:flex-row xl:items-start xl:justify-between gap-2 sm:gap-3 md:gap-3 lg:gap-4 max-w-full">
+          <div className="flex items-start gap-2 sm:gap-3 flex-1 min-w-0 pr-0 lg:pr-1 xl:pr-2 2xl:pr-3 max-w-full overflow-visible lg:overflow-hidden">
             {/* Device Image/Icon */}
-            <div className="relative">
+            <div className="relative shrink-0">
               {deviceInfo.image ? (
                 <Image
                   src={deviceInfo.image}
@@ -150,90 +150,124 @@ export default function DeviceRequestCard({
             </div>
 
             {/* Device Information */}
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 mb-1">
-                <h3 className="font-bold text-lg group-hover:text-primary transition-colors duration-200">
+            <div className="flex-1 min-w-0 max-w-full overflow-visible lg:overflow-hidden">
+              <div className="flex items-center gap-2 mb-1 flex-wrap">
+                <h3 className="font-bold text-base sm:text-lg lg:text-lg group-hover:text-primary transition-colors duration-200 break-words">
                   {deviceInfo.title}
                 </h3>
                 {request.custom && (
                   <Badge
                     variant="outline"
-                    className="text-xs bg-orange-50 text-orange-600 border-orange-200"
+                    className="hidden xl:inline-flex text-xs bg-orange-50 text-orange-600 border-orange-200 shrink-0"
                   >
                     Custom
                   </Badge>
                 )}
               </div>
-              <p className="text-sm text-muted-foreground line-clamp-2">
+              
+              {/* Badges below device name for 1200px-1400px (using xl:1280px as closest match) */}
+              <div className="hidden xl:flex 2xl:hidden items-center gap-1 sm:gap-1 md:gap-1 lg:gap-1.5 flex-wrap mb-1">
+                {/* Country Badge */}
+                {countryName && (
+                  <div className="flex items-center gap-0.5 sm:gap-1 text-[9px] sm:text-[10px] md:text-[10px] lg:text-[11px] text-gray-600 bg-blue-50 px-1 sm:px-1.5 py-0.5 rounded-md border border-blue-200 shrink-0 min-w-0 max-w-[120px] sm:max-w-[140px] md:max-w-[160px] overflow-hidden">
+                    <MapPin className="h-2 w-2 sm:h-2.5 sm:w-2.5 md:h-2.5 md:w-2.5 lg:h-3 lg:w-3 text-blue-500 shrink-0" />
+                    <span className="font-medium text-blue-700 whitespace-nowrap truncate min-w-0">
+                      {countryName}
+                    </span>
+                  </div>
+                )}
+                {/* Order Type Badge */}
+                <Badge
+                  variant="outline"
+                  className={`text-[9px] sm:text-[10px] md:text-[10px] lg:text-[11px] font-medium px-1 sm:px-1.5 py-0.5 flex items-center shrink-0 min-w-0 ${
+                    request.orderType === "refurbished"
+                      ? "bg-amber-50 text-amber-700 border-amber-300"
+                      : "bg-blue-50 text-blue-700 border-blue-300"
+                  }`}
+                >
+                  {request.orderType === "refurbished" ? (
+                    <>
+                      <Recycle className="h-2 w-2 sm:h-2.5 sm:w-2.5 md:h-2.5 md:w-2.5 lg:h-3 lg:w-3 mr-0.5 shrink-0" />
+                      <span className="whitespace-nowrap">Refurbished</span>
+                    </>
+                  ) : (
+                    <span className="whitespace-nowrap">Factory New</span>
+                  )}
+                </Badge>
+                <Badge className="text-white text-[9px] sm:text-[10px] md:text-[10px] lg:text-[11px] px-1 sm:px-1.5 py-0.5 flex items-center shrink-0 whitespace-nowrap min-w-0">{request.status}</Badge>
+              </div>
+
+              <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2">
                 {deviceInfo.subtitle}
               </p>
               {deviceInfo.details && (
-                <div className="text-xs text-dark-text-inverse">
+                <div className="text-[10px] sm:text-xs text-dark-text-inverse break-words">
                   {deviceInfo.details}
                 </div>
               )}
 
-              <div className="text-xs text-dark-text-inverse">
-                ID: {request.id}
+              <div className="text-[9px] sm:text-[10px] md:text-[10px] lg:text-[9px] xl:text-[10px] 2xl:text-xs text-dark-text-inverse whitespace-nowrap overflow-x-auto lg:overflow-x-visible max-w-full">
+                <span className="inline-block">ID: {request.id}</span>
               </div>
             </div>
           </div>
-        </div>
 
-        <div className="absolute top-0 right-6 flex items-center gap-2">
-          {/* Country Badge */}
-          {countryName && (
-            <div className="flex items-center gap-1 text-xs text-gray-600 bg-blue-50 px-2 py-1 rounded-md border border-blue-200">
-              <MapPin className="h-3 w-3 text-blue-500" />
-              <span className="font-medium text-blue-700">
-                {countryName}
-              </span>
-            </div>
-          )}
-          {/* Order Type Badge */}
-          <Badge
-            variant="outline"
-            className={`text-xs font-medium ${
-              request.orderType === "refurbished"
-                ? "bg-amber-50 text-amber-700 border-amber-300"
-                : "bg-blue-50 text-blue-700 border-blue-300"
-            }`}
-          >
-            {request.orderType === "refurbished" ? (
-              <>
-                <Recycle className="h-3 w-3 mr-1" />
-                Refurbished
-              </>
-            ) : (
-              "Factory New"
+          {/* Badges Container - Right side for mobile/tablet/laptop, hidden for xl (1280px+), shown again for 2xl (1536px+) */}
+          <div className="flex xl:hidden 2xl:flex items-center gap-1 sm:gap-1 md:gap-1 lg:gap-1.5 flex-wrap shrink-0 max-w-full min-w-0">
+            {/* Country Badge */}
+            {countryName && (
+              <div className="flex items-center gap-0.5 sm:gap-1 text-[9px] sm:text-[10px] md:text-[10px] lg:text-[11px] text-gray-600 bg-blue-50 px-1 sm:px-1.5 py-0.5 rounded-md border border-blue-200 shrink-0 min-w-0 max-w-[120px] sm:max-w-[140px] md:max-w-[160px] overflow-hidden">
+                <MapPin className="h-2 w-2 sm:h-2.5 sm:w-2.5 md:h-2.5 md:w-2.5 lg:h-3 lg:w-3 text-blue-500 shrink-0" />
+                <span className="font-medium text-blue-700 whitespace-nowrap truncate min-w-0">
+                  {countryName}
+                </span>
+              </div>
             )}
-          </Badge>
-          <Badge className="text-white">{request.status}</Badge>
+            {/* Order Type Badge */}
+            <Badge
+              variant="outline"
+              className={`text-[9px] sm:text-[10px] md:text-[10px] lg:text-[11px] font-medium px-1 sm:px-1.5 py-0.5 flex items-center shrink-0 min-w-0 ${
+                request.orderType === "refurbished"
+                  ? "bg-amber-50 text-amber-700 border-amber-300"
+                  : "bg-blue-50 text-blue-700 border-blue-300"
+              }`}
+            >
+              {request.orderType === "refurbished" ? (
+                <>
+                  <Recycle className="h-2 w-2 sm:h-2.5 sm:w-2.5 md:h-2.5 md:w-2.5 lg:h-3 lg:w-3 mr-0.5 shrink-0" />
+                  <span className="whitespace-nowrap">Refurbished</span>
+                </>
+              ) : (
+                <span className="whitespace-nowrap">Factory New</span>
+              )}
+            </Badge>
+            <Badge className="text-white text-[9px] sm:text-[10px] md:text-[10px] lg:text-[11px] px-1 sm:px-1.5 py-0.5 flex items-center shrink-0 whitespace-nowrap min-w-0">{request.status}</Badge>
+          </div>
         </div>
       </CardHeader>
 
-      <CardContent className="space-y-4 relative">
+      <CardContent className="space-y-3 sm:space-y-4 px-3 sm:px-4 md:px-6 relative overflow-hidden max-w-full">
         {/* Enhanced Request Details */}
         <div className="grid grid-cols-1 gap-3 text-sm">
           {/* Requested By, Delivery Date, and Assignment Type */}
-          <div className="flex items-center gap-4 flex-wrap">
+          <div className="flex items-center gap-2 sm:gap-3 md:gap-3 lg:gap-4 flex-wrap max-w-full">
             {request.requestedByName &&
               request.requestedByName !== "Employee Not Yet Assigned" && (
-                <div className="flex items-center gap-2 text-muted-foreground">
-                  <User className="h-3 w-3" />
-                  <span className="text-xs">by {request.requestedByName}</span>
+                <div className="flex items-center gap-1 sm:gap-2 text-muted-foreground shrink-0">
+                  <User className="h-3 w-3 shrink-0" />
+                  <span className="text-[10px] sm:text-xs whitespace-nowrap">by {request.requestedByName}</span>
                 </div>
               )}
             {request.deliveryDate && (
-              <div className="flex items-center gap-2 text-muted-foreground">
-                <Calendar className="h-3 w-3" />
-                <span className="text-xs">
+              <div className="flex items-center gap-1 sm:gap-2 text-muted-foreground shrink-0">
+                <Calendar className="h-3 w-3 shrink-0" />
+                <span className="text-[10px] sm:text-xs whitespace-nowrap">
                   Due {new Date(request.deliveryDate).toLocaleDateString()}
                 </span>
               </div>
             )}
             {request.assignmentType && (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1 sm:gap-2 shrink-0">
                 <AssignmentTypeBadge assignmentType={request.assignmentType} />
               </div>
             )}
@@ -695,26 +729,24 @@ export default function DeviceRequestCard({
         {showActions &&
           request.status === "pending" &&
           (onQuote || onReject) && (
-            <div className="flex gap-2">
+            <div className="flex gap-2 max-w-full overflow-hidden">
               {onQuote && (
                 <Button
-                  
-                  className="flex-1 bg-primary hover:bg-primary/90 transition-all duration-200 hover:shadow-lg"
+                  className="flex-1 min-w-0 bg-primary hover:bg-primary/90 transition-all duration-200 hover:shadow-lg text-xs sm:text-sm px-2 sm:px-4 py-2 h-9 sm:h-10"
                   onClick={handleQuoteClick}
                 >
-                  <DollarSign className="h-4 w-4 mr-2" />
-                  Quote Price
+                  <DollarSign className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2 shrink-0" />
+                  <span className="truncate">Quote Price</span>
                 </Button>
               )}
               {onReject && (
                 <Button
-                 
                   variant="destructive"
-                  className="flex-1 hover:bg-red-600 transition-all duration-200 hover:shadow-lg"
+                  className="flex-1 min-w-0 hover:bg-red-600 transition-all duration-200 hover:shadow-lg text-xs sm:text-sm px-2 sm:px-4 py-2 h-9 sm:h-10"
                   onClick={handleRejectClick}
                 >
-                  <XCircle className="h-4 w-4 mr-2" />
-                  Reject
+                  <XCircle className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2 shrink-0" />
+                  <span className="truncate">Reject</span>
                 </Button>
               )}
             </div>
@@ -722,15 +754,15 @@ export default function DeviceRequestCard({
 
         {/* Actions for Rejected Requests - Can provide new quote */}
         {showActions && request.status === "rejected" && onQuote && (
-          <div className="pt-3">
+          <div className="pt-3 max-w-full overflow-hidden">
             <Button
               size="sm"
               variant="outline"
-              className="w-full border-primary text-primary hover:bg-primary/10 transition-all duration-200"
+              className="w-full max-w-full border-primary text-primary hover:bg-primary/10 transition-all duration-200 text-xs sm:text-sm px-2 sm:px-4 py-2 h-9 sm:h-10"
               onClick={handleQuoteClick}
             >
-              <DollarSign className="h-4 w-4 mr-2" />
-              Provide New Quote
+              <DollarSign className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2 shrink-0" />
+              <span className="truncate">Provide New Quote</span>
             </Button>
           </div>
         )}

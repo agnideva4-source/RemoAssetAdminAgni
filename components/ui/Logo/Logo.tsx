@@ -8,7 +8,7 @@ interface LogoProps {
 export default function Logo({ isExpanded }: LogoProps) {
   return (
     <div
-      className={`h-[64px] w-96 flex items-center justify-start border-b border-primary-border gap-[6.22px] ${
+      className={`h-[64px] w-full flex items-center justify-start border-b border-primary-border gap-[6.22px] overflow-hidden ${
         !isExpanded ? "px-5" : "px-6"
       }`}
     >

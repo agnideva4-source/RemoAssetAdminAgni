@@ -30,18 +30,18 @@ export default function LogsHeader({
   isLoading,
 }: LogsHeaderProps) {
   return (
-    <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
-      <CardContent className="p-6">
-        <div className="flex flex-col gap-4 md:flex-row md:items-center">
+    <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm w-full max-w-full">
+      <CardContent className="p-3 sm:p-4 md:p-6">
+        <div className="flex flex-col gap-3 sm:gap-4 lg:flex-row lg:items-center">
           {/* Organization Selector */}
-          <div className="flex items-center gap-2 min-w-[250px]">
-            <Building2 className="h-5 w-5 text-primary shrink-0" />
+          <div className="flex items-center gap-2 w-full lg:min-w-[220px] lg:max-w-[280px] xl:min-w-[250px]">
+            <Building2 className="h-4 w-4 sm:h-5 sm:w-5 text-primary shrink-0" />
             <Select
               value={selectedOrganizationId || ""}
               onValueChange={onOrganizationChange}
             >
-              <SelectTrigger className="w-full h-10">
-                <SelectValue placeholder="Choose an organization" />
+              <SelectTrigger className="w-full h-9 sm:h-10 text-xs sm:text-sm">
+                <SelectValue placeholder="Choose organization" />
               </SelectTrigger>
               <SelectContent>
                 {isLoading ? (
@@ -50,7 +50,7 @@ export default function LogsHeader({
                   </div>
                 ) : organizations && organizations.length > 0 ? (
                   organizations.map((org) => (
-                    <SelectItem key={org.id} value={org.id}>
+                    <SelectItem key={org.id} value={org.id} className="text-sm">
                       {org.name}
                     </SelectItem>
                   ))
@@ -64,13 +64,13 @@ export default function LogsHeader({
           </div>
 
           {/* Search */}
-          <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+          <div className="flex-1 relative w-full min-w-0">
+            <Search className="absolute left-2.5 sm:left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Search logs by action, description, user, or device..."
               value={searchTerm}
               onChange={(e) => onSearchChange(e.target.value)}
-              className="pl-11 h-10 text-base border-2 border-gray-200 focus:border-primary transition-all duration-200"
+              className="pl-8 sm:pl-10 h-9 sm:h-10 text-xs sm:text-sm border-2 border-gray-200 focus:border-primary transition-all duration-200 w-full"
             />
           </div>
         </div>

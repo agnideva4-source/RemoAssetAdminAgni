@@ -36,14 +36,42 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  ColumnVisibilityFilter,
+  type ColumnDefinition,
+} from "@/components/ui/ColumnVisibilityFilter";
 import type { Device } from "@/lib/interface/devices";
 import { Search, MoreVertical, Pencil, Ban, CheckCircle, Trash2, Loader2 } from "lucide-react";
 import type { Dispatch, SetStateAction } from "react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { MdDevicesFold } from "react-icons/md";
 import AddDeviceDropdown from "./AddDeviceDropdown";
 import DeviceFiltersComponent, { type DeviceFilters } from "./DeviceFilters";
 import { useDisableDevice, useEnableDevice, useDeleteDevice } from "@/lib/hooks/useDevices";
+
+// Column definitions for purchase devices table
+const PURCHASE_COLUMNS: ColumnDefinition[] = [
+  { id: "name", label: "Device Name", defaultVisible: true },
+  { id: "brand", label: "Brand", defaultVisible: true },
+  { id: "hardwareType", label: "Hardware Type", defaultVisible: true },
+  { id: "displaySize", label: "Display Size", defaultVisible: true },
+  { id: "ram", label: "RAM", defaultVisible: false },
+  { id: "diskSpace", label: "Disk Space", defaultVisible: false },
+  { id: "processor", label: "Processor", defaultVisible: true },
+  { id: "status", label: "Status", defaultVisible: true },
+  { id: "serialNumber", label: "Serial Number", defaultVisible: false },
+  { id: "created", label: "Created", defaultVisible: false },
+  { id: "actions", label: "Actions", defaultVisible: true },
+];
+
+// Helper to get default column visibility
+const getDefaultColumnVisibility = () => {
+  const visibility: Record<string, boolean> = {};
+  PURCHASE_COLUMNS.forEach((column) => {
+    visibility[column.id] = column.defaultVisible ?? true;
+  });
+  return visibility;
+};
 
 interface PurchaseDevicesTableProps {
   devices?: Device[];
@@ -84,10 +112,20 @@ export default function PurchaseDevicesTable({
   const prevSearchTermRef = useRef(searchTerm);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deviceToDelete, setDeviceToDelete] = useState<Device | null>(null);
+  const [columnVisibility, setColumnVisibility] = useState<Record<string, boolean>>(getDefaultColumnVisibility);
   
   const disableDeviceMutation = useDisableDevice();
   const enableDeviceMutation = useEnableDevice();
   const deleteDeviceMutation = useDeleteDevice();
+
+  // Column visibility handlers
+  const handleColumnVisibilityChange = useCallback((columnId: string, visible: boolean) => {
+    setColumnVisibility((prev) => ({ ...prev, [columnId]: visible }));
+  }, []);
+
+  const handleResetColumns = useCallback(() => {
+    setColumnVisibility(getDefaultColumnVisibility());
+  }, []);
 
   // Reset to page 1 when search term changes
   useEffect(() => {
@@ -188,40 +226,43 @@ export default function PurchaseDevicesTable({
   const hasFilteredResults = filteredDevices.length > 0;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3 sm:space-y-4 md:space-y-6">
       {/* Search Bar and Filters - only show if there are devices */}
       {!hasNoDevices && (
         <Card className="bg-white rounded-lg border border-gray-200 shadow-sm">
-          <CardContent className="p-4">
-            <div className="space-y-4">
+          <CardContent className="p-2 sm:p-3 md:p-4">
+            <div className="space-y-2 sm:space-y-3 md:space-y-4">
               {/* Search Bar Row */}
-              <div className="flex items-center gap-4 flex-wrap">
-                <div className="relative flex-1 min-w-[280px]">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <div className="flex items-center gap-1.5 sm:gap-2 md:gap-4">
+                <div className="relative flex-1 min-w-0">
+                  <Search className="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 sm:h-4 sm:w-4 text-muted-foreground" />
                   <Input
-                    placeholder="Search devices by name, brand, type, or processor..."
+                    placeholder="Search..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-10 h-9 border-gray-200 focus:border-primary-orange focus:ring-primary-orange"
+                    className="pl-7 sm:pl-9 md:pl-10 h-8 sm:h-9 text-xs sm:text-sm border-gray-200 focus:border-primary-orange focus:ring-primary-orange"
                   />
                 </div>
-                <div className="text-sm text-muted-foreground whitespace-nowrap">
-                  {filteredDevices.length === 0
-                    ? "No devices"
-                    : totalPages > 1
-                    ? `Showing ${startIndex + 1}-${Math.min(
-                        endIndex,
-                        filteredDevices.length
-                      )} of ${filteredDevices.length} devices`
-                    : `${filteredDevices.length} ${
-                        filteredDevices.length === 1 ? "device" : "devices"
-                      }`}
-                </div>
+                <ColumnVisibilityFilter
+                  columns={PURCHASE_COLUMNS}
+                  visibleColumns={columnVisibility}
+                  onColumnVisibilityChange={handleColumnVisibilityChange}
+                  onResetColumns={handleResetColumns}
+                />
+              </div>
+              
+              {/* Device count */}
+              <div className="text-[10px] sm:text-xs md:text-sm text-muted-foreground">
+                {filteredDevices.length === 0
+                  ? "No devices"
+                  : totalPages > 1
+                  ? `${startIndex + 1}-${Math.min(endIndex, filteredDevices.length)} of ${filteredDevices.length}`
+                  : `${filteredDevices.length} ${filteredDevices.length === 1 ? "device" : "devices"}`}
               </div>
 
               {/* Filters Row */}
               {filters && onFiltersChange && onClearFilters && (
-                <div className="pt-3 border-t border-gray-100">
+                <div className="pt-2 sm:pt-3 border-t border-gray-100">
                   <DeviceFiltersComponent
                     devices={devices}
                     filters={filters}
@@ -244,39 +285,61 @@ export default function PurchaseDevicesTable({
               <Table className="w-full">
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="p-4 text-sm font-semibold text-gray-900 w-[150px]">
-                      Device Name
-                    </TableHead>
-                    <TableHead className="p-4 text-sm font-semibold text-gray-900 w-[100px]">
-                      Brand
-                    </TableHead>
-                    <TableHead className="p-4 text-sm font-semibold text-gray-900 w-[100px]">
-                      Hardware Type
-                    </TableHead>
-                    <TableHead className="p-4 text-sm font-semibold text-gray-900 w-[90px]">
-                      Display Size
-                    </TableHead>
-                    <TableHead className="p-4 text-sm font-semibold text-gray-900 w-[140px]">
-                      RAM
-                    </TableHead>
-                    <TableHead className="p-4 text-sm font-semibold text-gray-900 w-[150px]">
-                      Disk Space
-                    </TableHead>
-                    <TableHead className="p-4 text-sm font-semibold text-gray-900 w-[200px]">
-                      Processor
-                    </TableHead>
-                    <TableHead className="p-4 text-sm text-center font-semibold text-gray-900 w-[100px]">
-                      Status
-                    </TableHead>
-                    <TableHead className="p-4 text-sm font-semibold text-gray-900 w-[120px]">
-                      Serial Number
-                    </TableHead>
-                    <TableHead className="p-4 text-sm font-semibold text-gray-900 w-[100px]">
-                      Created
-                    </TableHead>
-                    <TableHead className="p-4 text-sm font-semibold text-gray-900 w-[180px]">
-                      Actions
-                    </TableHead>
+                    {columnVisibility.name && (
+                      <TableHead className="p-2 sm:p-3 md:p-4 text-[10px] sm:text-xs md:text-sm font-semibold text-gray-900 min-w-[80px] sm:min-w-[100px] md:min-w-[90px] lg:min-w-[110px]">
+                        Name
+                      </TableHead>
+                    )}
+                    {columnVisibility.brand && (
+                      <TableHead className="p-2 sm:p-3 md:p-4 text-[10px] sm:text-xs md:text-sm font-semibold text-gray-900 min-w-[60px] sm:min-w-[70px] md:min-w-[60px] lg:min-w-[70px]">
+                        Brand
+                      </TableHead>
+                    )}
+                    {columnVisibility.hardwareType && (
+                      <TableHead className="p-2 sm:p-3 md:p-4 text-[10px] sm:text-xs md:text-sm font-semibold text-gray-900 min-w-[60px] sm:min-w-[70px] md:min-w-[60px] lg:min-w-[70px]">
+                        Type
+                      </TableHead>
+                    )}
+                    {columnVisibility.displaySize && (
+                      <TableHead className="p-2 sm:p-3 md:p-4 text-[10px] sm:text-xs md:text-sm font-semibold text-gray-900 min-w-[50px] sm:min-w-[60px] md:min-w-[50px] lg:min-w-[60px]">
+                        Display
+                      </TableHead>
+                    )}
+                    {columnVisibility.ram && (
+                      <TableHead className="p-2 sm:p-3 md:p-4 text-[10px] sm:text-xs md:text-sm font-semibold text-gray-900 min-w-[50px] sm:min-w-[60px] md:min-w-[50px] lg:min-w-[60px]">
+                        RAM
+                      </TableHead>
+                    )}
+                    {columnVisibility.diskSpace && (
+                      <TableHead className="p-2 sm:p-3 md:p-4 text-[10px] sm:text-xs md:text-sm font-semibold text-gray-900 min-w-[60px] sm:min-w-[70px] md:min-w-[65px] lg:min-w-[80px]">
+                        Storage
+                      </TableHead>
+                    )}
+                    {columnVisibility.processor && (
+                      <TableHead className="p-2 sm:p-3 md:p-4 text-[10px] sm:text-xs md:text-sm font-semibold text-gray-900 min-w-[80px] sm:min-w-[100px] md:min-w-[100px] lg:min-w-[120px]">
+                        Processor
+                      </TableHead>
+                    )}
+                    {columnVisibility.status && (
+                      <TableHead className="p-2 sm:p-3 md:p-4 text-[10px] sm:text-xs md:text-sm text-center font-semibold text-gray-900 min-w-[60px] sm:min-w-[80px] md:min-w-[70px] lg:min-w-[80px]">
+                        Status
+                      </TableHead>
+                    )}
+                    {columnVisibility.serialNumber && (
+                      <TableHead className="p-2 sm:p-3 md:p-4 text-[10px] sm:text-xs md:text-sm font-semibold text-gray-900 min-w-[70px] sm:min-w-[80px] md:min-w-[100px]">
+                        Serial
+                      </TableHead>
+                    )}
+                    {columnVisibility.created && (
+                      <TableHead className="p-2 sm:p-3 md:p-4 text-[10px] sm:text-xs md:text-sm font-semibold text-gray-900 min-w-[70px] sm:min-w-[80px] md:min-w-[100px]">
+                        Created
+                      </TableHead>
+                    )}
+                    {columnVisibility.actions && (
+                      <TableHead className="p-2 sm:p-3 md:p-4 text-[10px] sm:text-xs md:text-sm font-semibold text-gray-900 min-w-[50px] sm:min-w-[60px] md:min-w-[80px]">
+                        Actions
+                      </TableHead>
+                    )}
                   </TableRow>
                 </TableHeader>
                 <TableBody key={`page-${currentPage}`} className="transition-opacity duration-300">
@@ -290,131 +353,153 @@ export default function PurchaseDevicesTable({
                       className={`${isDeleted ? "opacity-40 blur-[1px] pointer-events-none" : ""} animate-[fadeIn_0.3s_ease-in-out]`}
                       style={{ animationDelay: `${index * 30}ms` }}
                     >
-                      <TableCell className="p-4 max-w-[150px]">
-                        <div
-                          className="font-medium text-sm truncate"
-                          title={device.name}
-                        >
-                          {device.name}
-                        </div>
-                      </TableCell>
-                      <TableCell className="p-4 max-w-[100px]">
-                        <div className="text-sm truncate" title={device.brand}>
-                          {device.brand}
-                        </div>
-                      </TableCell>
-                      <TableCell className="p-4 max-w-[100px]">
-                        <div
-                          className="text-sm truncate"
-                          title={getHardwareTypeName(device)}
-                        >
-                          {getHardwareTypeName(device)}
-                        </div>
-                      </TableCell>
-                      <TableCell className="p-4 max-w-[90px]">
-                        <div className="text-sm truncate">
-                          {device.displaySize}
-                        </div>
-                      </TableCell>
-                      <TableCell className="p-4 max-w-[140px]">
-                        <div className="text-sm truncate" title={device.ram}>
-                          {device.ram}
-                        </div>
-                      </TableCell>
-                      <TableCell className="p-4 max-w-[150px]">
-                        <div
-                          className="text-sm truncate"
-                          title={device.diskSpace}
-                        >
-                          {device.diskSpace}
-                        </div>
-                      </TableCell>
-                      <TableCell className="p-4 max-w-[200px]">
-                        <div
-                          className="text-sm line-clamp-2"
-                          title={device.processor}
-                        >
-                          {device.processor}
-                        </div>
-                      </TableCell>
-                      <TableCell className="p-4 max-w-[100px]">
-                        <div className="flex justify-center items-center">
-                          <Badge 
-                            className={`text-xs uppercase whitespace-nowrap ${
-                              device.status === "purchase"
-                                ? "bg-primary-orange hover:bg-primary-orange/90 text-white"
-                                : device.status === "disabled"
-                                ? "bg-gray-400 hover:bg-gray-500 text-white"
-                                : device.status === "deleted"
-                                ? "bg-red-500 hover:bg-red-600 text-white"
-                                : "bg-gray-400 hover:bg-gray-500 text-white"
-                            }`}
+                      {columnVisibility.name && (
+                        <TableCell className="p-2 sm:p-3 md:p-4 max-w-[80px] sm:max-w-[100px] md:max-w-[90px] lg:max-w-[120px]">
+                          <div
+                            className="font-medium text-[10px] sm:text-xs md:text-sm truncate"
+                            title={device.name}
                           >
-                            {device.status}
-                          </Badge>
-                        </div>
-                      </TableCell>
-                      <TableCell className="p-4 max-w-[120px]">
-                        <div className="text-sm text-gray-700 truncate" title={device.serialNumber?.trim() ? device.serialNumber : "Not Set"}>
-                          {device.serialNumber?.trim() ? device.serialNumber : <span className="text-gray-400 italic">Not Set</span>}
-                        </div>
-                      </TableCell>
-                      <TableCell className="p-4 max-w-[100px]">
-                        <div className="text-sm text-gray-700 whitespace-nowrap">
-                          {formatDate(device.createdAt)}
-                        </div>
-                      </TableCell>
-                      <TableCell className="p-4 max-w-[180px]">
-                        {!isDeleted && (
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                className="h-8 w-8 p-0"
-                              >
-                                <MoreVertical className="h-4 w-4" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                              <DropdownMenuItem
-                                onClick={() => onEditDevice?.(device)}
-                                className="cursor-pointer"
-                              >
-                                <Pencil className="h-4 w-4 mr-2" />
-                                Edit
-                              </DropdownMenuItem>
-                              {isDisabled ? (
-                                <DropdownMenuItem
-                                  onClick={() => enableDeviceMutation.mutate({ id: device.id, originalStatus: "purchase" })}
-                                  className="cursor-pointer text-green-600"
+                            {device.name}
+                          </div>
+                        </TableCell>
+                      )}
+                      {columnVisibility.brand && (
+                        <TableCell className="p-2 sm:p-3 md:p-4 max-w-[60px] sm:max-w-[80px] md:max-w-[60px] lg:max-w-[80px]">
+                          <div className="text-[10px] sm:text-xs md:text-sm truncate" title={device.brand}>
+                            {device.brand}
+                          </div>
+                        </TableCell>
+                      )}
+                      {columnVisibility.hardwareType && (
+                        <TableCell className="p-2 sm:p-3 md:p-4 max-w-[60px] sm:max-w-[80px] md:max-w-[60px] lg:max-w-[80px]">
+                          <div
+                            className="text-[10px] sm:text-xs md:text-sm truncate"
+                            title={getHardwareTypeName(device)}
+                          >
+                            {getHardwareTypeName(device)}
+                          </div>
+                        </TableCell>
+                      )}
+                      {columnVisibility.displaySize && (
+                        <TableCell className="p-2 sm:p-3 md:p-4 max-w-[50px] sm:max-w-[60px] md:max-w-[50px] lg:max-w-[70px]">
+                          <div className="text-[10px] sm:text-xs md:text-sm truncate">
+                            {device.displaySize}
+                          </div>
+                        </TableCell>
+                      )}
+                      {columnVisibility.ram && (
+                        <TableCell className="p-2 sm:p-3 md:p-4 max-w-[50px] sm:max-w-[80px] md:max-w-[60px] lg:max-w-[80px]">
+                          <div className="text-[10px] sm:text-xs md:text-sm truncate" title={device.ram}>
+                            {device.ram}
+                          </div>
+                        </TableCell>
+                      )}
+                      {columnVisibility.diskSpace && (
+                        <TableCell className="p-2 sm:p-3 md:p-4 max-w-[60px] sm:max-w-[100px] md:max-w-[70px] lg:max-w-[90px]">
+                          <div
+                            className="text-[10px] sm:text-xs md:text-sm truncate"
+                            title={device.diskSpace}
+                          >
+                            {device.diskSpace}
+                          </div>
+                        </TableCell>
+                      )}
+                      {columnVisibility.processor && (
+                        <TableCell className="p-2 sm:p-3 md:p-4 max-w-[80px] sm:max-w-[120px] md:max-w-[100px] lg:max-w-[140px]">
+                          <div
+                            className="text-[10px] sm:text-xs md:text-sm line-clamp-1 sm:line-clamp-2"
+                            title={device.processor}
+                          >
+                            {device.processor}
+                          </div>
+                        </TableCell>
+                      )}
+                      {columnVisibility.status && (
+                        <TableCell className="p-2 sm:p-3 md:p-4 max-w-[60px] sm:max-w-[80px] md:max-w-[70px] lg:max-w-[90px]">
+                          <div className="flex justify-center items-center">
+                            <Badge 
+                              className={`text-[8px] sm:text-[10px] md:text-xs uppercase whitespace-nowrap px-1.5 sm:px-2 py-0.5 ${
+                                device.status === "purchase"
+                                  ? "bg-primary-orange hover:bg-primary-orange/90 text-white"
+                                  : device.status === "disabled"
+                                  ? "bg-gray-400 hover:bg-gray-500 text-white"
+                                  : device.status === "deleted"
+                                  ? "bg-red-500 hover:bg-red-600 text-white"
+                                  : "bg-gray-400 hover:bg-gray-500 text-white"
+                              }`}
+                            >
+                              {device.status}
+                            </Badge>
+                          </div>
+                        </TableCell>
+                      )}
+                      {columnVisibility.serialNumber && (
+                        <TableCell className="p-2 sm:p-3 md:p-4 max-w-[70px] sm:max-w-[90px] md:max-w-[120px]">
+                          <div className="text-[10px] sm:text-xs md:text-sm text-gray-700 truncate" title={device.serialNumber?.trim() ? device.serialNumber : "Not Set"}>
+                            {device.serialNumber?.trim() ? device.serialNumber : <span className="text-gray-400 italic">N/A</span>}
+                          </div>
+                        </TableCell>
+                      )}
+                      {columnVisibility.created && (
+                        <TableCell className="p-2 sm:p-3 md:p-4 max-w-[70px] sm:max-w-[80px] md:max-w-[100px]">
+                          <div className="text-[10px] sm:text-xs md:text-sm text-gray-700 whitespace-nowrap">
+                            {formatDate(device.createdAt)}
+                          </div>
+                        </TableCell>
+                      )}
+                      {columnVisibility.actions && (
+                        <TableCell className="p-2 sm:p-3 md:p-4 max-w-[50px] sm:max-w-[80px] md:max-w-[180px]">
+                          {!isDeleted && (
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  className="h-6 w-6 sm:h-7 sm:w-7 md:h-8 md:w-8 p-0"
                                 >
-                                  <CheckCircle className="h-4 w-4 mr-2" />
-                                  Enable
-                                </DropdownMenuItem>
-                              ) : (
+                                  <MoreVertical className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
                                 <DropdownMenuItem
-                                  onClick={() => disableDeviceMutation.mutate({ id: device.id, originalStatus: "purchase" })}
-                                  className="cursor-pointer text-orange-600"
+                                  onClick={() => onEditDevice?.(device)}
+                                  className="cursor-pointer"
                                 >
-                                  <Ban className="h-4 w-4 mr-2" />
-                                  Disable
+                                  <Pencil className="h-4 w-4 mr-2" />
+                                  Edit
                                 </DropdownMenuItem>
-                              )}
-                              <DropdownMenuItem
-                                onClick={() => {
-                                  setDeviceToDelete(device);
-                                  setDeleteDialogOpen(true);
-                                }}
-                                className="cursor-pointer text-red-600"
-                              >
-                                <Trash2 className="h-4 w-4 mr-2" />
-                                Delete
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        )}
-                      </TableCell>
+                                {isDisabled ? (
+                                  <DropdownMenuItem
+                                    onClick={() => enableDeviceMutation.mutate({ id: device.id, originalStatus: "purchase" })}
+                                    className="cursor-pointer text-green-600"
+                                  >
+                                    <CheckCircle className="h-4 w-4 mr-2" />
+                                    Enable
+                                  </DropdownMenuItem>
+                                ) : (
+                                  <DropdownMenuItem
+                                    onClick={() => disableDeviceMutation.mutate({ id: device.id, originalStatus: "purchase" })}
+                                    className="cursor-pointer text-orange-600"
+                                  >
+                                    <Ban className="h-4 w-4 mr-2" />
+                                    Disable
+                                  </DropdownMenuItem>
+                                )}
+                                <DropdownMenuItem
+                                  onClick={() => {
+                                    setDeviceToDelete(device);
+                                    setDeleteDialogOpen(true);
+                                  }}
+                                  className="cursor-pointer text-red-600"
+                                >
+                                  <Trash2 className="h-4 w-4 mr-2" />
+                                  Delete
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          )}
+                        </TableCell>
+                      )}
                     </TableRow>
                     );
                   })}

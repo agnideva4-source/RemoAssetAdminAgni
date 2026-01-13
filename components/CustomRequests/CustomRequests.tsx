@@ -199,7 +199,7 @@ export default function CustomRequests() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-2 sm:space-y-3 md:space-y-4 lg:space-y-6">
       {/* Enhanced Header */}
       <PageHeader
         title="Custom Requests"
@@ -242,7 +242,7 @@ export default function CustomRequests() {
       >
         <TabsContent value="organizations" className="mt-0">
           {/* Enhanced Organizations Grid View */}
-          <div className="grid gap-6 grid-cols-3">
+          <div className="grid gap-2 sm:gap-3 md:gap-4 lg:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
             {filteredOrganizations.map((org) => {
               const orgRequests =
                 customDeviceRequests?.filter(
@@ -265,7 +265,7 @@ export default function CustomRequests() {
 
         <TabsContent value="requests" className="mt-0">
           {/* Enhanced All Requests Grid View */}
-          <div className="grid gap-6 grid-cols-3">
+          <div className="grid gap-2 sm:gap-3 md:gap-4 lg:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
             {filteredRequests.map((request) => (
               <div
                 key={request.id}

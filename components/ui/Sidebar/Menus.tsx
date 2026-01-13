@@ -5,9 +5,10 @@ import { Menus as MenusData } from "@/lib/menus";
 
 interface MenusProps {
   isExpanded: boolean;
+  onMenuClick?: () => void;
 }
 
-export default function Menus({ isExpanded }: MenusProps) {
+export default function Menus({ isExpanded, onMenuClick }: MenusProps) {
   const pathname = usePathname();
 
   return (
@@ -32,6 +33,7 @@ export default function Menus({ isExpanded }: MenusProps) {
                   <li key={menu.href}>
                     <Link
                       href={menu.href}
+                      onClick={onMenuClick}
                       className={`text-base justify-start leading-6 h-9 flex items-center gap-2 px-3 py-2.5 relative group ${
                         isActive
                           ? "text-white bg-primary-orange rounded-md font-semibold"

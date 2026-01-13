@@ -28,7 +28,9 @@ export function AssignmentTypeBadge({
 
   const getClassName = () => {
     const baseClasses =
-      size === "xs" ? "text-xs" : size === "sm" ? "text-sm" : "";
+      size === "xs" ? "text-[9px] sm:text-[10px] md:text-[10px] lg:text-xs px-1 sm:px-1.5 py-0.5 shrink-0 whitespace-nowrap" : 
+      size === "sm" ? "text-[10px] sm:text-xs md:text-xs lg:text-sm px-1.5 sm:px-2 py-0.5 shrink-0 whitespace-nowrap" : 
+      "text-xs sm:text-sm px-2 py-1 shrink-0 whitespace-nowrap";
 
     switch (assignmentType) {
       case "inventory":
