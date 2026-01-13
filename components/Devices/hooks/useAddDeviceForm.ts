@@ -103,7 +103,6 @@ export function useAddDeviceForm({
         const response = await apiClient.get<Device>(
           `/devices/${editDevice.id}`
         );
-        // Handle both direct device object and wrapped response
         const deviceData = response.data;
         setCurrentAvailableQuantity(
           (deviceData as Device & { availableQuantity?: number })
@@ -118,7 +117,7 @@ export function useAddDeviceForm({
     };
 
     fetchAvailableQuantity();
-  }, [editDevice?.id, editDevice?.status]);
+  }, [editDevice]);
 
   const handleFieldChange = (
     field: keyof AddDeviceFormData,

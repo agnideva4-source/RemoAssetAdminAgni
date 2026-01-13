@@ -163,8 +163,7 @@ export default function AddDeviceDialog({
       resetImageState();
     }
     prevOpenRef.current = open;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  }, [open, resetForm, resetImageState]);
 
   const handleClose = () => {
     onOpenChange(false);
