@@ -384,10 +384,10 @@ export default function InvoicePreview({ invoice }: InvoicePreviewProps) {
                     For payment-related inquiries or additional details, please
                     contact us at{" "}
                     <a
-                      href="mailto:support@remoassets.com"
+                      href="mailto:support@remoasset.com"
                       className="text-blue-600 hover:underline font-medium"
                     >
-                      support@remoassets.com
+                      support@remoasset.com
                     </a>
                   </p>
                 </div>

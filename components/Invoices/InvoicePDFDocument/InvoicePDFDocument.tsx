@@ -231,7 +231,7 @@ export const InvoicePDFDocument = ({ invoice }: InvoicePDFDocumentProps) => {
               <Text style={invoiceStyles.notesTitle}>Additional Notes</Text>
               <Text style={invoiceStyles.notesText}>
                 For payment-related inquiries or additional details, please
-                contact us at support@remoassets.com
+                contact us at support@remoasset.com
               </Text>
             </View>
           </View>
