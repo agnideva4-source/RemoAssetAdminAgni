@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { apiClient } from "@/lib/api/client";
 import type { DeviceBrand } from "@/lib/api/upload";
 import type { AddDeviceFormData } from "../AddDeviceDialog";
 import type { Device } from "@/lib/interface/devices";
@@ -102,16 +103,14 @@ export function useAddDeviceForm({
 
       setIsLoadingAvailableQuantity(true);
       try {
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_BASE_URL}/devices/${editDevice.id}`
+        const response = await apiClient.get<Device>(
+          `/devices/${editDevice.id}`
         );
-        if (response.ok) {
-          const deviceData = await response.json();
-          setCurrentAvailableQuantity(deviceData.availableQuantity ?? null);
-        } else {
-          console.error("Failed to fetch device data");
-          setCurrentAvailableQuantity(null);
-        }
+        const deviceData = response.data;
+        setCurrentAvailableQuantity(
+          (deviceData as Device & { availableQuantity?: number })
+            .availableQuantity ?? null
+        );
       } catch (error) {
         console.error("Error fetching available quantity:", error);
         setCurrentAvailableQuantity(null);
@@ -121,7 +120,7 @@ export function useAddDeviceForm({
     };
 
     fetchAvailableQuantity();
-  }, [editDevice?.id, editDevice]);
+  }, [editDevice]);
 
   const handleFieldChange = useCallback(
     (field: keyof AddDeviceFormData, value: unknown) => {
