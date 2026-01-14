@@ -70,6 +70,26 @@ export interface CancelContractDto {
   refundDeposit?: boolean;
 }
 
+export interface CancellationRequest {
+  id: string;
+  userId: string;
+  ownedDeviceId: string;
+  deviceName?: string;
+  deviceBrand?: string;
+  companyName?: string;
+  userEmail?: string;
+  cancellationReason: string;
+  status: "pending" | "approved" | "rejected";
+  penaltyAmount?: number;
+  refundAmount: number;
+  understandTerms?: boolean;
+  adminNotes?: string;
+  approvedAt?: string;
+  rejectedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 // ============ API FUNCTIONS ============
 
 export const daasAdminApi = {
@@ -138,6 +158,61 @@ export const daasAdminApi = {
       success: boolean;
       message: string;
     }>("/daas/admin/cancel-contract", dto);
+    return response.data;
+  },
+
+  // ============ CANCELLATION REQUESTS ============
+
+  /**
+   * Get all cancellation requests (user-submitted)
+   */
+  getAllCancellationRequests: async () => {
+    const response = await apiClient.get<{
+      success: boolean;
+      data: CancellationRequest[];
+    }>("/daas/admin/cancellation-requests");
+    return response.data;
+  },
+
+  /**
+   * Get cancellation requests for a specific organization
+   */
+  getCancellationRequestsByOrganization: async (userId: string) => {
+    const response = await apiClient.get<{
+      success: boolean;
+      data: CancellationRequest[];
+    }>(`/daas/admin/cancellation-requests/${userId}`);
+    return response.data;
+  },
+
+  /**
+   * Approve a cancellation request
+   */
+  approveCancellationRequest: async (
+    requestId: string,
+    adminNotes?: string,
+    refundDeposit?: boolean
+  ) => {
+    const response = await apiClient.post<{
+      success: boolean;
+      message: string;
+      data: CancellationRequest;
+    }>(`/daas/admin/cancellation-request/${requestId}/approve`, {
+      adminNotes,
+      refundDeposit,
+    });
+    return response.data;
+  },
+
+  /**
+   * Reject a cancellation request
+   */
+  rejectCancellationRequest: async (requestId: string, adminNotes: string) => {
+    const response = await apiClient.post<{
+      success: boolean;
+      message: string;
+      data: CancellationRequest;
+    }>(`/daas/admin/cancellation-request/${requestId}/reject`, { adminNotes });
     return response.data;
   },
 };
