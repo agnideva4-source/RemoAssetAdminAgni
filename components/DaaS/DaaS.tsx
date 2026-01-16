@@ -7,14 +7,15 @@ import { useDaasOrganizations } from "@/lib/hooks/useDaas";
 import { useOrganizations } from "@/lib/hooks/useOrganizations";
 import { useUsers } from "@/lib/hooks/useUsers";
 import type { User } from "@/lib/interface/users";
-import { Calendar, FileText, RefreshCw, XCircle } from "lucide-react";
+import { Calendar, FileText, RefreshCw, XCircle, ClipboardList } from "lucide-react";
 import { useMemo, useState } from "react";
 import { CancelContractTab } from "./CancelContractTab";
+import { CancellationRequestsTab } from "./CancellationRequestsTab";
 import DaaSHeader from "./DaaSHeader";
 import { InvoicesTab } from "./InvoicesTab";
 import { ReplacementRequestsTab } from "./ReplacementRequestsTab";
 
-type TabType = "invoices" | "replacements" | "cancel";
+type TabType = "invoices" | "replacements" | "cancellation-requests" | "cancel";
 
 export function DaaS() {
   const [selectedOrganizationId, setSelectedOrganizationId] = useState<
@@ -98,6 +99,39 @@ export function DaaS() {
     return daasOrg || null;
   }, [selectedOrganizationId, allOrganizations, daasOrganizations, users]);
 
+  // Find userId for the organization (even when no DaaS data exists)
+  // This allows fetching invoices, cancellation requests, etc. for past rentals
+  const organizationUserId = useMemo(() => {
+    if (selectedOrganization?.userId) {
+      return selectedOrganization.userId;
+    }
+
+    if (!selectedOrganizationId || users.length === 0) return null;
+
+    const org = allOrganizations?.find((o) => o.id === selectedOrganizationId);
+    if (!org) return null;
+
+    const normalize = (str: string) => str.toLowerCase().trim();
+    const orgNameNormalized = normalize(org.name);
+    const orgIdNormalized = normalize(org.id);
+
+    // Find users that belong to this organization
+    const matchingUsers = users.filter((u: User) => {
+      const userCompanyNormalized = normalize(u.company || "");
+      return (
+        userCompanyNormalized === orgNameNormalized ||
+        userCompanyNormalized === orgIdNormalized
+      );
+    });
+
+    // Return the first matching user's ID (prefer cognitoUserId)
+    if (matchingUsers.length > 0) {
+      return matchingUsers[0].cognitoUserId || matchingUsers[0].id;
+    }
+
+    return null;
+  }, [selectedOrganization, selectedOrganizationId, allOrganizations, users]);
+
   // Show organization selection message if no organization selected
   if (!selectedOrganizationId) {
     return (
@@ -141,59 +175,28 @@ export function DaaS() {
     );
   }
 
-  // If organization selected but no DaaS data, show message
-  if (selectedOrganizationId && !selectedOrganization) {
-    return (
-      <div className="space-y-6">
-        {/* Header */}
-        <PageHeader
-          title="DaaS Rentals"
-          description={
-            allOrganizations?.find((o) => o.id === selectedOrganizationId)
-              ?.name || "Organization"
-          }
-          rightContent={
-            <DaaSHeader
-              selectedOrganizationId={selectedOrganizationId}
-              onOrganizationChange={(id) => setSelectedOrganizationId(id)}
-              organizations={allOrganizations}
-              isLoading={orgsLoading}
-              daasOrganizations={daasOrganizations}
-            />
-          }
-        />
+  // Get the selected organization name for display
+  const selectedOrgName = allOrganizations?.find((o) => o.id === selectedOrganizationId)?.name || "Organization";
 
-        {/* Empty State Message */}
-        <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
-          <CardContent className="p-12">
-            <div className="flex flex-col items-center justify-center text-center space-y-4">
-              <div className="p-4 rounded-full bg-primary/10">
-                <Calendar className="h-12 w-12 text-primary" />
-              </div>
-              <div className="space-y-2">
-                <h3 className="text-xl font-semibold">No Active Rentals</h3>
-                <p className="text-muted-foreground max-w-md">
-                  This organization does not have any active DaaS rentals at the
-                  moment.
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
-
-  if (!selectedOrganization) {
-    return null;
-  }
+  // Create a fallback organization object when no DaaS data exists
+  // This allows viewing invoices, cancellation requests, etc. even with 0 active rentals
+  const organizationForTabs = selectedOrganization || {
+    userId: organizationUserId || selectedOrganizationId,
+    companyName: selectedOrgName,
+    activeRentals: 0,
+    totalMonthlyRental: 0,
+    totalDeposit: 0,
+    totalPaid: 0,
+    devices: [],
+    devicesRented: [],
+  };
 
   return (
     <div className="space-y-6">
       {/* Header */}
       <PageHeader
         title="DaaS Rentals"
-        description={selectedOrganization.companyName}
+        description={organizationForTabs.companyName}
         rightContent={
           <DaaSHeader
             selectedOrganizationId={selectedOrganizationId}
@@ -211,7 +214,7 @@ export function DaaS() {
           <CardContent className="py-4 px-5">
             <p className="text-sm text-muted-foreground mb-1">Active Rentals</p>
             <p className="text-2xl font-bold">
-              {selectedOrganization.activeRentals}
+              {organizationForTabs.activeRentals}
             </p>
           </CardContent>
         </Card>
@@ -219,7 +222,7 @@ export function DaaS() {
           <CardContent className="py-4 px-5">
             <p className="text-sm text-muted-foreground mb-1">Monthly Total</p>
             <p className="text-2xl font-bold">
-              ${selectedOrganization.totalMonthlyRental.toFixed(2)}
+              ${organizationForTabs.totalMonthlyRental.toFixed(2)}
             </p>
           </CardContent>
         </Card>
@@ -227,7 +230,7 @@ export function DaaS() {
           <CardContent className="py-4 px-5">
             <p className="text-sm text-muted-foreground mb-1">Total Deposit</p>
             <p className="text-2xl font-bold">
-              ${selectedOrganization.totalDeposit.toFixed(2)}
+              ${organizationForTabs.totalDeposit.toFixed(2)}
             </p>
           </CardContent>
         </Card>
@@ -235,7 +238,7 @@ export function DaaS() {
           <CardContent className="py-4 px-5">
             <p className="text-sm text-muted-foreground mb-1">Total Paid</p>
             <p className="text-2xl font-bold">
-              ${selectedOrganization.totalPaid.toFixed(2)}
+              ${organizationForTabs.totalPaid.toFixed(2)}
             </p>
           </CardContent>
         </Card>
@@ -265,6 +268,13 @@ export function DaaS() {
                   Replacement Requests
                 </TabsTrigger>
                 <TabsTrigger
+                  value="cancellation-requests"
+                  className="flex items-center gap-2 data-[state=active]:bg-primary data-[state=active]:text-white px-6 py-3"
+                >
+                  <ClipboardList className="h-5 w-5" />
+                  Cancellation Requests
+                </TabsTrigger>
+                <TabsTrigger
                   value="cancel"
                   className="flex items-center gap-2 data-[state=active]:bg-primary data-[state=active]:text-white px-6 py-3"
                 >
@@ -277,13 +287,16 @@ export function DaaS() {
             {/* Tab Contents */}
             <div className="p-0">
               <TabsContent value="invoices" className="mt-0">
-                <InvoicesTab organization={selectedOrganization} />
+                <InvoicesTab organization={organizationForTabs} />
               </TabsContent>
               <TabsContent value="replacements" className="mt-0">
-                <ReplacementRequestsTab organization={selectedOrganization} />
+                <ReplacementRequestsTab organization={organizationForTabs} />
+              </TabsContent>
+              <TabsContent value="cancellation-requests" className="mt-0">
+                <CancellationRequestsTab organization={organizationForTabs} />
               </TabsContent>
               <TabsContent value="cancel" className="mt-0">
-                <CancelContractTab organization={selectedOrganization} />
+                <CancelContractTab organization={organizationForTabs} />
               </TabsContent>
             </div>
           </Tabs>
