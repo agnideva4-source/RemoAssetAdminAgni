@@ -24,6 +24,10 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "a-us.storyblok.com",
       },
+      {
+        protocol: "https",
+        hostname: "remoassetdevices-prod.s3.amazonaws.com",
+      },
     ],
   },
 };
