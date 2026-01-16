@@ -110,7 +110,7 @@ export function RentalPlansSelector({
         Rental Plans <span className="text-red-500">*</span>
       </Label>
       <p className="text-xs text-gray-500 mb-2">
-        Select rental plan durations and set price for each (in months)
+        Select rental plan durations and set monthly price for each
       </p>
       <div className="grid grid-cols-4 gap-3">
         {(["3", "6", "12", "24"] as const).map((plan) => {
@@ -135,7 +135,7 @@ export function RentalPlansSelector({
               >
                 <span className="font-medium">{plan} Months</span>
                 {isActive && !isInputActive && (
-                  <span className="text-xs mt-1 text-gray-600">${planPrice}</span>
+                  <span className="text-xs mt-1 text-gray-600">${planPrice}/month</span>
                 )}
               </button>
               
@@ -160,7 +160,7 @@ export function RentalPlansSelector({
                       </span>
                       <Input
                         type="text"
-                        placeholder="Enter price"
+                        placeholder="Monthly price"
                         value={tempPrice}
                         onChange={(e) => handlePriceChange(e.target.value)}
                         onKeyDown={handleKeyDown}
