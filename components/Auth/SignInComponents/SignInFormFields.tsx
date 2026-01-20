@@ -22,6 +22,7 @@ import { Input } from "@/components/ui/input";
 import { cognitoSignIn } from "@/lib/auth/cognito";
 import { type SignInFormData, signInSchema } from "@/lib/schemas/auth";
 import { useSignInStore } from "@/lib/stores/useSignInStore";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function SignInFormFields() {
   const {
@@ -132,7 +133,7 @@ export default function SignInFormFields() {
 
   if (!isClient) {
     return (
-      <div>
+      <div className="w-120">
         <div className="text-center mb-8">
           <h1 className="text-[20px] leading-[28px] font-bold text-dark-text-inverse mb-2">
             Welcome back
@@ -142,9 +143,11 @@ export default function SignInFormFields() {
           </p>
         </div>
         <div className="space-y-4">
-          <div className="h-12 bg-gray-100 rounded-md animate-pulse"></div>
-          <div className="h-12 bg-gray-100 rounded-md animate-pulse"></div>
-          <div className="h-12 bg-gray-100 rounded-md animate-pulse"></div>
+         <Skeleton className="h-12" />
+         <Skeleton className="h-12" />
+         <Skeleton className="h-12" />
+         <Skeleton className="h-12" />
+         <Skeleton className="h-12" />
         </div>
       </div>
     );
