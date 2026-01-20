@@ -34,11 +34,12 @@ export default function AddDeviceDropdown({
     };
 
     if (isDropdownOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
+      // Use click in bubbling phase (after button onClick) to ensure button clicks are processed first
+      document.addEventListener("click", handleClickOutside);
     }
 
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("click", handleClickOutside);
     };
   }, [isDropdownOpen, setIsDropdownOpen]);
 
@@ -59,7 +60,8 @@ export default function AddDeviceDropdown({
           <div className="py-1">
             <button
               type="button"
-              onClick={() => {
+              onClick={(e) => {
+                e.stopPropagation();
                 onAddRentalDevice();
                 setIsDropdownOpen(false);
               }}
@@ -70,7 +72,8 @@ export default function AddDeviceDropdown({
             {onBulkUpload && (
               <button
                 type="button"
-                onClick={() => {
+                onClick={(e) => {
+                  e.stopPropagation();
                   onBulkUpload();
                   setIsDropdownOpen(false);
                 }}
@@ -81,7 +84,8 @@ export default function AddDeviceDropdown({
             )}
             <button
               type="button"
-              onClick={() => {
+              onClick={(e) => {
+                e.stopPropagation();
                 onAddNormalDevice();
                 setIsDropdownOpen(false);
               }}
@@ -92,7 +96,8 @@ export default function AddDeviceDropdown({
             {onAddRefurbishedDevice && (
               <button
                 type="button"
-                onClick={() => {
+                onClick={(e) => {
+                  e.stopPropagation();
                   onAddRefurbishedDevice();
                   setIsDropdownOpen(false);
                 }}
