@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
 const routeMap: Record<string, string> = {
-  "/": "/requested-devices",
+  "/": "/organizations",
 };
 
 const publicRoutes = [
@@ -15,6 +15,7 @@ const publicRoutes = [
 
 const protectedRoutes = [
   "/requested-devices",
+  "/organizations",
   "/all-employees",
   "/onboard-employee",
   "/owned-devices",
@@ -160,7 +161,7 @@ export function middleware(request: NextRequest) {
       const returnUrl = url.searchParams.get("returnUrl");
       const redirectTo = returnUrl
         ? decodeURIComponent(returnUrl)
-        : "/requested-devices";
+        : "/organizations";
       return NextResponse.redirect(new URL(redirectTo, request.url));
     }
   }

@@ -972,7 +972,7 @@ export default function OrganizationDetail({
                 <div className="border rounded-lg overflow-hidden bg-white shadow-sm">
                   <iframe
                     src={`${currentMsaDoc.documentUrl}#toolbar=1&navpanes=0&scrollbar=1`}
-                    className="w-full h-[500px]"
+                    className="w-full h-250"
                     title="MSA Document Preview"
                   />
                 </div>
