@@ -30,7 +30,7 @@ export default function SignInNewPasswordRequired({
 }: SignInNewPasswordRequiredProps) {
   const { refreshUser } = useAuth();
   const router = useRouter();
-  const returnUrl = "/requested-devices";
+  const returnUrl = "/organizations";
   const [isLoading, setIsLoadingLocal] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);

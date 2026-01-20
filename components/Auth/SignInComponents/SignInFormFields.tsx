@@ -39,7 +39,7 @@ export default function SignInFormFields() {
   const searchParams = useSearchParams();
   const returnUrl =
     decodeURIComponent(searchParams.get("returnUrl") || "") ||
-    "/requested-devices";
+    "/organizations";
 
   const [isClient, setIsClient] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -48,8 +48,6 @@ export default function SignInFormFields() {
     setIsClient(true);
   }, []);
 
-  // Let middleware handle redirects for already authenticated users
-  // Only redirect manually after successful login process
 
   const signInForm = useForm<SignInFormData>({
     resolver: zodResolver(signInSchema),
@@ -97,9 +95,7 @@ export default function SignInFormFields() {
           toast.success("Please check your email for the verification code.");
         } else if (result.isSignedIn) {
           toast.success("Admin access granted! Welcome to the admin portal.");
-          // Refresh authentication state before redirecting
           await refreshUser();
-          // Use replace instead of push to avoid back button issues
           router.replace(returnUrl);
         }
       }
@@ -109,7 +105,6 @@ export default function SignInFormFields() {
           "Please verify your email address to continue. Check your inbox for the verification code.",
         );
 
-        // Email not verified - handle appropriately
         console.error("Email not verified");
       } else if (
         error instanceof Error &&
@@ -143,11 +138,11 @@ export default function SignInFormFields() {
           </p>
         </div>
         <div className="space-y-4">
-         <Skeleton className="h-12" />
-         <Skeleton className="h-12" />
-         <Skeleton className="h-12" />
-         <Skeleton className="h-12" />
-         <Skeleton className="h-12" />
+          <Skeleton className="h-12" />
+          <Skeleton className="h-12" />
+          <Skeleton className="h-12" />
+          <Skeleton className="h-12" />
+          <Skeleton className="h-12" />
         </div>
       </div>
     );
@@ -268,10 +263,6 @@ export default function SignInFormFields() {
           >
             {isLoading ? "Signing in..." : "Sign in"}
           </Button>
-
-          <div className="text-sm text-gray-space text-center">
-            Need help? Contact support.
-          </div>
         </form>
       </Form>
     </div>
