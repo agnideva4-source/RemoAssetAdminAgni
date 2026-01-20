@@ -14,13 +14,11 @@ export default function SignInSuccess({ email }: SignInSuccessProps) {
   const { refreshUser } = useAuth();
   const returnUrl =
     decodeURIComponent(searchParams.get("returnUrl") || "") ||
-    "/requested-devices";
+    "/organizations";
 
   useEffect(() => {
     const redirectUser = async () => {
-      // Refresh authentication state before redirecting
       await refreshUser();
-      // Use replace instead of push to avoid back button issues
       router.replace(returnUrl);
     };
 

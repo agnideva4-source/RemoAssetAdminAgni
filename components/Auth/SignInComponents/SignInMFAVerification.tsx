@@ -29,7 +29,7 @@ export default function SignInMFAVerification({
   const searchParams = useSearchParams();
   const returnUrl =
     decodeURIComponent(searchParams.get("returnUrl") || "") ||
-    "/requested-devices";
+    "/organizations";
   const [isLoading, setIsLoading] = useState(false);
   const [otpValue, setOtpValue] = useState("");
   const [error, setError] = useState("");
