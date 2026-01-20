@@ -141,7 +141,7 @@ export function AddDeviceDialogContent({
         
         {formData.status === "refurbished" && (
           <CountrySingleSelect
-            selectedCountry={(formData.devicesAvailableIn && formData.devicesAvailableIn[0]) || ""}
+            selectedCountry={formData.devicesAvailableIn?.[0] || ""}
             countries={countries}
             isLoadingCountries={isLoadingCountries}
             errors={errors}
