@@ -6,6 +6,7 @@ import { type Dispatch, type SetStateAction, useMemo } from "react";
 import type { DeviceBrand, ImageInfo } from "@/lib/api/upload";
 import type { AddDeviceFormData } from "./AddDeviceDialog";
 import { CountryMultiSelect } from "./CountryMultiSelect";
+import { CountrySingleSelect } from "./CountrySingleSelect";
 import { HARDWARE_TYPES, PLATFORM_HARDWARE_TYPES } from "./deviceConstants";
 import DeviceFormActions from "./DeviceFormActions";
 import DeviceFormFields from "./DeviceFormFields";
@@ -125,9 +126,8 @@ export function AddDeviceDialogContent({
       <div className="space-y-2">
         <PlatformSelect value={activeTab} onValueChange={onTabChange} />
 
-        {/* Country Multi-Select - For rental and refurbished devices */}
-        {(formData.status === "rental" ||
-          formData.status === "refurbished") && (
+        {/* Country Selection - Multi-select for rental, single-select for refurbished */}
+        {formData.status === "rental" && (
           <CountryMultiSelect
             selectedCountries={formData.devicesAvailableIn || []}
             countries={countries}
@@ -135,6 +135,18 @@ export function AddDeviceDialogContent({
             errors={errors}
             onCountriesChange={(updated) =>
               onFieldChange("devicesAvailableIn", updated)
+            }
+          />
+        )}
+        
+        {formData.status === "refurbished" && (
+          <CountrySingleSelect
+            selectedCountry={(formData.devicesAvailableIn && formData.devicesAvailableIn[0]) || ""}
+            countries={countries}
+            isLoadingCountries={isLoadingCountries}
+            errors={errors}
+            onCountryChange={(country) =>
+              onFieldChange("devicesAvailableIn", country ? [country] : [])
             }
           />
         )}

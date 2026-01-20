@@ -53,7 +53,7 @@ export default function AddDeviceDropdown({
         <span className="hidden sm:inline">Add Device</span>
         <span className="sm:hidden">Add</span>
         <ChevronDown className="h-3 w-3 sm:h-3.5 sm:w-3.5 md:h-4 md:w-4" />
-      </Button>
+      </Button> 
 
       {isDropdownOpen && (
         <div className="absolute right-0 mt-2 w-56 rounded-md border bg-white shadow-lg z-50">

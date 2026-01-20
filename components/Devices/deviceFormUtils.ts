@@ -150,12 +150,21 @@ export function validateDeviceForm(
   }
 
   // Validate countries for rental and refurbished devices
-  if (formData.status === "rental" || formData.status === "refurbished") {
+  if (formData.status === "rental") {
     if (
       !formData.devicesAvailableIn ||
       formData.devicesAvailableIn.length === 0
     ) {
       errors.devicesAvailableIn = "At least one country is required";
+    }
+  } else if (formData.status === "refurbished") {
+    if (
+      !formData.devicesAvailableIn ||
+      formData.devicesAvailableIn.length === 0
+    ) {
+      errors.devicesAvailableIn = "A country is required";
+    } else if (formData.devicesAvailableIn.length > 1) {
+      errors.devicesAvailableIn = "Only one country can be selected for refurbished devices";
     }
   }
 
