@@ -29,6 +29,7 @@ interface DeviceRequestCardProps {
   onReject?: (request: DeviceRequestWithUser) => void;
   onViewDetails?: (request: DeviceRequestWithUser) => void;
   showActions?: boolean;
+  isQuoteLoading?: boolean;
 }
 
 export default function DeviceRequestCard({
@@ -37,6 +38,7 @@ export default function DeviceRequestCard({
   onReject,
   onViewDetails,
   showActions = false,
+  isQuoteLoading = false,
 }: DeviceRequestCardProps) {
   const handleQuoteClick = (e: React.MouseEvent) => {
     e.stopPropagation(); // Prevent card click
@@ -732,17 +734,27 @@ export default function DeviceRequestCard({
             <div className="flex gap-2 max-w-full overflow-hidden">
               {onQuote && (
                 <Button
-                  className="flex-1 min-w-0 bg-primary hover:bg-primary/90 transition-all duration-200 hover:shadow-lg text-xs sm:text-sm px-2 sm:px-4 py-2 h-9 sm:h-10"
+                  className="flex-1 min-w-0 bg-primary hover:bg-primary/90 transition-all duration-200 hover:shadow-lg text-xs sm:text-sm px-2 sm:px-4 py-2 h-9 sm:h-10 cursor-pointer"
                   onClick={handleQuoteClick}
+                  disabled={isQuoteLoading}
                 >
-                  <DollarSign className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2 shrink-0" />
-                  <span className="truncate">Quote Price</span>
+                  {isQuoteLoading ? (
+                    <>
+                      <div className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2 shrink-0 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      <span className="truncate">Processing...</span>
+                    </>
+                  ) : (
+                    <>
+                      <DollarSign className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2 shrink-0" />
+                      <span className="truncate">Quote Price</span>
+                    </>
+                  )}
                 </Button>
               )}
               {onReject && (
                 <Button
                   variant="destructive"
-                  className="flex-1 min-w-0 hover:bg-red-600 transition-all duration-200 hover:shadow-lg text-xs sm:text-sm px-2 sm:px-4 py-2 h-9 sm:h-10"
+                  className="flex-1 min-w-0 hover:bg-red-600 transition-all duration-200 hover:shadow-lg text-xs sm:text-sm px-2 sm:px-4 py-2 h-9 sm:h-10 cursor-pointer"
                   onClick={handleRejectClick}
                 >
                   <XCircle className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2 shrink-0" />
@@ -758,11 +770,21 @@ export default function DeviceRequestCard({
             <Button
               size="sm"
               variant="outline"
-              className="w-full max-w-full border-primary text-primary hover:bg-primary/10 transition-all duration-200 text-xs sm:text-sm px-2 sm:px-4 py-2 h-9 sm:h-10"
+              className="w-full max-w-full border-primary text-primary hover:bg-primary/10 transition-all duration-200 text-xs sm:text-sm px-2 sm:px-4 py-2 h-9 sm:h-10 cursor-pointer"
               onClick={handleQuoteClick}
+              disabled={isQuoteLoading}
             >
-              <DollarSign className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2 shrink-0" />
-              <span className="truncate">Provide New Quote</span>
+              {isQuoteLoading ? (
+                <>
+                  <div className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2 shrink-0 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+                  <span className="truncate">Processing...</span>
+                </>
+              ) : (
+                <>
+                  <DollarSign className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2 shrink-0" />
+                  <span className="truncate">Provide New Quote</span>
+                </>
+              )}
             </Button>
           </div>
         )}

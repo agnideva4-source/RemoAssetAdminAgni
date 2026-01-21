@@ -12,6 +12,7 @@ interface ExpandedOrganizationViewProps {
   onClose: () => void;
   onQuote: (request: DeviceRequestWithUser) => void;
   onReject: (request: DeviceRequestWithUser) => void;
+  quoteLoadingRequestId?: string | null;
 }
 
 export function ExpandedOrganizationView({
@@ -20,6 +21,7 @@ export function ExpandedOrganizationView({
   onClose,
   onQuote,
   onReject,
+  quoteLoadingRequestId = null,
 }: ExpandedOrganizationViewProps) {
   return (
     <Card
@@ -58,6 +60,7 @@ export function ExpandedOrganizationView({
                 onQuote={onQuote}
                 onReject={onReject}
                 showActions={true}
+                isQuoteLoading={quoteLoadingRequestId === request.id}
               />
             </div>
           ))}
