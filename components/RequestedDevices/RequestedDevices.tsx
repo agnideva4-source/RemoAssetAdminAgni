@@ -24,13 +24,12 @@ import { useDevices } from "@/lib/hooks/useDevices";
 import { useOrganizations } from "@/lib/hooks/useOrganizations";
 import type { DeviceRequestWithUser } from "@/lib/interface/device-requests";
 import {
-  AlertCircle,
   Building2,
   FileText,
   Search,
   TrendingUp,
   Users,
-  XCircle,
+  XCircle
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -50,6 +49,7 @@ export default function RequestedDevices() {
   const [selectedRequestForReject, setSelectedRequestForReject] =
     useState<DeviceRequestWithUser | null>(null);
   const [rejectionReason, setRejectionReason] = useState("");
+  const [quoteLoadingRequestId, setQuoteLoadingRequestId] = useState<string | null>(null);
 
   // Close expanded organization when filters change
   // biome-ignore lint/correctness/useExhaustiveDependencies: Both filterStatus and searchTerm are needed to close expanded org on any filter change
@@ -155,6 +155,8 @@ export default function RequestedDevices() {
   }, [organizations, searchTerm, filterStatus, regularDeviceRequests]);
 
   const handleQuoteClick = (request: DeviceRequestWithUser) => {
+    // Set loading state immediately
+    setQuoteLoadingRequestId(request.id);
     // Navigate to the quote page instead of opening a dialog
     router.push(`/requested-devices/${request.id}/quote`);
   };
@@ -413,6 +415,7 @@ export default function RequestedDevices() {
                   onReject={handleRejectClick}
                   onViewDetails={handleViewDetails}
                   showActions={true}
+                  isQuoteLoading={quoteLoadingRequestId === request.id}
                 />
               </div>
             ))}
@@ -460,6 +463,7 @@ export default function RequestedDevices() {
                     onReject={handleRejectClick}
                     onViewDetails={handleViewDetails}
                     showActions={true}
+                    isQuoteLoading={quoteLoadingRequestId === request.id}
                   />
                 </div>
               ))}
@@ -504,8 +508,7 @@ export default function RequestedDevices() {
             )}
 
           {viewMode === "requests" && filteredRequests.length === 0 && (
-            <Alert className="border-0 shadow-none bg-transparent">
-              <AlertCircle className="h-4 w-4" />
+            <Alert className="flex flex-col justify-center items-center py-8">
               <AlertDescription>
                 <div className="text-center space-y-4">
                   <div className="w-16 h-16 mx-auto rounded-full bg-primary/10 flex items-center justify-center">
@@ -527,6 +530,7 @@ export default function RequestedDevices() {
                         <Button
                           variant="outline"
                           onClick={() => setSearchTerm("")}
+                          className="mt-4"
                         >
                           Clear Search
                         </Button>
@@ -535,6 +539,7 @@ export default function RequestedDevices() {
                         <Button
                           variant="outline"
                           onClick={() => setFilterStatus("all")}
+                          className="mt-4"
                         >
                           Show All
                         </Button>
