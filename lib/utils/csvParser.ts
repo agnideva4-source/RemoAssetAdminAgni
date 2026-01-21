@@ -243,7 +243,7 @@ export function parseCSV(csvText: string, countries: Country[] = []): CSVDeviceR
     countryIndex === -1
   ) {
     throw new Error(
-      "CSV is missing required columns. Required: Brand*, Device Name*, Hardware Type*, Serial Number*, Display Size*, Ram*, Disk Space*, Processor*, Country*"
+      "CSV is missing required columns. Required: Brand*, Device Name*, Hardware Type*, Serial Number (can be empty), Display Size*, Ram*, Disk Space*, Processor*, Country*"
     );
   }
 

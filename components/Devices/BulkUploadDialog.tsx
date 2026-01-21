@@ -323,7 +323,7 @@ Instructions:
 - Brand*: Enter the brand name (e.g., "Apple", "Dell", "HP")
 - Device Name*: Enter the full name of the device (e.g., "MacBook Pro 16"")
 - Hardware Type*: Enter the hardware category (e.g., "MacBook", "Laptop", "Desktop", "Tablet", "Monitor", "Ipad", "Iphone", "Accessories")
-- Serial Number*: Enter a unique serial number for each device (e.g., "C02XK0ABCD1E", "FVFXN2J0Q6L5")
+- Serial Number (Optional): Enter a unique serial number for each device (e.g., "C02XK0ABCD1E", "FVFXN2J0Q6L5"). Leave empty or use "-" if not available
 - Display Size*: Enter the screen size with unit (e.g., "16"", "13.6"", "24"")
 - Ram*: Enter RAM size with unit (e.g., "16GB", "8GB", "32GB")
 - Disk Space*: Enter storage size with unit (e.g., "512GB", "256GB", "1TB")
@@ -342,7 +342,7 @@ Instructions:
   - 24 Month Price: Price for 24-month rental plan (e.g., "499")
   Note: Only plans with prices will be available for the device. If no prices are specified, all plans will be available without prices.
 
-IMPORTANT: Each device MUST have a unique serial number. Duplicate serial numbers will be rejected.
+IMPORTANT: Serial numbers are optional. If you have them, enter unique values. If left empty, they will default to "-".
 
 Remove this comment cell above when filling in your data start entering from the first row`;
 
@@ -350,10 +350,10 @@ Remove this comment cell above when filling in your data start entering from the
     const escapedComments = comments.replace(/"/g, '""');
     
     const sampleCSV = `"${escapedComments}",,,,,,,,,,,,
-Brand*,Device Name*,Hardware Type*,Serial Number*,Display Size*,Ram*,Disk Space*,Processor*,Country*,Rental Plans,3 Month Price,6 Month Price,12 Month Price,24 Month Price
+Brand*,Device Name*,Hardware Type*,Serial Number,Display Size*,Ram*,Disk Space*,Processor*,Country*,Rental Plans,3 Month Price,6 Month Price,12 Month Price,24 Month Price
 Apple,MacBook Pro 16",MacBook,C02XK0ABCD1E,16",16GB,512GB,Apple M2 Pro,IN,"3,6,12,24",99,179,299,499
-Apple,MacBook Air M2,MacBook,FVFXN2J0Q6L5,13.6",8GB,256GB,Apple M2,USA,"3,6",79,149,,
-Apple,iMac 24",iMac,C02YL1BCDE2F,24",8GB,256GB,Apple M1,"India,United States,Canada","6,12,24",,159,269,449
+Apple,MacBook Air M2,MacBook,,13.6",8GB,256GB,Apple M2,USA,"3,6",79,149,,
+Apple,iMac 24",iMac,-,24",8GB,256GB,Apple M1,"India,United States,Canada","6,12,24",,159,269,449
 Apple,MacBook Pro 14",MacBook,C02ZM2CDEF3G,14",16GB,512GB,Apple M2,"IN,AU,AE","3,6,12,24",89,169,279,469`;
 
     const blob = new Blob([sampleCSV], { type: "text/csv" });
@@ -447,7 +447,7 @@ Apple,MacBook Pro 14",MacBook,C02ZM2CDEF3G,14",16GB,512GB,Apple M2,"IN,AU,AE","3
           name: device.name,
           brand: device.brand,
           hardwareType: device.hardwareType,
-          serialNumber: device.serialNumber,
+          serialNumber: device.serialNumber || "-", // Default to "-" if empty
           displaySize: device.displaySize,
           ram: device.ram,
           diskSpace: device.diskSpace,
@@ -546,8 +546,8 @@ Apple,MacBook Pro 14",MacBook,C02ZM2CDEF3G,14",16GB,512GB,Apple M2,"IN,AU,AE","3
           </div>
           <DialogDescription>
             Upload multiple rental devices at once using a CSV file. Add images
-            for each device before uploading. Required fields: Brand*, Device Name*, Hardware Type*, Serial Number*, Display Size*, Ram*, Disk Space*, Processor*, Country*. 
-            Each device must have a unique serial number. Country can be entered as any 2-letter country code (e.g., IN, US, AU, GB, FR, DE) or common country name (e.g., India, USA, Australia, United Kingdom). 
+            for each device before uploading. Required fields: Brand*, Device Name*, Hardware Type*, Display Size*, Ram*, Disk Space*, Processor*, Country*. 
+            Serial Number is optional - if not provided, it will default to "-". If provided, each device must have a unique serial number. Country can be entered as any 2-letter country code (e.g., IN, US, AU, GB, FR, DE) or common country name (e.g., India, USA, Australia, United Kingdom). 
             For multiple countries, separate them with commas (e.g., "IN,US" or "India,United States" or "IN,AU,GB").
             Rental Plans (Optional): Enter one or more plan durations separated by commas (e.g., "3,6" or "3,6,12,24"). Valid values are: 3, 6, 12, 24 (months).
             Price per Plan (Optional): Add columns "3 Month Price", "6 Month Price", "12 Month Price", "24 Month Price" to set prices for each rental duration.
@@ -567,9 +567,10 @@ Apple,MacBook Pro 14",MacBook,C02ZM2CDEF3G,14",16GB,512GB,Apple M2,"IN,AU,AE","3
                   <p className="text-sm text-blue-700 mb-3">
                     Download our sample CSV file to see the correct format.
                     Note: Images are added separately after uploading the CSV.
-                    Required fields: Brand*, Device Name*, Hardware Type*, Serial Number*, Display Size*, Ram*, Disk Space*, Processor*, Country*.
+                    Required fields: Brand*, Device Name*, Hardware Type*, Display Size*, Ram*, Disk Space*, Processor*, Country*.
+                    Serial Number is optional - leave empty or use "-" if not available.
                     Optional: Rental Plans (comma-separated: 3,6,12,24), Price columns for each plan (3 Month Price, 6 Month Price, 12 Month Price, 24 Month Price).
-                    Each device must have a unique serial number. Country can be entered as any 2-letter country code (e.g., IN, US, AU, GB) or common country name (e.g., India, USA, Australia).
+                    Country can be entered as any 2-letter country code (e.g., IN, US, AU, GB) or common country name (e.g., India, USA, Australia).
                   </p>
                   <Button
                     type="button"
