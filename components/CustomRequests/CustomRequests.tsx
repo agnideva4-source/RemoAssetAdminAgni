@@ -32,6 +32,7 @@ export default function CustomRequests() {
   const [selectedRequestForReject, setSelectedRequestForReject] =
     useState<DeviceRequestWithUser | null>(null);
   const [rejectionReason, setRejectionReason] = useState("");
+  const [quoteLoadingRequestId, setQuoteLoadingRequestId] = useState<string | null>(null);
 
   // Close expanded organization when filters change
   // biome-ignore lint/correctness/useExhaustiveDependencies: Both filterStatus and searchTerm are needed to close expanded org on any filter change
@@ -137,6 +138,8 @@ export default function CustomRequests() {
   }, [organizations, searchTerm, filterStatus, customDeviceRequests]);
 
   const handleQuoteClick = (request: DeviceRequestWithUser) => {
+    // Set loading state immediately
+    setQuoteLoadingRequestId(request.id);
     // Navigate to the quote page instead of opening a dialog
     router.push(`/requested-devices/${request.id}/quote`);
   };
@@ -277,6 +280,7 @@ export default function CustomRequests() {
                   onReject={handleRejectClick}
                   onViewDetails={handleViewDetails}
                   showActions={true}
+                  isQuoteLoading={quoteLoadingRequestId === request.id}
                 />
               </div>
             ))}
@@ -294,6 +298,7 @@ export default function CustomRequests() {
           onClose={() => setExpandedOrg(null)}
           onQuote={handleQuoteClick}
           onReject={handleRejectClick}
+          quoteLoadingRequestId={quoteLoadingRequestId}
         />
       )}
 

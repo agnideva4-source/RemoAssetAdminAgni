@@ -211,7 +211,10 @@ export default function RequestDetailsClient({
     router.back();
   };
 
+  const [isQuoteLoading, setIsQuoteLoading] = useState(false);
+
   const handleQuote = () => {
+    setIsQuoteLoading(true);
     router.push(`/requested-devices/${request.id}/quote`);
   };
 
@@ -444,11 +447,22 @@ export default function RequestDetailsClient({
                   {request.status === "pending" && (
                     <Button
                       onClick={handleQuote}
-                      className="bg-primary-orange hover:bg-primary-orange/90 text-white h-7 sm:h-8 md:h-9 px-2 sm:px-3 md:px-4 text-[10px] sm:text-xs md:text-sm"
+                      disabled={isQuoteLoading}
+                      className="bg-primary-orange hover:bg-primary-orange/90 text-white h-7 sm:h-8 md:h-9 px-2 sm:px-3 md:px-4 text-[10px] sm:text-xs md:text-sm cursor-pointer"
                     >
-                      <DollarSign className="h-3 w-3 sm:h-3.5 sm:w-3.5 md:h-4 md:w-4 mr-1 sm:mr-1.5 md:mr-2" />
-                      <span className="hidden sm:inline">Create Quote</span>
-                      <span className="sm:hidden">Quote</span>
+                      {isQuoteLoading ? (
+                        <>
+                          <div className="h-3 w-3 sm:h-3.5 sm:w-3.5 md:h-4 md:w-4 mr-1 sm:mr-1.5 md:mr-2 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                          <span className="hidden sm:inline">Processing...</span>
+                          <span className="sm:hidden">Processing...</span>
+                        </>
+                      ) : (
+                        <>
+                          <DollarSign className="h-3 w-3 sm:h-3.5 sm:w-3.5 md:h-4 md:w-4 mr-1 sm:mr-1.5 md:mr-2" />
+                          <span className="hidden sm:inline">Create Quote</span>
+                          <span className="sm:hidden">Quote</span>
+                        </>
+                      )}
                     </Button>
                   )}
                 </div>
