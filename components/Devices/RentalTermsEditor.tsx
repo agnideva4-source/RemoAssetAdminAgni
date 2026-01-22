@@ -12,6 +12,21 @@ interface RentalTermsEditorProps {
 }
 
 export function RentalTermsEditor({ terms, onChange }: RentalTermsEditorProps) {
+  // Generate a stable unique key for each term based on its content
+  const getTermKey = (term: RentalTermItem): string => {
+    // Create a hash-like identifier from term content
+    // Use JSON.stringify to create a unique identifier from the term object
+    const termString = JSON.stringify(term);
+    // Simple hash function to create a short unique identifier
+    let hash = 0;
+    for (let i = 0; i < termString.length; i++) {
+      const char = termString.charCodeAt(i);
+      hash = ((hash << 5) - hash) + char;
+      hash = hash & hash; // Convert to 32-bit integer
+    }
+    return `term-${Math.abs(hash)}`;
+  };
+
   const handleHeadingChange = (index: number, heading: string) => {
     const updatedTerms = [...terms];
     updatedTerms[index] = { ...updatedTerms[index], heading };
@@ -48,9 +63,7 @@ export function RentalTermsEditor({ terms, onChange }: RentalTermsEditorProps) {
         <div className="space-y-4 max-h-96 overflow-y-auto pr-2">
           {terms.map((term, index) => (
             <div
-              key={`term-${term.heading || "empty"}-${
-                term.description || "empty"
-              }-${index}`}
+              key={getTermKey(term)}
               className="bg-white border border-gray-200 rounded-lg p-3 space-y-2"
             >
               <div className="flex items-center justify-between gap-2">
