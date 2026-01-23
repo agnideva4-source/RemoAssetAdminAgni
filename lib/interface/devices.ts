@@ -37,9 +37,9 @@ export interface Device {
   serialNumber?: string; // Serial number for refurbished devices
   price?: string; // Price for refurbished devices
   totalQuantity?: number; // Total quantity for refurbished devices
-  height?: string; // Device height - required for new devices
-  width?: string; // Device width - required for new devices
-  weight?: string; // Device weight - required for new devices
+  height?: string; // Device height - optional
+  width?: string; // Device width - optional
+  weight?: string; // Device weight - optional
   platform?: string;
   companyName?: string;
   devicesAvailableIn?: string[];
