@@ -23,7 +23,7 @@ export function PhysicalDimensionsFields({
           htmlFor="height-input"
           className="text-sm font-medium text-gray-700"
         >
-          Height <span className="text-red-500">*</span>
+          Height
         </Label>
         <div className="relative">
           <Input
@@ -51,7 +51,7 @@ export function PhysicalDimensionsFields({
           htmlFor="width-input"
           className="text-sm font-medium text-gray-700"
         >
-          Width <span className="text-red-500">*</span>
+          Width
         </Label>
         <div className="relative">
           <Input
@@ -79,7 +79,7 @@ export function PhysicalDimensionsFields({
           htmlFor="weight-input"
           className="text-sm font-medium text-gray-700"
         >
-          Weight <span className="text-red-500">*</span>
+          Weight
         </Label>
         <div className="relative">
           <Input
