@@ -364,7 +364,7 @@ export default function DeliveryDateFields({
 
       {/* No countries selected in Available Countries */}
       {devicesAvailableIn.length === 0 && (
-        <div className="text-center py-3 text-sm text-amber-600 bg-amber-50 rounded-md border border-amber-200">
+        <div className="text-center py-3 text-sm text-primary-orange bg-white rounded-md border border-amber-200">
           Please select countries in "Available Countries" field first
         </div>
       )}
