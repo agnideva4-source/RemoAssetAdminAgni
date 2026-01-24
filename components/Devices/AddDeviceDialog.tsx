@@ -34,9 +34,9 @@ export interface AddDeviceFormData {
   serialNumber?: string; // Serial number for refurbished devices
   price?: string; // Price for refurbished devices
   totalQuantity?: number | undefined; // Total quantity for refurbished devices
-  height: string; // Device height - required
-  width: string; // Device width - required
-  weight: string; // Device weight - required
+  height: string; // Device height - optional
+  width: string; // Device width - optional
+  weight: string; // Device weight - optional
   devicesAvailableIn?: string[];
   deliveryCountries?: Array<{
     country: string;
