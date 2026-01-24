@@ -235,18 +235,7 @@ export function validateDeviceForm(
     }
   }
 
-  // Validate physical dimensions - required for all devices
-  if (!formData.height || !formData.height.trim()) {
-    errors.height = "Height is required";
-  }
-
-  if (!formData.width || !formData.width.trim()) {
-    errors.width = "Width is required";
-  }
-
-  if (!formData.weight || !formData.weight.trim()) {
-    errors.weight = "Weight is required";
-  }
+  // Physical dimensions (height, width, weight) are optional for all devices
 
   // Serial number is optional for all devices
 
@@ -305,10 +294,8 @@ export function buildDevicePayload(
         : undefined,
   };
 
-  // Add serial number for all device types
-  if (formData.serialNumber) {
-    payload.serialNumber = formData.serialNumber;
-  }
+  // Add serial number for all device types - always include it to allow clearing
+  payload.serialNumber = formData.serialNumber || "";
 
   // Add price and total quantity for refurbished devices
   if (formData.status === "refurbished") {
