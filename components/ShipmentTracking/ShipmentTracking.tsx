@@ -128,7 +128,7 @@ export default function ShipmentTracking() {
   }, [shipments, selectedOrganization, selectedStatus, searchTerm]);
 
   const hasActiveFilters =
-    searchTerm || selectedOrganization !== "all" || selectedStatus !== "all";
+    !!searchTerm || selectedOrganization !== "all" || selectedStatus !== "all";
 
   const clearFilters = () => {
     setSearchTerm("");
