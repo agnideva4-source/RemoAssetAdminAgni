@@ -65,11 +65,11 @@ export default function RequestedDevices() {
 
   const isLoading = requestsLoading || orgsLoading || devicesLoading;
 
-  // Filter to only regular (non-custom) device requests and sort by newest first
+  // Filter to only regular (non-custom, non-refurbished) device requests and sort by newest first
   const regularDeviceRequests = useMemo(() => {
     if (!deviceRequests) return [];
     return deviceRequests
-      .filter((request) => request.custom !== true)
+      .filter((request) => request.custom !== true && request.orderType !== "refurbished")
       .sort(
         (a, b) =>
           new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
@@ -126,7 +126,7 @@ export default function RequestedDevices() {
         searchTerm === "" ||
         org.name.toLowerCase().includes(searchTerm.toLowerCase());
 
-      // Only include organizations that have regular (non-custom) requests matching the filter
+      // Only include organizations that have regular (non-custom, non-refurbished) requests matching the filter
       const matchingRequests = regularDeviceRequests.filter((request) => {
         if (request.organizationName !== org.name) return false;
 

@@ -41,6 +41,8 @@ import { useDropzone } from "react-dropzone";
 import { FaLinkedin } from "react-icons/fa";
 import { toast } from "sonner";
 import OrganizationCounters from "./OrganizationCounters";
+import { PaymentMethodCard } from "./PaymentMethodCard";
+import { usePaymentMethods } from "@/lib/hooks/usePaymentMethods";
 
 interface OrganizationDetailProps {
   userId: string;
@@ -136,6 +138,9 @@ export default function OrganizationDetail({
   const { data: user, isLoading, error } = useUser(userId);
   const { data: subscriptionPlans, isLoading: plansLoading } =
     useSubscriptionPlansByUser(userId);
+  // Payment methods are stored using cognitoUserId (Cognito sub), not the database id
+  const { data: paymentMethodsData, isLoading: paymentMethodsLoading } =
+    usePaymentMethods(user?.cognitoUserId);
   const { role, isSuperAdmin } = useAuth();
   const updateKYBVerification = useUpdateKYBVerification();
   const updateMSA = useUpdateMSA();
@@ -706,6 +711,47 @@ export default function OrganizationDetail({
           )}
         </div>
       )}
+
+      {/* Payment Methods Section */}
+      <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
+        <CardHeader>
+          <CardTitle className="text-lg flex items-center gap-2">
+            <CreditCard className="h-5 w-5 text-primary" />
+            Payment Methods
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {paymentMethodsLoading ? (
+            <div className="flex gap-4 flex-wrap">
+              {[1, 2].map((i) => (
+                <Skeleton key={i} className="h-60 w-full max-w-sm" />
+              ))}
+            </div>
+          ) : paymentMethodsData &&
+            paymentMethodsData.paymentMethods.length > 0 ? (
+            <div className="flex gap-4 flex-wrap">
+              {paymentMethodsData.paymentMethods.map((paymentMethod) => (
+                <PaymentMethodCard
+                  key={paymentMethod.id}
+                  paymentMethod={paymentMethod}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-8">
+              <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-4">
+                <CreditCard className="h-8 w-8 text-gray-400" />
+              </div>
+              <p className="text-gray-500 font-medium">
+                No payment methods found
+              </p>
+              <p className="text-sm text-gray-400 mt-1">
+                This organization hasn&apos;t added any payment methods yet.
+              </p>
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       {/* KYB Verification Section */}
       {user.onboardingData?.kyb && (

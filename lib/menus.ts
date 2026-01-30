@@ -1,7 +1,7 @@
 import { BsChatLeftQuote, BsJournalCode } from "react-icons/bs";
 import { HiOutlineBuildingOffice2 } from "react-icons/hi2";
 import { IoSettingsOutline } from "react-icons/io5";
-import { LuSendToBack, LuWarehouse } from "react-icons/lu";
+import { LuSendToBack, LuWarehouse, LuTruck } from "react-icons/lu";
 import { MdDevices, MdOutlineDashboardCustomize } from "react-icons/md";
 import { PiInvoiceBold } from "react-icons/pi";
 
@@ -24,6 +24,11 @@ export const Menus = [
         title: "Custom Requests",
         href: "/custom-requests",
         icon: MdOutlineDashboardCustomize,
+      },
+      {
+        title: "Shipment Tracking",
+        href: "/shipment-tracking",
+        icon: LuTruck,
       },
       {
         title: "Buy Back",
