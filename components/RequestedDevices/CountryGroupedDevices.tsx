@@ -195,7 +195,7 @@ export function CountryGroupedDevices({
 
   return (
     <div className="space-y-2">
-      <h4 className="text-sm font-semibold text-gray-900">
+      <h4 className="text-xs sm:text-sm font-semibold text-gray-900">
         Devices by Location
       </h4>
 
@@ -222,25 +222,25 @@ export function CountryGroupedDevices({
             >
               <Card className="overflow-hidden p-0! gap-0!">
                 <CollapsibleTrigger asChild>
-                  <button type="button" className="w-full flex items-center justify-between px-3 py-2 hover:bg-gray-50 transition-colors">
-                    <div className="flex items-center gap-2">
-                      <MapPin className="h-4 w-4 text-gray-500" />
-                      <span className="font-medium text-gray-900 text-sm">
+                  <button type="button" className="w-full flex items-center justify-between px-2 sm:px-3 py-1.5 sm:py-2 hover:bg-gray-50 transition-colors">
+                    <div className="flex items-center gap-1.5 sm:gap-2">
+                      <MapPin className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-gray-500" />
+                      <span className="font-medium text-gray-900 text-xs sm:text-sm">
                         {group.countryName}
                       </span>
                       {group.deliveryDate && (
-                        <span className="text-xs text-gray-500">
+                        <span className="text-[10px] sm:text-xs text-gray-500">
                           • {formatDeliveryDate(group.deliveryDate)}
                         </span>
                       )}
-                      <Badge variant="secondary" className="text-xs px-1.5 py-0 h-5">
+                      <Badge variant="secondary" className="text-[10px] sm:text-xs px-1 sm:px-1.5 py-0 h-4 sm:h-5">
                         {group.devices.length} device{group.devices.length > 1 ? "s" : ""}
                       </Badge>
                     </div>
                     {isExpanded ? (
-                      <ChevronUp className="h-4 w-4 text-gray-500" />
+                      <ChevronUp className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-gray-500" />
                     ) : (
-                      <ChevronDown className="h-4 w-4 text-gray-500" />
+                      <ChevronDown className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-gray-500" />
                     )}
                   </button>
                 </CollapsibleTrigger>

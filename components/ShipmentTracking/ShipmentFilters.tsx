@@ -27,7 +27,6 @@ interface ShipmentFiltersProps {
 }
 
 const statusOptions: { value: FilterStatus; label: string }[] = [
-  { value: "all", label: "All Statuses" },
   { value: "label_created", label: "Label Created" },
   { value: "pickup_scheduled", label: "Pickup Scheduled" },
   { value: "pickup_confirmed", label: "Pickup Confirmed" },
@@ -36,6 +35,7 @@ const statusOptions: { value: FilterStatus; label: string }[] = [
   { value: "delivered", label: "Delivered" },
   { value: "failed", label: "Failed" },
   { value: "cancelled", label: "Cancelled" },
+  { value: "all", label: "All Statuses" },
 ];
 
 export default function ShipmentFilters({
@@ -49,12 +49,12 @@ export default function ShipmentFilters({
   statusCounts,
 }: ShipmentFiltersProps) {
   const hasActiveFilters =
-    searchTerm || selectedOrganization !== "all" || selectedStatus !== "all";
+    searchTerm || selectedOrganization !== "all" || selectedStatus !== "label_created";
 
   const clearFilters = () => {
     onSearchChange("");
     onOrganizationChange("all");
-    onStatusChange("all");
+    onStatusChange("label_created");
   };
 
   return (
@@ -126,35 +126,70 @@ export default function ShipmentFilters({
 
       {/* Status Quick Filters */}
       <div className="flex gap-1.5 sm:gap-2 flex-wrap">
-        {statusOptions.slice(0, 6).map((option) => {
-          const count = statusCounts?.[option.value] || 0;
-          const isActive = selectedStatus === option.value;
+        {statusOptions
+          .filter((option) => option.value !== "all")
+          .slice(0, 6)
+          .map((option) => {
+            const count = statusCounts?.[option.value] || 0;
+            const isActive = selectedStatus === option.value;
 
-          return (
-            <Button
-              key={option.value}
-              variant={isActive ? "default" : "outline"}
-              size="sm"
-              onClick={() => onStatusChange(option.value)}
-              className={`h-7 sm:h-8 px-2 sm:px-3 text-[10px] sm:text-xs transition-all duration-200 ${
-                isActive && "bg-primary text-white scale-105"
-              }`}
-            >
-              {option.label}
-              {count > 0 && (
-                <span
-                  className={`ml-1.5 text-[9px] sm:text-[10px] px-1.5 py-0.5 rounded-full ${
-                    isActive
-                      ? "bg-white/20 text-current"
-                      : "bg-muted text-muted-foreground"
-                  }`}
-                >
-                  {count}
-                </span>
-              )}
-            </Button>
-          );
-        })}
+            return (
+              <Button
+                key={option.value}
+                variant={isActive ? "default" : "outline"}
+                size="sm"
+                onClick={() => onStatusChange(option.value)}
+                className={`h-7 sm:h-8 px-2 sm:px-3 text-[10px] sm:text-xs transition-all duration-200 ${
+                  isActive && "bg-primary text-white scale-105"
+                }`}
+              >
+                {option.label}
+                {count > 0 && (
+                  <span
+                    className={`ml-1.5 text-[9px] sm:text-[10px] px-1.5 py-0.5 rounded-full ${
+                      isActive
+                        ? "bg-white/20 text-current"
+                        : "bg-muted text-muted-foreground"
+                    }`}
+                  >
+                    {count}
+                  </span>
+                )}
+              </Button>
+            );
+          })}
+        {/* All Statuses at the end */}
+        {statusOptions
+          .filter((option) => option.value === "all")
+          .map((option) => {
+            const count = statusCounts?.[option.value] || 0;
+            const isActive = selectedStatus === option.value;
+
+            return (
+              <Button
+                key={option.value}
+                variant={isActive ? "default" : "outline"}
+                size="sm"
+                onClick={() => onStatusChange(option.value)}
+                className={`h-7 sm:h-8 px-2 sm:px-3 text-[10px] sm:text-xs transition-all duration-200 ${
+                  isActive && "bg-primary text-white scale-105"
+                }`}
+              >
+                {option.label}
+                {count > 0 && (
+                  <span
+                    className={`ml-1.5 text-[9px] sm:text-[10px] px-1.5 py-0.5 rounded-full ${
+                      isActive
+                        ? "bg-white/20 text-current"
+                        : "bg-muted text-muted-foreground"
+                    }`}
+                  >
+                    {count}
+                  </span>
+                )}
+              </Button>
+            );
+          })}
       </div>
     </div>
   );
