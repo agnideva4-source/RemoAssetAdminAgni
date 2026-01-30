@@ -385,7 +385,7 @@ export default function InvoicePreview({ invoice }: InvoicePreviewProps) {
                     contact us at{" "}
                     <a
                       href="mailto:support@remoasset.com"
-                      className="text-blue-600 hover:underline font-medium"
+                      className="text-primary-orange hover:underline font-medium"
                     >
                       support@remoasset.com
                     </a>
