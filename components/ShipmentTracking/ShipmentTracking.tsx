@@ -6,10 +6,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import PageHeader from "@/components/ui/PageHeader";
-import { Tabs, TabsContent } from "@/components/ui/tabs";
 import ShipmentFilters, { type FilterStatus } from "./ShipmentFilters";
 import ShipmentTable from "./ShipmentTable";
-import ShipmentCard from "./ShipmentCard";
 import ShipmentEmptyState from "./ShipmentEmptyState";
 import ReassignDeviceDialog from "./ReassignDeviceDialog";
 import {
@@ -25,8 +23,6 @@ import {
   Truck,
   CheckCircle,
   Clock,
-  LayoutGrid,
-  List,
   AlertTriangle,
   XCircle,
 } from "lucide-react";
@@ -40,14 +36,11 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-type ViewMode = "table" | "cards";
-
 export default function ShipmentTracking() {
   const router = useRouter();
-  const [viewMode, setViewMode] = useState<ViewMode>("table");
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedOrganization, setSelectedOrganization] = useState("all");
-  const [selectedStatus, setSelectedStatus] = useState<FilterStatus>("all");
+  const [selectedStatus, setSelectedStatus] = useState<FilterStatus>("label_created");
   const [selectedShipment, setSelectedShipment] = useState<Shipment | null>(
     null
   );
@@ -128,12 +121,12 @@ export default function ShipmentTracking() {
   }, [shipments, selectedOrganization, selectedStatus, searchTerm]);
 
   const hasActiveFilters =
-    !!searchTerm || selectedOrganization !== "all" || selectedStatus !== "all";
+    !!searchTerm || selectedOrganization !== "all" || selectedStatus !== "label_created";
 
   const clearFilters = () => {
     setSearchTerm("");
     setSelectedOrganization("all");
-    setSelectedStatus("all");
+    setSelectedStatus("label_created");
   };
 
   const handleView = (shipment: Shipment) => {
@@ -277,28 +270,6 @@ export default function ShipmentTracking() {
             value: stats.delivered,
           },
         ]}
-        rightContent={
-          <div className="flex gap-1.5 p-1 bg-muted rounded-lg">
-            <Button
-              variant={viewMode === "table" ? "default" : "ghost"}
-              size="sm"
-              onClick={() => setViewMode("table")}
-              className="h-8 px-3"
-            >
-              <List className="h-4 w-4 mr-1.5" />
-              Table
-            </Button>
-            <Button
-              variant={viewMode === "cards" ? "default" : "ghost"}
-              size="sm"
-              onClick={() => setViewMode("cards")}
-              className="h-8 px-3"
-            >
-              <LayoutGrid className="h-4 w-4 mr-1.5" />
-              Cards
-            </Button>
-          </div>
-        }
       />
 
       {/* Filters */}
@@ -318,46 +289,20 @@ export default function ShipmentTracking() {
       </Card>
 
       {/* Content */}
-      <Tabs value={viewMode} className="w-full">
-        <TabsContent value="table" className="mt-0">
-          {filteredShipments.length === 0 ? (
-            <ShipmentEmptyState
-              hasFilters={hasActiveFilters}
-              onClearFilters={clearFilters}
-            />
-          ) : (
-            <ShipmentTable
-              shipments={filteredShipments}
-              onView={handleView}
-              onTrack={handleTrack}
-              onReassign={handleReassign}
-              onCancel={handleCancel}
-            />
-          )}
-        </TabsContent>
-
-        <TabsContent value="cards" className="mt-0">
-          {filteredShipments.length === 0 ? (
-            <ShipmentEmptyState
-              hasFilters={hasActiveFilters}
-              onClearFilters={clearFilters}
-            />
-          ) : (
-            <div className="grid gap-4 sm:gap-6 grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
-              {filteredShipments.map((shipment) => (
-                <ShipmentCard
-                  key={shipment.id}
-                  shipment={shipment}
-                  onView={handleView}
-                  onTrack={handleTrack}
-                  onReassign={handleReassign}
-                  onCancel={handleCancel}
-                />
-              ))}
-            </div>
-          )}
-        </TabsContent>
-      </Tabs>
+      {filteredShipments.length === 0 ? (
+        <ShipmentEmptyState
+          hasFilters={hasActiveFilters}
+          onClearFilters={clearFilters}
+        />
+      ) : (
+        <ShipmentTable
+          shipments={filteredShipments}
+          onView={handleView}
+          onTrack={handleTrack}
+          onReassign={handleReassign}
+          onCancel={handleCancel}
+        />
+      )}
 
       {/* Results count */}
       {filteredShipments.length > 0 && (

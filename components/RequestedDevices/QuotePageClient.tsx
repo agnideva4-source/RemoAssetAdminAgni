@@ -566,26 +566,26 @@ export default function QuotePageClient({ request }: QuotePageClientProps) {
 
   return (
     <div className="min-h-screen bg-linear-to-br from-gray-50 via-white to-gray-50">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6">
+      <div className="w-full px-2 sm:px-4 lg:px-6 py-4 sm:py-6">
         {/* Page Header */}
-        <div className="mb-5">
+        <div className="mb-4 sm:mb-5">
           <Button
             variant="ghost"
             size="sm"
             onClick={handleCancel}
-            className="mb-3 hover:bg-gray-100 -ml-2"
+            className="mb-2 sm:mb-3 hover:bg-gray-100 -ml-1 sm:-ml-2"
             disabled={isLoading}
           >
             <ArrowLeft className="h-4 w-4 mr-1" />
             Back
           </Button>
-          <div className="flex items-center gap-2">
-            <div className="p-2 rounded-lg bg-primary/10">
-              <DollarSign className="h-5 w-5 text-primary" />
+          <div className="flex items-center gap-2 sm:gap-3">
+            <div className="p-1.5 sm:p-2 rounded-lg bg-primary/10">
+              <DollarSign className="h-4 w-4 sm:h-5 sm:w-5 text-primary" />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-gray-900">Create Quote</h1>
-              <p className="text-xs text-muted-foreground">
+              <h1 className="text-lg sm:text-xl lg:text-2xl font-bold text-gray-900">Create Quote</h1>
+              <p className="text-[10px] sm:text-xs text-muted-foreground">
                 Set pricing for each device
               </p>
             </div>
@@ -596,12 +596,12 @@ export default function QuotePageClient({ request }: QuotePageClientProps) {
         <RequestOverview request={request} devicesById={devicesById} hideDeviceList={true} />
 
         {/* Quote Form */}
-        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+        <form onSubmit={handleSubmit} className="mt-4 sm:mt-5 space-y-3 sm:space-y-4">
           {/* Quote Settings Row */}
-          <div className="bg-white rounded-lg border shadow-sm p-4">
+          <div className="bg-white rounded-lg border shadow-sm p-3 sm:p-4">
             {/* Quote Validity */}
             <div>
-              <Label htmlFor="quoteValidUntil" className="text-xs font-medium text-gray-600">
+              <Label htmlFor="quoteValidUntil" className="text-[11px] sm:text-xs font-medium text-gray-600">
                 Quote Valid Until <span className="text-red-500">*</span>
               </Label>
               <div 
@@ -635,14 +635,14 @@ export default function QuotePageClient({ request }: QuotePageClientProps) {
                       (dateInputRef.current as HTMLInputElement & { showPicker?: () => void }).showPicker?.();
                     }
                   }}
-                  className={`pl-8 h-9 text-sm border focus:border-primary focus:ring-1 focus:ring-primary/20 cursor-pointer ${
+                  className={`pl-8 h-8 sm:h-9 text-xs sm:text-sm border focus:border-primary focus:ring-1 focus:ring-primary/20 cursor-pointer ${
                     quoteValidUntilError ? "border-red-500" : "border-gray-200"
                   }`}
                   min={new Date().toISOString().split("T")[0]}
                 />
               </div>
               {quoteValidUntilError && (
-                <p className="text-xs text-red-500 flex items-center gap-1 mt-1">
+                <p className="text-[10px] sm:text-xs text-red-500 flex items-center gap-1 mt-1">
                   <AlertCircle className="h-3 w-3" />
                   {quoteValidUntilError}
                 </p>
@@ -666,8 +666,8 @@ export default function QuotePageClient({ request }: QuotePageClientProps) {
           />
 
           {/* Quote Notes - Full Width Above Total */}
-          <div className="bg-white rounded-lg border shadow-sm p-4">
-            <Label htmlFor="quoteNotes" className="text-xs font-medium text-gray-600">
+          <div className="bg-white rounded-lg border shadow-sm p-3 sm:p-4">
+            <Label htmlFor="quoteNotes" className="text-[11px] sm:text-xs font-medium text-gray-600">
               Quote Notes <span className="text-gray-400">(Optional)</span>
             </Label>
             <Textarea
@@ -681,38 +681,38 @@ export default function QuotePageClient({ request }: QuotePageClientProps) {
               }}
               placeholder="Add notes for this quote..."
               rows={3}
-              className={`mt-1 w-full text-sm resize-none border focus:border-primary focus:ring-1 focus:ring-primary/20 ${
+              className={`mt-1 w-full text-xs sm:text-sm resize-none border focus:border-primary focus:ring-1 focus:ring-primary/20 ${
                 quoteNotesError ? "border-red-500" : "border-gray-200"
               }`}
             />
             <div className="flex justify-between mt-1">
               {quoteNotesError && (
-                <p className="text-xs text-red-500">{quoteNotesError}</p>
+                <p className="text-[10px] sm:text-xs text-red-500">{quoteNotesError}</p>
               )}
-              <span className="text-[10px] text-gray-400 ml-auto">{quoteNotes.length}/1000</span>
+              <span className="text-[9px] sm:text-[10px] text-gray-400 ml-auto">{quoteNotes.length}/1000</span>
             </div>
           </div>
 
           {/* Summary and Submit */}
-          <div className="bg-white rounded-lg border shadow-sm p-4">
+          <div className="bg-white rounded-lg border shadow-sm p-3 sm:p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-900">Total Quote</p>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs sm:text-sm font-medium text-gray-900">Total Quote</p>
+                <p className="text-[10px] sm:text-xs text-gray-500">
                   {Object.keys(deviceQuotes).length} device(s)
                 </p>
               </div>
-              <p className="text-2xl font-bold text-primary">
+              <p className="text-xl sm:text-2xl lg:text-3xl font-bold text-primary">
                 ${totalQuotedPrice.toLocaleString("en-US", { minimumFractionDigits: 2 })}
               </p>
             </div>
 
-            <div className="flex gap-3 mt-4 pt-3 border-t">
+            <div className="flex gap-2 sm:gap-3 mt-3 sm:mt-4 pt-3 border-t">
               <Button
                 type="button"
                 variant="outline"
                 onClick={handleCancel}
-                className="flex-1 h-9 text-sm"
+                className="flex-1 h-8 sm:h-9 text-xs sm:text-sm"
                 disabled={isLoading}
               >
                 Cancel
@@ -720,16 +720,16 @@ export default function QuotePageClient({ request }: QuotePageClientProps) {
               <Button
                 type="submit"
                 disabled={isLoading || !isFormComplete}
-                className="flex-1 h-9 text-sm bg-primary hover:bg-primary/90 disabled:opacity-50"
+                className="flex-1 h-8 sm:h-9 text-xs sm:text-sm bg-primary hover:bg-primary/90 disabled:opacity-50"
               >
                 {isLoading ? (
                   <span className="flex items-center gap-1.5">
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 className="h-3.5 w-3.5 sm:h-4 sm:w-4 animate-spin" />
                     Sending...
                   </span>
                 ) : (
                   <span className="flex items-center gap-1.5">
-                    <CheckCircle className="h-4 w-4" />
+                    <CheckCircle className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                     Send Quote
                   </span>
                 )}
