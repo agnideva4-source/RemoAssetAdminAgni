@@ -121,7 +121,7 @@ export default function InvoicePreview({ invoice }: InvoicePreviewProps) {
               <div className="flex justify-between items-start mb-6">
                 <div>
                   <h2 className="text-[28px] font-semibold text-gray-900">
-                    Proforma Invoice
+                    {invoice.status === "paid" || invoice.status === "accepted" ? "Invoice" : "Proforma Invoice"}
                   </h2>
                 </div>
                 <div className="text-right">
@@ -311,19 +311,10 @@ export default function InvoicePreview({ invoice }: InvoicePreviewProps) {
             {/* Totals */}
             <div className="flex justify-end mb-8 mt-6">
               <div className="bg-[#E8E9EB] rounded-lg p-5 w-[280px]">
-                <div className="flex justify-between text-xs text-gray-600 mb-3">
+                <div className="flex justify-between text-xs text-gray-600 mb-4">
                   <span>Subtotal</span>
                   <span className="text-gray-900">
                     {invoice.subtotal.toLocaleString("en-US", {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    })}
-                  </span>
-                </div>
-                <div className="flex justify-between text-xs text-gray-600 mb-4">
-                  <span>Vat (8%)</span>
-                  <span className="text-gray-900">
-                    {invoice.vat.toLocaleString("en-US", {
                       minimumFractionDigits: 2,
                       maximumFractionDigits: 2,
                     })}
