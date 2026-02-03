@@ -31,7 +31,9 @@ export const InvoicePDFDocument = ({ invoice }: InvoicePDFDocumentProps) => {
         <View style={invoiceStyles.header}>
           <View style={invoiceStyles.headerTop}>
             <View>
-              <Text style={invoiceStyles.title}>Proforma Invoice</Text>
+              <Text style={invoiceStyles.title}>
+                {invoice.status === "paid" || invoice.status === "accepted" ? "Invoice" : "Proforma Invoice"}
+              </Text>
             </View>
             <View style={invoiceStyles.invoiceInfo}>
               <Text style={invoiceStyles.label}>Invoice No.</Text>
@@ -184,12 +186,6 @@ export const InvoicePDFDocument = ({ invoice }: InvoicePDFDocumentProps) => {
               <Text>Subtotal</Text>
               <Text style={invoiceStyles.totalValue}>
                 {formatNumber(invoice.subtotal)}
-              </Text>
-            </View>
-            <View style={invoiceStyles.totalRow}>
-              <Text>Vat (8%)</Text>
-              <Text style={invoiceStyles.totalValue}>
-                {formatNumber(invoice.vat)}
               </Text>
             </View>
             <View style={invoiceStyles.totalRowLast}>
