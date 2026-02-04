@@ -57,8 +57,12 @@ apiClient.interceptors.request.use(
 
       // For admin endpoints, prefer ID token (contains user claims/groups/roles)
       // For regular endpoints, use access token
+      // Also treat /users as admin endpoint since it lists all organizations and requires admin auth
       const isAdminEndpoint =
-        config.url?.includes("/admin") || config.url?.includes("/logs/admin");
+        config.url?.includes("/admin") || 
+        config.url?.includes("/logs/admin") ||
+        config.url === "/users" ||
+        config.url?.startsWith("/users/");
 
       // Verify we're using admin Cognito client (for debugging)
       if (isAdminEndpoint && clientId) {
