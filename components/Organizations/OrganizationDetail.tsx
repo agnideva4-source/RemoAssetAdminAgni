@@ -12,6 +12,7 @@ import { useSubscriptionPlansByUser } from "@/lib/hooks/useSubscriptionPlans";
 import {
   useUpdateKYBVerification,
   useUpdateMSA,
+  useUpdateSiteAccess,
   useUser,
 } from "@/lib/hooks/useUsers";
 import {
@@ -144,6 +145,7 @@ export default function OrganizationDetail({
   const { role, isSuperAdmin } = useAuth();
   const updateKYBVerification = useUpdateKYBVerification();
   const updateMSA = useUpdateMSA();
+  const updateSiteAccess = useUpdateSiteAccess();
 
   // Check if user is the organization owner (not a team member)
   // Team members have organizationOwnerId set, organization owners don't
@@ -232,6 +234,34 @@ export default function OrganizationDetail({
       const errorMessage = (error as { message?: string; response?: { data?: { message?: string } } })?.message || 
                            (error as { response?: { data?: { message?: string } } })?.response?.data?.message || 
                            "Failed to update MSA status";
+      toast.error(errorMessage);
+    }
+  };
+
+  const handleSiteAccessToggle = async (enabled: boolean) => {
+    // Prevent admin users from enabling site access
+    if (enabled && isAdminOnly) {
+      toast.error("Admin users cannot enable site access. Only super admin can perform this action.");
+      return;
+    }
+
+    const newStatus = enabled ? "active" : "inactive";
+
+    try {
+      await updateSiteAccess.mutateAsync({
+        userId,
+        userStatus: newStatus,
+      });
+      toast.success(
+        enabled 
+          ? "Site access granted successfully. User will be notified via email." 
+          : "Site access revoked successfully."
+      );
+    } catch (error: unknown) {
+      console.error("Failed to update site access:", error);
+      const errorMessage = (error as { message?: string; response?: { data?: { message?: string } } })?.message || 
+                           (error as { response?: { data?: { message?: string } } })?.response?.data?.message || 
+                           "Failed to update site access";
       toast.error(errorMessage);
     }
   };
@@ -758,6 +788,127 @@ export default function OrganizationDetail({
                 </p>
               </div>
             )}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Site Access Control Section - Only show for organization owners */}
+      {isOrganizationOwner && (
+        <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-lg flex items-center gap-2">
+                <ShieldCheck className="h-5 w-5 text-primary" />
+                Site Access Control
+              </CardTitle>
+              <div className="flex items-center gap-3">
+                <span className="text-sm text-muted-foreground">
+                  {user.userStatus === "active"
+                    ? "Access Granted"
+                    : user.userStatus === "inactive"
+                      ? "Access Revoked"
+                      : "Access Pending"}
+                </span>
+                <div className="flex items-center gap-2">
+                  {updateSiteAccess.isPending && (
+                    <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                  )}
+                  <Switch
+                    checked={user.userStatus === "active"}
+                    onCheckedChange={handleSiteAccessToggle}
+                    disabled={updateSiteAccess.isPending || isAdminOnly}
+                  />
+                </div>
+                <Badge
+                  className={
+                    user.userStatus === "active"
+                      ? "bg-green-100 text-green-700 hover:bg-green-100 border-green-200"
+                      : user.userStatus === "inactive"
+                        ? "bg-red-100 text-red-700 hover:bg-red-100 border-red-200"
+                        : "bg-amber-100 text-amber-700 hover:bg-amber-100 border-amber-200"
+                  }
+                >
+                  {user.userStatus === "active" ? (
+                    <>
+                      <CheckCircle2 className="h-3 w-3 mr-1" />
+                      Active
+                    </>
+                  ) : user.userStatus === "inactive" ? (
+                    <>
+                      <XCircle className="h-3 w-3 mr-1" />
+                      Inactive
+                    </>
+                  ) : (
+                    <>
+                      <Clock className="h-3 w-3 mr-1" />
+                      Pending
+                    </>
+                  )}
+                </Badge>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              {/* Description */}
+              <div className="p-4 bg-gray-50 rounded-lg">
+                <p className="text-sm text-gray-700 leading-relaxed">
+                  {user.userStatus === "active" ? (
+                    <>
+                      This user has <strong className="text-green-600">active site access</strong> and 
+                      can access all platform features. Toggle off to revoke access.
+                    </>
+                  ) : user.userStatus === "inactive" ? (
+                    <>
+                      This user's site access has been <strong className="text-red-600">revoked</strong>. 
+                      They cannot access any platform features. Toggle on to restore access.
+                    </>
+                  ) : (
+                    <>
+                      This user is <strong className="text-amber-600">awaiting approval</strong>. 
+                      Enable the switch above to grant full platform access. The user will be 
+                      notified via email once access is approved.
+                    </>
+                  )}
+                </p>
+              </div>
+
+              {/* Info Card */}
+              <div className="border border-blue-200 bg-blue-50 rounded-lg p-4">
+                <div className="flex items-start gap-3">
+                  <div className="p-2 bg-blue-100 rounded-lg shrink-0">
+                    <svg className="h-5 w-5 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                      <title>Information</title>
+                      <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                    </svg>
+                  </div>
+                  <div className="flex-1">
+                    <h4 className="text-sm font-semibold text-blue-900 mb-1">
+                      About Site Access Control
+                    </h4>
+                    <p className="text-sm text-blue-700 leading-relaxed">
+                      When you grant site access, the user (and all their sub-users) will receive 
+                      an email notification. They can then log in and use all platform features. 
+                      Revoking access will immediately block their access to all features except logout.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Status History (if available) */}
+              {user.userStatus && (
+                <div className="text-xs text-muted-foreground">
+                  <span className="font-medium">Current Status:</span>{" "}
+                  <span className="capitalize">{user.userStatus}</span>
+                  {user.updatedAt && (
+                    <>
+                      {" • "}
+                      <span>Last updated: {formatShortDate(user.updatedAt)}</span>
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
           </CardContent>
         </Card>
       )}

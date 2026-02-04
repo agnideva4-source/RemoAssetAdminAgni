@@ -84,7 +84,7 @@ export interface User {
 }
 
 // Organization with owner and team members
-export interface Organization {
+export interface UserOrganization {
   owner: User;
   teamMembers: User[];
   totalMembers: number;

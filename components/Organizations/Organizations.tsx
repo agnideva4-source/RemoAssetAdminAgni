@@ -29,8 +29,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { useUsers } from "@/lib/hooks/useUsers";
-import type { Organization, User } from "@/lib/interface/users";
+import { useUpdateSiteAccess, useUsers } from "@/lib/hooks/useUsers";
+import type { UserOrganization, User } from "@/lib/interface/users";
 import {
   Building2,
   Calendar,
@@ -40,6 +40,7 @@ import {
   Crown,
   FileCheck,
   Filter,
+  Loader2,
   Mail,
   Phone,
   Search,
@@ -51,12 +52,16 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Fragment, useMemo, useState, useCallback } from "react";
+import { toast } from "sonner";
+import { Switch } from "@/components/ui/switch";
+import { useAuth } from "@/app/Providers/AuthProvider";
 
 // Filter types
 type OnboardingFilter = "all" | "onboarded" | "not_onboarded";
 type KYBFilter = "all" | "verified" | "not_verified";
 type MSAFilter = "all" | "completed" | "not_completed";
 type StatusFilter = "all" | "active" | "inactive";
+type SiteAccessFilter = "all" | "access_active" | "access_pending" | "access_inactive";
 
 // Column definitions for organizations table
 const ORGANIZATION_COLUMNS: ColumnDefinition[] = [
@@ -64,6 +69,7 @@ const ORGANIZATION_COLUMNS: ColumnDefinition[] = [
   { id: "owner", label: "Owner", defaultVisible: true },
   { id: "contact", label: "Contact", defaultVisible: true },
   { id: "team", label: "Team", defaultVisible: true },
+  { id: "access", label: "Site Access", defaultVisible: true },
   { id: "joined", label: "Joined", defaultVisible: false },
 ];
 
@@ -85,8 +91,8 @@ function formatDate(dateString: string) {
 }
 
 // Helper to group users into organizations
-function groupUsersIntoOrganizations(users: User[]): Organization[] {
-  const organizationMap = new Map<string, Organization>();
+function groupUsersIntoOrganizations(users: User[]): UserOrganization[] {
+  const organizationMap = new Map<string, UserOrganization>();
 
   // First pass: identify organization owners (users without organizationOwnerId)
   users.forEach((user) => {
@@ -127,13 +133,17 @@ export default function Organizations() {
   const [searchTerm, setSearchTerm] = useState("");
   const [columnVisibility, setColumnVisibility] = useState<Record<string, boolean>>(getDefaultColumnVisibility);
   const [expandedOrgs, setExpandedOrgs] = useState<Set<string>>(new Set());
+  const [updatingAccess, setUpdatingAccess] = useState<Set<string>>(new Set());
   const router = useRouter();
+  const { role, isSuperAdmin } = useAuth();
+  const updateSiteAccess = useUpdateSiteAccess();
 
   // Filter states
   const [onboardingFilter, setOnboardingFilter] = useState<OnboardingFilter>("all");
   const [kybFilter, setKYBFilter] = useState<KYBFilter>("all");
   const [msaFilter, setMSAFilter] = useState<MSAFilter>("all");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [siteAccessFilter, setSiteAccessFilter] = useState<SiteAccessFilter>("all");
 
   const { data: users, isLoading, error } = useUsers();
 
@@ -166,6 +176,7 @@ export default function Organizations() {
     setKYBFilter("all");
     setMSAFilter("all");
     setStatusFilter("all");
+    setSiteAccessFilter("all");
     setSearchTerm("");
   }, []);
 
@@ -176,9 +187,10 @@ export default function Organizations() {
       kybFilter !== "all" ||
       msaFilter !== "all" ||
       statusFilter !== "all" ||
+      siteAccessFilter !== "all" ||
       searchTerm !== ""
     );
-  }, [onboardingFilter, kybFilter, msaFilter, statusFilter, searchTerm]);
+  }, [onboardingFilter, kybFilter, msaFilter, statusFilter, siteAccessFilter, searchTerm]);
 
   // Count active filters (excluding search)
   const activeFilterCount = useMemo(() => {
@@ -187,8 +199,9 @@ export default function Organizations() {
     if (kybFilter !== "all") count++;
     if (msaFilter !== "all") count++;
     if (statusFilter !== "all") count++;
+    if (siteAccessFilter !== "all") count++;
     return count;
-  }, [onboardingFilter, kybFilter, msaFilter, statusFilter]);
+  }, [onboardingFilter, kybFilter, msaFilter, statusFilter, siteAccessFilter]);
 
   // Group users into organizations and filter
   const filteredOrganizations = useMemo(() => {
@@ -243,9 +256,17 @@ export default function Organizations() {
         (statusFilter === "active" && isActive) ||
         (statusFilter === "inactive" && !isActive);
 
-      return matchesSearch && matchesOnboarding && matchesKYB && matchesMSA && matchesStatus;
+      // Site Access filter (based on owner's userStatus)
+      const userStatus = owner.userStatus || "pending";
+      const matchesSiteAccess =
+        siteAccessFilter === "all" ||
+        (siteAccessFilter === "access_active" && userStatus === "active") ||
+        (siteAccessFilter === "access_pending" && userStatus === "pending") ||
+        (siteAccessFilter === "access_inactive" && userStatus === "inactive");
+
+      return matchesSearch && matchesOnboarding && matchesKYB && matchesMSA && matchesStatus && matchesSiteAccess;
     });
-  }, [users, searchTerm, onboardingFilter, kybFilter, msaFilter, statusFilter]);
+  }, [users, searchTerm, onboardingFilter, kybFilter, msaFilter, statusFilter, siteAccessFilter]);
 
   // Stats
   const stats = useMemo(() => {
@@ -260,6 +281,56 @@ export default function Organizations() {
   const handleOrganizationClick = (userId: string) => {
     router.push(`/organizations/${userId}`);
   };
+
+  // Check if current user is admin (not super admin)
+  const isAdminOnly = role === "ADMIN" && !isSuperAdmin;
+
+  // Handle site access toggle
+  const handleSiteAccessToggle = useCallback(
+    async (userId: string, currentStatus: string, e: React.MouseEvent) => {
+      e.stopPropagation(); // Prevent row click
+
+      // Prevent admin users from enabling site access
+      const isCurrentlyActive = currentStatus === "active";
+      if (!isCurrentlyActive && isAdminOnly) {
+        toast.error("Only super admin can grant site access.");
+        return;
+      }
+
+      const newStatus = isCurrentlyActive ? "inactive" : "active";
+
+      try {
+        setUpdatingAccess((prev) => new Set(prev).add(userId));
+
+        await updateSiteAccess.mutateAsync({
+          userId,
+          userStatus: newStatus,
+        });
+
+        toast.success(
+          newStatus === "active"
+            ? "Site access granted successfully. User will be notified via email."
+            : "Site access revoked successfully."
+        );
+      } catch (error: unknown) {
+        console.error("Failed to update site access:", error);
+        const errorMessage =
+          (error as { message?: string; response?: { data?: { message?: string } } })
+            ?.message ||
+          (error as { response?: { data?: { message?: string } } })?.response?.data
+            ?.message ||
+          "Failed to update site access";
+        toast.error(errorMessage);
+      } finally {
+        setUpdatingAccess((prev) => {
+          const newSet = new Set(prev);
+          newSet.delete(userId);
+          return newSet;
+        });
+      }
+    },
+    [updateSiteAccess, isAdminOnly]
+  );
 
   if (isLoading) {
     return (
@@ -439,9 +510,39 @@ export default function Organizations() {
               </SelectContent>
             </Select>
 
+            {/* Site Access Filter */}
+            <Select value={siteAccessFilter} onValueChange={(value) => setSiteAccessFilter(value as SiteAccessFilter)}>
+              <SelectTrigger className="h-8 sm:h-9 w-auto min-w-[120px] sm:min-w-[140px] text-xs sm:text-sm bg-white/50 border-gray-200">
+                <ShieldCheck className="h-3.5 w-3.5 text-muted-foreground mr-1" />
+                <SelectValue placeholder="Site Access" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Access</SelectItem>
+                <SelectItem value="access_active">
+                  <span className="flex items-center gap-2">
+                    <span className="h-2 w-2 rounded-full bg-green-500" />
+                    Access Active
+                  </span>
+                </SelectItem>
+                <SelectItem value="access_pending">
+                  <span className="flex items-center gap-2">
+                    <span className="h-2 w-2 rounded-full bg-amber-500" />
+                    Access Pending
+                  </span>
+                </SelectItem>
+                <SelectItem value="access_inactive">
+                  <span className="flex items-center gap-2">
+                    <span className="h-2 w-2 rounded-full bg-red-500" />
+                    Access Disabled
+                  </span>
+                </SelectItem>
+              </SelectContent>
+            </Select>
+
             {/* Clear Filters Button */}
             {hasActiveFilters && (
               <button
+                type="button"
                 onClick={clearAllFilters}
                 className="flex items-center gap-1 h-8 sm:h-9 px-2 sm:px-3 text-xs sm:text-sm text-muted-foreground hover:text-foreground hover:bg-gray-100 rounded-md transition-colors"
               >
@@ -479,6 +580,9 @@ export default function Organizations() {
                   {columnVisibility.team && (
                     <TableHead className="p-2 sm:p-3 md:p-4 text-sm font-semibold min-w-[100px]">Team</TableHead>
                   )}
+                  {columnVisibility.access && (
+                    <TableHead className="p-2 sm:p-3 md:p-4 text-sm font-semibold min-w-[120px]">Site Access</TableHead>
+                  )}
                   {columnVisibility.joined && (
                     <TableHead className="p-2 sm:p-3 md:p-4 text-sm font-semibold min-w-[100px]">Joined</TableHead>
                   )}
@@ -498,6 +602,7 @@ export default function Organizations() {
                         </p>
                         {hasActiveFilters && (
                           <button
+                            type="button"
                             onClick={clearAllFilters}
                             className="text-xs text-primary hover:underline mt-1"
                           >
@@ -523,6 +628,7 @@ export default function Organizations() {
                           <TableCell className="p-2 sm:p-3 md:p-4">
                             {hasTeamMembers ? (
                               <button
+                                type="button"
                                 onClick={(e) => toggleOrgExpansion(org.owner.cognitoUserId, e)}
                                 className="p-1 hover:bg-gray-200 rounded transition-colors"
                               >
@@ -622,6 +728,40 @@ export default function Organizations() {
                             </TableCell>
                           )}
 
+                          {columnVisibility.access && (
+                            <TableCell className="p-2 sm:p-3 md:p-4" onClick={(e) => e.stopPropagation()}>
+                              <div className="flex items-center gap-2">
+                                {updatingAccess.has(org.owner.id) ? (
+                                  <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                                ) : (
+                                  <Switch
+                                    checked={org.owner.userStatus === "active"}
+                                    onCheckedChange={(_checked) => 
+                                      handleSiteAccessToggle(
+                                        org.owner.id, 
+                                        org.owner.userStatus || "pending",
+                                        { stopPropagation: () => {} } as React.MouseEvent
+                                      )
+                                    }
+                                    disabled={updatingAccess.has(org.owner.id) || (org.owner.userStatus !== "active" && isAdminOnly)}
+                                  />
+                                )}
+                                <Badge
+                                  variant="outline"
+                                  className={
+                                    org.owner.userStatus === "active"
+                                      ? "h-5 text-[10px] px-1.5 bg-green-50 text-green-700 border-green-200"
+                                      : org.owner.userStatus === "inactive"
+                                        ? "h-5 text-[10px] px-1.5 bg-red-50 text-red-700 border-red-200"
+                                        : "h-5 text-[10px] px-1.5 bg-amber-50 text-amber-700 border-amber-200"
+                                  }
+                                >
+                                  {org.owner.userStatus === "active" ? "Active" : org.owner.userStatus === "inactive" ? "Disabled" : "Pending"}
+                                </Badge>
+                              </div>
+                            </TableCell>
+                          )}
+
                           {columnVisibility.joined && (
                             <TableCell className="p-2 sm:p-3 md:p-4">
                               <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
@@ -685,6 +825,12 @@ export default function Organizations() {
                             )}
 
                             {columnVisibility.team && (
+                              <TableCell className="p-2 sm:p-3 md:p-4">
+                                <span className="text-xs text-muted-foreground">—</span>
+                              </TableCell>
+                            )}
+
+                            {columnVisibility.access && (
                               <TableCell className="p-2 sm:p-3 md:p-4">
                                 <span className="text-xs text-muted-foreground">—</span>
                               </TableCell>
