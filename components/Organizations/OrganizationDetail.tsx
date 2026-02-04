@@ -144,6 +144,10 @@ export default function OrganizationDetail({
   const { role, isSuperAdmin } = useAuth();
   const updateKYBVerification = useUpdateKYBVerification();
   const updateMSA = useUpdateMSA();
+
+  // Check if user is the organization owner (not a team member)
+  // Team members have organizationOwnerId set, organization owners don't
+  const isOrganizationOwner = !user?.organizationOwnerId;
   
   // Check if current user is admin (not super admin)
   const isAdminOnly = role === "ADMIN" && !isSuperAdmin;
@@ -469,8 +473,8 @@ export default function OrganizationDetail({
               </div>
             </div>
 
-            {/* Onboarding Status */}
-            {user.onboardingData && (
+            {/* Onboarding Status - Only show for organization owners */}
+            {isOrganizationOwner && user.onboardingData && (
               <>
                 <Separator />
                 <div>
@@ -507,35 +511,38 @@ export default function OrganizationDetail({
               </>
             )}
 
-            <Separator />
-
-            {/* Quick Stats */}
-            <div>
-              <p className="font-medium text-gray-900 mb-3">Account Status</p>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="p-3 rounded-lg bg-gray-50 text-center">
-                  <p className="text-2xl font-bold text-primary">
-                    {user.status}
-                  </p>
-                  <p className="text-xs text-muted-foreground">Status Code</p>
+            {/* Quick Stats - Only show for organization owners */}
+            {isOrganizationOwner && (
+              <>
+                <Separator />
+                <div>
+                  <p className="font-medium text-gray-900 mb-3">Account Status</p>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="p-3 rounded-lg bg-gray-50 text-center">
+                      <p className="text-2xl font-bold text-primary">
+                        {user.status}
+                      </p>
+                      <p className="text-xs text-muted-foreground">Status Code</p>
+                    </div>
+                    <div className="p-3 rounded-lg bg-gray-50 text-center">
+                      <p className="text-2xl font-bold text-primary">
+                        {user.onboardingData?.completed ? "Yes" : "No"}
+                      </p>
+                      <p className="text-xs text-muted-foreground">Onboarded</p>
+                    </div>
+                  </div>
                 </div>
-                <div className="p-3 rounded-lg bg-gray-50 text-center">
-                  <p className="text-2xl font-bold text-primary">
-                    {user.onboardingData?.completed ? "Yes" : "No"}
-                  </p>
-                  <p className="text-xs text-muted-foreground">Onboarded</p>
-                </div>
-              </div>
-            </div>
+              </>
+            )}
           </CardContent>
         </Card>
       </div>
 
-      {/* Organization Counters - Employee & Device Stats */}
-      <OrganizationCounters userId={userId} />
+      {/* Organization Counters - Employee & Device Stats - Only show for organization owners */}
+      {isOrganizationOwner && <OrganizationCounters userId={userId} />}
 
-      {/* Onboarding Details */}
-      {user.onboardingData && (
+      {/* Onboarding Details - Only show for organization owners */}
+      {isOrganizationOwner && user.onboardingData && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Step 1: Company Details */}
           {user.onboardingData.step1 && (
@@ -712,49 +719,51 @@ export default function OrganizationDetail({
         </div>
       )}
 
-      {/* Payment Methods Section */}
-      <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
-        <CardHeader>
-          <CardTitle className="text-lg flex items-center gap-2">
-            <CreditCard className="h-5 w-5 text-primary" />
-            Payment Methods
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          {paymentMethodsLoading ? (
-            <div className="flex gap-4 flex-wrap">
-              {[1, 2].map((i) => (
-                <Skeleton key={i} className="h-60 w-full max-w-sm" />
-              ))}
-            </div>
-          ) : paymentMethodsData &&
-            paymentMethodsData.paymentMethods.length > 0 ? (
-            <div className="flex gap-4 flex-wrap">
-              {paymentMethodsData.paymentMethods.map((paymentMethod) => (
-                <PaymentMethodCard
-                  key={paymentMethod.id}
-                  paymentMethod={paymentMethod}
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-8">
-              <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-4">
-                <CreditCard className="h-8 w-8 text-gray-400" />
+      {/* Payment Methods Section - Only show for organization owners */}
+      {isOrganizationOwner && (
+        <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <CreditCard className="h-5 w-5 text-primary" />
+              Payment Methods
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {paymentMethodsLoading ? (
+              <div className="flex gap-4 flex-wrap">
+                {[1, 2].map((i) => (
+                  <Skeleton key={i} className="h-60 w-full max-w-sm" />
+                ))}
               </div>
-              <p className="text-gray-500 font-medium">
-                No payment methods found
-              </p>
-              <p className="text-sm text-gray-400 mt-1">
-                This organization hasn&apos;t added any payment methods yet.
-              </p>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+            ) : paymentMethodsData &&
+              paymentMethodsData.paymentMethods.length > 0 ? (
+              <div className="flex gap-4 flex-wrap">
+                {paymentMethodsData.paymentMethods.map((paymentMethod) => (
+                  <PaymentMethodCard
+                    key={paymentMethod.id}
+                    paymentMethod={paymentMethod}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-8">
+                <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-4">
+                  <CreditCard className="h-8 w-8 text-gray-400" />
+                </div>
+                <p className="text-gray-500 font-medium">
+                  No payment methods found
+                </p>
+                <p className="text-sm text-gray-400 mt-1">
+                  This organization hasn&apos;t added any payment methods yet.
+                </p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
-      {/* KYB Verification Section */}
-      {user.onboardingData?.kyb && (
+      {/* KYB Verification Section - Only show for organization owners */}
+      {isOrganizationOwner && user.onboardingData?.kyb && (
         <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
           <CardHeader>
             <div className="flex items-center justify-between">
@@ -891,29 +900,30 @@ export default function OrganizationDetail({
         </Card>
       )}
 
-      {/* MSA Section */}
-      <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <CardTitle className="text-lg flex items-center gap-2">
-              <FileCheck className="h-5 w-5 text-primary" />
-              Master Service Agreement (MSA)
-            </CardTitle>
-            <div className="flex items-center gap-3">
-              <span className="text-sm text-muted-foreground">
-                {user.onboardingData?.msa?.completed
-                  ? "Approved"
-                  : "Pending Approval"}
-              </span>
-              <div className="flex items-center gap-2">
-                {updateMSA.isPending && (
-                  <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-                )}
-                <Switch
-                  checked={user.onboardingData?.msa?.completed || false}
-                  onCheckedChange={handleMSAToggle}
-                  disabled={updateMSA.isPending || isAdminOnly}
-                />
+      {/* MSA Section - Only show for organization owners */}
+      {isOrganizationOwner && (
+        <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-lg flex items-center gap-2">
+                <FileCheck className="h-5 w-5 text-primary" />
+                Master Service Agreement (MSA)
+              </CardTitle>
+              <div className="flex items-center gap-3">
+                <span className="text-sm text-muted-foreground">
+                  {user.onboardingData?.msa?.completed
+                    ? "Approved"
+                    : "Pending Approval"}
+                </span>
+                <div className="flex items-center gap-2">
+                  {updateMSA.isPending && (
+                    <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                  )}
+                  <Switch
+                    checked={user.onboardingData?.msa?.completed || false}
+                    onCheckedChange={handleMSAToggle}
+                    disabled={updateMSA.isPending || isAdminOnly}
+                  />
               </div>
               <Badge
                 className={
@@ -1095,23 +1105,25 @@ export default function OrganizationDetail({
           </div>
         </CardContent>
       </Card>
+      )}
 
-      {/* Subscription Plans Section */}
-      <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
-        <CardHeader>
-          <CardTitle className="text-lg flex items-center gap-2">
-            <CreditCard className="h-5 w-5 text-primary" />
-            Subscription Plans
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          {plansLoading ? (
-            <div className="space-y-4">
-              {[1, 2].map((i) => (
-                <Skeleton key={i} className="h-24 w-full" />
-              ))}
-            </div>
-          ) : subscriptionPlans && subscriptionPlans.length > 0 ? (
+      {/* Subscription Plans Section - Only show for organization owners */}
+      {isOrganizationOwner && (
+        <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <CreditCard className="h-5 w-5 text-primary" />
+              Subscription Plans
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {plansLoading ? (
+              <div className="space-y-4">
+                {[1, 2].map((i) => (
+                  <Skeleton key={i} className="h-24 w-full" />
+                ))}
+              </div>
+            ) : subscriptionPlans && subscriptionPlans.length > 0 ? (
             <div className="space-y-4">
               {subscriptionPlans.map((plan) => (
                 <div
@@ -1196,6 +1208,7 @@ export default function OrganizationDetail({
           )}
         </CardContent>
       </Card>
+      )}
     </div>
   );
 }

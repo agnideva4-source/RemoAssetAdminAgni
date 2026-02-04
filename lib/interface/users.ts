@@ -76,6 +76,18 @@ export interface User {
   daasLocation?: string;
   refurbishedLocation?: string;
   onboardingData?: OnboardingData;
+  // Organization owner's cognitoUserId - for invited users to share data with the organization
+  // If set, this user belongs to another user's organization
+  organizationOwnerId?: string;
+  jobTitle?: string;
+  department?: string;
+}
+
+// Organization with owner and team members
+export interface Organization {
+  owner: User;
+  teamMembers: User[];
+  totalMembers: number;
 }
 
 export interface UsersListResponse {
