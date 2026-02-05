@@ -17,6 +17,10 @@ import {
   useCancelShipment,
 } from "@/lib/hooks/useShipments";
 import { useOrganizations } from "@/lib/hooks/useOrganizations";
+import {
+  usePendingManualShipments,
+  usePaidManualShipments,
+} from "@/lib/hooks/useManualShipments";
 import type { Shipment, ShipmentEmployee } from "@/lib/interface/shipment";
 import {
   Package,
@@ -25,6 +29,8 @@ import {
   Clock,
   AlertTriangle,
   XCircle,
+  PackageCheck,
+  ArrowRight,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -52,11 +58,16 @@ export default function ShipmentTracking() {
 
   const { data: shipments, isLoading: shipmentsLoading } = useShipments();
   const { data: organizations, isLoading: orgsLoading } = useOrganizations();
+  const { data: pendingManualShipments } = usePendingManualShipments();
+  const { data: paidManualShipments } = usePaidManualShipments();
   const stats = useShipmentStats();
   const reassignDevice = useReassignDevice();
   const cancelShipment = useCancelShipment();
 
   const isLoading = shipmentsLoading || orgsLoading;
+
+  // Count manual shipments that need action
+  const manualShipmentsNeedingAction = (pendingManualShipments?.length || 0) + (paidManualShipments?.length || 0);
 
   // Calculate status counts for filters
   const statusCounts = useMemo(() => {
@@ -271,6 +282,43 @@ export default function ShipmentTracking() {
           },
         ]}
       />
+
+      {/* Manual Shipments Alert */}
+      {manualShipmentsNeedingAction > 0 && (
+        <Card className="border-blue-200 bg-blue-50/50">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-lg bg-blue-100 border border-blue-200">
+                  <PackageCheck className="h-5 w-5 text-blue-600" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-blue-900">
+                    Manual Shipment Requests
+                  </h3>
+                  <p className="text-sm text-blue-700">
+                    {manualShipmentsNeedingAction} request{manualShipmentsNeedingAction > 1 ? 's' : ''} need{manualShipmentsNeedingAction === 1 ? 's' : ''} your attention
+                    {pendingManualShipments && pendingManualShipments.length > 0 && (
+                      <span> • {pendingManualShipments.length} need{pendingManualShipments.length === 1 ? 's' : ''} quotes</span>
+                    )}
+                    {paidManualShipments && paidManualShipments.length > 0 && (
+                      <span> • {paidManualShipments.length} need{paidManualShipments.length === 1 ? 's' : ''} tracking</span>
+                    )}
+                  </p>
+                </div>
+              </div>
+              <Button 
+                variant="default" 
+                onClick={() => router.push('/manual-shipments/admin')}
+                className="gap-2"
+              >
+                Manage Requests
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Filters */}
       <Card className="bg-transparent border-0 shadow-none p-0">
