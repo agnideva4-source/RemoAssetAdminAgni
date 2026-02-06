@@ -1,5 +1,7 @@
 export { default as ShipmentStatusBadge, statusConfig } from "./ShipmentStatusBadge";
 export { default as ShipmentTimeline } from "./ShipmentTimeline";
+export { default as ShipmentTrackingHeader } from "./ShipmentTrackingHeader";
+export type { ShipmentTrackingHeaderProps } from "./ShipmentTrackingHeader";
 export { default as ShipmentFilters } from "./ShipmentFilters";
 export { default as ShipmentTable } from "./ShipmentTable";
 export { default as ShipmentCard } from "./ShipmentCard";
