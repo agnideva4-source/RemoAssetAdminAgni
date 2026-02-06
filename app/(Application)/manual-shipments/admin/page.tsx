@@ -3,7 +3,7 @@ import ProtectedRoute from "@/components/ui/ProtectedRoute";
 
 export default function ManualShipmentsAdminPage() {
   return (
-    <ProtectedRoute requiredRole="admin">
+    <ProtectedRoute>
       <ManualShipmentsAdmin />
     </ProtectedRoute>
   );
