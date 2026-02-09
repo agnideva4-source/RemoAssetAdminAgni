@@ -56,6 +56,9 @@ import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import { useAuth } from "@/app/Providers/AuthProvider";
 
+// Site access flow disabled - everyone has access (can be re-enabled when needed)
+const SITE_ACCESS_ENABLED = false;
+
 // Filter types
 type OnboardingFilter = "all" | "onboarded" | "not_onboarded";
 type KYBFilter = "all" | "verified" | "not_verified";
@@ -69,7 +72,7 @@ const ORGANIZATION_COLUMNS: ColumnDefinition[] = [
   { id: "owner", label: "Owner", defaultVisible: true },
   { id: "contact", label: "Contact", defaultVisible: true },
   { id: "team", label: "Team", defaultVisible: true },
-  { id: "access", label: "Site Access", defaultVisible: true },
+  ...(SITE_ACCESS_ENABLED ? [{ id: "access", label: "Site Access", defaultVisible: true }] : []),
   { id: "joined", label: "Joined", defaultVisible: false },
 ];
 
@@ -187,7 +190,7 @@ export default function Organizations() {
       kybFilter !== "all" ||
       msaFilter !== "all" ||
       statusFilter !== "all" ||
-      siteAccessFilter !== "all" ||
+      (SITE_ACCESS_ENABLED && siteAccessFilter !== "all") ||
       searchTerm !== ""
     );
   }, [onboardingFilter, kybFilter, msaFilter, statusFilter, siteAccessFilter, searchTerm]);
@@ -199,7 +202,7 @@ export default function Organizations() {
     if (kybFilter !== "all") count++;
     if (msaFilter !== "all") count++;
     if (statusFilter !== "all") count++;
-    if (siteAccessFilter !== "all") count++;
+    if (SITE_ACCESS_ENABLED && siteAccessFilter !== "all") count++;
     return count;
   }, [onboardingFilter, kybFilter, msaFilter, statusFilter, siteAccessFilter]);
 
@@ -256,9 +259,10 @@ export default function Organizations() {
         (statusFilter === "active" && isActive) ||
         (statusFilter === "inactive" && !isActive);
 
-      // Site Access filter (based on owner's userStatus)
+      // Site Access filter (based on owner's userStatus) - only when flow is enabled
       const userStatus = owner.userStatus || "pending";
       const matchesSiteAccess =
+        !SITE_ACCESS_ENABLED ||
         siteAccessFilter === "all" ||
         (siteAccessFilter === "access_active" && userStatus === "active") ||
         (siteAccessFilter === "access_pending" && userStatus === "pending") ||
@@ -510,34 +514,36 @@ export default function Organizations() {
               </SelectContent>
             </Select>
 
-            {/* Site Access Filter */}
-            <Select value={siteAccessFilter} onValueChange={(value) => setSiteAccessFilter(value as SiteAccessFilter)}>
-              <SelectTrigger className="h-8 sm:h-9 w-auto min-w-[120px] sm:min-w-[140px] text-xs sm:text-sm bg-white/50 border-gray-200">
-                <ShieldCheck className="h-3.5 w-3.5 text-muted-foreground mr-1" />
-                <SelectValue placeholder="Site Access" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Access</SelectItem>
-                <SelectItem value="access_active">
-                  <span className="flex items-center gap-2">
-                    <span className="h-2 w-2 rounded-full bg-green-500" />
-                    Access Active
-                  </span>
-                </SelectItem>
-                <SelectItem value="access_pending">
-                  <span className="flex items-center gap-2">
-                    <span className="h-2 w-2 rounded-full bg-amber-500" />
-                    Access Pending
-                  </span>
-                </SelectItem>
-                <SelectItem value="access_inactive">
-                  <span className="flex items-center gap-2">
-                    <span className="h-2 w-2 rounded-full bg-red-500" />
-                    Access Disabled
-                  </span>
-                </SelectItem>
-              </SelectContent>
-            </Select>
+            {/* Site Access Filter - hidden when flow is disabled */}
+            {SITE_ACCESS_ENABLED && (
+              <Select value={siteAccessFilter} onValueChange={(value) => setSiteAccessFilter(value as SiteAccessFilter)}>
+                <SelectTrigger className="h-8 sm:h-9 w-auto min-w-[120px] sm:min-w-[140px] text-xs sm:text-sm bg-white/50 border-gray-200">
+                  <ShieldCheck className="h-3.5 w-3.5 text-muted-foreground mr-1" />
+                  <SelectValue placeholder="Site Access" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Access</SelectItem>
+                  <SelectItem value="access_active">
+                    <span className="flex items-center gap-2">
+                      <span className="h-2 w-2 rounded-full bg-green-500" />
+                      Access Active
+                    </span>
+                  </SelectItem>
+                  <SelectItem value="access_pending">
+                    <span className="flex items-center gap-2">
+                      <span className="h-2 w-2 rounded-full bg-amber-500" />
+                      Access Pending
+                    </span>
+                  </SelectItem>
+                  <SelectItem value="access_inactive">
+                    <span className="flex items-center gap-2">
+                      <span className="h-2 w-2 rounded-full bg-red-500" />
+                      Access Disabled
+                    </span>
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            )}
 
             {/* Clear Filters Button */}
             {hasActiveFilters && (
@@ -580,7 +586,7 @@ export default function Organizations() {
                   {columnVisibility.team && (
                     <TableHead className="p-2 sm:p-3 md:p-4 text-sm font-semibold min-w-[100px]">Team</TableHead>
                   )}
-                  {columnVisibility.access && (
+                  {SITE_ACCESS_ENABLED && columnVisibility.access && (
                     <TableHead className="p-2 sm:p-3 md:p-4 text-sm font-semibold min-w-[120px]">Site Access</TableHead>
                   )}
                   {columnVisibility.joined && (
@@ -728,7 +734,7 @@ export default function Organizations() {
                             </TableCell>
                           )}
 
-                          {columnVisibility.access && (
+                          {SITE_ACCESS_ENABLED && columnVisibility.access && (
                             <TableCell className="p-2 sm:p-3 md:p-4" onClick={(e) => e.stopPropagation()}>
                               <div className="flex items-center gap-2">
                                 {updatingAccess.has(org.owner.id) ? (
@@ -830,7 +836,7 @@ export default function Organizations() {
                               </TableCell>
                             )}
 
-                            {columnVisibility.access && (
+                            {SITE_ACCESS_ENABLED && columnVisibility.access && (
                               <TableCell className="p-2 sm:p-3 md:p-4">
                                 <span className="text-xs text-muted-foreground">—</span>
                               </TableCell>
