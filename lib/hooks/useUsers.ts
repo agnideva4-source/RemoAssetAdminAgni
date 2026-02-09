@@ -127,3 +127,31 @@ export function useUpdateMSA() {
     },
   });
 }
+
+// Hook to update site access status
+export function useUpdateSiteAccess() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({
+      userId,
+      userStatus,
+    }: {
+      userId: string;
+      userStatus: "active" | "pending" | "inactive";
+    }) => {
+      const response = await apiClient.put(`/users/${userId}/site-access`, {
+        userStatus,
+      });
+      return response.data;
+    },
+    onSuccess: (_, variables) => {
+      // Invalidate user detail query to refetch updated data
+      queryClient.invalidateQueries({
+        queryKey: userKeys.detail(variables.userId),
+      });
+      // Also invalidate the list
+      queryClient.invalidateQueries({ queryKey: userKeys.lists() });
+    },
+  });
+}

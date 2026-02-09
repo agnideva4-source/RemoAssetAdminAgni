@@ -1,21 +1,24 @@
 "use client";
 
-import { useState, useMemo } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useMemo, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import PageHeader from "@/components/ui/PageHeader";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import ShipmentTrackingHeader from "./ShipmentTrackingHeader";
 import ShipmentFilters, { type FilterStatus } from "./ShipmentFilters";
 import ShipmentTable from "./ShipmentTable";
 import ShipmentEmptyState from "./ShipmentEmptyState";
 import ReassignDeviceDialog from "./ReassignDeviceDialog";
+import { ManualShipmentsAdmin } from "./ManualShipments";
 import {
   useShipments,
   useShipmentStats,
   useReassignDevice,
   useCancelShipment,
 } from "@/lib/hooks/useShipments";
+import { useManualShipmentStats } from "@/lib/hooks/useManualShipments";
 import { useOrganizations } from "@/lib/hooks/useOrganizations";
 import type { Shipment, ShipmentEmployee } from "@/lib/interface/shipment";
 import {
@@ -25,6 +28,8 @@ import {
   Clock,
   AlertTriangle,
   XCircle,
+  PackageCheck,
+  CreditCard,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -36,8 +41,24 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-export default function ShipmentTracking() {
+const TAB_MANUAL = "manual";
+const TAB_AUTO = "auto";
+
+export interface ShipmentTrackingProps {
+  /** When set, used as initial tab (e.g. "manual") */
+  initialTab?: "manual" | "auto";
+}
+
+export default function ShipmentTracking({ initialTab }: ShipmentTrackingProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const tabFromUrl = searchParams.get("tab");
+  const [activeTab, setActiveTab] = useState<string>(() => {
+    if (tabFromUrl === TAB_MANUAL || tabFromUrl === TAB_AUTO) return tabFromUrl;
+    if (initialTab === TAB_MANUAL || initialTab === TAB_AUTO) return initialTab;
+    return TAB_AUTO;
+  });
+
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedOrganization, setSelectedOrganization] = useState("all");
   const [selectedStatus, setSelectedStatus] = useState<FilterStatus>("label_created");
@@ -49,14 +70,55 @@ export default function ShipmentTracking() {
   const [shipmentToCancel, setShipmentToCancel] = useState<Shipment | null>(
     null
   );
+  const [selectedManualOrganizationId, setSelectedManualOrganizationId] = useState<string>("all");
+
+  // Sync tab state with URL or initialTab
+  useEffect(() => {
+    if (tabFromUrl === TAB_MANUAL || tabFromUrl === TAB_AUTO) {
+      setActiveTab(tabFromUrl);
+    } else if (initialTab === TAB_MANUAL || initialTab === TAB_AUTO) {
+      setActiveTab(initialTab);
+    }
+  }, [tabFromUrl, initialTab]);
+
+  const handleTabChange = (value: string) => {
+    setActiveTab(value);
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("tab", value);
+    router.replace(`/shipment-tracking?${params.toString()}`, { scroll: false });
+  };
 
   const { data: shipments, isLoading: shipmentsLoading } = useShipments();
   const { data: organizations, isLoading: orgsLoading } = useOrganizations();
   const stats = useShipmentStats();
+  const { data: manualStats } = useManualShipmentStats();
   const reassignDevice = useReassignDevice();
   const cancelShipment = useCancelShipment();
 
-  const isLoading = shipmentsLoading || orgsLoading;
+  // When on Manual tab we don't need shipments/orgs for initial render
+  const isLoading =
+    activeTab === TAB_AUTO && (shipmentsLoading || orgsLoading);
+
+  // Single header: title/description and badges switch by active tab
+  const headerDescription =
+    activeTab === TAB_MANUAL
+      ? "Manage manual shipment requests, provide quotes, and add tracking information"
+      : "Track and manage all device shipments across organizations";
+
+  const headerStats =
+    activeTab === TAB_MANUAL
+      ? [
+          { icon: Clock, label: "Pending Quote", value: manualStats?.pendingQuote ?? 0 },
+          { icon: CreditCard, label: "Payment Completed", value: manualStats?.paymentCompleted ?? 0 },
+          { icon: Truck, label: "Tracking Provided", value: manualStats?.trackingProvided ?? 0 },
+          { icon: CheckCircle, label: "Completed", value: manualStats?.completed ?? 0 },
+        ]
+      : [
+          { icon: Package, label: "Total Shipments", value: stats.total },
+          { icon: Truck, label: "In Transit", value: stats.inTransit },
+          { icon: Clock, label: "Pending Pickup", value: stats.labelCreated + stats.pickupScheduled },
+          { icon: CheckCircle, label: "Delivered", value: stats.delivered },
+        ];
 
   // Calculate status counts for filters
   const statusCounts = useMemo(() => {
@@ -244,37 +306,46 @@ export default function ShipmentTracking() {
 
   return (
     <div className="space-y-4 sm:space-y-6">
-      {/* Header */}
-      <PageHeader
+      {/* Header with org dropdown (Manual and Auto) */}
+      <ShipmentTrackingHeader
         title="Shipment Tracking"
-        description="Track and manage all device shipments across organizations"
-        stats={[
-          {
-            icon: Package,
-            label: "Total Shipments",
-            value: stats.total,
-          },
-          {
-            icon: Truck,
-            label: "In Transit",
-            value: stats.inTransit,
-          },
-          {
-            icon: Clock,
-            label: "Pending Pickup",
-            value: stats.labelCreated + stats.pickupScheduled,
-          },
-          {
-            icon: CheckCircle,
-            label: "Delivered",
-            value: stats.delivered,
-          },
-        ]}
+        description={headerDescription}
+        stats={headerStats}
+        selectedOrganizationId={
+          activeTab === TAB_MANUAL ? selectedManualOrganizationId : selectedOrganization
+        }
+        onOrganizationChange={
+          activeTab === TAB_MANUAL ? setSelectedManualOrganizationId : setSelectedOrganization
+        }
+        organizations={organizations || []}
+        organizationsLoading={orgsLoading}
       />
 
-      {/* Filters */}
-      <Card className="bg-transparent border-0 shadow-none p-0">
-        <CardContent className="p-0">
+      {/* Manual Shipment / Auto Shipment tabs */}
+      <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-4">
+        <TabsList className="grid w-full grid-cols-2 max-w-md">
+          <TabsTrigger value={TAB_MANUAL} className="gap-2">
+            <PackageCheck className="h-4 w-4" />
+            Manual Shipment
+          </TabsTrigger>
+          <TabsTrigger value={TAB_AUTO} className="gap-2">
+            <Truck className="h-4 w-4" />
+            Auto Shipment
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value={TAB_MANUAL} className="mt-4">
+          <ManualShipmentsAdmin
+            embedded
+            selectedOrganizationId={selectedManualOrganizationId === "all" ? null : selectedManualOrganizationId}
+            organizations={organizations || []}
+          />
+        </TabsContent>
+
+        <TabsContent value={TAB_AUTO} className="mt-4 space-y-4">
+          {/* Filters */}
+          <Card className="bg-transparent border-0 shadow-none p-0">
+            <CardContent className="p-0">
           <ShipmentFilters
             searchTerm={searchTerm}
             onSearchChange={setSearchTerm}
@@ -282,37 +353,38 @@ export default function ShipmentTracking() {
             onOrganizationChange={setSelectedOrganization}
             selectedStatus={selectedStatus}
             onStatusChange={setSelectedStatus}
-            organizations={organizations || []}
             statusCounts={statusCounts}
           />
-        </CardContent>
-      </Card>
+            </CardContent>
+          </Card>
 
-      {/* Content */}
-      {filteredShipments.length === 0 ? (
-        <ShipmentEmptyState
-          hasFilters={hasActiveFilters}
-          onClearFilters={clearFilters}
-        />
-      ) : (
-        <ShipmentTable
-          shipments={filteredShipments}
-          onView={handleView}
-          onTrack={handleTrack}
-          onReassign={handleReassign}
-          onCancel={handleCancel}
-        />
-      )}
+          {/* Content */}
+          {filteredShipments.length === 0 ? (
+            <ShipmentEmptyState
+              hasFilters={hasActiveFilters}
+              onClearFilters={clearFilters}
+            />
+          ) : (
+            <ShipmentTable
+              shipments={filteredShipments}
+              onView={handleView}
+              onTrack={handleTrack}
+              onReassign={handleReassign}
+              onCancel={handleCancel}
+            />
+          )}
 
-      {/* Results count */}
-      {filteredShipments.length > 0 && (
-        <p className="text-sm text-muted-foreground text-center">
-          Showing {filteredShipments.length} of {shipments?.length || 0}{" "}
-          shipments
-        </p>
-      )}
+          {/* Results count */}
+          {filteredShipments.length > 0 && (
+            <p className="text-sm text-muted-foreground text-center">
+              Showing {filteredShipments.length} of {shipments?.length || 0}{" "}
+              shipments
+            </p>
+          )}
+        </TabsContent>
+      </Tabs>
 
-      {/* Reassign Dialog */}
+      {/* Reassign Dialog - Auto Shipment only */}
       <ReassignDeviceDialog
         shipment={selectedShipment}
         open={reassignDialogOpen}
