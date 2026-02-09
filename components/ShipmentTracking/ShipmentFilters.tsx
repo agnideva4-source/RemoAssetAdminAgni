@@ -9,7 +9,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { Organization } from "@/lib/interface/organizations";
 import type { ShipmentStatus } from "@/lib/interface/shipment";
 import { Search, X } from "lucide-react";
 
@@ -22,7 +21,6 @@ interface ShipmentFiltersProps {
   onOrganizationChange: (value: string) => void;
   selectedStatus: FilterStatus;
   onStatusChange: (value: FilterStatus) => void;
-  organizations: Organization[];
   statusCounts?: Record<string, number>;
 }
 
@@ -45,7 +43,6 @@ export default function ShipmentFilters({
   onOrganizationChange,
   selectedStatus,
   onStatusChange,
-  organizations,
   statusCounts,
 }: ShipmentFiltersProps) {
   const hasActiveFilters =
@@ -71,22 +68,7 @@ export default function ShipmentFilters({
           />
         </div>
 
-        {/* Organization Filter */}
-        <Select value={selectedOrganization} onValueChange={onOrganizationChange}>
-          <SelectTrigger className="w-full lg:w-[200px] h-10 bg-white">
-            <SelectValue placeholder="All Organizations" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Organizations</SelectItem>
-            {organizations.map((org) => (
-              <SelectItem key={org.id} value={org.id}>
-                {org.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-
-        {/* Status Filter */}
+        {/* Status Filter – organization is in the page header */}
         <Select
           value={selectedStatus}
           onValueChange={(value) => onStatusChange(value as FilterStatus)}
