@@ -45,6 +45,9 @@ import OrganizationCounters from "./OrganizationCounters";
 import { PaymentMethodCard } from "./PaymentMethodCard";
 import { usePaymentMethods } from "@/lib/hooks/usePaymentMethods";
 
+// Site access flow disabled - everyone has access (can be re-enabled when needed)
+const SITE_ACCESS_ENABLED = false;
+
 interface OrganizationDetailProps {
   userId: string;
 }
@@ -792,8 +795,8 @@ export default function OrganizationDetail({
         </Card>
       )}
 
-      {/* Site Access Control Section - Only show for organization owners */}
-      {isOrganizationOwner && (
+      {/* Site Access Control Section - Only show when flow is enabled and for organization owners */}
+      {SITE_ACCESS_ENABLED && isOrganizationOwner && (
         <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
           <CardHeader>
             <div className="flex items-center justify-between">
