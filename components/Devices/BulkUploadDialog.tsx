@@ -443,11 +443,14 @@ Apple,MacBook Pro 14",MacBook,C02ZM2CDEF3G,14",16GB,512GB,Apple M2,"IN,AU,AE","3
         }
 
         // Only send required fields
+        // Only include serialNumber if it's a real value (not empty or "-")
+        const serialNum = device.serialNumber?.trim();
+        const hasRealSerial = serialNum && serialNum !== "-";
         const payload = {
           name: device.name,
           brand: device.brand,
           hardwareType: device.hardwareType,
-          serialNumber: device.serialNumber || "-", // Default to "-" if empty
+          ...(hasRealSerial ? { serialNumber: serialNum } : {}),
           displaySize: device.displaySize,
           ram: device.ram,
           diskSpace: device.diskSpace,

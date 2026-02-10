@@ -3,6 +3,7 @@
 import AddDeviceDialog from "@/components/Devices/AddDeviceDialog";
 import AddDeviceDropdown from "@/components/Devices/AddDeviceDropdown";
 import BulkUploadDialog from "@/components/Devices/BulkUploadDialog";
+import BulkUploadRefurbishedDialog from "@/components/Devices/BulkUploadRefurbishedDialog";
 import DevicesInventoryHeader from "@/components/Devices/DevicesInventoryHeader";
 import DevicesTable from "@/components/Devices/DevicesTable";
 import PurchaseDevicesTable from "@/components/Devices/PurchaseDevicesTable";
@@ -27,6 +28,7 @@ type DeviceType = "rental" | "normal" | "refurbished";
 export default function DevicesInventoryPage() {
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [isBulkUploadDialogOpen, setIsBulkUploadDialogOpen] = useState(false);
+  const [isBulkUploadRefurbishedDialogOpen, setIsBulkUploadRefurbishedDialogOpen] = useState(false);
   const [isHeaderDropdownOpen, setIsHeaderDropdownOpen] = useState(false);
   const [isEmptyStateDropdownOpen, setIsEmptyStateDropdownOpen] =
     useState(false);
@@ -174,6 +176,12 @@ export default function DevicesInventoryPage() {
     setIsHeaderDropdownOpen(false);
     setIsEmptyStateDropdownOpen(false);
     setIsBulkUploadDialogOpen(true);
+  };
+
+  const handleBulkUploadRefurbished = () => {
+    setIsHeaderDropdownOpen(false);
+    setIsEmptyStateDropdownOpen(false);
+    setIsBulkUploadRefurbishedDialogOpen(true);
   };
 
   const handleEditDevice = (device: Device) => {
@@ -464,6 +472,7 @@ export default function DevicesInventoryPage() {
         onAddNormalDevice={handleAddNormalDevice}
         onAddRefurbishedDevice={handleAddRefurbishedDevice}
         onBulkUpload={handleBulkUpload}
+        onBulkUploadRefurbished={handleBulkUploadRefurbished}
         isDropdownOpen={isHeaderDropdownOpen}
         setIsDropdownOpen={setIsHeaderDropdownOpen}
         hideDropdown={hasNoDevices}
@@ -489,6 +498,7 @@ export default function DevicesInventoryPage() {
                 onAddNormalDevice={handleAddNormalDevice}
                 onAddRefurbishedDevice={handleAddRefurbishedDevice}
                 onBulkUpload={handleBulkUpload}
+                onBulkUploadRefurbished={handleBulkUploadRefurbished}
                 isDropdownOpen={isEmptyStateDropdownOpen}
                 setIsDropdownOpen={setIsEmptyStateDropdownOpen}
               />
@@ -581,6 +591,10 @@ export default function DevicesInventoryPage() {
       <BulkUploadDialog
         open={isBulkUploadDialogOpen}
         onOpenChange={setIsBulkUploadDialogOpen}
+      />
+      <BulkUploadRefurbishedDialog
+        open={isBulkUploadRefurbishedDialogOpen}
+        onOpenChange={setIsBulkUploadRefurbishedDialogOpen}
       />
     </section>
   );
