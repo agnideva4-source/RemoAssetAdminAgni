@@ -20,6 +20,7 @@ import {
   useProvideQuote,
 } from "@/lib/hooks/useManualShipments";
 import type { ManualShipmentRequest } from "@/lib/interface/manual-shipments";
+import type { Organization } from "@/lib/interface/organizations";
 import {
   Package,
   Clock,
@@ -30,8 +31,20 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-export default function ManualShipmentsAdmin() {
-  const [activeTab, setActiveTab] = useState("paid");
+interface ManualShipmentsAdminProps {
+  /** When true, used inside Shipment Tracking page; header is shown by parent */
+  embedded?: boolean;
+  /** When set, show only requests for this organization (by name match) */
+  selectedOrganizationId?: string | null;
+  organizations?: Organization[];
+}
+
+export default function ManualShipmentsAdmin({
+  embedded = false,
+  selectedOrganizationId = null,
+  organizations = [],
+}: ManualShipmentsAdminProps) {
+  const [activeTab, setActiveTab] = useState("pending");
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedRequest, setSelectedRequest] = useState<ManualShipmentRequest | null>(null);
   const [trackingDialogOpen, setTrackingDialogOpen] = useState(false);
@@ -46,26 +59,47 @@ export default function ManualShipmentsAdmin() {
 
   const isLoading = pendingLoading || paidLoading || allLoading;
 
-  // Filter requests based on search
-  const filterRequests = useCallback((requests: ManualShipmentRequest[] | undefined) => {
-    if (!requests) return [];
-    if (!searchTerm) return requests;
+  // Selected org name for filtering (manual requests have organizationName, not id)
+  const selectedOrgName = useMemo(() => {
+    if (!selectedOrganizationId || selectedOrganizationId === "all") return null;
+    return organizations.find((o) => o.id === selectedOrganizationId)?.name ?? null;
+  }, [selectedOrganizationId, organizations]);
 
-    const searchLower = searchTerm.toLowerCase();
-    return requests.filter((request) => {
-      return (
-        request.id.toLowerCase().includes(searchLower) ||
-        request.deviceId?.toLowerCase().includes(searchLower) ||
-        request.deviceName?.toLowerCase().includes(searchLower) ||
-        request.userName?.toLowerCase().includes(searchLower) ||
-        request.userEmail?.toLowerCase().includes(searchLower) ||
-        request.organizationName?.toLowerCase().includes(searchLower) ||
-        request.trackingNumber?.toLowerCase().includes(searchLower) ||
-        request.destinationAddress?.city.toLowerCase().includes(searchLower) ||
-        request.destinationAddress?.country_name.toLowerCase().includes(searchLower)
-      );
-    });
-  }, [searchTerm]);
+  // Filter requests by organization (when dropdown is used) and search
+  const filterRequests = useCallback(
+    (requests: ManualShipmentRequest[] | undefined) => {
+      if (!requests) return [];
+
+      let result = requests;
+
+      // Filter by organization (match by name; manual request has organizationName)
+      if (selectedOrgName) {
+        const nameLower = selectedOrgName.toLowerCase().trim();
+        result = result.filter((request) => {
+          const reqOrg = request.organizationName?.trim().toLowerCase() ?? "";
+          return reqOrg === nameLower;
+        });
+      }
+
+      if (!searchTerm) return result;
+
+      const searchLower = searchTerm.toLowerCase();
+      return result.filter((request) => {
+        return (
+          request.id.toLowerCase().includes(searchLower) ||
+          request.deviceId?.toLowerCase().includes(searchLower) ||
+          request.deviceName?.toLowerCase().includes(searchLower) ||
+          request.userName?.toLowerCase().includes(searchLower) ||
+          request.userEmail?.toLowerCase().includes(searchLower) ||
+          request.organizationName?.toLowerCase().includes(searchLower) ||
+          request.trackingNumber?.toLowerCase().includes(searchLower) ||
+          request.destinationAddress?.city.toLowerCase().includes(searchLower) ||
+          request.destinationAddress?.country_name.toLowerCase().includes(searchLower)
+        );
+      });
+    },
+    [searchTerm, selectedOrgName]
+  );
 
   const filteredPendingRequests = useMemo(
     () => filterRequests(pendingRequests),
@@ -176,33 +210,18 @@ export default function ManualShipmentsAdmin() {
 
   return (
     <div className="space-y-4 sm:space-y-6">
-      {/* Header */}
-      <PageHeader
-        title="Manual Shipments Admin"
-        description="Manage manual shipment requests, provide quotes, and add tracking information"
-        stats={[
-          {
-            icon: Clock,
-            label: "Pending Quote",
-            value: stats?.pendingQuote || 0,
-          },
-          {
-            icon: CreditCard,
-            label: "Payment Completed",
-            value: stats?.paymentCompleted || 0,
-          },
-          {
-            icon: Truck,
-            label: "Tracking Provided",
-            value: stats?.trackingProvided || 0,
-          },
-          {
-            icon: CheckCircle,
-            label: "Completed",
-            value: stats?.completed || 0,
-          },
-        ]}
-      />
+      {!embedded && (
+        <PageHeader
+          title="Manual Shipments Admin"
+          description="Manage manual shipment requests, provide quotes, and add tracking information"
+          stats={[
+            { icon: Clock, label: "Pending Quote", value: stats?.pendingQuote || 0 },
+            { icon: CreditCard, label: "Payment Completed", value: stats?.paymentCompleted || 0 },
+            { icon: Truck, label: "Tracking Provided", value: stats?.trackingProvided || 0 },
+            { icon: CheckCircle, label: "Completed", value: stats?.completed || 0 },
+          ]}
+        />
+      )}
 
       {/* Search Bar */}
       <Card className="bg-transparent border-0 shadow-none p-0">
@@ -219,16 +238,16 @@ export default function ManualShipmentsAdmin() {
         </CardContent>
       </Card>
 
-      {/* Tabs */}
+      {/* Tabs: Need Quotes (first & default), Need Tracking, All Requests */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
         <TabsList className="grid w-full grid-cols-3 lg:w-auto">
-          <TabsTrigger value="paid" className="gap-2">
-            <CreditCard className="h-4 w-4" />
-            Need Tracking ({filteredPaidRequests.length})
-          </TabsTrigger>
           <TabsTrigger value="pending" className="gap-2">
             <Clock className="h-4 w-4" />
             Need Quotes ({filteredPendingRequests.length})
+          </TabsTrigger>
+          <TabsTrigger value="paid" className="gap-2">
+            <CreditCard className="h-4 w-4" />
+            Need Tracking ({filteredPaidRequests.length})
           </TabsTrigger>
           <TabsTrigger value="all" className="gap-2">
             <Package className="h-4 w-4" />
@@ -236,17 +255,17 @@ export default function ManualShipmentsAdmin() {
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="paid" className="space-y-4">
-          <PaidRequestsTable
-            requests={filteredPaidRequests}
-            onProvideTracking={handleProvideTracking}
-          />
-        </TabsContent>
-
         <TabsContent value="pending" className="space-y-4">
           <PendingRequestsTable
             requests={filteredPendingRequests}
             onProvideQuote={handleProvideQuote}
+          />
+        </TabsContent>
+
+        <TabsContent value="paid" className="space-y-4">
+          <PaidRequestsTable
+            requests={filteredPaidRequests}
+            onProvideTracking={handleProvideTracking}
           />
         </TabsContent>
 
