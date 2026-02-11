@@ -166,16 +166,19 @@ export function AddDeviceDialogContent({
             formData={formData}
             errors={errors}
             activeTab={activeTab}
+            hardwareTypeId={formData.hardwareTypeId}
             onFieldChange={onFieldChange}
           />
         )}
 
-        {/* Serial Number - Optional for All Device Types */}
-        <SerialNumberField
-          value={formData.serialNumber || ""}
-          errors={errors}
-          onChange={(value) => onFieldChange("serialNumber", value)}
-        />
+        {/* Serial Number - shown for rental and refurbished, hidden for purchase */}
+        {formData.status !== "purchase" && (
+          <SerialNumberField
+            value={formData.serialNumber || ""}
+            errors={errors}
+            onChange={(value) => onFieldChange("serialNumber", value)}
+          />
+        )}
 
         <RefurbishedDeviceFields
           formData={formData}
@@ -187,11 +190,14 @@ export function AddDeviceDialogContent({
           isEditMode={isEditMode}
         />
 
-        <PhysicalDimensionsFields
-          formData={formData}
-          errors={errors}
-          onFieldChange={onFieldChange}
-        />
+        {/* Physical dimensions - shown for rental and refurbished, hidden for purchase */}
+        {formData.status !== "purchase" && (
+          <PhysicalDimensionsFields
+            formData={formData}
+            errors={errors}
+            onFieldChange={onFieldChange}
+          />
+        )}
       </div>
 
       <RentalDeviceFields
