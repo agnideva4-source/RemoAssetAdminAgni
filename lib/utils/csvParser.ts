@@ -5,79 +5,60 @@ export interface Country {
   name: string;
 }
 
-// Build country name to code mapping from API countries
+/**
+ * Build country name/code mapping from countries API (useCountries /settings/countries or REST Countries).
+ * Adds common aliases so CSV can use "USA", "UK", "India", etc.
+ */
 function buildCountryNameMapping(countries: Country[]): Record<string, string> {
   const mapping: Record<string, string> = {};
-  
   for (const country of countries) {
-    const normalizedName = country.name.toLowerCase();
+    const name = country.name.toLowerCase();
     const code = country.code.toUpperCase();
-    
-    // Map country name to code
-    mapping[normalizedName] = code;
-    
-    // Map common aliases
-    if (normalizedName.includes("united states")) {
+    mapping[name] = code;
+    if (name.includes("united states")) {
       mapping.usa = code;
       mapping.us = code;
+      mapping.america = code;
     }
-    if (normalizedName.includes("united kingdom")) {
+    if (name.includes("united kingdom")) {
       mapping.uk = code;
       mapping["great britain"] = code;
       mapping.britain = code;
+      mapping.england = code;
     }
-    if (normalizedName.includes("united arab emirates")) {
+    if (name.includes("united arab emirates")) {
       mapping.uae = code;
+      mapping.emirates = code;
       mapping.dubai = code;
     }
-    if (normalizedName.includes("south korea")) {
-      mapping.korea = code;
-    }
-    if (normalizedName.includes("south africa")) {
-      mapping.southafrica = code;
+    if (name.includes("south korea")) mapping.korea = code;
+    if (name.includes("south africa")) mapping.southafrica = code;
+    if (name.includes("new zealand")) mapping.nz = code;
+    if (name.includes("netherlands")) {
+      mapping.holland = code;
+      mapping["the netherlands"] = code;
     }
   }
-  
   return mapping;
 }
 
-// Function to normalize country input (name or code) to country code
-// Accepts any valid 2-letter ISO country code or country names from API
+/**
+ * Normalize country input (name or code) to country code using API-derived mapping.
+ */
 function normalizeCountry(
   countryInput: string,
   countryNameMapping: Record<string, string>
 ): string | null {
   if (!countryInput) return null;
-  
   const trimmed = countryInput.trim();
   if (trimmed.length === 0) return null;
-  
   const normalized = trimmed.toLowerCase();
-  
-  // Check if it's a known country name from API
   const codeFromName = countryNameMapping[normalized];
-  if (codeFromName) {
-    return codeFromName;
-  }
-  
-  // Check if it's already a valid 2-letter country code (ISO 3166-1 alpha-2)
-  // Accept any 2 uppercase letters as a valid country code
+  if (codeFromName) return codeFromName;
   const upperCode = trimmed.toUpperCase();
-  if (upperCode.length === 2 && /^[A-Z]{2}$/.test(upperCode)) {
-    return upperCode;
-  }
-  
-  // If it's 2 letters but lowercase, convert to uppercase
-  if (normalized.length === 2 && /^[a-z]{2}$/.test(normalized)) {
-    return normalized.toUpperCase();
-  }
-  
-  // Return the input as-is if it looks like a valid code (uppercase, 2-3 chars)
-  // This allows flexibility for any country code format
-  if (trimmed.length >= 2 && trimmed.length <= 3 && /^[A-Z]+$/.test(trimmed)) {
-    return trimmed;
-  }
-  
+  if (upperCode.length === 2 && /^[A-Z]{2}$/.test(upperCode)) return upperCode;
+  if (normalized.length === 2 && /^[a-z]{2}$/.test(normalized)) return normalized.toUpperCase();
+  if (trimmed.length >= 2 && trimmed.length <= 3 && /^[A-Z]+$/.test(trimmed)) return trimmed;
   return null;
 }
 
@@ -173,7 +154,6 @@ export function parseCSV(csvText: string, countries: Country[] = []): CSVDeviceR
     throw new Error("CSV file is empty");
   }
 
-  // Build country name mapping from API countries
   const countryNameMapping = buildCountryNameMapping(countries);
 
   const rows = parseCSVRows(normalizedText);
