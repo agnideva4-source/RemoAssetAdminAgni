@@ -46,8 +46,13 @@ export function useDevices(params?: DeviceQueryParams) {
       });
     },
     initialPageParam: undefined as string | undefined,
-    getNextPageParam: (lastPage) => lastPage.nextToken ?? undefined,
+    getNextPageParam: (lastPage) => {
+      const token = lastPage.nextToken;
+      return token && token !== "" ? token : undefined;
+    },
     staleTime: 5 * 60 * 1000, // 5 minutes
+    maxPages: 50, // Allow fetching all pages (220+ devices = 3+ pages)
+    refetchOnMount: "always", // Avoid stale partial cache when returning to page
     retry: (failureCount, error) => {
       if (error instanceof Error && error.message.includes("401")) {
         return false;
@@ -64,13 +69,14 @@ export function useDevices(params?: DeviceQueryParams) {
   const hasNextPage = infiniteQuery.hasNextPage;
   const fetchNextPage = infiniteQuery.fetchNextPage;
   const isFetchingNextPage = infiniteQuery.isFetchingNextPage;
+  const pagesLength = infiniteQuery.data?.pages.length ?? 0;
 
   // Auto-fetch all pages for admin inventory (needs full device list)
   useEffect(() => {
     if (hasNextPage && !isFetchingNextPage) {
       fetchNextPage();
     }
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage, pagesLength]);
 
   return {
     ...infiniteQuery,
