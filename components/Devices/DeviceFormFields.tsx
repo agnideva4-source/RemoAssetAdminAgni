@@ -9,7 +9,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  useDeviceCatalogLoading,
+  useDeviceNames,
+  useSelectedDeviceModel,
+} from "@/lib/hooks/useDeviceSpecs";
+import { useEffect, useRef } from "react";
 import type { AddDeviceFormData } from "./AddDeviceDialog";
+import { SearchableSelect } from "./SearchableSelect";
 
 interface DeviceFormFieldsProps {
   formData: AddDeviceFormData;
@@ -29,44 +36,50 @@ export default function DeviceFormFields({
   hardwareTypes,
   onFieldChange,
 }: DeviceFormFieldsProps) {
+  // Get device names from the API catalog for the current platform + hardware type
+  const deviceNames = useDeviceNames(activeTab, formData.hardwareTypeId);
+  const isCatalogLoading = useDeviceCatalogLoading();
+
+  // Look up the selected device model to auto-fill brand
+  const selectedModel = useSelectedDeviceModel(
+    activeTab,
+    formData.hardwareTypeId,
+    formData.name
+  );
+
+  // Auto-fill brand when a device model is selected from the catalog
+  const prevModelRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (selectedModel && selectedModel.name !== prevModelRef.current) {
+      prevModelRef.current = selectedModel.name;
+      if (formData.brand !== selectedModel.brand) {
+        onFieldChange("brand", selectedModel.brand);
+      }
+    } else if (!selectedModel && prevModelRef.current) {
+      prevModelRef.current = null;
+    }
+  }, [selectedModel, formData.brand, onFieldChange]);
+
+  const hasCatalogDevices = deviceNames.length > 0;
+  const isBrandLocked = activeTab === "apple" || !!selectedModel;
+
   const getPlaceholder = (field: string) => {
     const placeholders: Record<string, Record<string, string>> = {
       name: {
-        apple: "e.g., MacBook Pro 16",
-        windows: "e.g., Dell XPS 15",
+        apple: "Search MacBook, iMac, iPad…",
+        windows: "Search Dell, HP, Lenovo…",
         android: "e.g., Samsung Galaxy S23",
         linux: "e.g., System76 Lemur Pro",
         accessories: "e.g., Logitech MX Master 3",
       },
       brand: {
-        apple: "e.g., Apple",
-        windows: "e.g., Dell, HP, Lenovo",
+        apple: "Apple",
+        windows: "Auto-filled from device",
         android: "e.g., Samsung, Google, OnePlus",
         linux: "e.g., System76, Purism",
         accessories: "e.g., Logitech, Razer",
       },
-      displaySize: {
-        apple: "e.g., 16 inches",
-        android: "e.g., 6.7 inches",
-        default: "e.g., 16 inches",
-      },
-      ram: {
-        android: "e.g., 8GB",
-        default: "e.g., 16GB",
-      },
-      diskSpace: {
-        android: "e.g., 128GB",
-        default: "e.g., 512GB SSD",
-      },
-      processor: {
-        apple: "e.g., Apple M2 Pro",
-        android: "e.g., Snapdragon 8 Gen 2",
-        windows: "e.g., Intel Core i7-13700H",
-        linux: "e.g., AMD Ryzen 9 5900X",
-        default: "e.g., Intel Core i7",
-      },
     };
-
     return (
       placeholders[field]?.[activeTab] || placeholders[field]?.default || ""
     );
@@ -109,18 +122,27 @@ export default function DeviceFormFields({
         <Label htmlFor="name">
           Device Name <span className="text-red-500">*</span>
         </Label>
-        <Input
+        <SearchableSelect
           id="name"
-          type="text"
-          placeholder={getPlaceholder("name")}
           value={formData.name}
-          onChange={(e) => onFieldChange("name", e.target.value)}
-          className={errors.name ? "border-red-500" : ""}
+          options={deviceNames}
+          placeholder={
+            !formData.hardwareTypeId
+              ? "Select hardware type first"
+              : getPlaceholder("name")
+          }
+          onChange={(val) => onFieldChange("name", val)}
+          error={!!errors.name}
+          strict={hasCatalogDevices}
+          disabled={!formData.hardwareTypeId}
+          showDropdownAffordance={!!formData.hardwareTypeId}
+          loading={!!formData.hardwareTypeId && isCatalogLoading}
+          emptyMessage="No devices in catalog. Type a custom name or check your connection."
         />
         {errors.name && <p className="text-sm text-red-500">{errors.name}</p>}
       </div>
 
-      {/* Brand */}
+      {/* Brand — auto-filled & locked when device model is selected */}
       <div className="space-y-2">
         <Label htmlFor="brand">
           Brand <span className="text-red-500">*</span>
@@ -131,10 +153,12 @@ export default function DeviceFormFields({
           placeholder={getPlaceholder("brand")}
           value={formData.brand}
           onChange={(e) => onFieldChange("brand", e.target.value)}
-          disabled={activeTab === "apple"}
+          disabled={isBrandLocked}
           className={errors.brand ? "border-red-500" : ""}
         />
-        {errors.brand && <p className="text-sm text-red-500">{errors.brand}</p>}
+        {errors.brand && (
+          <p className="text-sm text-red-500">{errors.brand}</p>
+        )}
       </div>
     </>
   );

@@ -1,11 +1,16 @@
-import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
+import { useEffect } from "react";
+import {
+  useQueryClient,
+  useMutation,
+  useInfiniteQuery,
+} from "@tanstack/react-query";
 import { apiClient } from "@/lib/api/client";
+import { fetchDevicesPaginated } from "@/lib/api/devices";
 import { toast } from "sonner";
 import { AxiosError } from "axios";
 import type {
   Device,
   DeviceQueryParams,
-  DevicesListResponse,
 } from "@/lib/interface";
 
 // Helper function to extract error message from API response
@@ -28,31 +33,61 @@ export const deviceKeys = {
     [...deviceKeys.lists(), params] as const,
 };
 
-// Hook to fetch all devices
+const PAGE_SIZE = 100;
+
+// Hook to fetch all devices using the latest paginated API
 export function useDevices(params?: DeviceQueryParams) {
-  return useQuery({
+  const infiniteQuery = useInfiniteQuery({
     queryKey: deviceKeys.list(params),
-    queryFn: async (): Promise<Device[]> => {
-      const response = await apiClient.get<DevicesListResponse>("/devices");
-
-      if (response.data.success !== false) {
-        // API returns array directly or wrapped in data property
-        return Array.isArray(response.data)
-          ? response.data
-          : response.data.data;
-      }
-
-      throw new Error("Failed to fetch devices");
+    queryFn: async ({ pageParam }) => {
+      return fetchDevicesPaginated({
+        limit: PAGE_SIZE,
+        nextToken: pageParam ?? undefined,
+      });
+    },
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (lastPage) => {
+      const token = lastPage.nextToken;
+      return token && token !== "" ? token : undefined;
     },
     staleTime: 5 * 60 * 1000, // 5 minutes
+    maxPages: 50, // Allow fetching all pages (220+ devices = 3+ pages)
+    refetchOnMount: "always", // Avoid stale partial cache when returning to page
     retry: (failureCount, error) => {
-      // Don't retry on auth errors
       if (error instanceof Error && error.message.includes("401")) {
         return false;
       }
       return failureCount < 2;
     },
   });
+
+  // Flatten all pages into a single devices array for backward compatibility
+  const devices =
+    infiniteQuery.data?.pages.flatMap((p) => p.devices ?? []) ?? [];
+  const isLoading = infiniteQuery.isLoading;
+  const error = infiniteQuery.error;
+  const hasNextPage = infiniteQuery.hasNextPage;
+  const fetchNextPage = infiniteQuery.fetchNextPage;
+  const isFetchingNextPage = infiniteQuery.isFetchingNextPage;
+  const pagesLength = infiniteQuery.data?.pages.length ?? 0;
+
+  // Auto-fetch all pages for admin inventory (needs full device list)
+  useEffect(() => {
+    if (hasNextPage && !isFetchingNextPage) {
+      fetchNextPage();
+    }
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage, pagesLength]);
+
+  return {
+    ...infiniteQuery,
+    data: devices,
+    devices,
+    isLoading,
+    error,
+    isFetchingNextPage,
+    hasNextPage,
+    fetchNextPage,
+  };
 }
 
 // Hook to get a specific device by ID

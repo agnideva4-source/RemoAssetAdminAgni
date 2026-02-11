@@ -9,6 +9,7 @@ interface AddDeviceDropdownProps {
   onAddNormalDevice: () => void;
   onAddRefurbishedDevice?: () => void;
   onBulkUpload?: () => void;
+  onBulkUploadRefurbished?: () => void;
   isDropdownOpen: boolean;
   setIsDropdownOpen: (open: boolean) => void;
 }
@@ -18,6 +19,7 @@ export default function AddDeviceDropdown({
   onAddNormalDevice,
   onAddRefurbishedDevice,
   onBulkUpload,
+  onBulkUploadRefurbished,
   isDropdownOpen,
   setIsDropdownOpen,
 }: AddDeviceDropdownProps) {
@@ -104,6 +106,19 @@ export default function AddDeviceDropdown({
                 className="w-full text-left px-4 py-2 text-sm hover:bg-gray-100 transition-colors border-t border-gray-200"
               >
                 Add Refurbished Device
+              </button>
+            )}
+            {onBulkUploadRefurbished && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onBulkUploadRefurbished();
+                  setIsDropdownOpen(false);
+                }}
+                className="w-full text-left px-4 py-2 text-sm hover:bg-gray-100 transition-colors border-t border-gray-200"
+              >
+                Bulk Upload Refurbished Devices
               </button>
             )}
           </div>
