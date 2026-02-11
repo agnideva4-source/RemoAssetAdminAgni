@@ -49,3 +49,7 @@ export const PLATFORM_HARDWARE_TYPES: Record<
   ],
 };
 
+// Device specification data is now served from the API.
+// See: GET /devices/specs
+// Frontend hook: useDeviceSpecs() from @/lib/hooks/useDeviceSpecs
+

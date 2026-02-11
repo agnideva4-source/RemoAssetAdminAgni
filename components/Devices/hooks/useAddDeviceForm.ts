@@ -127,7 +127,31 @@ export function useAddDeviceForm({
       // Use functional update to ensure we always work with the latest state
       // This is important when multiple field changes happen in quick succession
       // (e.g., when saving rental plan prices and plans at the same time)
-      setFormData((prev) => ({ ...prev, [field]: value }));
+      setFormData((prev) => {
+        const updated = { ...prev, [field]: value };
+
+        // When hardware type changes, clear device name, brand, and tech specs
+        // since the device catalog depends on the hardware type
+        if (field === "hardwareTypeId" && value !== prev.hardwareTypeId) {
+          updated.name = "";
+          updated.brand = prev.companyName === "apple" ? "Apple" : "";
+          updated.displaySize = "";
+          updated.ram = "";
+          updated.diskSpace = "";
+          updated.processor = "";
+        }
+
+        // When device name changes, clear tech specs so the user
+        // picks from the new model's official configurations
+        if (field === "name" && value !== prev.name) {
+          updated.displaySize = "";
+          updated.ram = "";
+          updated.diskSpace = "";
+          updated.processor = "";
+        }
+
+        return updated;
+      });
     },
     []
   );
