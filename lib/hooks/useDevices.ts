@@ -1,17 +1,14 @@
-import { useEffect } from "react";
-import {
-  useQueryClient,
-  useMutation,
-  useInfiniteQuery,
-} from "@tanstack/react-query";
 import { apiClient } from "@/lib/api/client";
 import { fetchDevicesPaginated } from "@/lib/api/devices";
-import { toast } from "sonner";
+import type { Device, DeviceQueryParams } from "@/lib/interface";
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { AxiosError } from "axios";
-import type {
-  Device,
-  DeviceQueryParams,
-} from "@/lib/interface";
+import { useEffect } from "react";
+import { toast } from "sonner";
 
 // Helper function to extract error message from API response
 function getApiErrorMessage(error: unknown, defaultMessage: string): string {
@@ -69,14 +66,13 @@ export function useDevices(params?: DeviceQueryParams) {
   const hasNextPage = infiniteQuery.hasNextPage;
   const fetchNextPage = infiniteQuery.fetchNextPage;
   const isFetchingNextPage = infiniteQuery.isFetchingNextPage;
-  const pagesLength = infiniteQuery.data?.pages.length ?? 0;
 
   // Auto-fetch all pages for admin inventory (needs full device list)
   useEffect(() => {
     if (hasNextPage && !isFetchingNextPage) {
       fetchNextPage();
     }
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage, pagesLength]);
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   return {
     ...infiniteQuery,
@@ -143,7 +139,7 @@ export function useCreateDevice() {
     mutationFn: async (payload: CreateDevicePayload) => {
       const response = await apiClient.post<CreateDeviceResponse>(
         "/devices",
-        payload
+        payload,
       );
       return response.data;
     },
@@ -155,7 +151,10 @@ export function useCreateDevice() {
       });
     },
     onError: (error) => {
-      const errorMessage = getApiErrorMessage(error, "Failed to create device. Please try again.");
+      const errorMessage = getApiErrorMessage(
+        error,
+        "Failed to create device. Please try again.",
+      );
       toast.error("Failed to create device", {
         description: errorMessage,
       });
@@ -175,7 +174,7 @@ export function useUpdateDevice() {
     mutationFn: async ({ id, data }) => {
       const response = await apiClient.put<CreateDeviceResponse>(
         `/devices/${id}`,
-        data
+        data,
       );
       return response.data;
     },
@@ -186,7 +185,10 @@ export function useUpdateDevice() {
       });
     },
     onError: (error) => {
-      const errorMessage = getApiErrorMessage(error, "Failed to update device. Please try again.");
+      const errorMessage = getApiErrorMessage(
+        error,
+        "Failed to update device. Please try again.",
+      );
       toast.error("Failed to update device", {
         description: errorMessage,
       });
@@ -199,14 +201,14 @@ export function useDisableDevice() {
   const queryClient = useQueryClient();
 
   return useMutation<
-    UpdateDeviceResponse, 
-    AxiosError, 
+    UpdateDeviceResponse,
+    AxiosError,
     { id: string; originalStatus: "rental" | "purchase" | "refurbished" }
   >({
     mutationFn: async ({ id, originalStatus }) => {
       const response = await apiClient.patch<UpdateDeviceResponse>(
         `/devices/${id}`,
-        { status: "disabled", originalStatus }
+        { status: "disabled", originalStatus },
       );
       return response.data;
     },
@@ -218,7 +220,10 @@ export function useDisableDevice() {
       });
     },
     onError: (error) => {
-      const errorMessage = getApiErrorMessage(error, "Failed to disable device. Please try again.");
+      const errorMessage = getApiErrorMessage(
+        error,
+        "Failed to disable device. Please try again.",
+      );
       toast.error("Failed to disable device", {
         description: errorMessage,
       });
@@ -238,7 +243,7 @@ export function useEnableDevice() {
     mutationFn: async ({ id, originalStatus }) => {
       const response = await apiClient.patch<UpdateDeviceResponse>(
         `/devices/${id}`,
-        { status: originalStatus }
+        { status: originalStatus },
       );
       return response.data;
     },
@@ -250,7 +255,10 @@ export function useEnableDevice() {
       });
     },
     onError: (error) => {
-      const errorMessage = getApiErrorMessage(error, "Failed to enable device. Please try again.");
+      const errorMessage = getApiErrorMessage(
+        error,
+        "Failed to enable device. Please try again.",
+      );
       toast.error("Failed to enable device", {
         description: errorMessage,
       });
@@ -266,7 +274,7 @@ export function useDeleteDevice() {
     mutationFn: async (id: string) => {
       const response = await apiClient.patch<UpdateDeviceResponse>(
         `/devices/${id}`,
-        { status: "deleted" }
+        { status: "deleted" },
       );
       return response.data;
     },
@@ -278,7 +286,10 @@ export function useDeleteDevice() {
       });
     },
     onError: (error) => {
-      const errorMessage = getApiErrorMessage(error, "Failed to delete device. Please try again.");
+      const errorMessage = getApiErrorMessage(
+        error,
+        "Failed to delete device. Please try again.",
+      );
       toast.error("Failed to delete device", {
         description: errorMessage,
       });
@@ -298,7 +309,7 @@ export function useToggleDepositRequirement() {
     mutationFn: async ({ id, requiresDeposit }) => {
       const response = await apiClient.patch<UpdateDeviceResponse>(
         `/devices/${id}`,
-        { requiresDeposit }
+        { requiresDeposit },
       );
       return response.data;
     },
@@ -311,7 +322,10 @@ export function useToggleDepositRequirement() {
       });
     },
     onError: (error) => {
-      const errorMessage = getApiErrorMessage(error, "Failed to update deposit requirement. Please try again.");
+      const errorMessage = getApiErrorMessage(
+        error,
+        "Failed to update deposit requirement. Please try again.",
+      );
       toast.error("Failed to update deposit requirement", {
         description: errorMessage,
       });
